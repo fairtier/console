@@ -16,6 +16,34 @@ import * as Sentry from '@sentry/vue'
 import { runtimeConfig } from '../config/runtime'
 
 /**
+ * What a report may say about the person who hit the error. Every category is
+ * spelled out because the SDK collects whatever is left unset: since v11 an
+ * omitted field means "yes" (v10's `sendDefaultPii` defaulted to "no").
+ *
+ * `userInfo: false` is also what tells the receiving side not to store the IP
+ * address the report came from. URLs keep their query string, minus anything
+ * the SDK recognises as a credential and the terms listed here — `code` and
+ * `state` are what the sign-in redirect carries.
+ *
+ * e2e/error-tracking.spec.ts checks a real report against this.
+ */
+const errorReportDataCollection: NonNullable<Sentry.BrowserOptions['dataCollection']> = {
+    userInfo: false,
+    cookies: false,
+    httpHeaders: {
+        request: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user'] },
+        response: false,
+    },
+    httpBodies: [],
+    urlQueryParams: { deny: ['forwarded', '-ip', 'remote-', 'via', '-user', 'code', 'state'] },
+    graphQL: { document: false, variables: false },
+    genAI: { inputs: false, outputs: false },
+    mcp: { inputs: false, outputs: false },
+    databaseQueryData: false,
+    queues: false,
+}
+
+/**
  * Installs the error handler on a Vue app. Call before `mount()` — Sentry
  * hooks `app.config.errorHandler`, and a component that throws during the
  * first render would otherwise go unreported.
@@ -40,6 +68,6 @@ export function initErrorTracking(app: App): void {
         // Stack traces arrive minified: the production build emits no source
         // maps and we upload none. Fixing that needs a source-map upload step
         // in CI (an authenticated one — a real secret), not a change here.
-        sendDefaultPii: false,
+        dataCollection: errorReportDataCollection,
     })
 }

@@ -135,6 +135,14 @@ credential — every browser that loads the page can see it.
 Self-hosted deployments should leave it unset unless they point it at their
 own project — a self-hoster's browser errors are nobody else's to collect.
 
+A report carries the error, the page URL, the browser's user agent, locale and
+time zone, and the last navigation, request and console entries. It carries no
+cookies, request or response bodies, user identity or IP address, and credentials in
+query strings (the sign-in `code` included) are masked. The SDK's own defaults
+collect more than that, so `dataCollection` in `src/lib/sentry.ts` sets every
+category explicitly and [`e2e/error-tracking.spec.ts`](./e2e/error-tracking.spec.ts)
+checks a real report; keep both when upgrading it.
+
 ### Smoke-testing a deployment
 
 There is deliberately no `window.Sentry` global (the SDK is an ES-module
