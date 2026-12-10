@@ -207,7 +207,7 @@ pinned in the [Makefile](./Makefile) (`make proto`, drift-checked in CI). See
 
 ## Deployment
 
-Released images are published to `ghcr.io/fairtier/console` (semver tags, from
+Released images (amd64 and arm64) are published to `ghcr.io/fairtier/console` (semver tags, from
 [release.yml](./.github/workflows/release.yml)). The
 [`Dockerfile`](./Dockerfile) is a multi-stage `oven/bun:slim` build; the
 container serves plain HTTP on `:3000` and expects TLS termination in front of
