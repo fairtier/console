@@ -70,7 +70,7 @@ export default {
             connect: {
                 title: 'Connect a tool',
                 notReady: 'Connection guides become available once this workspace advertises its catalog endpoint.',
-                pythonNote: "If a table's partitioning was changed and rows were then deleted or updated with SQL, PyIceberg can still return the old rows; the SQL editor shows the correct ones.",
+                staleRowsNote: "If a table's partitioning was changed and rows were then deleted or updated with SQL, {library} can still return the old rows; the SQL editor shows the correct ones.",
             },
             loadError: 'Failed to load catalog data.',
         },
@@ -146,7 +146,7 @@ export default {
             connect: {
                 title: 'Připojit nástroj',
                 notReady: 'Průvodci připojením budou k dispozici, jakmile pracovní prostor zveřejní adresu svého katalogu.',
-                pythonNote: 'Pokud se u tabulky změnilo rozdělení na partitions a potom se v ní řádky mazaly nebo upravovaly přes SQL, může PyIceberg stále vracet původní řádky; správné ukazuje SQL editor.',
+                staleRowsNote: 'Pokud se u tabulky změnilo rozdělení na partitions a potom se v ní řádky mazaly nebo upravovaly přes SQL, může {library} stále vracet původní řádky; správné ukazuje SQL editor.',
             },
             loadError: 'Načtení dat katalogu se nezdařilo.',
         },

@@ -436,9 +436,11 @@ onMounted(async () => {
                         </div>
                         <div class="m-[0_18px_16px]">
                             <CodeSnippet :code="snippet.code" :filename="snippet.file" />
-                            <!-- DuckDB 1.5 files such deletes where PyIceberg does not look:
+                            <!-- DuckDB 1.5 files such deletes where PyIceberg and iceberg-go do not look:
                                  duckdb/duckdb-iceberg#1274, fixed in DuckDB 2.0 for new deletes only. -->
-                            <p v-if="activeTab === 'python'" class="mt-2 text-[12px] text-ink-3">{{ t('catalog.connect.pythonNote') }}</p>
+                            <p v-if="activeTab !== 'duckdb'" class="mt-2 text-[12px] text-ink-3">
+                                {{ t('catalog.connect.staleRowsNote', { library: activeTab === 'go' ? 'iceberg-go' : 'PyIceberg' }) }}
+                            </p>
                         </div>
                     </template>
                     <div v-else class="p-[0_18px_16px] text-[13px] text-ink-3">{{ t('catalog.connect.notReady') }}</div>
