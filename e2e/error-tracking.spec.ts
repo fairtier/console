@@ -31,6 +31,8 @@ test('an error report carries no personal data or credentials', async ({ page, c
 
     // The sign-in redirect is the URL with the most to lose.
     await page.goto('/callback?code=code-value&state=state-value')
+    // Reporting starts after /config.json, which the load event does not wait for.
+    await expect(page.getByRole('button')).toBeVisible()
     await page.evaluate(async () => {
         await fetch('http://localhost:9098/rpc?token=token-value', {
             method: 'POST',
