@@ -1,5 +1,5 @@
-# Stage 1: Build
-FROM oven/bun:1.4-slim AS builder
+# Stage 1: Build. On the build platform: dist/ is the same on every one.
+FROM --platform=$BUILDPLATFORM oven/bun:1.4-slim AS builder
 WORKDIR /app
 
 COPY package.json bun.lock ./
