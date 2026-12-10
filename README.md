@@ -84,10 +84,10 @@ bun audit             # check the result for known CVEs
 bun run type-check && bun run build   # sanity check before committing
 ```
 
-Bumping a package pinned via npm-alias (e.g. `"vite": "npm:rolldown-vite@…"`)
-means editing **both** the `devDependencies` entry **and** the `overrides`
-entry in [`package.json`](./package.json), then running `bun install`. Same
-for any version forced via `overrides`.
+Versions forced via `overrides` in [`package.json`](./package.json) are bumped
+there by hand, then `bun install`. Avoid pinning a package through an npm alias
+(`"x": "npm:y@…"`): neither Dependabot nor `bun audit` sees advisories filed
+against the original name.
 
 ### Supply-chain delay
 
