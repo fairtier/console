@@ -14,6 +14,8 @@ export interface OAuthConfig {
 export interface TokenResponse {
     access_token: string
     refresh_token?: string
+    /** Casdoor 4.x: an ID token of its own; 3.x: the access token again. */
+    id_token?: string
     token_type: string
     expires_in: number
 }

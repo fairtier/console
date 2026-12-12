@@ -55,6 +55,7 @@ const logoutOnUnauthenticated: Interceptor = (next) => async (req) => {
         if (err instanceof ConnectError && err.code === Code.Unauthenticated) {
             localStorage.removeItem('ft_access_token')
             localStorage.removeItem('ft_refresh_token')
+            localStorage.removeItem('ft_id_token')
             localStorage.removeItem('ft_user')
             window.location.href = '/'
         }
