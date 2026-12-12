@@ -6,7 +6,7 @@ import {
     CLAUDE_AI_CLIENT_ID,
     bearerValue,
     canOperate,
-    claudeSignInClient,
+    claudeSignIn,
     defaultTokenName,
     capabilitiesByScope,
     clientSnippet,
@@ -90,15 +90,15 @@ describe('bearerValue', () => {
     })
 })
 
-describe('claudeSignInClient', () => {
-    test("claude.ai's client ID when the workspace accepts its sign-in", () => {
-        expect(claudeSignInClient(true, ['other', CLAUDE_AI_CLIENT_ID])).toBe(CLAUDE_AI_CLIENT_ID)
+describe('claudeSignIn', () => {
+    test("on when the workspace accepts claude.ai's sign-in", () => {
+        expect(claudeSignIn(true, ['other', CLAUDE_AI_CLIENT_ID])).toBe(true)
     })
-    test('nothing without the capability, or without claude.ai among the clients', () => {
-        expect(claudeSignInClient(false, [CLAUDE_AI_CLIENT_ID])).toBe('')
-        expect(claudeSignInClient(undefined, undefined)).toBe('')
-        expect(claudeSignInClient(true, [])).toBe('')
-        expect(claudeSignInClient(true, ['https://claude.ai.evil.example/metadata'])).toBe('')
+    test('off without the capability, or without claude.ai among the clients', () => {
+        expect(claudeSignIn(false, [CLAUDE_AI_CLIENT_ID])).toBe(false)
+        expect(claudeSignIn(undefined, undefined)).toBe(false)
+        expect(claudeSignIn(true, [])).toBe(false)
+        expect(claudeSignIn(true, ['https://claude.ai.evil.example/metadata'])).toBe(false)
     })
 })
 

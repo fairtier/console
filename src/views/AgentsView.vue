@@ -41,7 +41,7 @@ import {
   CLIENTS,
   bearerValue,
   capabilitiesByScope,
-  claudeSignInClient,
+  claudeSignIn,
   clientSnippet,
   daysLeft,
   defaultTokenName,
@@ -97,7 +97,7 @@ onMounted(async () => {
 
 // --- Guides -----------------------------------------------------------------------------
 const endpoint = computed(() => resolveMcpEndpoint(workspace.mcpUrl, workspaceApiBase()))
-const signInClient = computed(() => claudeSignInClient(workspace.mcpOAuth, workspace.mcpOAuthClients))
+const signIn = computed(() => claudeSignIn(workspace.mcpOAuth, workspace.mcpOAuthClients))
 const client = ref<ClientId>('claude')
 const clientOptions = computed(() => CLIENTS.map((c) => ({ value: c, label: t(`agentsUi.connect.clients.${c}`) })))
 const secret = ref('')
@@ -202,7 +202,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
         <div class="mb-5 text-[12.5px]" style="color: var(--ink-3)">{{ t(`agentsUi.connect.for.${client}`) }}</div>
 
         <!-- Claude, signing in with the workspace account -->
-        <div v-if="client === 'claude' && signInClient" data-testid="agents-guide-claude-oauth">
+        <div v-if="client === 'claude' && signIn" data-testid="agents-guide-claude-oauth">
           <ol class="m-0 flex list-none flex-col gap-5 p-0">
             <GuideStep :n="1" :title="t('agentsUi.claude.open')">
               <a
@@ -219,11 +219,9 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
             <GuideStep :n="2" :title="t('agentsUi.claude.url')">
               <CopyRow :label="t('agentsUi.connect.url')" :value="endpoint" testid="agents-endpoint" />
             </GuideStep>
-            <GuideStep :n="3" :title="t('agentsUi.claude.client')">
-              <CopyRow :label="t('agentsUi.claude.clientId')" :value="signInClient" testid="agents-client-id" />
-              <div class="mt-2 text-[12.5px] leading-[1.5]" style="color: var(--ink-3)">{{ t('agentsUi.claude.noSecret') }}</div>
+            <GuideStep :n="3" :title="t('agentsUi.claude.signIn')">
+              <div class="text-[12.5px] leading-[1.5]" style="color: var(--ink-3)">{{ t('agentsUi.claude.detected') }}</div>
             </GuideStep>
-            <GuideStep :n="4" :title="t('agentsUi.claude.signIn')" />
           </ol>
           <div
             class="mt-5 flex items-start gap-2 rounded-[10px] px-3 py-[9px] text-[12.5px] leading-[1.5]"
@@ -310,7 +308,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
         </div>
 
         <div
-          v-if="secret && !(client === 'claude' && signInClient)"
+          v-if="secret && !(client === 'claude' && signIn)"
           class="mt-5 flex items-start gap-2 rounded-[10px] px-3 py-[9px] text-[12.5px] leading-[1.5]"
           style="background: var(--clay-soft); color: var(--clay-soft-ink)"
         >
