@@ -4,6 +4,7 @@ import {
     MCP_TOOLS,
     TOKEN_PLACEHOLDER,
     CLAUDE_AI_CLIENT_ID,
+    apiKeyValue,
     bearerValue,
     canOperate,
     claudeSignIn,
@@ -87,6 +88,13 @@ describe('bearerValue', () => {
     test('carries the scheme, as Claude sends a request header verbatim', () => {
         expect(bearerValue('ftw_abc')).toBe('Bearer ftw_abc')
         expect(bearerValue('')).toBe(`Bearer ${TOKEN_PLACEHOLDER}`)
+    })
+})
+
+describe('apiKeyValue', () => {
+    test('is the token without a scheme, or the placeholder', () => {
+        expect(apiKeyValue('ftw_abc')).toBe('ftw_abc')
+        expect(apiKeyValue('')).toBe(TOKEN_PLACEHOLDER)
     })
 })
 

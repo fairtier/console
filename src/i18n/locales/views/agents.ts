@@ -31,14 +31,19 @@ export default {
         openAndUrl: 'In Claude, add a custom connector with this URL',
         teamOAuth: 'On a Team or Enterprise plan, an Owner adds it under Organization settings → Connectors, and then everyone connects with their own workspace account.',
         url: 'Paste the URL',
-        detected: 'Keep the sign-in options Claude marks Detected. There is no client ID or secret to enter.',
+        keepSignIn: 'Keep the sign-in settings Claude detects',
+        detected:
+          'Keep Sign-in method on OAuth, marked Detected, and OAuth client on Claude’s OAuth client (CIMD). Don’t choose Automatic registration (DCR), which this workspace doesn’t allow, or Your own OAuth client. There is no client ID or secret to enter.',
         signIn: 'Click Add, then Connect, and sign in with your workspace account',
         oauthNote:
           'No token needed. Signing in gives Claude read and operate access, acting as you. To limit it, set tools to Blocked under the connector’s Tool permissions in Claude. To disconnect, use Disconnect on the connector in Claude.',
-        header: 'Choose No sign-in, not OAuth, even if OAuth is marked Detected. Then under Request headers (or Advanced, or Add extra header) add this header',
+        apiKey:
+          'Under Sign-in method, choose API key, not OAuth, even if OAuth is marked Detected. Set Send as to Authorization: Bearer and paste the token as the API key',
+        apiKeyLabel: 'API key',
+        apiKeyHint: 'Paste the token alone, without “Bearer”: Send as adds it.',
+        header: 'If your dialog has no Sign-in method menu, choose No sign-in instead, and under Request headers (or Advanced) add this header:',
         headerName: 'Name',
         headerValue: 'Value',
-        apiKey: 'If the dialog asks for an API key with Send as: Authorization: Bearer instead, choose that and enter only the token, without “Bearer”.',
         addConnect: 'Click Add, then Connect',
         teamToken:
           'On a Team or Enterprise plan, an Owner adds custom connectors for the whole organization, and everyone then uses this one token: they all act as you. Use a read-only token there.',
@@ -179,14 +184,19 @@ export default {
         openAndUrl: 'V Claudovi přidejte vlastní konektor s touto URL',
         teamOAuth: 'V tarifu Team nebo Enterprise ho přidává vlastník (Owner) v Organization settings → Connectors a pak se každý připojí svým účtem do workspace.',
         url: 'Vložte URL',
-        detected: 'Ponechte možnosti přihlášení, které Claude označí jako Detected. Žádné ID klienta ani tajný klíč se nezadává.',
+        keepSignIn: 'Ponechte nastavení přihlášení, které Claude rozpozná',
+        detected:
+          'Sign-in method ponechte na OAuth (označené Detected) a OAuth client na Claude’s OAuth client (CIMD). Nevolte Automatic registration (DCR), kterou tento workspace nepovoluje, ani Your own OAuth client. Žádné ID klienta ani tajný klíč se nezadává.',
         signIn: 'Klikněte na Add, pak na Connect a přihlaste se svým účtem do workspace',
         oauthNote:
           'Token není potřeba. Po přihlášení má Claude přístup pro čtení i ovládání a jedná za vás. Omezíte ho tak, že v Claudovi nastavíte nástroje na Blocked v Tool permissions konektoru. Odpojíte ho přes Disconnect u konektoru v Claudovi.',
-        header: 'Zvolte No sign-in, ne OAuth, i když je OAuth označený Detected. Pak v Request headers (případně pod Advanced nebo Add extra header) přidejte tuto hlavičku',
+        apiKey:
+          'V Sign-in method zvolte API key, ne OAuth, i když je OAuth označený Detected. Send as nastavte na Authorization: Bearer a token vložte jako API key',
+        apiKeyLabel: 'API key',
+        apiKeyHint: 'Vložte jen samotný token, bez „Bearer“: ten přidá Send as.',
+        header: 'Pokud váš dialog nemá nabídku Sign-in method, zvolte místo toho No sign-in a v Request headers (případně pod Advanced) přidejte tuto hlavičku:',
         headerName: 'Název',
         headerValue: 'Hodnota',
-        apiKey: 'Pokud dialog místo toho nabízí API key se Send as: Authorization: Bearer, zvolte to a zadejte jen samotný token, bez „Bearer“.',
         addConnect: 'Klikněte na Add a pak na Connect',
         teamToken:
           'V tarifu Team nebo Enterprise přidává vlastní konektory pro celou organizaci vlastník (Owner) a všichni pak používají tento jediný token: všichni jednají za vás. Použijte tam token jen pro čtení.',
