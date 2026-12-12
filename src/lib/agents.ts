@@ -63,8 +63,10 @@ export const CLIENTS: readonly ClientId[] = ['claude', 'claude-code', 'generic']
 /**
  * claude.ai's OAuth client ID: the URL of its client ID metadata document.
  * A workspace that accepts claude.ai's sign-in registers a client under
- * exactly this ID (workspace-api docs/mcp.md, "OAuth sign-in"), and the
- * person enters it under "Your own OAuth client" in Claude's connector dialog.
+ * exactly this ID and allows it at /mcp (workspace-api docs/mcp.md, "OAuth
+ * sign-in"). claude.ai presents it by itself, because the authorization
+ * server metadata the workspace serves advertises client ID metadata
+ * documents; the person never types it.
  */
 export const CLAUDE_AI_CLIENT_ID = 'https://claude.ai/oauth/mcp-oauth-client-metadata'
 
@@ -72,15 +74,14 @@ export const CLAUDE_AI_CLIENT_ID = 'https://claude.ai/oauth/mcp-oauth-client-met
 export const CLAUDE_CONNECTORS_URL = 'https://claude.ai/customize/connectors'
 
 /**
- * The client ID to show for signing in from Claude, or '' when this
- * workspace does not accept claude.ai's sign-in — then Claude connects with
- * an access token in a request header instead. Needs both the capability
- * (`capabilities.mcp_oauth`) and claude.ai's client among the clients /mcp
- * accepts (`mcp_oauth_clients`); a box too old to send either gets ''.
+ * Whether a person can connect Claude by signing in with their workspace
+ * account; otherwise Claude connects with an access token in a request
+ * header. Needs both the capability (`capabilities.mcp_oauth`) and claude.ai's
+ * client among the clients /mcp accepts (`mcp_oauth_clients`); a box too old
+ * to send either gets false.
  */
-export function claudeSignInClient(oauth: boolean | undefined, clients: readonly string[] | undefined): string {
-    if (!oauth || !clients) return ''
-    return clients.includes(CLAUDE_AI_CLIENT_ID) ? CLAUDE_AI_CLIENT_ID : ''
+export function claudeSignIn(oauth: boolean | undefined, clients: readonly string[] | undefined): boolean {
+    return !!oauth && !!clients && clients.includes(CLAUDE_AI_CLIENT_ID)
 }
 
 /** The Authorization header's value, with the placeholder until a token is on screen. */

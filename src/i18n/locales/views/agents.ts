@@ -31,9 +31,7 @@ export default {
         openAndUrl: 'In Claude, add a custom connector with this URL',
         teamOAuth: 'On a Team or Enterprise plan, an Owner adds it under Organization settings → Connectors, and then everyone connects with their own workspace account.',
         url: 'Paste the URL',
-        client: 'Under OAuth client, choose Your own OAuth client, even if another option is marked Detected, and enter this client ID',
-        clientId: 'Client ID',
-        noSecret: 'Leave the client secret empty.',
+        detected: 'Keep the sign-in options Claude marks Detected. There is no client ID or secret to enter.',
         signIn: 'Click Add, then Connect, and sign in with your workspace account',
         oauthNote:
           'No token needed. Signing in gives Claude read and operate access, acting as you. To limit it, set tools to Blocked under the connector’s Tool permissions in Claude. To disconnect, use Disconnect on the connector in Claude.',
@@ -181,9 +179,7 @@ export default {
         openAndUrl: 'V Claudovi přidejte vlastní konektor s touto URL',
         teamOAuth: 'V tarifu Team nebo Enterprise ho přidává vlastník (Owner) v Organization settings → Connectors a pak se každý připojí svým účtem do workspace.',
         url: 'Vložte URL',
-        client: 'U OAuth client zvolte Your own OAuth client, i když je jiná možnost označená Detected, a zadejte toto ID klienta',
-        clientId: 'ID klienta',
-        noSecret: 'Client secret nechte prázdný.',
+        detected: 'Ponechte možnosti přihlášení, které Claude označí jako Detected. Žádné ID klienta ani tajný klíč se nezadává.',
         signIn: 'Klikněte na Add, pak na Connect a přihlaste se svým účtem do workspace',
         oauthNote:
           'Token není potřeba. Po přihlášení má Claude přístup pro čtení i ovládání a jedná za vás. Omezíte ho tak, že v Claudovi nastavíte nástroje na Blocked v Tool permissions konektoru. Odpojíte ho přes Disconnect u konektoru v Claudovi.',
