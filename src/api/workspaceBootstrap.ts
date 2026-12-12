@@ -45,6 +45,13 @@ export interface WorkspaceCapabilities {
      * it; the AI agents page then probes `ListAccessTokens` instead.
      */
     mcp?: boolean
+    /**
+     * Whether `/mcp` also accepts OAuth sign-in through the workspace's own
+     * identity provider (workspace-api docs/mcp.md, "OAuth sign-in"), so a
+     * hosted client such as claude.ai connects without an access token.
+     * Absent on a box older than the field: treated as "tokens only".
+     */
+    mcp_oauth?: boolean
 }
 
 export interface WorkspaceBootstrap {
@@ -67,6 +74,11 @@ export interface WorkspaceBootstrap {
     duckflight_url?: string
     /** The MCP endpoint; present only while `capabilities.mcp` is true. */
     mcp_url?: string
+    /**
+     * The OAuth client IDs `/mcp` accepts tokens from; present only while
+     * `capabilities.mcp_oauth` is true.
+     */
+    mcp_oauth_clients?: string[]
     capabilities: WorkspaceCapabilities
 }
 

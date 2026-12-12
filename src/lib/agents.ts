@@ -50,38 +50,71 @@ export function resolveMcpEndpoint(advertised: string, apiBase: string): string 
     return advertised.trim() !== '' ? advertised.trim() : mcpEndpoint(apiBase)
 }
 
-export type ClientId = 'claude-code' | 'cursor' | 'generic'
-export const CLIENTS: readonly ClientId[] = ['claude-code', 'cursor', 'generic']
+// --- Clients ----------------------------------------------------------------
 
 /**
- * The setup snippet for one client. `token` is the secret while it is on
- * screen, otherwise empty — the placeholder stands in for it.
+ * Where a person connects from. Analysts use Claude (claude.ai and the
+ * desktop app share their connectors), developers Claude Code; everything
+ * else gets the raw URL and header.
  */
-export function clientSnippet(client: ClientId, endpoint: string, token: string): string {
-    const bearer = `Bearer ${token || TOKEN_PLACEHOLDER}`
+export type ClientId = 'claude' | 'claude-code' | 'generic'
+export const CLIENTS: readonly ClientId[] = ['claude', 'claude-code', 'generic']
+
+/**
+ * claude.ai's OAuth client ID: the URL of its client ID metadata document.
+ * A workspace that accepts claude.ai's sign-in registers a client under
+ * exactly this ID (workspace-api docs/mcp.md, "OAuth sign-in"), and the
+ * person enters it under "Your own OAuth client" in Claude's connector dialog.
+ */
+export const CLAUDE_AI_CLIENT_ID = 'https://claude.ai/oauth/mcp-oauth-client-metadata'
+
+/** Where a person adds a custom connector in Claude. */
+export const CLAUDE_CONNECTORS_URL = 'https://claude.ai/customize/connectors'
+
+/**
+ * The client ID to show for signing in from Claude, or '' when this
+ * workspace does not accept claude.ai's sign-in — then Claude connects with
+ * an access token in a request header instead. Needs both the capability
+ * (`capabilities.mcp_oauth`) and claude.ai's client among the clients /mcp
+ * accepts (`mcp_oauth_clients`); a box too old to send either gets ''.
+ */
+export function claudeSignInClient(oauth: boolean | undefined, clients: readonly string[] | undefined): string {
+    if (!oauth || !clients) return ''
+    return clients.includes(CLAUDE_AI_CLIENT_ID) ? CLAUDE_AI_CLIENT_ID : ''
+}
+
+/** The Authorization header's value, with the placeholder until a token is on screen. */
+export function bearerValue(token: string): string {
+    return `Bearer ${token || TOKEN_PLACEHOLDER}`
+}
+
+/**
+ * The setup snippet for a client configured by text. `token` is the secret
+ * while it is on screen, otherwise empty — the placeholder stands in for it.
+ *
+ * Claude Code's line pins `--scope user` (the default, `local`, is fine too;
+ * `project` writes the token into the repository's .mcp.json) and stays on one
+ * line so it pastes the same into a POSIX shell and PowerShell.
+ */
+export function clientSnippet(client: Exclude<ClientId, 'claude'>, endpoint: string, token: string): string {
+    const bearer = bearerValue(token)
     switch (client) {
         case 'claude-code':
-            return `claude mcp add --transport http ${MCP_SERVER_NAME} ${endpoint} \\\n  --header "Authorization: ${bearer}"`
-        case 'cursor':
-            return JSON.stringify(
-                { mcpServers: { [MCP_SERVER_NAME]: { url: endpoint, headers: { Authorization: bearer } } } },
-                null,
-                2,
-            )
+            return `claude mcp add --transport http --scope user ${MCP_SERVER_NAME} ${endpoint} --header "Authorization: ${bearer}"`
         case 'generic':
             return `URL:       ${endpoint}\nTransport: Streamable HTTP (POST)\nHeader:    Authorization: ${bearer}`
     }
 }
 
-/** The file name the snippet's frame shows, for orientation. */
-export function clientSnippetFile(client: ClientId): string {
+/** A sensible default name for a token created from a client's steps. */
+export function defaultTokenName(client: ClientId): string {
     switch (client) {
+        case 'claude':
+            return 'Claude'
         case 'claude-code':
-            return 'terminal'
-        case 'cursor':
-            return '~/.cursor/mcp.json'
+            return 'Claude Code'
         case 'generic':
-            return 'MCP'
+            return ''
     }
 }
 

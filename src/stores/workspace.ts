@@ -53,6 +53,12 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     const mcpEnabled = ref<boolean | undefined>(undefined)
     /** The advertised MCP endpoint; empty when not advertised. */
     const mcpUrl = ref('')
+    /**
+     * Whether /mcp accepts OAuth sign-in, and from which clients; false and
+     * empty on a box that does not say (the token path still works there).
+     */
+    const mcpOAuth = ref(false)
+    const mcpOAuthClients = ref<string[]>([])
     const connectionDetails = ref<ConnectionDetails | null>(null)
     const isLoading = ref(false)
     const error = ref<string | null>(null)
@@ -96,6 +102,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
             testableSourceTypes.value = doc.capabilities.testable_source_types
             mcpEnabled.value = doc.capabilities.mcp
             mcpUrl.value = doc.mcp_url ?? ''
+            mcpOAuth.value = doc.capabilities.mcp_oauth ?? false
+            mcpOAuthClients.value = doc.mcp_oauth_clients ?? []
             dltEnabled.value = true
             connectionDetails.value = {
                 lakekeeperUrl: doc.lakekeeper_url ?? '',
@@ -124,6 +132,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         testableSourceTypes,
         mcpEnabled,
         mcpUrl,
+        mcpOAuth,
+        mcpOAuthClients,
         connectionDetails,
         isLoading,
         error,

@@ -225,6 +225,11 @@ export interface FakeOptions {
     bootstrapMcp?: 'advertise' | 'omit'
     /** The mcp_url to advertise (default `${API}/mcp`). */
     mcpUrl?: string
+    /**
+     * Advertise OAuth sign-in to /mcp (capabilities.mcp_oauth) with these
+     * clients in mcp_oauth_clients. Unset: mcp_oauth false, no list.
+     */
+    mcpOAuthClients?: string[]
     /** Answer as a workspace-api from before SetWorkflowEnabled (Unimplemented). */
     legacyWorkflows?: boolean
     /** Answer as a workspace-api from before workflow.v1: no WorkflowService at all. */
@@ -262,6 +267,8 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
             if ((opts.bootstrapMcp ?? 'advertise') === 'advertise') {
                 capabilities.mcp = !!opts.mcp
                 if (opts.mcp) doc.mcp_url = opts.mcpUrl ?? `${API}/mcp`
+                capabilities.mcp_oauth = !!opts.mcp && !!opts.mcpOAuthClients
+                if (opts.mcp && opts.mcpOAuthClients) doc.mcp_oauth_clients = opts.mcpOAuthClients
             }
             return ok(route, doc)
         }

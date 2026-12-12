@@ -2,7 +2,7 @@
  * The AI agents page against a faked workspace API (./fixtures/workspaceApi):
  * the calm state when MCP is not enabled on the box, the token list, creating
  * a token whose secret is shown once and fills the setup snippets, and
- * revoking one.
+ * revoking one; and the Claude guide with and without OAuth sign-in.
  *
  * Set FT_E2E_SCREENSHOTS=<dir> to also write screenshots there (agents-*.png).
  */
@@ -13,6 +13,7 @@ import { API, NEW_SECRET, fakeWorkspaceApi } from './fixtures/workspaceApi'
 
 const SHOTS = process.env.FT_E2E_SCREENSHOTS
 const ENDPOINT = `${API}/mcp`
+const CLAUDE_CLIENT = 'https://claude.ai/oauth/mcp-oauth-client-metadata'
 
 async function shot(page: Page, name: string) {
     if (!SHOTS) return
@@ -36,7 +37,7 @@ test('without MCP on the box, the page explains what it is and how it is enabled
     await expect(disabled).toContainText('MCP_ENABLED=true')
     // Calm, not an error: no toast, no token UI.
     await expect(page.getByText('Could not load access tokens.')).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'New token' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Create token' })).toHaveCount(0)
     // What the operator would be turning on is still described.
     await expect(page.getByTestId('agents-capabilities')).toBeVisible()
     expect(api.calls).not.toContain('AccessTokenService/ListAccessTokens')
@@ -50,10 +51,18 @@ test('the list shows scopes, expiry warnings and revoked tokens', async ({ page 
     await fakeWorkspaceApi(page, { mcp: true })
     await page.goto('/agents')
 
+    // Claude first; without OAuth sign-in it connects with a token in a header.
+    await expect(page.getByTestId('agents-guide-claude-header')).toBeVisible()
+    await expect(page.getByTestId('agents-guide-claude-oauth')).toHaveCount(0)
     await expect(page.getByTestId('agents-endpoint')).toHaveText(ENDPOINT)
+    await expect(page.getByTestId('agents-header-value')).toHaveText('Bearer <your-access-token>')
+    await expect(page.getByTestId('agents-team-warning')).toContainText('everyone in the organization then uses this one token')
+    await shot(page, 'agents-claude-header')
+
+    await page.getByRole('button', { name: 'Claude Code' }).click()
     const snippet = page.getByTestId('agents-snippet')
-    await expect(snippet).toContainText(`claude mcp add --transport http fairtier ${ENDPOINT}`)
-    await expect(snippet).toContainText('Bearer <your-access-token>')
+    await expect(snippet).toContainText(`claude mcp add --transport http --scope user fairtier ${ENDPOINT} --header "Authorization: Bearer <your-access-token>"`)
+    await expect(page.getByTestId('agents-guide-claude-code')).toContainText('--scope project')
 
     const rows = page.getByTestId('agents-token-row')
     await expect(rows).toHaveCount(3)
@@ -70,14 +79,44 @@ test('the list shows scopes, expiry warnings and revoked tokens', async ({ page 
     await shot(page, 'agents-list')
 })
 
-test('create: validation, the secret once, snippets filled, gone on reload; revoke', async ({ page }) => {
+test('with OAuth sign-in for claude.ai, Claude needs no token', async ({ page }) => {
+    await fakeWorkspaceApi(page, { mcp: true, mcpOAuthClients: [CLAUDE_CLIENT] })
+    await page.goto('/agents')
+
+    const guide = page.getByTestId('agents-guide-claude-oauth')
+    await expect(guide).toBeVisible()
+    await expect(page.getByTestId('agents-endpoint')).toHaveText(ENDPOINT)
+    await expect(page.getByTestId('agents-client-id')).toHaveText(CLAUDE_CLIENT)
+    await expect(guide).toContainText('Your own OAuth client')
+    await expect(guide).toContainText('No token needed')
+    await expect(guide.getByRole('button', { name: 'Create token' })).toHaveCount(0)
+    await expect(guide.getByRole('link', { name: 'Open Claude connectors' })).toHaveAttribute('href', 'https://claude.ai/customize/connectors')
+    await shot(page, 'agents-claude-oauth')
+
+    // The other guides still use tokens.
+    await page.getByRole('button', { name: 'Claude Code' }).click()
+    await expect(page.getByTestId('agents-snippet')).toContainText('Authorization: Bearer <your-access-token>')
+})
+
+test('OAuth for other clients only: Claude falls back to the header', async ({ page }) => {
+    await fakeWorkspaceApi(page, { mcp: true, mcpOAuthClients: ['some-other-client'] })
+    await page.goto('/agents')
+    await expect(page.getByTestId('agents-guide-claude-header')).toBeVisible()
+    await expect(page.getByTestId('agents-guide-claude-oauth')).toHaveCount(0)
+})
+
+test('create: validation, the secret once, guides filled, gone on reload; revoke', async ({ page }) => {
     const api = await fakeWorkspaceApi(page, { mcp: true })
     await page.goto('/agents')
 
-    await page.getByRole('button', { name: 'New token' }).click()
+    await page.getByRole('button', { name: 'Claude Code' }).click()
+    await page.getByRole('button', { name: 'Create token' }).click()
     const form = page.getByTestId('agents-create')
+    // Named after the client it is created for.
+    await expect(form.getByLabel('Name')).toHaveValue('Claude Code')
 
     // Client-side: a name is required.
+    await form.getByLabel('Name').fill('')
     await form.getByRole('button', { name: 'Create token' }).click()
     await expect(form).toContainText('Give the token a name.')
     expect(api.calls).not.toContain('AccessTokenService/CreateAccessToken')
@@ -100,26 +139,27 @@ test('create: validation, the secret once, snippets filled, gone on reload; revo
     const sent = api.bodies['AccessTokenService/CreateAccessToken']!.at(-1)!
     expect(sent).toEqual({ name: 'ci agent', scopes: ['workspace:read', 'workspace:write'], expiresInDays: 30 })
 
-    // Every client's snippet now carries the secret.
-    const snippet = page.getByTestId('agents-snippet')
-    await expect(snippet).toContainText(`Bearer ${NEW_SECRET}`)
-    await page.getByRole('button', { name: 'Cursor' }).click()
-    await expect(snippet).toContainText(`"Authorization": "Bearer ${NEW_SECRET}"`)
-    await page.getByRole('button', { name: 'Any MCP client' }).click()
-    await expect(snippet).toContainText(`Authorization: Bearer ${NEW_SECRET}`)
-    await page.getByRole('button', { name: 'Claude Code' }).click()
+    // Every guide now carries the secret.
+    await expect(page.getByTestId('agents-snippet')).toContainText(`--header "Authorization: Bearer ${NEW_SECRET}"`)
+    await shot(page, 'agents-reveal')
+    await page.getByRole('button', { name: 'Other MCP clients' }).click()
+    await expect(page.getByTestId('agents-snippet')).toContainText(`Authorization: Bearer ${NEW_SECRET}`)
+    await page.getByRole('button', { name: 'Claude Desktop & claude.ai' }).click()
+    await expect(page.getByTestId('agents-header-value')).toHaveText(`Bearer ${NEW_SECRET}`)
 
     const rows = page.getByTestId('agents-token-row')
     await expect(rows).toHaveCount(4)
     await expect(rows.first()).toContainText('ci agent')
-    await page.evaluate(() => document.querySelector('main')?.scrollTo(0, 0))
-    await shot(page, 'agents-reveal')
+
+    // Dismissing puts the placeholder back.
+    await page.getByRole('button', { name: "I've saved the token" }).click()
+    await expect(page.getByTestId('agents-header-value')).toHaveText('Bearer <your-access-token>')
 
     // The secret lives in the page only: a reload shows the placeholder again.
     await page.reload()
     await expect(page.getByTestId('agents-token-row')).toHaveCount(4)
     await expect(page.getByTestId('agents-secret')).toHaveCount(0)
-    await expect(page.getByTestId('agents-snippet')).toContainText('Bearer <your-access-token>')
+    await expect(page.getByTestId('agents-header-value')).toHaveText('Bearer <your-access-token>')
     await expect(page.getByText(NEW_SECRET)).toHaveCount(0)
 
     // Revoke goes through the app's confirm dialog.
@@ -151,5 +191,6 @@ test('the advertised MCP endpoint is the one the snippets use', async ({ page })
     await fakeWorkspaceApi(page, { mcp: true, mcpUrl: advertised })
     await page.goto('/agents')
     await expect(page.getByTestId('agents-endpoint')).toHaveText(advertised)
-    await expect(page.getByTestId('agents-snippet')).toContainText(`claude mcp add --transport http fairtier ${advertised}`)
+    await page.getByRole('button', { name: 'Claude Code' }).click()
+    await expect(page.getByTestId('agents-snippet')).toContainText(`claude mcp add --transport http --scope user fairtier ${advertised}`)
 })
