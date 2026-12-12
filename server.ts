@@ -45,6 +45,11 @@ const RUNTIME_CONFIG = {
     // reports when it sets this — a self-hoster's browser errors are nobody
     // else's to collect. Empty string is the documented off switch.
     sentryDsn: Bun.env.FT_SENTRY_DSN ?? null,
+    // Optional, unlike the five above: the name of a Casdoor provider to offer
+    // as its own "Sign in with FairTier" button, sent as `provider_hint` so
+    // the login page goes straight to it. Unset or empty, the login page shows
+    // one button and Casdoor's own page offers whatever the application has.
+    authProviderHint: Bun.env.FT_AUTH_PROVIDER_HINT ?? null,
 };
 
 serve({

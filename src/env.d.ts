@@ -16,6 +16,9 @@ interface ImportMetaEnv {
     /** Error-tracking DSN (Sentry SDK format). Unset
      * means error tracking is off — see src/lib/sentry.ts. */
     readonly VITE_SENTRY_DSN?: string
+    /** Casdoor provider for the "Sign in with FairTier" button; unset means
+     * one sign-in button — see RuntimeConfig.authProviderHint. */
+    readonly VITE_AUTH_PROVIDER_HINT?: string
 }
 
 interface ImportMeta {

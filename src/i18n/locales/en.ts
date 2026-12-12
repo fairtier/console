@@ -62,6 +62,8 @@ export default {
     },
     auth: {
         signIn: 'Sign in to your account',
+        signInWithFairTier: 'Sign in with FairTier',
+        signInWithPassword: 'Sign in with a password',
         signOut: 'Sign out',
     },
     nav: {

@@ -4,7 +4,7 @@ import { useAuth } from '../composables/useAuth'
 import Icon from '../components/ui/Icon.vue'
 
 const { t } = useI18n()
-const { login } = useAuth()
+const { login, providerHint } = useAuth()
 </script>
 
 <template>
@@ -25,10 +25,28 @@ const { login } = useAuth()
             <div style="font-size:14px; color:var(--ink-2); margin-bottom:6px;">{{ t('common.console') }}</div>
             <p style="font-size:13.5px; color:var(--ink-3); margin:0 0 30px;">{{ t('login.tagline') }}</p>
 
-            <!-- actions -->
+            <!-- actions: with a provider configured, it gets its own button
+                 and the second one opens the login page's password form -->
+            <template v-if="providerHint">
+                <button
+                    type="button"
+                    @click="login(true)"
+                    style="width:100%; height:44px; border:none; border-radius:11px; background:var(--accent); color:var(--accent-ink); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; box-shadow:var(--shadow);"
+                >
+                    {{ t('auth.signInWithFairTier') }}
+                </button>
+                <button
+                    type="button"
+                    @click="login(false)"
+                    style="width:100%; height:44px; margin-top:10px; border:1px solid var(--line); border-radius:11px; background:transparent; color:var(--ink); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;"
+                >
+                    {{ t('auth.signInWithPassword') }}
+                </button>
+            </template>
             <button
+                v-else
                 type="button"
-                @click="login"
+                @click="login(false)"
                 style="width:100%; height:44px; border:none; border-radius:11px; background:var(--accent); color:var(--accent-ink); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; box-shadow:var(--shadow);"
             >
                 {{ t('auth.signIn') }}
