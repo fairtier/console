@@ -23,8 +23,18 @@ export function useAuth() {
     const error = ref<string | null>(null)
     const user = computed(() => userStore.user)
 
-    async function login() {
-        await beginAuthorize(oauthConfig(), 'workspace')
+    // Set when the deployment names a provider to offer as its own button
+    // (FT_AUTH_PROVIDER_HINT); the login page then shows two. Config is
+    // resolved before mount and never changes after, so a plain read.
+    const providerHint = runtimeConfig().authProviderHint
+
+    /**
+     * Starts sign-in. `viaProvider` goes straight to the configured provider;
+     * without it Casdoor shows its own page, with the password form.
+     */
+    async function login(viaProvider = false) {
+        const hint = viaProvider ? providerHint : ''
+        await beginAuthorize(oauthConfig(), 'workspace', 'login', hint || undefined)
     }
 
     async function handleCallback(code: string, state: string): Promise<boolean> {
@@ -79,6 +89,7 @@ export function useAuth() {
         isLoading,
         error,
         user,
+        providerHint,
 
         // Methods
         login,

@@ -117,9 +117,10 @@ image is neutral.
 | `FT_AUTH_CLIENT_APP` | Casdoor application name for the password-reset deep link (default `console`) |
 | `FT_ACCOUNT_URL` | where "Account & Billing" lives when a hosting provider manages this workspace; leave unset (the self-host default) to hide the link |
 | `FT_SENTRY_DSN` | error-tracking DSN (Sentry envelope format); unset or empty = reporting off |
+| `FT_AUTH_PROVIDER_HINT` | optional. The name of a provider on the workspace's Casdoor application (on a FairTier-managed workspace, `fairtier-central`). Set, the login page shows two buttons: **Sign in with FairTier**, which sends `provider_hint=<name>` so Casdoor goes straight to that provider, and **Sign in with a password**, which opens Casdoor's own page. Unset or empty, one button. Casdoor ignores an unknown name and shows its page |
 
 **The server refuses to start unconfigured**: the image ships neutral, so a
-missing `FT_*` does not mean "use a default" — `server.ts` exits, naming the
+missing required `FT_*` does not mean "use a default" — `server.ts` exits, naming the
 missing variables, rather than serving a bundle that points nowhere.
 
 ## Error tracking

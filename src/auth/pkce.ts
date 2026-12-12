@@ -77,14 +77,46 @@ async function generateCodeChallenge(verifier: string): Promise<string> {
         .replace(/=/g, '')
 }
 
+/** What one authorization request carries besides the client's own config. */
+export interface AuthorizeRequest {
+    state: string
+    codeChallenge: string
+    /** Casdoor's `login` or `signup` variant. */
+    path?: 'login' | 'signup'
+    /**
+     * A Casdoor provider name. Sent as `provider_hint`, which makes the login
+     * page go straight to that provider instead of showing its own form. An
+     * unknown name falls back to the normal page.
+     */
+    providerHint?: string
+}
+
+/** The issuer URL an authorization-code flow starts at. */
+export function authorizeUrl(config: OAuthConfig, req: AuthorizeRequest): string {
+    const params = new URLSearchParams({
+        client_id: config.clientId,
+        redirect_uri: config.redirectUri,
+        response_type: 'code',
+        scope: 'openid profile email',
+        state: req.state,
+        code_challenge: req.codeChallenge,
+        code_challenge_method: 'S256',
+    })
+    if (req.providerHint) {
+        params.set('provider_hint', req.providerHint)
+    }
+    return `${config.authUrl}/${req.path ?? 'login'}/oauth/authorize?${params.toString()}`
+}
+
 /**
  * Starts an authorization-code flow by navigating to the issuer. `path` is
- * Casdoor's `login` or `signup` variant.
+ * Casdoor's `login` or `signup` variant; `providerHint`, see AuthorizeRequest.
  */
 export async function beginAuthorize(
     config: OAuthConfig,
     flow: Flow,
     path: 'login' | 'signup' = 'login',
+    providerHint?: string,
 ): Promise<void> {
     const codeVerifier = generateCodeVerifier()
     const codeChallenge = await generateCodeChallenge(codeVerifier)
@@ -93,17 +125,7 @@ export async function beginAuthorize(
     sessionStorage.setItem(verifierKey(flow), codeVerifier)
     sessionStorage.setItem(stateKey(flow), state)
 
-    const params = new URLSearchParams({
-        client_id: config.clientId,
-        redirect_uri: config.redirectUri,
-        response_type: 'code',
-        scope: 'openid profile email',
-        state,
-        code_challenge: codeChallenge,
-        code_challenge_method: 'S256',
-    })
-
-    window.location.href = `${config.authUrl}/${path}/oauth/authorize?${params.toString()}`
+    window.location.href = authorizeUrl(config, { state, codeChallenge, path, providerHint })
 }
 
 /**

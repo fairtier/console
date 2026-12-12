@@ -35,6 +35,11 @@ export interface RuntimeConfig {
      * only reports when whoever runs it opts in.
      */
     sentryDsn: string
+    /**
+     * Casdoor provider for the "Sign in with FairTier" button, sent as
+     * `provider_hint`. Empty means one sign-in button and no hint.
+     */
+    authProviderHint: string
 }
 
 /** Shape of /config.json. Every field is optional; null never overrides. */
@@ -46,6 +51,7 @@ interface ConfigDocument {
     authOrganization?: string | null
     accountUrl?: string | null
     sentryDsn?: string | null
+    authProviderHint?: string | null
 }
 
 /** Build-time values, the floor of the precedence chain (dev only). */
@@ -58,6 +64,7 @@ function buildTimeConfig(): RuntimeConfig {
         authOrganization: import.meta.env.VITE_AUTH_ORGANIZATION ?? '',
         accountUrl: null,
         sentryDsn: import.meta.env.VITE_SENTRY_DSN ?? '',
+        authProviderHint: import.meta.env.VITE_AUTH_PROVIDER_HINT ?? '',
     }
 }
 
@@ -94,7 +101,7 @@ export async function loadRuntimeConfig(): Promise<RuntimeConfig> {
 }
 
 /** Folds a config document over a base, ignoring null/undefined entries. */
-function merge(base: RuntimeConfig, doc: ConfigDocument): RuntimeConfig {
+export function merge(base: RuntimeConfig, doc: ConfigDocument): RuntimeConfig {
     const next = { ...base }
     if (doc.workspaceApiUrl != null) next.workspaceApiUrl = doc.workspaceApiUrl
     if (doc.authUrl != null) next.authUrl = doc.authUrl
@@ -105,6 +112,8 @@ function merge(base: RuntimeConfig, doc: ConfigDocument): RuntimeConfig {
     // An empty string is a meaningful value here, not an absent one: it is how
     // a deployment turns error tracking off.
     if (doc.sentryDsn != null) next.sentryDsn = doc.sentryDsn
+    // Same here: empty is how a deployment says "no provider button".
+    if (doc.authProviderHint != null) next.authProviderHint = doc.authProviderHint.trim()
     return next
 }
 
