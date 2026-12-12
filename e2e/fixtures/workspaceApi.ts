@@ -28,7 +28,7 @@ export const PIPELINES: Json[] = [
 ]
 export const TRANSFORMATIONS: Json[] = [
     { id: '22222222-0000-4000-8000-000000000001', name: 'stg_orders', repoRef: 'main', dbtSelector: 'stg_orders', schedule: '', enabled: true, triggerAfterPipelineId: PIPELINES[0]!.id },
-    { id: '22222222-0000-4000-8000-000000000002', name: 'marts', repoRef: 'main', dbtSelector: 'marts', schedule: '', enabled: true, triggerAfterPipelineId: '' },
+    { id: '22222222-0000-4000-8000-000000000002', name: 'marts', repoRef: 'main', dbtSelector: 'marts', schedule: '', enabled: true, triggerAfterPipelineId: '', schemas: ['staging', 'marts'] },
 ]
 const [orders, customers, webEvents] = PIPELINES as [Json, Json, Json, ...Json[]]
 const [stgOrders, marts] = TRANSFORMATIONS as [Json, Json, ...Json[]]
@@ -311,6 +311,17 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 if (!transformation) return fail(route, 'not_found', 'transformation not found')
                 return ok(route, { transformation, recentRuns: [] })
             }
+            case 'TransformationService/CreateTransformation':
+                return ok(route, { transformation: { id: '22222222-0000-4000-8000-0000000000ff', ...body } })
+            case 'TransformationService/UpdateTransformation': {
+                // The request wraps the list in SchemaList; the message is a plain list.
+                const { schemas, ...rest } = body as Json & { schemas?: { names?: string[] } }
+                return ok(route, { transformation: { ...rest, schemas: schemas?.names ?? [] } })
+            }
+            case 'BoxRepoService/ListFiles':
+                return ok(route, { files: [] })
+            case 'BoxRepoService/PutFile':
+                return ok(route, { sha: 'e2e-sha' })
             case 'DemoService/GetDemoStatus':
                 return ok(route, { status: { available: false } })
 

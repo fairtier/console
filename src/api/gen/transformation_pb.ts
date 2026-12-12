@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file transformation.proto.
  */
 export const file_transformation: GenFile = /*@__PURE__*/
-  fileDesc("ChR0cmFuc2Zvcm1hdGlvbi5wcm90bxIRdHJhbnNmb3JtYXRpb24udjEilwIKDlRyYW5zZm9ybWF0aW9uEgoKAmlkGAEgASgJEhUKDWN1c3RvbWVyX3NsdWcYAiABKAkSDAoEbmFtZRgDIAEoCRIQCghyZXBvX3VybBgEIAEoCRIQCghyZXBvX3JlZhgFIAEoCRIQCghzY2hlZHVsZRgGIAEoCRIhChl0cmlnZ2VyX2FmdGVyX3BpcGVsaW5lX2lkGAcgASgJEhQKDGRidF9zZWxlY3RvchgIIAEoCRIPCgdlbmFibGVkGAkgASgIEhIKCmNyZWF0ZWRfYXQYCiABKAkSEgoKdXBkYXRlZF9hdBgLIAEoCRITCgtsYXN0X3J1bl9hdBgMIAEoCRIXCg9sYXN0X3J1bl9zdGF0dXMYDSABKAkiogIKEVRyYW5zZm9ybWF0aW9uUnVuEgoKAmlkGAEgASgJEhkKEXRyYW5zZm9ybWF0aW9uX2lkGAIgASgJEg4KBnN0YXR1cxgDIAEoCRISCgpzdGFydGVkX2F0GAQgASgJEhQKDGNvbXBsZXRlZF9hdBgFIAEoCRISCgpjb21taXRfc2hhGAYgASgJEhQKDG1vZGVsc190b3RhbBgHIAEoBRIVCg1tb2RlbHNfZmFpbGVkGAggASgFEhMKC3Rlc3RzX3RvdGFsGAkgASgFEhQKDHRlc3RzX2ZhaWxlZBgKIAEoBRIVCg1tb2RlbF9yZXN1bHRzGAsgASgJEhUKDWVycm9yX21lc3NhZ2UYDCABKAkSEgoKY3JlYXRlZF9hdBgNIAEoCSKzAQobQ3JlYXRlVHJhbnNmb3JtYXRpb25SZXF1ZXN0EgwKBG5hbWUYASABKAkSEAoIcmVwb191cmwYAiABKAkSEAoIcmVwb19yZWYYAyABKAkSFwoPZ2l0X2NyZWRlbnRpYWxzGAQgASgJEhAKCHNjaGVkdWxlGAUgASgJEiEKGXRyaWdnZXJfYWZ0ZXJfcGlwZWxpbmVfaWQYBiABKAkSFAoMZGJ0X3NlbGVjdG9yGAcgASgJIlkKHENyZWF0ZVRyYW5zZm9ybWF0aW9uUmVzcG9uc2USOQoOdHJhbnNmb3JtYXRpb24YASABKAsyIS50cmFuc2Zvcm1hdGlvbi52MS5UcmFuc2Zvcm1hdGlvbiIcChpMaXN0VHJhbnNmb3JtYXRpb25zUmVxdWVzdCJZChtMaXN0VHJhbnNmb3JtYXRpb25zUmVzcG9uc2USOgoPdHJhbnNmb3JtYXRpb25zGAEgAygLMiEudHJhbnNmb3JtYXRpb24udjEuVHJhbnNmb3JtYXRpb24iJgoYR2V0VHJhbnNmb3JtYXRpb25SZXF1ZXN0EgoKAmlkGAEgASgJIpEBChlHZXRUcmFuc2Zvcm1hdGlvblJlc3BvbnNlEjkKDnRyYW5zZm9ybWF0aW9uGAEgASgLMiEudHJhbnNmb3JtYXRpb24udjEuVHJhbnNmb3JtYXRpb24SOQoLcmVjZW50X3J1bnMYAiADKAsyJC50cmFuc2Zvcm1hdGlvbi52MS5UcmFuc2Zvcm1hdGlvblJ1biLQAQobVXBkYXRlVHJhbnNmb3JtYXRpb25SZXF1ZXN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIcmVwb191cmwYAyABKAkSEAoIcmVwb19yZWYYBCABKAkSFwoPZ2l0X2NyZWRlbnRpYWxzGAUgASgJEhAKCHNjaGVkdWxlGAYgASgJEiEKGXRyaWdnZXJfYWZ0ZXJfcGlwZWxpbmVfaWQYByABKAkSFAoMZGJ0X3NlbGVjdG9yGAggASgJEg8KB2VuYWJsZWQYCSABKAgiWQocVXBkYXRlVHJhbnNmb3JtYXRpb25SZXNwb25zZRI5Cg50cmFuc2Zvcm1hdGlvbhgBIAEoCzIhLnRyYW5zZm9ybWF0aW9uLnYxLlRyYW5zZm9ybWF0aW9uIikKG0RlbGV0ZVRyYW5zZm9ybWF0aW9uUmVxdWVzdBIKCgJpZBgBIAEoCSIeChxEZWxldGVUcmFuc2Zvcm1hdGlvblJlc3BvbnNlIioKHFRyaWdnZXJUcmFuc2Zvcm1hdGlvblJlcXVlc3QSCgoCaWQYASABKAkiUgodVHJpZ2dlclRyYW5zZm9ybWF0aW9uUmVzcG9uc2USMQoDcnVuGAEgASgLMiQudHJhbnNmb3JtYXRpb24udjEuVHJhbnNmb3JtYXRpb25SdW4iOAofR2V0VHJhbnNmb3JtYXRpb25Db25maWdzUmVxdWVzdBIVCg1jdXN0b21lcl9zbHVnGAEgASgJImgKIEdldFRyYW5zZm9ybWF0aW9uQ29uZmlnc1Jlc3BvbnNlEkQKD3RyYW5zZm9ybWF0aW9ucxgBIAMoCzIrLnRyYW5zZm9ybWF0aW9uLnYxLlRyYW5zZm9ybWF0aW9uQ29uZmlnSXRlbSKPAgoYVHJhbnNmb3JtYXRpb25Db25maWdJdGVtEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIcmVwb191cmwYAyABKAkSEAoIcmVwb19yZWYYBCABKAkSFwoPZ2l0X2NyZWRlbnRpYWxzGAUgASgJEhAKCHNjaGVkdWxlGAYgASgJEiEKGXRyaWdnZXJfYWZ0ZXJfcGlwZWxpbmVfaWQYByABKAkSFAoMZGJ0X3NlbGVjdG9yGAggASgJEg8KB2VuYWJsZWQYCSABKAgSEwoLdHJpZ2dlcl9ub3cYCiABKAgSFgoOcGVuZGluZ19ydW5faWQYCyABKAkSEwoLbGFzdF9ydW5fYXQYDCABKAkinwIKHlJlcG9ydFRyYW5zZm9ybWF0aW9uUnVuUmVxdWVzdBIZChF0cmFuc2Zvcm1hdGlvbl9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSEgoKc3RhcnRlZF9hdBgDIAEoCRIUCgxjb21wbGV0ZWRfYXQYBCABKAkSEgoKY29tbWl0X3NoYRgFIAEoCRIUCgxtb2RlbHNfdG90YWwYBiABKAUSFQoNbW9kZWxzX2ZhaWxlZBgHIAEoBRITCgt0ZXN0c190b3RhbBgIIAEoBRIUCgx0ZXN0c19mYWlsZWQYCSABKAUSFQoNbW9kZWxfcmVzdWx0cxgKIAEoCRIVCg1lcnJvcl9tZXNzYWdlGAsgASgJEg4KBnJ1bl9pZBgMIAEoCSIhCh9SZXBvcnRUcmFuc2Zvcm1hdGlvblJ1blJlc3BvbnNlMv0HChVUcmFuc2Zvcm1hdGlvblNlcnZpY2USeQoUQ3JlYXRlVHJhbnNmb3JtYXRpb24SLi50cmFuc2Zvcm1hdGlvbi52MS5DcmVhdGVUcmFuc2Zvcm1hdGlvblJlcXVlc3QaLy50cmFuc2Zvcm1hdGlvbi52MS5DcmVhdGVUcmFuc2Zvcm1hdGlvblJlc3BvbnNlIgASdgoTTGlzdFRyYW5zZm9ybWF0aW9ucxItLnRyYW5zZm9ybWF0aW9uLnYxLkxpc3RUcmFuc2Zvcm1hdGlvbnNSZXF1ZXN0Gi4udHJhbnNmb3JtYXRpb24udjEuTGlzdFRyYW5zZm9ybWF0aW9uc1Jlc3BvbnNlIgAScAoRR2V0VHJhbnNmb3JtYXRpb24SKy50cmFuc2Zvcm1hdGlvbi52MS5HZXRUcmFuc2Zvcm1hdGlvblJlcXVlc3QaLC50cmFuc2Zvcm1hdGlvbi52MS5HZXRUcmFuc2Zvcm1hdGlvblJlc3BvbnNlIgASeQoUVXBkYXRlVHJhbnNmb3JtYXRpb24SLi50cmFuc2Zvcm1hdGlvbi52MS5VcGRhdGVUcmFuc2Zvcm1hdGlvblJlcXVlc3QaLy50cmFuc2Zvcm1hdGlvbi52MS5VcGRhdGVUcmFuc2Zvcm1hdGlvblJlc3BvbnNlIgASeQoURGVsZXRlVHJhbnNmb3JtYXRpb24SLi50cmFuc2Zvcm1hdGlvbi52MS5EZWxldGVUcmFuc2Zvcm1hdGlvblJlcXVlc3QaLy50cmFuc2Zvcm1hdGlvbi52MS5EZWxldGVUcmFuc2Zvcm1hdGlvblJlc3BvbnNlIgASfAoVVHJpZ2dlclRyYW5zZm9ybWF0aW9uEi8udHJhbnNmb3JtYXRpb24udjEuVHJpZ2dlclRyYW5zZm9ybWF0aW9uUmVxdWVzdBowLnRyYW5zZm9ybWF0aW9uLnYxLlRyaWdnZXJUcmFuc2Zvcm1hdGlvblJlc3BvbnNlIgAShQEKGEdldFRyYW5zZm9ybWF0aW9uQ29uZmlncxIyLnRyYW5zZm9ybWF0aW9uLnYxLkdldFRyYW5zZm9ybWF0aW9uQ29uZmlnc1JlcXVlc3QaMy50cmFuc2Zvcm1hdGlvbi52MS5HZXRUcmFuc2Zvcm1hdGlvbkNvbmZpZ3NSZXNwb25zZSIAEoIBChdSZXBvcnRUcmFuc2Zvcm1hdGlvblJ1bhIxLnRyYW5zZm9ybWF0aW9uLnYxLlJlcG9ydFRyYW5zZm9ybWF0aW9uUnVuUmVxdWVzdBoyLnRyYW5zZm9ybWF0aW9uLnYxLlJlcG9ydFRyYW5zZm9ybWF0aW9uUnVuUmVzcG9uc2UiAEJMWkpnaXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vdHJhbnNmb3JtYXRpb24vdjE7dHJhbnNmb3JtYXRpb252MWIGcHJvdG8z");
+  fileDesc("ChR0cmFuc2Zvcm1hdGlvbi5wcm90bxIRdHJhbnNmb3JtYXRpb24udjEiqAIKDlRyYW5zZm9ybWF0aW9uEgoKAmlkGAEgASgJEhUKDWN1c3RvbWVyX3NsdWcYAiABKAkSDAoEbmFtZRgDIAEoCRIQCghyZXBvX3VybBgEIAEoCRIQCghyZXBvX3JlZhgFIAEoCRIQCghzY2hlZHVsZRgGIAEoCRIhChl0cmlnZ2VyX2FmdGVyX3BpcGVsaW5lX2lkGAcgASgJEhQKDGRidF9zZWxlY3RvchgIIAEoCRIPCgdlbmFibGVkGAkgASgIEhIKCmNyZWF0ZWRfYXQYCiABKAkSEgoKdXBkYXRlZF9hdBgLIAEoCRITCgtsYXN0X3J1bl9hdBgMIAEoCRIXCg9sYXN0X3J1bl9zdGF0dXMYDSABKAkSDwoHc2NoZW1hcxgOIAMoCSKiAgoRVHJhbnNmb3JtYXRpb25SdW4SCgoCaWQYASABKAkSGQoRdHJhbnNmb3JtYXRpb25faWQYAiABKAkSDgoGc3RhdHVzGAMgASgJEhIKCnN0YXJ0ZWRfYXQYBCABKAkSFAoMY29tcGxldGVkX2F0GAUgASgJEhIKCmNvbW1pdF9zaGEYBiABKAkSFAoMbW9kZWxzX3RvdGFsGAcgASgFEhUKDW1vZGVsc19mYWlsZWQYCCABKAUSEwoLdGVzdHNfdG90YWwYCSABKAUSFAoMdGVzdHNfZmFpbGVkGAogASgFEhUKDW1vZGVsX3Jlc3VsdHMYCyABKAkSFQoNZXJyb3JfbWVzc2FnZRgMIAEoCRISCgpjcmVhdGVkX2F0GA0gASgJIsQBChtDcmVhdGVUcmFuc2Zvcm1hdGlvblJlcXVlc3QSDAoEbmFtZRgBIAEoCRIQCghyZXBvX3VybBgCIAEoCRIQCghyZXBvX3JlZhgDIAEoCRIXCg9naXRfY3JlZGVudGlhbHMYBCABKAkSEAoIc2NoZWR1bGUYBSABKAkSIQoZdHJpZ2dlcl9hZnRlcl9waXBlbGluZV9pZBgGIAEoCRIUCgxkYnRfc2VsZWN0b3IYByABKAkSDwoHc2NoZW1hcxgIIAMoCSJZChxDcmVhdGVUcmFuc2Zvcm1hdGlvblJlc3BvbnNlEjkKDnRyYW5zZm9ybWF0aW9uGAEgASgLMiEudHJhbnNmb3JtYXRpb24udjEuVHJhbnNmb3JtYXRpb24iHAoaTGlzdFRyYW5zZm9ybWF0aW9uc1JlcXVlc3QiWQobTGlzdFRyYW5zZm9ybWF0aW9uc1Jlc3BvbnNlEjoKD3RyYW5zZm9ybWF0aW9ucxgBIAMoCzIhLnRyYW5zZm9ybWF0aW9uLnYxLlRyYW5zZm9ybWF0aW9uIiYKGEdldFRyYW5zZm9ybWF0aW9uUmVxdWVzdBIKCgJpZBgBIAEoCSKRAQoZR2V0VHJhbnNmb3JtYXRpb25SZXNwb25zZRI5Cg50cmFuc2Zvcm1hdGlvbhgBIAEoCzIhLnRyYW5zZm9ybWF0aW9uLnYxLlRyYW5zZm9ybWF0aW9uEjkKC3JlY2VudF9ydW5zGAIgAygLMiQudHJhbnNmb3JtYXRpb24udjEuVHJhbnNmb3JtYXRpb25SdW4igAIKG1VwZGF0ZVRyYW5zZm9ybWF0aW9uUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCHJlcG9fdXJsGAMgASgJEhAKCHJlcG9fcmVmGAQgASgJEhcKD2dpdF9jcmVkZW50aWFscxgFIAEoCRIQCghzY2hlZHVsZRgGIAEoCRIhChl0cmlnZ2VyX2FmdGVyX3BpcGVsaW5lX2lkGAcgASgJEhQKDGRidF9zZWxlY3RvchgIIAEoCRIPCgdlbmFibGVkGAkgASgIEi4KB3NjaGVtYXMYCiABKAsyHS50cmFuc2Zvcm1hdGlvbi52MS5TY2hlbWFMaXN0IhsKClNjaGVtYUxpc3QSDQoFbmFtZXMYASADKAkiWQocVXBkYXRlVHJhbnNmb3JtYXRpb25SZXNwb25zZRI5Cg50cmFuc2Zvcm1hdGlvbhgBIAEoCzIhLnRyYW5zZm9ybWF0aW9uLnYxLlRyYW5zZm9ybWF0aW9uIikKG0RlbGV0ZVRyYW5zZm9ybWF0aW9uUmVxdWVzdBIKCgJpZBgBIAEoCSIeChxEZWxldGVUcmFuc2Zvcm1hdGlvblJlc3BvbnNlIioKHFRyaWdnZXJUcmFuc2Zvcm1hdGlvblJlcXVlc3QSCgoCaWQYASABKAkiUgodVHJpZ2dlclRyYW5zZm9ybWF0aW9uUmVzcG9uc2USMQoDcnVuGAEgASgLMiQudHJhbnNmb3JtYXRpb24udjEuVHJhbnNmb3JtYXRpb25SdW4iOAofR2V0VHJhbnNmb3JtYXRpb25Db25maWdzUmVxdWVzdBIVCg1jdXN0b21lcl9zbHVnGAEgASgJImgKIEdldFRyYW5zZm9ybWF0aW9uQ29uZmlnc1Jlc3BvbnNlEkQKD3RyYW5zZm9ybWF0aW9ucxgBIAMoCzIrLnRyYW5zZm9ybWF0aW9uLnYxLlRyYW5zZm9ybWF0aW9uQ29uZmlnSXRlbSKPAgoYVHJhbnNmb3JtYXRpb25Db25maWdJdGVtEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIcmVwb191cmwYAyABKAkSEAoIcmVwb19yZWYYBCABKAkSFwoPZ2l0X2NyZWRlbnRpYWxzGAUgASgJEhAKCHNjaGVkdWxlGAYgASgJEiEKGXRyaWdnZXJfYWZ0ZXJfcGlwZWxpbmVfaWQYByABKAkSFAoMZGJ0X3NlbGVjdG9yGAggASgJEg8KB2VuYWJsZWQYCSABKAgSEwoLdHJpZ2dlcl9ub3cYCiABKAgSFgoOcGVuZGluZ19ydW5faWQYCyABKAkSEwoLbGFzdF9ydW5fYXQYDCABKAkinwIKHlJlcG9ydFRyYW5zZm9ybWF0aW9uUnVuUmVxdWVzdBIZChF0cmFuc2Zvcm1hdGlvbl9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSEgoKc3RhcnRlZF9hdBgDIAEoCRIUCgxjb21wbGV0ZWRfYXQYBCABKAkSEgoKY29tbWl0X3NoYRgFIAEoCRIUCgxtb2RlbHNfdG90YWwYBiABKAUSFQoNbW9kZWxzX2ZhaWxlZBgHIAEoBRITCgt0ZXN0c190b3RhbBgIIAEoBRIUCgx0ZXN0c19mYWlsZWQYCSABKAUSFQoNbW9kZWxfcmVzdWx0cxgKIAEoCRIVCg1lcnJvcl9tZXNzYWdlGAsgASgJEg4KBnJ1bl9pZBgMIAEoCSIhCh9SZXBvcnRUcmFuc2Zvcm1hdGlvblJ1blJlc3BvbnNlMv0HChVUcmFuc2Zvcm1hdGlvblNlcnZpY2USeQoUQ3JlYXRlVHJhbnNmb3JtYXRpb24SLi50cmFuc2Zvcm1hdGlvbi52MS5DcmVhdGVUcmFuc2Zvcm1hdGlvblJlcXVlc3QaLy50cmFuc2Zvcm1hdGlvbi52MS5DcmVhdGVUcmFuc2Zvcm1hdGlvblJlc3BvbnNlIgASdgoTTGlzdFRyYW5zZm9ybWF0aW9ucxItLnRyYW5zZm9ybWF0aW9uLnYxLkxpc3RUcmFuc2Zvcm1hdGlvbnNSZXF1ZXN0Gi4udHJhbnNmb3JtYXRpb24udjEuTGlzdFRyYW5zZm9ybWF0aW9uc1Jlc3BvbnNlIgAScAoRR2V0VHJhbnNmb3JtYXRpb24SKy50cmFuc2Zvcm1hdGlvbi52MS5HZXRUcmFuc2Zvcm1hdGlvblJlcXVlc3QaLC50cmFuc2Zvcm1hdGlvbi52MS5HZXRUcmFuc2Zvcm1hdGlvblJlc3BvbnNlIgASeQoUVXBkYXRlVHJhbnNmb3JtYXRpb24SLi50cmFuc2Zvcm1hdGlvbi52MS5VcGRhdGVUcmFuc2Zvcm1hdGlvblJlcXVlc3QaLy50cmFuc2Zvcm1hdGlvbi52MS5VcGRhdGVUcmFuc2Zvcm1hdGlvblJlc3BvbnNlIgASeQoURGVsZXRlVHJhbnNmb3JtYXRpb24SLi50cmFuc2Zvcm1hdGlvbi52MS5EZWxldGVUcmFuc2Zvcm1hdGlvblJlcXVlc3QaLy50cmFuc2Zvcm1hdGlvbi52MS5EZWxldGVUcmFuc2Zvcm1hdGlvblJlc3BvbnNlIgASfAoVVHJpZ2dlclRyYW5zZm9ybWF0aW9uEi8udHJhbnNmb3JtYXRpb24udjEuVHJpZ2dlclRyYW5zZm9ybWF0aW9uUmVxdWVzdBowLnRyYW5zZm9ybWF0aW9uLnYxLlRyaWdnZXJUcmFuc2Zvcm1hdGlvblJlc3BvbnNlIgAShQEKGEdldFRyYW5zZm9ybWF0aW9uQ29uZmlncxIyLnRyYW5zZm9ybWF0aW9uLnYxLkdldFRyYW5zZm9ybWF0aW9uQ29uZmlnc1JlcXVlc3QaMy50cmFuc2Zvcm1hdGlvbi52MS5HZXRUcmFuc2Zvcm1hdGlvbkNvbmZpZ3NSZXNwb25zZSIAEoIBChdSZXBvcnRUcmFuc2Zvcm1hdGlvblJ1bhIxLnRyYW5zZm9ybWF0aW9uLnYxLlJlcG9ydFRyYW5zZm9ybWF0aW9uUnVuUmVxdWVzdBoyLnRyYW5zZm9ybWF0aW9uLnYxLlJlcG9ydFRyYW5zZm9ybWF0aW9uUnVuUmVzcG9uc2UiAEJMWkpnaXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vdHJhbnNmb3JtYXRpb24vdjE7dHJhbnNmb3JtYXRpb252MWIGcHJvdG8z");
 
 /**
  * Transformation represents a git-backed dbt project execution config.
@@ -109,6 +109,21 @@ export type Transformation = Message<"transformation.v1.Transformation"> & {
    * @generated from field: string last_run_status = 13;
    */
   lastRunStatus: string;
+
+  /**
+   * Schemas (catalog namespaces) this transformation's models are written to,
+   * exactly as the catalog names them: with the starter project's naming
+   * macro a model with `+schema: marts` lands in "marts", with dbt's default
+   * macro in "main_marts". Only these may be written by dbt: the workspace
+   * creates each one and grants dbt create and modify on it, and nothing
+   * else. A pipeline may not use one as its dataset, nor may a transformation
+   * name a pipeline's dataset or a namespace something else made. Lower-case
+   * letters, digits and underscores; "main" can't be used (DuckDB reads it as
+   * the catalog's default schema).
+   *
+   * @generated from field: repeated string schemas = 14;
+   */
+  schemas: string[];
 };
 
 /**
@@ -263,6 +278,13 @@ export type CreateTransformationRequest = Message<"transformation.v1.CreateTrans
    * @generated from field: string dbt_selector = 7;
    */
   dbtSelector: string;
+
+  /**
+   * See Transformation.schemas.
+   *
+   * @generated from field: repeated string schemas = 8;
+   */
+  schemas: string[];
 };
 
 /**
@@ -408,6 +430,14 @@ export type UpdateTransformationRequest = Message<"transformation.v1.UpdateTrans
    * @generated from field: bool enabled = 9;
    */
   enabled: boolean;
+
+  /**
+   * See Transformation.schemas. Unset keeps the current list (a client that
+   * doesn't know the field can't clear it); set with no names clears it.
+   *
+   * @generated from field: transformation.v1.SchemaList schemas = 10;
+   */
+  schemas?: SchemaList | undefined;
 };
 
 /**
@@ -416,6 +446,26 @@ export type UpdateTransformationRequest = Message<"transformation.v1.UpdateTrans
  */
 export const UpdateTransformationRequestSchema: GenMessage<UpdateTransformationRequest> = /*@__PURE__*/
   messageDesc(file_transformation, 8);
+
+/**
+ * SchemaList is a list of catalog namespaces, wrapped so that "not sent" and
+ * "empty" differ.
+ *
+ * @generated from message transformation.v1.SchemaList
+ */
+export type SchemaList = Message<"transformation.v1.SchemaList"> & {
+  /**
+   * @generated from field: repeated string names = 1;
+   */
+  names: string[];
+};
+
+/**
+ * Describes the message transformation.v1.SchemaList.
+ * Use `create(SchemaListSchema)` to create a new message.
+ */
+export const SchemaListSchema: GenMessage<SchemaList> = /*@__PURE__*/
+  messageDesc(file_transformation, 9);
 
 /**
  * @generated from message transformation.v1.UpdateTransformationResponse
@@ -432,7 +482,7 @@ export type UpdateTransformationResponse = Message<"transformation.v1.UpdateTran
  * Use `create(UpdateTransformationResponseSchema)` to create a new message.
  */
 export const UpdateTransformationResponseSchema: GenMessage<UpdateTransformationResponse> = /*@__PURE__*/
-  messageDesc(file_transformation, 9);
+  messageDesc(file_transformation, 10);
 
 /**
  * @generated from message transformation.v1.DeleteTransformationRequest
@@ -449,7 +499,7 @@ export type DeleteTransformationRequest = Message<"transformation.v1.DeleteTrans
  * Use `create(DeleteTransformationRequestSchema)` to create a new message.
  */
 export const DeleteTransformationRequestSchema: GenMessage<DeleteTransformationRequest> = /*@__PURE__*/
-  messageDesc(file_transformation, 10);
+  messageDesc(file_transformation, 11);
 
 /**
  * @generated from message transformation.v1.DeleteTransformationResponse
@@ -462,7 +512,7 @@ export type DeleteTransformationResponse = Message<"transformation.v1.DeleteTran
  * Use `create(DeleteTransformationResponseSchema)` to create a new message.
  */
 export const DeleteTransformationResponseSchema: GenMessage<DeleteTransformationResponse> = /*@__PURE__*/
-  messageDesc(file_transformation, 11);
+  messageDesc(file_transformation, 12);
 
 /**
  * @generated from message transformation.v1.TriggerTransformationRequest
@@ -479,7 +529,7 @@ export type TriggerTransformationRequest = Message<"transformation.v1.TriggerTra
  * Use `create(TriggerTransformationRequestSchema)` to create a new message.
  */
 export const TriggerTransformationRequestSchema: GenMessage<TriggerTransformationRequest> = /*@__PURE__*/
-  messageDesc(file_transformation, 12);
+  messageDesc(file_transformation, 13);
 
 /**
  * @generated from message transformation.v1.TriggerTransformationResponse
@@ -496,7 +546,7 @@ export type TriggerTransformationResponse = Message<"transformation.v1.TriggerTr
  * Use `create(TriggerTransformationResponseSchema)` to create a new message.
  */
 export const TriggerTransformationResponseSchema: GenMessage<TriggerTransformationResponse> = /*@__PURE__*/
-  messageDesc(file_transformation, 13);
+  messageDesc(file_transformation, 14);
 
 /**
  * @generated from message transformation.v1.GetTransformationConfigsRequest
@@ -513,7 +563,7 @@ export type GetTransformationConfigsRequest = Message<"transformation.v1.GetTran
  * Use `create(GetTransformationConfigsRequestSchema)` to create a new message.
  */
 export const GetTransformationConfigsRequestSchema: GenMessage<GetTransformationConfigsRequest> = /*@__PURE__*/
-  messageDesc(file_transformation, 14);
+  messageDesc(file_transformation, 15);
 
 /**
  * @generated from message transformation.v1.GetTransformationConfigsResponse
@@ -530,7 +580,7 @@ export type GetTransformationConfigsResponse = Message<"transformation.v1.GetTra
  * Use `create(GetTransformationConfigsResponseSchema)` to create a new message.
  */
 export const GetTransformationConfigsResponseSchema: GenMessage<GetTransformationConfigsResponse> = /*@__PURE__*/
-  messageDesc(file_transformation, 15);
+  messageDesc(file_transformation, 16);
 
 /**
  * TransformationConfigItem includes git_credentials (only sent to workers).
@@ -615,7 +665,7 @@ export type TransformationConfigItem = Message<"transformation.v1.Transformation
  * Use `create(TransformationConfigItemSchema)` to create a new message.
  */
 export const TransformationConfigItemSchema: GenMessage<TransformationConfigItem> = /*@__PURE__*/
-  messageDesc(file_transformation, 16);
+  messageDesc(file_transformation, 17);
 
 /**
  * @generated from message transformation.v1.ReportTransformationRunRequest
@@ -695,7 +745,7 @@ export type ReportTransformationRunRequest = Message<"transformation.v1.ReportTr
  * Use `create(ReportTransformationRunRequestSchema)` to create a new message.
  */
 export const ReportTransformationRunRequestSchema: GenMessage<ReportTransformationRunRequest> = /*@__PURE__*/
-  messageDesc(file_transformation, 17);
+  messageDesc(file_transformation, 18);
 
 /**
  * @generated from message transformation.v1.ReportTransformationRunResponse
@@ -708,7 +758,7 @@ export type ReportTransformationRunResponse = Message<"transformation.v1.ReportT
  * Use `create(ReportTransformationRunResponseSchema)` to create a new message.
  */
 export const ReportTransformationRunResponseSchema: GenMessage<ReportTransformationRunResponse> = /*@__PURE__*/
-  messageDesc(file_transformation, 18);
+  messageDesc(file_transformation, 19);
 
 /**
  * TransformationService manages git-backed dbt transformation projects that

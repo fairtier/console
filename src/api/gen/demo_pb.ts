@@ -45,7 +45,7 @@ export type DemoStatus = Message<"demo.v1.DemoStatus"> & {
   loading: boolean;
 
   /**
-   * sizing tier the load used ("minimal" | "default" | "full"), empty if not
+   * sizing tier the load used ("sample" | "tiny" | "minimal" | "default"), empty if not
    * loaded.
    *
    * @generated from field: string tier = 3;
@@ -119,9 +119,9 @@ export const GetDemoStatusResponseSchema: GenMessage<GetDemoStatusResponse> = /*
  */
 export type LoadDemoProjectRequest = Message<"demo.v1.LoadDemoProjectRequest"> & {
   /**
-   * Sizing tier: "sample", "tiny", "minimal", "default" or "full". Empty picks
-   * the server default, which is "sample" — a standard box has no headroom to
-   * ingest millions of rows while hosting the whole stack.
+   * Sizing tier: "sample", "tiny", "minimal" or "default". Empty or unknown
+   * picks the server default, which is "sample" — a standard box has no
+   * headroom to ingest millions of rows while hosting the whole stack.
    *
    * The month ranges and row counts live in the demo package's Tiers and move
    * as newer TLC months are mirrored, so they are deliberately not repeated

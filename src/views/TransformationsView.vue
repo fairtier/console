@@ -75,10 +75,25 @@ const form = reactive({
   schedule: '',
   triggerAfterPipelineId: '',
   dbtSelector: '',
+  // The catalog schemas the models build into, as typed (comma-separated).
+  schemas: '',
 })
 
+// The hosted project names a custom schema as-is, and new inline models go to
+// models/marts/, so a new transformation writes to "marts".
+const DEFAULT_SCHEMAS = 'marts'
+
+function parseSchemas(text: string): string[] {
+  return text
+    .split(/[\s,]+/)
+    .map((x) => x.trim())
+    .filter((x) => x !== '')
+}
+
 // --- Inline model editor (1 hosted transformation = 1 model file) -----------
-// A hosted transformation owns models/<slug>.sql by convention: create writes
+// A hosted transformation owns models/**/<slug>.sql by convention: create writes
+// models/marts/<slug>.sql, which the seeded dbt_project.yml builds into the
+// schema "marts" (a model without a schema of its own can't be built). Create writes
 // the file + the config (selector = slug), edit loads config + that file.
 // Custom selectors, connected repos and non-VM boxes fall back to config-only.
 const modelSql = ref('')
@@ -101,7 +116,7 @@ const modelSlug = computed(() =>
     .replace(/[^a-z0-9_]+/g, '_')
     .replace(/^_+|_+$/g, ''),
 )
-const createModelPath = computed(() => `models/${modelSlug.value}.sql`)
+const createModelPath = computed(() => `models/marts/${modelSlug.value}.sql`)
 
 // The unified form shows the SQL editor when the transformation really owns a
 // single model file: hosted, plain selector, box repo reachable, and (in edit
@@ -376,6 +391,7 @@ function startCreate() {
   form.schedule = ''
   form.triggerAfterPipelineId = ''
   form.dbtSelector = ''
+  form.schemas = DEFAULT_SCHEMAS
   draftNotes.value = ''
   draftUnsupported.value = ''
   draftFiles.value = []
@@ -396,6 +412,7 @@ function startEdit(tr: Transformation) {
   form.schedule = tr.schedule
   form.triggerAfterPipelineId = tr.triggerAfterPipelineId
   form.dbtSelector = tr.dbtSelector
+  form.schemas = tr.schemas.join(', ')
   draftNotes.value = ''
   draftUnsupported.value = ''
   draftFiles.value = []
@@ -517,6 +534,8 @@ async function submitForm() {
         triggerAfterPipelineId: form.triggerAfterPipelineId,
         dbtSelector: inlineMode.value && existing ? existing.dbtSelector : form.dbtSelector,
         enabled: existing?.enabled ?? true,
+        // Sent, so an empty field clears the list.
+        schemas: { names: parseSchemas(form.schemas) },
       })
       toast.success(t('transformationsUi.toast.updated'))
     } else {
@@ -549,6 +568,7 @@ async function submitForm() {
         schedule: form.schedule,
         triggerAfterPipelineId: form.triggerAfterPipelineId,
         dbtSelector: inlineMode.value ? modelSlug.value : form.dbtSelector,
+        schemas: parseSchemas(form.schemas),
       })
       toast.success(t('transformationsUi.toast.created'))
     }
@@ -616,7 +636,7 @@ async function draftWithAI() {
     }
     draftNotes.value = resp.notes
     // In inline mode the primary drafted model flows straight into the SQL
-    // editor (saved with the transformation as models/<slug>.sql — the slug
+    // editor (saved with the transformation as models/marts/<slug>.sql — the slug
     // derives from the drafted name, so the draft file's own path is ignored).
     // Supporting files stay as read-only copy cards. On non-VM boxes
     // everything stays read-only, as before.
@@ -634,6 +654,12 @@ async function draftWithAI() {
       }
     }
     draftFiles.value = files
+    // A drafted staging model goes to models/staging/, which builds into
+    // "staging".
+    if (resp.files.some((f) => f.path.startsWith('models/staging/'))) {
+      const names = parseSchemas(form.schemas)
+      if (!names.includes('staging')) form.schemas = ['staging', ...names].join(', ')
+    }
   } catch (err) {
     // Server without an LLM key returns UNIMPLEMENTED — soft "coming soon"
     // hint, manual path stays available (same pattern as the pipeline wizard).
@@ -852,6 +878,12 @@ async function copyFile(f: DraftFile) {
         </label>
       </div>
 
+      <label style="display:block; margin-top:14px;">
+        <span style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-2); margin-bottom:6px;">{{ t('transformationsUi.form.schemas') }}</span>
+        <input v-model="form.schemas" type="text" data-testid="transformation-schemas" placeholder="staging, marts" style="width:100%; height:40px; padding:0 13px; border:1px solid var(--line); border-radius:11px; background:var(--surface-2); color:var(--ink); font-family:'JetBrains Mono',monospace; font-size:13px; outline:none;" />
+        <span style="display:block; font-size:11.5px; color:var(--ink-3); margin-top:5px; line-height:1.5;">{{ t('transformationsUi.form.schemasHint') }}</span>
+      </label>
+
       <!-- Box repo unreachable: hosted transformations fall back to the
            config-only form (selector input above). -->
       <div
@@ -869,7 +901,7 @@ async function copyFile(f: DraftFile) {
         </div>
       </div>
 
-      <!-- Inline model editor: the transformation's own models/<slug>.sql -->
+      <!-- Inline model editor: the transformation's own models/**/<slug>.sql -->
       <div v-if="form.hosted && !customSelector && boxRepoState !== 'unavailable' && boxRepoState !== 'error'" style="margin-top:16px;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px;">
           <span style="font-size:12.5px; font-weight:700; color:var(--ink-2);">{{ t('transformationsUi.form.modelSqlLabel') }}</span>
@@ -1044,6 +1076,7 @@ async function copyFile(f: DraftFile) {
           <!-- Row menu -->
           <div style="position:relative; display:flex; justify-content:flex-end;" @click.stop>
             <button
+              data-testid="transformation-menu"
               @click="toggleMenu(tr.id, $event)"
               style="width:30px; height:30px; border:none; background:transparent; border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-3);"
             >
