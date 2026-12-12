@@ -2,36 +2,68 @@ export default {
   en: {
     agentsUi: {
       title: 'AI agents',
-      intro: 'Connect your own AI agent — Claude Code, Cursor or any MCP client — to this workspace.',
+      intro: 'Work with this workspace from Claude: ask about your data, find out why a run failed, or build a workflow.',
       connect: {
-        title: 'Connect an agent',
-        body:
-          'Your agent can look at your tables, run read-only SQL, find out which pipelines failed and why, and read your dbt and Rill projects — from your editor or terminal, with no copying between tabs. With a token that may operate, it can also trigger runs, build workflows and commit changes to the repositories, asking you before each one in most clients.',
-        endpoint: 'Endpoint',
-        needToken: 'Create an access token below, then paste it in place of {placeholder}.',
-        tokenFilled: 'These snippets contain your new token. Copy them now — once you leave this page, they show the placeholder again.',
+        title: 'Connect',
+        url: 'URL',
+        tokenFilled: 'These steps contain your new token. Copy what you need now. Once you leave this page, they show the placeholder again.',
         clients: {
+          claude: 'Claude Desktop & claude.ai',
           'claude-code': 'Claude Code',
-          cursor: 'Cursor',
-          generic: 'Any MCP client',
+          generic: 'Other MCP clients',
         },
-        hints: {
-          'claude-code': 'Run in a terminal. Add --scope project to share the server (not the token) with a repository.',
-          cursor: 'Add to ~/.cursor/mcp.json, or the project’s .cursor/mcp.json — keep the token out of version control.',
-          generic: 'Streamable HTTP, POST only (the server is stateless), bearer token in the Authorization header.',
+        for: {
+          claude: 'For analysts. Connectors you add on claude.ai also appear in the desktop and mobile apps.',
+          'claude-code': 'For developers, in the terminal or the IDE.',
+          generic: 'Cursor, VS Code, or any client that speaks MCP over HTTP.',
         },
+      },
+      step: {
+        token: 'Create an access token',
+      },
+      tokenStep: {
+        create: 'Create token',
+        reuse: 'or put one you already have in place of {placeholder}',
+      },
+      claude: {
+        open: 'In Claude, open Connectors and choose Add, then Add custom connector',
+        openLink: 'Open Claude connectors',
+        openAndUrl: 'In Claude, add a custom connector with this URL',
+        teamOAuth: 'On a Team or Enterprise plan, an Owner adds it under Organization settings → Connectors, and then everyone connects with their own workspace account.',
+        url: 'Paste the URL',
+        client: 'Under OAuth client, choose Your own OAuth client, even if another option is marked Detected, and enter this client ID',
+        clientId: 'Client ID',
+        noSecret: 'Leave the client secret empty.',
+        signIn: 'Click Add, then Connect, and sign in with your workspace account',
+        oauthNote:
+          'No token needed. Signing in gives Claude read and operate access, acting as you. To limit it, set tools to Blocked under the connector’s Tool permissions in Claude. To disconnect, use Disconnect on the connector in Claude.',
+        header: 'Choose No sign-in, not OAuth, even if OAuth is marked Detected. Then under Request headers (or Advanced, or Add extra header) add this header',
+        headerName: 'Name',
+        headerValue: 'Value',
+        apiKey: 'If the dialog asks for an API key with Send as: Authorization: Bearer instead, choose that and enter only the token, without “Bearer”.',
+        addConnect: 'Click Add, then Connect',
+        teamToken:
+          'On a Team or Enterprise plan, an Owner adds custom connectors for the whole organization, and everyone then uses this one token: they all act as you. Use a read-only token there.',
+        noSignIn: 'Signing in to Claude with your workspace account, instead of a token, isn’t set up on this workspace.',
+      },
+      code: {
+        run: 'Run this in a terminal',
+        scope: 'Keep --scope user. With --scope project, the token is written into .mcp.json in the repository, where it gets committed.',
+        check: 'Start Claude Code and type /mcp to see the connection',
+      },
+      generic: {
+        configure: 'Configure your client',
+        hint: 'Most clients take the URL and the header in their MCP settings. Keep the token out of version control.',
       },
       reveal: {
         title: 'Token created — copy it now',
         warning: "You won't see this token again. Only a hash is stored; if you lose it, revoke it and create a new one.",
-        token: 'Token',
         dismiss: "I've saved the token",
       },
       tokens: {
         title: 'Access tokens',
-        intro: 'Long-lived credentials for your agents. They work only on the MCP endpoint and act as you, within their scopes.',
-        new: 'New token',
-        empty: 'No access tokens yet. Create one to connect an agent.',
+        intro: 'Each token acts as you, within its access, and works only for agents. Revoke one and the agent using it is cut off at its next request.',
+        empty: 'No access tokens yet. Create one in the steps above.',
         loading: 'Loading access tokens…',
         cols: {
           name: 'Name',
@@ -47,9 +79,8 @@ export default {
         expiresIn: 'in {n} day | in {n} days',
       },
       form: {
-        title: 'New access token',
         name: 'Name',
-        namePlaceholder: 'laptop claude code',
+        namePlaceholder: 'Claude Code on my laptop',
         nameHint: 'Something that tells you later where it is used.',
         access: 'Access',
         accessRead: 'Read only',
@@ -78,7 +109,7 @@ export default {
         revokeFailed: 'Could not revoke the access token.',
       },
       can: {
-        title: 'What the agent can do',
+        title: 'What agents can do',
         read: 'With read access',
         write: 'Also, with operate access',
         tools: 'Tools: {tools}',
@@ -92,7 +123,7 @@ export default {
           workflows: 'Create and change workflows, including pausing one',
           commit: 'Commit a file to the dbt or Rill repository',
         },
-        never: 'Never: delete anything, see credentials or secrets, or manage tokens.',
+        never: 'Never, with any access: delete anything, change data with SQL, see credentials or secrets, or manage tokens.',
       },
       prompts: {
         title: 'Try asking',
@@ -107,12 +138,12 @@ export default {
         actsAsYou: 'A token acts as you, within its scopes. Anyone holding it can do what it allows until it expires or you revoke it.',
         injection:
           'The agent reads your data, and data can contain text written to steer an agent — a row from an API, a cell in a spreadsheet. Start with a read-only token, and keep your client asking before it runs write tools.',
-        revoke: 'Revoke tokens you no longer use, and prefer short expiries.',
+        revoke: 'To cut an agent off, revoke its token below. A Claude connector you signed in to with your account: remove it in Claude.',
       },
       disabled: {
         title: 'Agent access is not enabled on this workspace',
         body:
-          'This workspace can serve an MCP endpoint so your own AI agent — Claude Code, Cursor or any MCP client — can inspect and operate it with an access token. It is off until the workspace operator turns it on.',
+          'This workspace can let Claude, Claude Code or any other MCP client work with it. It is off until the workspace operator turns it on.',
         howTo: 'Self-hosting? Set this on workspace-api and restart it:',
         hosted: 'On a hosted workspace, ask whoever runs it.',
       },
@@ -121,36 +152,68 @@ export default {
   cs: {
     agentsUi: {
       title: 'AI agenti',
-      intro: 'Připojte k tomuto workspace vlastního AI agenta — Claude Code, Cursor nebo libovolného MCP klienta.',
+      intro: 'Pracujte s tímto workspace z Clauda: ptejte se na data, zjistěte, proč běh selhal, nebo sestavte workflow.',
       connect: {
-        title: 'Připojit agenta',
-        body:
-          'Agent se podívá do vašich tabulek, spustí SQL jen pro čtení, zjistí, které pipeline selhaly a proč, a přečte vaše dbt a Rill projekty — přímo z editoru nebo terminálu, bez přepínání mezi záložkami. S tokenem, který smí operovat, umí také spouštět běhy, sestavovat workflowy a commitovat změny do repozitářů; většina klientů se vás před každou takovou akcí zeptá.',
-        endpoint: 'Endpoint',
-        needToken: 'Níže vytvořte přístupový token a vložte ho místo {placeholder}.',
-        tokenFilled: 'Tyto ukázky obsahují váš nový token. Zkopírujte je hned — po odchodu ze stránky v nich bude opět zástupný text.',
+        title: 'Připojení',
+        url: 'URL',
+        tokenFilled: 'Tyto kroky obsahují váš nový token. Zkopírujte si, co potřebujete, hned. Po odchodu ze stránky v nich bude opět zástupný text.',
         clients: {
+          claude: 'Claude Desktop a claude.ai',
           'claude-code': 'Claude Code',
-          cursor: 'Cursor',
-          generic: 'Libovolný MCP klient',
+          generic: 'Jiní MCP klienti',
         },
-        hints: {
-          'claude-code': 'Spusťte v terminálu. S --scope project sdílíte server (ne token) s repozitářem.',
-          cursor: 'Přidejte do ~/.cursor/mcp.json nebo do .cursor/mcp.json projektu — token nedávejte do verzování.',
-          generic: 'Streamable HTTP, jen POST (server je bezstavový), bearer token v hlavičce Authorization.',
+        for: {
+          claude: 'Pro analytiky. Konektory přidané na claude.ai se objeví i v desktopové a mobilní aplikaci.',
+          'claude-code': 'Pro vývojáře, v terminálu nebo v IDE.',
+          generic: 'Cursor, VS Code nebo jakýkoli klient, který umí MCP přes HTTP.',
         },
+      },
+      step: {
+        token: 'Vytvořte přístupový token',
+      },
+      tokenStep: {
+        create: 'Vytvořit token',
+        reuse: 'nebo místo {placeholder} vložte token, který už máte',
+      },
+      claude: {
+        open: 'V Claudovi otevřete Connectors a zvolte Add a pak Add custom connector',
+        openLink: 'Otevřít konektory v Claudovi',
+        openAndUrl: 'V Claudovi přidejte vlastní konektor s touto URL',
+        teamOAuth: 'V tarifu Team nebo Enterprise ho přidává vlastník (Owner) v Organization settings → Connectors a pak se každý připojí svým účtem do workspace.',
+        url: 'Vložte URL',
+        client: 'U OAuth client zvolte Your own OAuth client, i když je jiná možnost označená Detected, a zadejte toto ID klienta',
+        clientId: 'ID klienta',
+        noSecret: 'Client secret nechte prázdný.',
+        signIn: 'Klikněte na Add, pak na Connect a přihlaste se svým účtem do workspace',
+        oauthNote:
+          'Token není potřeba. Po přihlášení má Claude přístup pro čtení i ovládání a jedná za vás. Omezíte ho tak, že v Claudovi nastavíte nástroje na Blocked v Tool permissions konektoru. Odpojíte ho přes Disconnect u konektoru v Claudovi.',
+        header: 'Zvolte No sign-in, ne OAuth, i když je OAuth označený Detected. Pak v Request headers (případně pod Advanced nebo Add extra header) přidejte tuto hlavičku',
+        headerName: 'Název',
+        headerValue: 'Hodnota',
+        apiKey: 'Pokud dialog místo toho nabízí API key se Send as: Authorization: Bearer, zvolte to a zadejte jen samotný token, bez „Bearer“.',
+        addConnect: 'Klikněte na Add a pak na Connect',
+        teamToken:
+          'V tarifu Team nebo Enterprise přidává vlastní konektory pro celou organizaci vlastník (Owner) a všichni pak používají tento jediný token: všichni jednají za vás. Použijte tam token jen pro čtení.',
+        noSignIn: 'Přihlášení do Clauda účtem do workspace místo tokenu není na tomto workspace nastavené.',
+      },
+      code: {
+        run: 'Spusťte v terminálu',
+        scope: 'Ponechte --scope user. S --scope project se token zapíše do .mcp.json v repozitáři a dostane se do commitu.',
+        check: 'Spusťte Claude Code a zadejte /mcp, uvidíte připojení',
+      },
+      generic: {
+        configure: 'Nastavte klienta',
+        hint: 'Většina klientů bere URL a hlavičku v nastavení MCP. Token nedávejte do verzování.',
       },
       reveal: {
         title: 'Token vytvořen — zkopírujte si ho hned',
         warning: 'Tento token už znovu neuvidíte. Ukládá se jen jeho hash; když ho ztratíte, zrušte ho a vytvořte nový.',
-        token: 'Token',
         dismiss: 'Token mám uložený',
       },
       tokens: {
         title: 'Přístupové tokeny',
-        intro: 'Dlouhodobé přihlašovací údaje pro vaše agenty. Fungují jen na MCP endpointu a jednají za vás v rámci svých oprávnění.',
-        new: 'Nový token',
-        empty: 'Zatím žádné přístupové tokeny. Vytvořte si jeden a připojte agenta.',
+        intro: 'Každý token jedná za vás v rámci svého přístupu a funguje jen pro agenty. Když ho zrušíte, agent, který ho používá, ztratí přístup při dalším požadavku.',
+        empty: 'Zatím žádné přístupové tokeny. Vytvořte si jeden v krocích výše.',
         loading: 'Načítám přístupové tokeny…',
         cols: {
           name: 'Název',
@@ -166,9 +229,8 @@ export default {
         expiresIn: 'za {n} den | za {n} dny | za {n} dní',
       },
       form: {
-        title: 'Nový přístupový token',
         name: 'Název',
-        namePlaceholder: 'notebook claude code',
+        namePlaceholder: 'Claude Code na notebooku',
         nameHint: 'Něco, podle čeho později poznáte, kde se používá.',
         access: 'Přístup',
         accessRead: 'Jen čtení',
@@ -197,7 +259,7 @@ export default {
         revokeFailed: 'Přístupový token se nepodařilo zrušit.',
       },
       can: {
-        title: 'Co agent umí',
+        title: 'Co agenti umí',
         read: 'S přístupem pro čtení',
         write: 'Navíc s přístupem pro ovládání',
         tools: 'Nástroje: {tools}',
@@ -211,7 +273,7 @@ export default {
           workflows: 'Vytvářet a měnit workflowy, včetně pozastavení',
           commit: 'Commitnout soubor do dbt nebo Rill repozitáře',
         },
-        never: 'Nikdy: nic nemaže, nevidí přihlašovací údaje ani tajemství a nespravuje tokeny.',
+        never: 'Nikdy, s žádným přístupem: nic nemažou, nemění data přes SQL, nevidí přihlašovací údaje ani tajemství a nespravují tokeny.',
       },
       prompts: {
         title: 'Zkuste se zeptat',
@@ -226,12 +288,12 @@ export default {
         actsAsYou: 'Token jedná za vás v rámci svých oprávnění. Kdokoli ho má, může dělat, co dovoluje, dokud nevyprší nebo ho nezrušíte.',
         injection:
           'Agent čte vaše data a data mohou obsahovat text napsaný tak, aby agenta navedl — řádek z API, buňka v tabulce. Začněte tokenem jen pro čtení a nechte klienta, ať se před zápisovými nástroji ptá.',
-        revoke: 'Tokeny, které už nepoužíváte, zrušte a volte kratší platnost.',
+        revoke: 'Agenta odpojíte zrušením jeho tokenu níže. Konektor v Claudovi, do kterého jste se přihlásili účtem, odeberte v Claudovi.',
       },
       disabled: {
         title: 'Přístup agentů není na tomto workspace zapnutý',
         body:
-          'Tento workspace umí poskytovat MCP endpoint, přes který váš vlastní AI agent — Claude Code, Cursor nebo libovolný MCP klient — workspace prohlíží a ovládá pomocí přístupového tokenu. Je vypnutý, dokud ho provozovatel workspace nezapne.',
+          'Tento workspace může zpřístupnit Claudovi, Claude Code nebo jinému MCP klientovi. Je to vypnuté, dokud to provozovatel workspace nezapne.',
         howTo: 'Provozujete workspace sami? Nastavte u workspace-api a restartujte ho:',
         hosted: 'U hostovaného workspace se obraťte na toho, kdo ho provozuje.',
       },

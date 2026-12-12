@@ -3,7 +3,11 @@ import {
     CAPABILITIES,
     MCP_TOOLS,
     TOKEN_PLACEHOLDER,
+    CLAUDE_AI_CLIENT_ID,
+    bearerValue,
     canOperate,
+    claudeSignInClient,
+    defaultTokenName,
     capabilitiesByScope,
     clientSnippet,
     daysLeft,
@@ -57,29 +61,52 @@ describe('mcpEndpoint', () => {
 describe('clientSnippet', () => {
     const url = 'https://api.example.com/mcp'
 
-    test('Claude Code: the documented claude mcp add line, placeholder until a token exists', () => {
+    test('Claude Code: one claude mcp add line at user scope, placeholder until a token exists', () => {
         const s = clientSnippet('claude-code', url, '')
-        expect(s).toContain(`claude mcp add --transport http fairtier ${url}`)
-        expect(s).toContain(`--header "Authorization: Bearer ${TOKEN_PLACEHOLDER}"`)
+        expect(s).toBe(
+            `claude mcp add --transport http --scope user fairtier ${url} --header "Authorization: Bearer ${TOKEN_PLACEHOLDER}"`,
+        )
+        expect(s).not.toContain('\n')
+        expect(s).not.toContain('--scope project')
     })
 
     test('Claude Code: the secret replaces the placeholder', () => {
         const s = clientSnippet('claude-code', url, 'ftw_abc')
-        expect(s).toContain('Authorization: Bearer ftw_abc')
+        expect(s).toContain('--header "Authorization: Bearer ftw_abc"')
         expect(s).not.toContain(TOKEN_PLACEHOLDER)
-    })
-
-    test('Cursor: valid mcp.json with url and headers', () => {
-        const parsed = JSON.parse(clientSnippet('cursor', url, 'ftw_abc')) as {
-            mcpServers: Record<string, { url: string; headers: Record<string, string> }>
-        }
-        expect(parsed.mcpServers.fairtier).toEqual({ url, headers: { Authorization: 'Bearer ftw_abc' } })
     })
 
     test('generic: URL and header spelled out', () => {
         const s = clientSnippet('generic', url, '')
         expect(s).toContain(url)
         expect(s).toContain(`Authorization: Bearer ${TOKEN_PLACEHOLDER}`)
+    })
+})
+
+describe('bearerValue', () => {
+    test('carries the scheme, as Claude sends a request header verbatim', () => {
+        expect(bearerValue('ftw_abc')).toBe('Bearer ftw_abc')
+        expect(bearerValue('')).toBe(`Bearer ${TOKEN_PLACEHOLDER}`)
+    })
+})
+
+describe('claudeSignInClient', () => {
+    test("claude.ai's client ID when the workspace accepts its sign-in", () => {
+        expect(claudeSignInClient(true, ['other', CLAUDE_AI_CLIENT_ID])).toBe(CLAUDE_AI_CLIENT_ID)
+    })
+    test('nothing without the capability, or without claude.ai among the clients', () => {
+        expect(claudeSignInClient(false, [CLAUDE_AI_CLIENT_ID])).toBe('')
+        expect(claudeSignInClient(undefined, undefined)).toBe('')
+        expect(claudeSignInClient(true, [])).toBe('')
+        expect(claudeSignInClient(true, ['https://claude.ai.evil.example/metadata'])).toBe('')
+    })
+})
+
+describe('defaultTokenName', () => {
+    test('names the token after the client it is created for', () => {
+        expect(defaultTokenName('claude')).toBe('Claude')
+        expect(defaultTokenName('claude-code')).toBe('Claude Code')
+        expect(defaultTokenName('generic')).toBe('')
     })
 })
 
