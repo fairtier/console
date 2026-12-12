@@ -3,6 +3,7 @@ import { useUserStore, type UserProfile } from '../stores/user'
 import { runtimeConfig } from '../config/runtime'
 import { beginAuthorize, exchangeCode, parseJwt, type OAuthConfig } from '../auth/pkce'
 import { profileFromClaims } from '../auth/claims'
+import { logoutRequest, submitLogout } from '../auth/logout'
 
 // The workspace's own Casdoor. Read through runtimeConfig so a deployment
 // points this at its issuer without a rebuild.
@@ -46,6 +47,7 @@ export function useAuth() {
 
             // Store tokens via user store
             userStore.setTokens(tokens.access_token, tokens.refresh_token)
+            userStore.setIdToken(tokens.id_token ?? null)
 
             // The profile is whatever the token carried — there is no user
             // service to ask. Claim mapping: src/auth/claims.ts.
@@ -69,14 +71,13 @@ export function useAuth() {
     }
 
     function logout() {
-        const token = userStore.accessToken
+        const cfg = oauthConfig()
+        const req = logoutRequest(cfg.authUrl, cfg.clientId, window.location.origin, userStore.idToken, userStore.accessToken)
 
-        // Clear stores
         userStore.clearAuth()
 
-        // Redirect to Casdoor logout
-        const logoutUrl = `${oauthConfig().authUrl}/api/logout?id_token_hint=${token}&post_logout_redirect_uri=${encodeURIComponent(window.location.origin)}`
-        window.location.href = logoutUrl
+        // End the Casdoor session too and come back here: auth/logout.ts.
+        submitLogout(req)
     }
 
     function getAccessToken(): string | null {

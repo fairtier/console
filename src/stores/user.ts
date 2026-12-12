@@ -4,6 +4,8 @@ import { ref, computed } from 'vue'
 // Token storage keys (shared with useAuth and the transport interceptors)
 const ACCESS_TOKEN_KEY = 'ft_access_token'
 const REFRESH_TOKEN_KEY = 'ft_refresh_token'
+// Kept only as the hint for signing out (auth/logout.ts), never sent to an API.
+const ID_TOKEN_KEY = 'ft_id_token'
 const USER_KEY = 'ft_user'
 
 /**
@@ -25,6 +27,7 @@ export const useUserStore = defineStore('user', () => {
     const user = ref<UserProfile | null>(loadStoredUser())
     const accessToken = ref<string | null>(localStorage.getItem(ACCESS_TOKEN_KEY))
     const refreshToken = ref<string | null>(localStorage.getItem(REFRESH_TOKEN_KEY))
+    const idToken = ref<string | null>(localStorage.getItem(ID_TOKEN_KEY))
 
     // Getters
     const isAuthenticated = computed(() => !!accessToken.value && !!user.value)
@@ -71,12 +74,23 @@ export const useUserStore = defineStore('user', () => {
         }
     }
 
+    function setIdToken(token: string | null) {
+        idToken.value = token
+        if (token) {
+            localStorage.setItem(ID_TOKEN_KEY, token)
+        } else {
+            localStorage.removeItem(ID_TOKEN_KEY)
+        }
+    }
+
     function clearAuth() {
         user.value = null
         accessToken.value = null
         refreshToken.value = null
+        idToken.value = null
         localStorage.removeItem(ACCESS_TOKEN_KEY)
         localStorage.removeItem(REFRESH_TOKEN_KEY)
+        localStorage.removeItem(ID_TOKEN_KEY)
         localStorage.removeItem(USER_KEY)
     }
 
@@ -85,6 +99,7 @@ export const useUserStore = defineStore('user', () => {
         user,
         accessToken,
         refreshToken,
+        idToken,
 
         // Getters
         isAuthenticated,
@@ -95,6 +110,7 @@ export const useUserStore = defineStore('user', () => {
         // Actions
         setUser,
         setTokens,
+        setIdToken,
         clearAuth,
     }
 })

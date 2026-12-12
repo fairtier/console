@@ -119,6 +119,15 @@ image is neutral.
 | `FT_SENTRY_DSN` | error-tracking DSN (Sentry envelope format); unset or empty = reporting off |
 | `FT_AUTH_PROVIDER_HINT` | optional. The name of a provider on the workspace's Casdoor application (on a FairTier-managed workspace, `fairtier-central`). Set, the login page shows two buttons: **Sign in with FairTier**, which sends `provider_hint=<name>` so Casdoor goes straight to that provider, and **Sign in with a password**, which opens Casdoor's own page. Unset or empty, one button. Casdoor ignores an unknown name and shows its page |
 
+The Casdoor application behind `FT_AUTH_CLIENT_ID` has to accept two
+redirect URIs: `FT_AUTH_REDIRECT_URI` for signing in, and the Console's own
+origin (`https://console.example.com`, no path) for signing out. Write them as
+anchored regular expressions, `^https://console\.example\.com/callback$` and
+`^https://console\.example\.com$`: Casdoor matches a plain URL entry against
+any subdomain of its host and ignores the query. Signing out posts the ID
+token to Casdoor's `/api/logout` in a form ([`src/auth/logout.ts`](./src/auth/logout.ts)),
+so no token appears in a URL.
+
 **The server refuses to start unconfigured**: the image ships neutral, so a
 missing required `FT_*` does not mean "use a default" — `server.ts` exits, naming the
 missing variables, rather than serving a bundle that points nowhere.
