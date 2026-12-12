@@ -62,6 +62,8 @@ export default {
     },
     auth: {
         signIn: 'Přihlásit se',
+        signInWithFairTier: 'Přihlásit se přes FairTier',
+        signInWithPassword: 'Přihlásit se heslem',
         signOut: 'Odhlásit se',
     },
     nav: {
