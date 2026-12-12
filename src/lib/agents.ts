@@ -84,6 +84,15 @@ export function claudeSignIn(oauth: boolean | undefined, clients: readonly strin
     return !!oauth && !!clients && clients.includes(CLAUDE_AI_CLIENT_ID)
 }
 
+/**
+ * What Claude's API key field takes: the token alone. With Send as set to
+ * Authorization: Bearer, Claude adds the scheme itself. The placeholder
+ * stands in until a token is on screen.
+ */
+export function apiKeyValue(token: string): string {
+    return token || TOKEN_PLACEHOLDER
+}
+
 /** The Authorization header's value, with the placeholder until a token is on screen. */
 export function bearerValue(token: string): string {
     return `Bearer ${token || TOKEN_PLACEHOLDER}`

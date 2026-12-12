@@ -55,6 +55,14 @@ test('the list shows scopes, expiry warnings and revoked tokens', async ({ page 
     await expect(page.getByTestId('agents-guide-claude-header')).toBeVisible()
     await expect(page.getByTestId('agents-guide-claude-oauth')).toHaveCount(0)
     await expect(page.getByTestId('agents-endpoint')).toHaveText(ENDPOINT)
+    // Claude's Sign-in method: API key, the token alone (Send as adds Bearer).
+    const headerGuide = page.getByTestId('agents-guide-claude-header')
+    await expect(headerGuide).toContainText('Under Sign-in method, choose API key')
+    await expect(headerGuide).toContainText('Set Send as to Authorization: Bearer')
+    await expect(headerGuide).not.toContainText('Automatic registration (DCR)')
+    await expect(page.getByTestId('agents-api-key')).toHaveText('<your-access-token>')
+    // The other form of the dialog: No sign-in and a request header.
+    await expect(headerGuide).toContainText('If your dialog has no Sign-in method menu, choose No sign-in')
     await expect(page.getByTestId('agents-header-value')).toHaveText('Bearer <your-access-token>')
     await expect(page.getByTestId('agents-team-warning')).toContainText('everyone then uses this one token')
     await shot(page, 'agents-claude-header')
@@ -88,8 +96,13 @@ test('with OAuth sign-in for claude.ai, Claude needs no token', async ({ page })
     await expect(page.getByTestId('agents-endpoint')).toHaveText(ENDPOINT)
     // claude.ai picks its client by itself: nothing to type but the URL.
     await expect(page.getByTestId('agents-client-id')).toHaveCount(0)
-    await expect(guide).not.toContainText('Your own OAuth client')
+    // Claude's own names for the settings to keep, and the ones to avoid.
+    const settings = page.getByTestId('agents-signin-settings')
+    await expect(settings).toContainText('Keep Sign-in method on OAuth, marked Detected')
+    await expect(settings).toContainText('OAuth client on Claude’s OAuth client (CIMD)')
+    await expect(settings).toContainText('Don’t choose Automatic registration (DCR), which this workspace doesn’t allow, or Your own OAuth client')
     await expect(guide).toContainText('There is no client ID or secret to enter')
+    await expect(page.getByTestId('agents-api-key')).toHaveCount(0)
     await expect(guide).toContainText('No token needed')
     await expect(guide.getByRole('button', { name: 'Create token' })).toHaveCount(0)
     await expect(guide.getByRole('link', { name: 'Open Claude connectors' })).toHaveAttribute('href', 'https://claude.ai/customize/connectors')
@@ -147,6 +160,7 @@ test('create: validation, the secret once, guides filled, gone on reload; revoke
     await page.getByRole('button', { name: 'Other MCP clients' }).click()
     await expect(page.getByTestId('agents-snippet')).toContainText(`Authorization: Bearer ${NEW_SECRET}`)
     await page.getByRole('button', { name: 'Claude Desktop & claude.ai' }).click()
+    await expect(page.getByTestId('agents-api-key')).toHaveText(NEW_SECRET)
     await expect(page.getByTestId('agents-header-value')).toHaveText(`Bearer ${NEW_SECRET}`)
 
     const rows = page.getByTestId('agents-token-row')
@@ -155,6 +169,7 @@ test('create: validation, the secret once, guides filled, gone on reload; revoke
 
     // Dismissing puts the placeholder back.
     await page.getByRole('button', { name: "I've saved the token" }).click()
+    await expect(page.getByTestId('agents-api-key')).toHaveText('<your-access-token>')
     await expect(page.getByTestId('agents-header-value')).toHaveText('Bearer <your-access-token>')
 
     // The secret lives in the page only: a reload shows the placeholder again.

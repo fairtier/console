@@ -39,6 +39,7 @@ import { useToast } from '../composables/useToast'
 import {
   CLAUDE_CONNECTORS_URL,
   CLIENTS,
+  apiKeyValue,
   bearerValue,
   capabilitiesByScope,
   claudeSignIn,
@@ -103,6 +104,7 @@ const clientOptions = computed(() => CLIENTS.map((c) => ({ value: c, label: t(`a
 const secret = ref('')
 const claudeCodeSnippet = computed(() => clientSnippet('claude-code', endpoint.value, secret.value))
 const genericSnippet = computed(() => clientSnippet('generic', endpoint.value, secret.value))
+const apiKey = computed(() => apiKeyValue(secret.value))
 const header = computed(() => bearerValue(secret.value))
 
 // Here rather than in AgentTokenStep, so a guide switched away from while the
@@ -219,9 +221,10 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
             <GuideStep :n="2" :title="t('agentsUi.claude.url')">
               <CopyRow :label="t('agentsUi.connect.url')" :value="endpoint" testid="agents-endpoint" />
             </GuideStep>
-            <GuideStep :n="3" :title="t('agentsUi.claude.signIn')">
-              <div class="text-[12.5px] leading-[1.5]" style="color: var(--ink-3)">{{ t('agentsUi.claude.detected') }}</div>
+            <GuideStep :n="3" :title="t('agentsUi.claude.keepSignIn')">
+              <div class="text-[12.5px] leading-[1.5]" style="color: var(--ink-3)" data-testid="agents-signin-settings">{{ t('agentsUi.claude.detected') }}</div>
             </GuideStep>
+            <GuideStep :n="4" :title="t('agentsUi.claude.signIn')" />
           </ol>
           <div
             class="mt-5 flex items-start gap-2 rounded-[10px] px-3 py-[9px] text-[12.5px] leading-[1.5]"
@@ -250,12 +253,14 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
               </a>
               <CopyRow :label="t('agentsUi.connect.url')" :value="endpoint" testid="agents-endpoint" />
             </GuideStep>
-            <GuideStep :n="3" :title="t('agentsUi.claude.header')">
+            <GuideStep :n="3" :title="t('agentsUi.claude.apiKey')">
+              <CopyRow :label="t('agentsUi.claude.apiKeyLabel')" :value="apiKey" testid="agents-api-key" />
+              <div class="mt-2 text-[12.5px] leading-[1.5]" style="color: var(--ink-3)">{{ t('agentsUi.claude.apiKeyHint') }}</div>
+              <div class="mt-3 mb-2 text-[12.5px] leading-[1.5]" style="color: var(--ink-3)">{{ t('agentsUi.claude.header') }}</div>
               <div class="flex flex-col gap-2" data-testid="agents-header">
                 <CopyRow :label="t('agentsUi.claude.headerName')" value="authorization" />
                 <CopyRow :label="t('agentsUi.claude.headerValue')" :value="header" testid="agents-header-value" />
               </div>
-              <div class="mt-2 text-[12.5px] leading-[1.5]" style="color: var(--ink-3)">{{ t('agentsUi.claude.apiKey') }}</div>
             </GuideStep>
             <GuideStep :n="4" :title="t('agentsUi.claude.addConnect')" />
           </ol>
