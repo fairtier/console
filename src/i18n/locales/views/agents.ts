@@ -31,19 +31,20 @@ export default {
         openAndUrl: 'In Claude, add a custom connector with this URL',
         teamOAuth: 'On a Team or Enterprise plan, an Owner adds it under Organization settings → Connectors, and then everyone connects with their own workspace account.',
         url: 'Paste the URL',
-        client: 'Under OAuth client, choose Your own OAuth client and enter this client ID',
+        client: 'Under OAuth client, choose Your own OAuth client, even if another option is marked Detected, and enter this client ID',
         clientId: 'Client ID',
         noSecret: 'Leave the client secret empty.',
         signIn: 'Click Add, then Connect, and sign in with your workspace account',
         oauthNote:
-          'No token needed. Claude gets the access you allow when you sign in. In Claude you can block single tools under the connector’s Tool permissions. To disconnect, remove the connector in Claude.',
-        header: 'Under Request headers (under Advanced, if you don’t see it), add this header',
+          'No token needed. Signing in gives Claude read and operate access, acting as you. To limit it, set tools to Blocked under the connector’s Tool permissions in Claude. To disconnect, use Disconnect on the connector in Claude.',
+        header: 'Choose No sign-in, not OAuth, even if OAuth is marked Detected. Then under Request headers (or Advanced, or Add extra header) add this header',
         headerName: 'Name',
         headerValue: 'Value',
+        apiKey: 'If the dialog asks for an API key with Send as: Authorization: Bearer instead, choose that and enter only the token, without “Bearer”.',
         addConnect: 'Click Add, then Connect',
         teamToken:
-          'On a Team or Enterprise plan, only an Owner can add a custom connector, and everyone in the organization then uses this one token: they all act as you. Use a read-only token there.',
-        noSignIn: 'Signing in with your workspace account instead of a token isn’t turned on for this workspace.',
+          'On a Team or Enterprise plan, an Owner adds custom connectors for the whole organization, and everyone then uses this one token: they all act as you. Use a read-only token there.',
+        noSignIn: 'Signing in to Claude with your workspace account, instead of a token, isn’t set up on this workspace.',
       },
       code: {
         run: 'Run this in a terminal',
@@ -57,7 +58,6 @@ export default {
       reveal: {
         title: 'Token created — copy it now',
         warning: "You won't see this token again. Only a hash is stored; if you lose it, revoke it and create a new one.",
-        token: 'Token',
         dismiss: "I've saved the token",
       },
       tokens: {
@@ -181,19 +181,20 @@ export default {
         openAndUrl: 'V Claudovi přidejte vlastní konektor s touto URL',
         teamOAuth: 'V tarifu Team nebo Enterprise ho přidává vlastník (Owner) v Organization settings → Connectors a pak se každý připojí svým účtem do workspace.',
         url: 'Vložte URL',
-        client: 'U OAuth client zvolte Your own OAuth client a zadejte toto ID klienta',
+        client: 'U OAuth client zvolte Your own OAuth client, i když je jiná možnost označená Detected, a zadejte toto ID klienta',
         clientId: 'ID klienta',
         noSecret: 'Client secret nechte prázdný.',
         signIn: 'Klikněte na Add, pak na Connect a přihlaste se svým účtem do workspace',
         oauthNote:
-          'Token není potřeba. Claude dostane přístup, který při přihlášení povolíte. V Claudovi můžete jednotlivé nástroje zablokovat v Tool permissions konektoru. Odpojíte ho tak, že konektor v Claudovi odeberete.',
-        header: 'V části Request headers (případně pod Advanced) přidejte tuto hlavičku',
+          'Token není potřeba. Po přihlášení má Claude přístup pro čtení i ovládání a jedná za vás. Omezíte ho tak, že v Claudovi nastavíte nástroje na Blocked v Tool permissions konektoru. Odpojíte ho přes Disconnect u konektoru v Claudovi.',
+        header: 'Zvolte No sign-in, ne OAuth, i když je OAuth označený Detected. Pak v Request headers (případně pod Advanced nebo Add extra header) přidejte tuto hlavičku',
         headerName: 'Název',
         headerValue: 'Hodnota',
+        apiKey: 'Pokud dialog místo toho nabízí API key se Send as: Authorization: Bearer, zvolte to a zadejte jen samotný token, bez „Bearer“.',
         addConnect: 'Klikněte na Add a pak na Connect',
         teamToken:
-          'V tarifu Team nebo Enterprise může vlastní konektor přidat jen vlastník (Owner) a celá organizace pak používá tento jediný token: všichni jednají za vás. Použijte tam token jen pro čtení.',
-        noSignIn: 'Přihlášení účtem do workspace místo tokenu není na tomto workspace zapnuté.',
+          'V tarifu Team nebo Enterprise přidává vlastní konektory pro celou organizaci vlastník (Owner) a všichni pak používají tento jediný token: všichni jednají za vás. Použijte tam token jen pro čtení.',
+        noSignIn: 'Přihlášení do Clauda účtem do workspace místo tokenu není na tomto workspace nastavené.',
       },
       code: {
         run: 'Spusťte v terminálu',
@@ -207,7 +208,6 @@ export default {
       reveal: {
         title: 'Token vytvořen — zkopírujte si ho hned',
         warning: 'Tento token už znovu neuvidíte. Ukládá se jen jeho hash; když ho ztratíte, zrušte ho a vytvořte nový.',
-        token: 'Token',
         dismiss: 'Token mám uložený',
       },
       tokens: {

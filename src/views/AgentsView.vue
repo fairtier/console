@@ -105,8 +105,12 @@ const claudeCodeSnippet = computed(() => clientSnippet('claude-code', endpoint.v
 const genericSnippet = computed(() => clientSnippet('generic', endpoint.value, secret.value))
 const header = computed(() => bearerValue(secret.value))
 
-function onCreated(tok: AccessToken | undefined, value: string) {
-  secret.value = value
+// Here rather than in AgentTokenStep, so a guide switched away from while the
+// request is in flight cannot lose the secret (see AgentTokenStep).
+async function createToken(req: { name: string; scopes: string[]; expiresInDays: number }) {
+  const resp = await accessTokenClient.createAccessToken(req)
+  secret.value = resp.secret
+  const tok = resp.token
   if (tok) tokens.value = [tok, ...tokens.value.filter((x) => x.id !== tok.id)]
   now.value = Date.now()
 }
@@ -234,7 +238,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
         <div v-else-if="client === 'claude'" data-testid="agents-guide-claude-header">
           <ol class="m-0 flex list-none flex-col gap-5 p-0">
             <GuideStep :n="1" :title="t('agentsUi.step.token')">
-              <AgentTokenStep :secret="secret" :default-name="defaultTokenName('claude')" @created="onCreated" @dismiss="secret = ''" />
+              <AgentTokenStep :secret="secret" :default-name="defaultTokenName('claude')" :create="createToken" @dismiss="secret = ''" />
             </GuideStep>
             <GuideStep :n="2" :title="t('agentsUi.claude.openAndUrl')">
               <a
@@ -253,6 +257,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
                 <CopyRow :label="t('agentsUi.claude.headerName')" value="authorization" />
                 <CopyRow :label="t('agentsUi.claude.headerValue')" :value="header" testid="agents-header-value" />
               </div>
+              <div class="mt-2 text-[12.5px] leading-[1.5]" style="color: var(--ink-3)">{{ t('agentsUi.claude.apiKey') }}</div>
             </GuideStep>
             <GuideStep :n="4" :title="t('agentsUi.claude.addConnect')" />
           </ol>
@@ -271,7 +276,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
         <div v-else-if="client === 'claude-code'" data-testid="agents-guide-claude-code">
           <ol class="m-0 flex list-none flex-col gap-5 p-0">
             <GuideStep :n="1" :title="t('agentsUi.step.token')">
-              <AgentTokenStep :secret="secret" :default-name="defaultTokenName('claude-code')" @created="onCreated" @dismiss="secret = ''" />
+              <AgentTokenStep :secret="secret" :default-name="defaultTokenName('claude-code')" :create="createToken" @dismiss="secret = ''" />
             </GuideStep>
             <GuideStep :n="2" :title="t('agentsUi.code.run')">
               <div data-testid="agents-snippet">
@@ -293,7 +298,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
         <div v-else data-testid="agents-guide-generic">
           <ol class="m-0 flex list-none flex-col gap-5 p-0">
             <GuideStep :n="1" :title="t('agentsUi.step.token')">
-              <AgentTokenStep :secret="secret" :default-name="defaultTokenName('generic')" @created="onCreated" @dismiss="secret = ''" />
+              <AgentTokenStep :secret="secret" :default-name="defaultTokenName('generic')" :create="createToken" @dismiss="secret = ''" />
             </GuideStep>
             <GuideStep :n="2" :title="t('agentsUi.generic.configure')">
               <div data-testid="agents-snippet">

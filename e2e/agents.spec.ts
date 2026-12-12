@@ -56,7 +56,7 @@ test('the list shows scopes, expiry warnings and revoked tokens', async ({ page 
     await expect(page.getByTestId('agents-guide-claude-oauth')).toHaveCount(0)
     await expect(page.getByTestId('agents-endpoint')).toHaveText(ENDPOINT)
     await expect(page.getByTestId('agents-header-value')).toHaveText('Bearer <your-access-token>')
-    await expect(page.getByTestId('agents-team-warning')).toContainText('everyone in the organization then uses this one token')
+    await expect(page.getByTestId('agents-team-warning')).toContainText('everyone then uses this one token')
     await shot(page, 'agents-claude-header')
 
     await page.getByRole('button', { name: 'Claude Code' }).click()
@@ -193,4 +193,26 @@ test('the advertised MCP endpoint is the one the snippets use', async ({ page })
     await expect(page.getByTestId('agents-endpoint')).toHaveText(advertised)
     await page.getByRole('button', { name: 'Claude Code' }).click()
     await expect(page.getByTestId('agents-snippet')).toContainText(`claude mcp add --transport http --scope user fairtier ${advertised}`)
+})
+
+test('switching guides while a token is being created keeps its secret', async ({ page }) => {
+    await fakeWorkspaceApi(page, { mcp: true })
+    // Hold CreateAccessToken back so the switch lands mid-request.
+    let release: () => void = () => {}
+    const held = new Promise<void>((r) => (release = r))
+    await page.route('**/CreateAccessToken', async (route) => {
+        await held
+        await route.fallback()
+    })
+    await page.goto('/agents')
+
+    await page.getByRole('button', { name: 'Claude Code' }).click()
+    await page.getByRole('button', { name: 'Create token' }).click()
+    await page.getByTestId('agents-create').getByRole('button', { name: 'Create token' }).click()
+    await page.getByRole('button', { name: 'Claude Desktop & claude.ai' }).click()
+    release()
+
+    await expect(page.getByTestId('agents-header-value')).toHaveText(`Bearer ${NEW_SECRET}`)
+    await expect(page.getByTestId('agents-secret-value')).toHaveText(NEW_SECRET)
+    await expect(page.getByTestId('agents-token-row').first()).toContainText('Claude Code')
 })

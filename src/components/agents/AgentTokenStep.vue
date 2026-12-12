@@ -1,14 +1,15 @@
 <script setup lang="ts">
 // The "create an access token" step of the AI agents page's setup guides.
 // Three states: a button (with a word about reusing an existing token), the
-// create form, and the freshly created secret, shown once. The secret itself
-// is owned by the page, which fills it into the guide's snippets; this
-// component only reports it.
+// create form, and the freshly created secret, shown once.
+//
+// The page makes the create call (`create`), not this component: each guide
+// mounts its own instance, and a person who switches guides while the request
+// is in flight unmounts this one. An event emitted after that is dropped, and
+// the secret with it; the page's own handler still runs.
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { accessTokenClient } from '../../api'
 import { errorMessage, fieldViolations } from '../../api/errors'
-import type { AccessToken } from '../../api/gen/access_token_pb.js'
 import Icon from '../ui/Icon.vue'
 import CopyButton from '../ui/CopyButton.vue'
 import Segmented from '../ui/Segmented.vue'
@@ -30,9 +31,10 @@ const props = defineProps<{
   secret: string
   /** What the name field starts with. */
   defaultName: string
+  /** Creates the token and puts its secret on screen; rejects with the server's error. */
+  create: (req: { name: string; scopes: string[]; expiresInDays: number }) => Promise<void>
 }>()
 const emit = defineEmits<{
-  created: [token: AccessToken | undefined, secret: string]
   dismiss: []
 }>()
 
@@ -88,13 +90,12 @@ async function submit() {
   }
   submitting.value = true
   try {
-    const resp = await accessTokenClient.createAccessToken({
+    await props.create({
       name: form.name.trim(),
       scopes: scopesFor(form.access),
       expiresInDays: form.days,
     })
     creating.value = false
-    emit('created', resp.token, resp.secret)
   } catch (err) {
     let placed = false
     for (const v of fieldViolations(err)) {
