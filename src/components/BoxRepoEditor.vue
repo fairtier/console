@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ConnectError, Code } from '@connectrpc/connect'
-import { EditorState, Compartment, StateEffect, StateField, Transaction } from '@codemirror/state'
+import { Annotation, EditorState, Compartment, StateEffect, StateField, Transaction } from '@codemirror/state'
 import { EditorView, Decoration, keymap, lineNumbers, highlightActiveLine, type DecorationSet } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { bracketMatching, syntaxHighlighting, HighlightStyle } from '@codemirror/language'
@@ -19,6 +19,7 @@ import { useToast } from '../composables/useToast'
 import { useConfirm } from '../composables/useConfirm'
 import { useRillFileStatus, type ChangeStatusClient } from '../composables/useRillFileStatus'
 import { ChangeState } from '../api/gen/dashboard_pb.js'
+import { markSaved, type RepoBuffer } from '../lib/repoBuffer'
 
 // Generic box-repo file editor (CodeMirror tree + tabs + save-with-conflict +
 // version history + optional AI draft). Drives the box Gitea REST contents API
@@ -133,13 +134,7 @@ const loadError = ref('')
 
 const files = ref<FileEntry[]>([])
 
-interface Buffer {
-  path: string
-  content: string
-  sha: string // '' = new file, PutFile creates it
-  dirty: boolean
-}
-const buffers = ref<Buffer[]>([])
+const buffers = ref<RepoBuffer[]>([])
 const activePath = ref<string | null>(null)
 const saving = ref(false)
 const fileLoading = ref(false)
@@ -243,16 +238,18 @@ async function saveActive() {
   const buf = activeBuffer.value
   if (!buf || saving.value) return
   saving.value = true
+  // What goes out: typing goes on while the save is in flight, and those
+  // edits must not be marked saved with it.
+  const sent = buf.content
   try {
     const resp = await boxRepoClient.putFile({
       repo: props.repo,
       path: buf.path,
-      content: buf.content,
+      content: sent,
       sha: buf.sha,
       message: '',
     })
-    buf.sha = resp.sha
-    buf.dirty = false
+    markSaved(buf, sent, resp.sha)
     if (props.changeStatus) {
       void rillCheck.check({ path: buf.path, sha: resp.sha, commitSha: resp.commitSha })
     } else {
@@ -422,6 +419,10 @@ const langCompartment = new Compartment()
 // The lines Rill reported an error on, marked in the open file. Replaced
 // whole by setProblemLines; edits only move them until the status clears.
 const setProblemLines = StateEffect.define<number[]>()
+// Marks a document swap the Console made itself (tab switch, Reload, a loaded
+// version): it keeps the buffer's content but is not an edit, so it must not
+// mark the file unsaved.
+const programmatic = Annotation.define<boolean>()
 const problemLineMark = Decoration.line({ class: 'cm-rill-problem-line' })
 const problemLines = StateField.define<DecorationSet>({
   create: () => Decoration.none,
@@ -443,7 +444,7 @@ function markProblemLines() {
   const s = rillStatus.value
   const lines =
     s.kind === 'rejected' && s.path === path
-      ? s.problems.filter((p) => !p.warning && p.line > 0 && p.path === path).map((p) => p.line)
+      ? s.problems.filter((p) => !p.warning && !p.preExisting && p.line > 0 && p.path === path).map((p) => p.line)
       : []
   view.dispatch({ effects: setProblemLines.of(lines) })
 }
@@ -498,7 +499,9 @@ function initEditor() {
         EditorView.updateListener.of((update) => {
           if (update.docChanged && activeBuffer.value) {
             activeBuffer.value.content = update.state.doc.toString()
-            activeBuffer.value.dirty = true
+            if (update.transactions.some((tr) => tr.docChanged && !tr.annotation(programmatic))) {
+              activeBuffer.value.dirty = true
+            }
           }
           // A person's edit (typing, paste, undo — not a tab switch or a
           // reload) makes the last save's status stale.
@@ -523,7 +526,10 @@ function syncEditor() {
     return
   }
   if (view.state.doc.toString() !== buf.content) {
-    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: buf.content } })
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: buf.content },
+      annotations: programmatic.of(true),
+    })
   }
   view.dispatch({ effects: langCompartment.reconfigure(langFor(buf.path)) })
 }
@@ -790,6 +796,25 @@ onBeforeUnmount(() => {
               {{ i ? ', ' : ' ' }}<span style="font-family:'JetBrains Mono',monospace; font-size:11.5px;">{{ r.name }}</span>
               ({{ resourceKind(r.kind) }}<template v-if="resourceState(r.state)">: {{ resourceState(r.state) }}</template>)
             </span>
+          </div>
+          <!-- Errors dependents already had before this save: context, not
+               the save's fault, so muted and never marked in the editor. -->
+          <div
+            v-if="rillStatus.preExistingProblems.length || rillStatus.preExistingAffected.length"
+            data-testid="rill-save-preexisting"
+            style="margin-top:6px; color:var(--ink-3);"
+          >
+            <span style="font-weight:600;">{{ tp('status.preExisting') }}</span>
+            <span v-for="(r, i) in rillStatus.preExistingAffected" :key="`${r.kind}/${r.name}`">
+              {{ i ? ', ' : ' ' }}<span style="font-family:'JetBrains Mono',monospace; font-size:11.5px;">{{ r.name }}</span>
+              ({{ resourceKind(r.kind) }})
+            </span>
+            <ul v-if="rillStatus.preExistingProblems.length" style="margin:3px 0 0; padding:0; list-style:none;">
+              <li v-for="(p, i) in rillStatus.preExistingProblems" :key="i" style="margin-top:3px; white-space:pre-wrap; word-break:break-word;">
+                <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px;">{{ p.path }}<template v-if="p.line">:{{ p.line }}</template></span>
+                {{ p.message }}
+              </li>
+            </ul>
           </div>
         </div>
         </div>

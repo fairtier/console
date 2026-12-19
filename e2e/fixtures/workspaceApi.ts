@@ -245,6 +245,8 @@ export interface FakeOptions {
      * answers as a workspace-api from before dashboard.v1.
      */
     changeStatus?: Json[] | 'unimplemented'
+    /** PutFile answers only once this settles (default: at once). */
+    putFileGate?: Promise<void>
 }
 
 /** The commit PutFile reports, as a Gitea that returns one does. */
@@ -340,6 +342,7 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 return ok(route, { content, sha: `sha-${String(body.path)}` })
             }
             case 'BoxRepoService/PutFile':
+                await opts.putFileGate
                 return ok(route, { sha: 'e2e-sha', commitSha: PUT_COMMIT })
             case 'DashboardService/GetChangeStatus': {
                 const script = opts.changeStatus ?? [{ state: 'CHANGE_STATE_LOADED' }]

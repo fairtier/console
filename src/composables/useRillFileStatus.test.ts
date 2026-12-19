@@ -6,6 +6,7 @@ import {
     ChangeState,
     GetChangeStatusResponseSchema,
     Target,
+    UnavailableReason,
     type GetChangeStatusResponse,
 } from '../api/gen/dashboard_pb.js'
 import { MAX_CHECK_MS, statusFromResponse, useRillFileStatus, type ChangeStatusClient } from './useRillFileStatus'
@@ -163,16 +164,60 @@ describe('useRillFileStatus', () => {
         expect(h.status.value.kind).toBe('rejected')
     })
 
-    test('Rill that cannot be asked reads as checking, with its reason, then gives up', async () => {
-        const seen: string[] = []
-        const h = harness([resp(ChangeState.UNAVAILABLE, { detail: 'Rill is starting' })])
-        const stop = watch(h.status, (s) => {
-            if (seen[seen.length - 1] !== s.kind) seen.push(s.kind)
-        }, { flush: 'sync' })
+    test('Rill not configured or unreachable is answered at once, with the server’s reason', async () => {
+        for (const reason of [UnavailableReason.NOT_CONFIGURED, UnavailableReason.UNREACHABLE, UnavailableReason.UNSPECIFIED]) {
+            const h = harness([resp(ChangeState.UNAVAILABLE, { unavailableReason: reason, detail: 'Rill did not answer' })])
+            await h.check(FILE)
+            expect(h.status.value).toMatchObject({ kind: 'unchecked', detail: 'Rill did not answer', done: true })
+            // One call, no pause: asking again would not change the answer.
+            expect(h.requests).toHaveLength(1)
+            expect(h.sleeps).toEqual([])
+        }
+    })
+
+    test('Rill starting or a busy server is asked again, showing the reason', async () => {
+        for (const reason of [UnavailableReason.STARTING, UnavailableReason.BUSY]) {
+            const seen: string[] = []
+            const h = harness([resp(ChangeState.UNAVAILABLE, { unavailableReason: reason, detail: 'Rill is starting' }), resp(ChangeState.LOADED)])
+            const stop = watch(h.status, (s) => {
+                seen.push(`${s.kind}:${s.detail}`)
+            }, { flush: 'sync' })
+            await h.check(FILE)
+            stop()
+            expect(seen).toEqual(['checking:', 'checking:Rill is starting', 'loaded:'])
+            expect(h.requests).toHaveLength(2)
+        }
+    })
+
+    test('Rill that keeps starting past the deadline ends as could not check', async () => {
+        const h = harness([resp(ChangeState.UNAVAILABLE, { unavailableReason: UnavailableReason.STARTING, detail: 'Rill is starting' })])
         await h.check(FILE)
-        stop()
-        expect(seen).toEqual(['checking', 'unchecked'])
         expect(h.status.value).toMatchObject({ kind: 'unchecked', detail: 'Rill is starting', done: true })
+        expect(h.elapsed()).toBeGreaterThanOrEqual(MAX_CHECK_MS)
+        expect(h.elapsed()).toBeLessThan(MAX_CHECK_MS + 25_000)
+    })
+
+    test('errors a dependent already had are kept apart and do not reject the file', async () => {
+        const h = harness([
+            resp(ChangeState.LOADED, {
+                problems: [
+                    { path: 'dashboards/old.yaml', message: 'measure "x" not found', resourceKind: 'rill.runtime.v1.Explore', resourceName: 'old', preExisting: true },
+                    { path: 'dashboards/new.yaml', message: 'deprecated key', warning: true },
+                ],
+                affected: [
+                    { kind: 'rill.runtime.v1.MetricsView', name: 'orders', path: FILE.path, state: ChangeState.LOADED, own: true },
+                    { kind: 'rill.runtime.v1.Explore', name: 'old', path: 'dashboards/old.yaml', state: ChangeState.REJECTED, preExisting: true },
+                    { kind: 'rill.runtime.v1.Explore', name: 'new', path: 'dashboards/new.yaml', state: ChangeState.LOADED },
+                ],
+            }),
+        ])
+        await h.check(FILE)
+        const s = h.status.value
+        expect(s.kind).toBe('loaded')
+        expect(s.problems.map((p) => p.message)).toEqual(['deprecated key'])
+        expect(s.preExistingProblems.map((p) => p.message)).toEqual(['measure "x" not found'])
+        expect(s.alsoAffected.map((r) => r.name)).toEqual(['new'])
+        expect(s.preExistingAffected.map((r) => r.name)).toEqual(['old'])
     })
 
     test('SUPERSEDED and NOT_LOADED are final', async () => {

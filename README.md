@@ -189,6 +189,19 @@ change broke), still loading (a model refresh can take minutes), blocked
 diverged), not loaded by Rill, superseded, or "couldn't check". The strip
 clears on the next edit. Rill's messages are shown as text, never as HTML.
 
+"Couldn't check" comes at once, with the server's reason, when Rill is not
+configured for the workspace or does not answer; only "Rill is starting" and
+"too many checks at once" are asked again, still within the three minutes.
+An error a dependent resource already had before the save is listed apart,
+muted, as "already broken before this save": it is not the save's fault, does
+not make the file rejected (a loaded file can carry such notes), and is never
+marked in the editor.
+
+Text typed while a save is in flight stays unsaved (the save records what it
+sent, not what the buffer holds when it returns), and the Console's own
+document swaps (tab switch, Reload, a loaded version) never mark a file
+unsaved.
+
 An API from before `dashboard.v1` answers Unimplemented, and the strip just
 says "Saved." The logic lives in
 [`src/composables/useRillFileStatus.ts`](./src/composables/useRillFileStatus.ts);

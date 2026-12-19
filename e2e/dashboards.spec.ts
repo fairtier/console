@@ -10,6 +10,7 @@ import { PUT_COMMIT, fakeWorkspaceApi } from './fixtures/workspaceApi'
 
 const PATH = 'metrics/orders.yaml'
 const FILES = { [PATH]: 'version: 1\ntype: metrics_view\nmodel: orders\nmeasures:\n  - name: total\n' }
+const OTHER = 'dashboards/orders.yaml'
 
 async function editAndSave(page: Page) {
     await page.goto('/rill')
@@ -82,4 +83,88 @@ test('an API without the check says only that it saved', async ({ page }) => {
     const strip = page.getByTestId('rill-save-status')
     await expect(strip).toHaveAttribute('data-state', 'saved')
     await expect(strip).toHaveText('Saved.')
+})
+
+test('Rill that is not configured is reported at once, with the server’s reason', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, {
+        rillFiles: FILES,
+        changeStatus: [{ state: 'CHANGE_STATE_UNAVAILABLE', unavailableReason: 'UNAVAILABLE_REASON_NOT_CONFIGURED', detail: 'No Rill address is configured.' }],
+    })
+    await editAndSave(page)
+
+    const strip = page.getByTestId('rill-save-status')
+    await expect(strip).toHaveAttribute('data-state', 'unchecked')
+    await expect(strip).toContainText('couldn’t check whether Rill loaded it')
+    await expect(strip).toContainText('No Rill address is configured.')
+    expect(api.bodies['DashboardService/GetChangeStatus']!.length).toBe(1)
+})
+
+test('errors a dependent already had show as such under a load, unmarked', async ({ page }) => {
+    await fakeWorkspaceApi(page, {
+        rillFiles: FILES,
+        changeStatus: [
+            {
+                state: 'CHANGE_STATE_LOADED',
+                problems: [{ path: OTHER, line: 2, message: 'measure "old" not found', resourceKind: 'rill.runtime.v1.Explore', resourceName: 'orders_explore', preExisting: true }],
+                affected: [
+                    { kind: 'rill.runtime.v1.MetricsView', name: 'orders', path: PATH, state: 'CHANGE_STATE_LOADED', own: true },
+                    { kind: 'rill.runtime.v1.Explore', name: 'orders_explore', path: OTHER, state: 'CHANGE_STATE_REJECTED', preExisting: true },
+                ],
+            },
+        ],
+    })
+    await editAndSave(page)
+
+    const strip = page.getByTestId('rill-save-status')
+    await expect(strip).toHaveAttribute('data-state', 'loaded')
+    await expect(strip).toContainText('Saved, and Rill loaded it.')
+    const before = page.getByTestId('rill-save-preexisting')
+    await expect(before).toContainText('Already broken before this save')
+    await expect(before).toContainText('orders_explore (Explore)')
+    await expect(before).toContainText(`${OTHER}:2 measure "old" not found`)
+    await expect(page.getByTestId('rill-save-problems')).toHaveCount(0)
+    await expect(page.getByTestId('rill-save-affected')).toHaveCount(0)
+    await expect(page.locator('.cm-rill-problem-line')).toHaveCount(0)
+})
+
+test('text typed while a save is in flight stays unsaved, and saves next time', async ({ page }) => {
+    let release: () => void = () => {}
+    const api = await fakeWorkspaceApi(page, { rillFiles: FILES, putFileGate: new Promise<void>((r) => (release = r)) })
+    await editAndSave(page)
+    await expect.poll(() => api.bodies['BoxRepoService/PutFile']?.length ?? 0).toBe(1)
+
+    await page.locator('.cm-content').click()
+    await page.keyboard.press('ControlOrMeta+End')
+    await page.keyboard.type('    format_preset: humanize\n')
+    release()
+    const save = page.getByRole('button', { name: 'Save', exact: true })
+    await expect(page.getByTestId('rill-save-status')).toHaveAttribute('data-state', 'loaded')
+    await expect(save).toBeEnabled()
+
+    await save.click()
+    await expect.poll(() => api.bodies['BoxRepoService/PutFile']?.length ?? 0).toBe(2)
+    const second = api.bodies['BoxRepoService/PutFile']![1]!
+    expect(second.content).toContain('format_preset: humanize')
+    // Guarded by the blob the first save wrote, so it is not a conflict.
+    expect(second.sha).toBe('e2e-sha')
+    await expect(save).toBeDisabled()
+})
+
+test('switching tabs and reloading do not mark a file unsaved', async ({ page }) => {
+    await fakeWorkspaceApi(page, { rillFiles: { ...FILES, [OTHER]: 'type: explore\nmetrics_view: orders\n' } })
+    await page.goto('/rill')
+    const save = page.getByRole('button', { name: 'Save', exact: true })
+    await page.getByRole('button', { name: 'orders.yaml', exact: true }).first().click()
+    await expect(page.locator('.cm-content')).toContainText('metrics_view')
+    await page.getByRole('button', { name: 'orders.yaml', exact: true }).last().click()
+    await expect(page.locator('.cm-content')).toContainText('type: explore')
+    await expect(save).toBeDisabled()
+
+    await page.getByText(PATH, { exact: true }).click()
+    await expect(page.locator('.cm-content')).toContainText('type: metrics_view')
+    await expect(save).toBeDisabled()
+
+    await page.getByRole('button', { name: 'Reload', exact: true }).click()
+    await expect(page.locator('.cm-content')).toContainText('type: metrics_view')
+    await expect(save).toBeDisabled()
 })

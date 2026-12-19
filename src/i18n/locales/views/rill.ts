@@ -1,4 +1,4 @@
-// Copy for the Rill project file editor (box Gitea repo, AI drafting).
+// Copy for the Rill project file editor (the workspace's rill repo, AI drafting).
 // Namespaced under `rillUi`, mirroring pipelines.ts.
 export default {
   en: {
@@ -9,7 +9,7 @@ export default {
       retry: 'Retry',
       unavailable: {
         title: 'The dashboard editor isn’t available yet',
-        body: 'Editing Rill files from the Console needs a dedicated workspace box with Rill enabled, and the box has to publish its editor credentials first (this happens automatically shortly after deployment).',
+        body: 'Editing Rill files from the Console needs a workspace on its own machine with Rill enabled, and the workspace has to publish its editor credentials first (this happens automatically shortly after it is set up).',
       },
       error: {
         title: 'Could not load the Rill project',
@@ -69,6 +69,7 @@ export default {
         saved: 'Saved.',
         warning: 'warning:',
         alsoAffected: 'Also affected:',
+        preExisting: 'Already broken before this save, not caused by it:',
         resource: {
           loaded: 'loaded',
           rejected: 'rejected',
@@ -96,7 +97,7 @@ export default {
       retry: 'Zkusit znovu',
       unavailable: {
         title: 'Editor dashboardů zatím není k dispozici',
-        body: 'Úprava Rill souborů z Konzole vyžaduje dedikovaný workspace box se zapnutým Rillem a box musí nejdřív publikovat přihlašovací údaje editoru (proběhne automaticky krátce po nasazení).',
+        body: 'Úprava Rill souborů z Konzole vyžaduje workspace na vlastním stroji se zapnutým Rillem a workspace musí nejdřív zveřejnit přihlašovací údaje editoru (proběhne automaticky krátce po jeho založení).',
       },
       error: {
         title: 'Rill projekt se nepodařilo načíst',
@@ -155,6 +156,7 @@ export default {
         saved: 'Uloženo.',
         warning: 'varování:',
         alsoAffected: 'Dotčeno také:',
+        preExisting: 'Chybné už před tímto uložením (nezpůsobilo to):',
         resource: {
           loaded: 'načteno',
           rejected: 'odmítnuto',

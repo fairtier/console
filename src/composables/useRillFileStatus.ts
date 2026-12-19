@@ -5,6 +5,7 @@ import type { MessageInitShape } from '@bufbuild/protobuf'
 import {
     ChangeState,
     Target,
+    UnavailableReason,
     type AffectedResource,
     type GetChangeStatusRequestSchema,
     type GetChangeStatusResponse,
@@ -47,7 +48,9 @@ export type RillFileStatusKind =
     // Rill has the file and loads nothing from it.
     | 'notLoaded'
     | 'superseded'
-    // Rill could not be asked, or the check failed; detail says why when known.
+    // Rill could not be asked (not configured, unreachable, or still starting
+    // when the check ran out of time), or the check failed; detail says why
+    // when known.
     | 'unchecked'
     // An API older than DashboardService: the save worked, nothing more is known.
     | 'saved'
@@ -55,10 +58,18 @@ export type RillFileStatusKind =
 export interface RillFileStatus {
     kind: RillFileStatusKind
     path: string
-    /** Rill's messages about the file, as Rill wrote them (errors and warnings). */
+    /** Rill's messages the save caused or left, as Rill wrote them (errors and warnings). */
     problems: Problem[]
     /** Resources the change touched that do not come from the file itself. */
     alsoAffected: AffectedResource[]
+    /**
+     * Errors of resources depending on the file that they already had before
+     * the save: not caused by it, and they do not make the file rejected (a
+     * loaded file can carry them).
+     */
+    preExistingProblems: Problem[]
+    /** The resources behind preExistingProblems. */
+    preExistingAffected: AffectedResource[]
     /** The server's sentence for a person (BLOCKED, UNAVAILABLE), or an error. */
     detail: string
     /** True once nothing more will be asked: the answer is final or the check gave up. */
@@ -84,7 +95,14 @@ export const RETRY_MS = 3_000
 /** Consecutive failed calls before the check gives up. */
 export const MAX_ERRORS = 3
 
-const IDLE: RillFileStatus = { kind: 'idle', path: '', problems: [], alsoAffected: [], detail: '', done: true }
+const NONE = { problems: [], alsoAffected: [], preExistingProblems: [], preExistingAffected: [], detail: '' }
+
+const IDLE: RillFileStatus = { ...NONE, kind: 'idle', path: '', done: true }
+
+// UNAVAILABLE reasons that clear up on their own: Rill is starting, or the
+// server is limiting concurrent checks. Every other reason (not configured,
+// unreachable, or one this Console does not know) is answered at once.
+const TRANSIENT = new Set([UnavailableReason.STARTING, UnavailableReason.BUSY])
 
 const FINAL = new Set([ChangeState.LOADED, ChangeState.REJECTED, ChangeState.SUPERSEDED, ChangeState.NOT_LOADED])
 
@@ -105,10 +123,14 @@ function realSleep(ms: number, signal: AbortSignal): Promise<void> {
 export function statusFromResponse(path: string, resp: GetChangeStatusResponse): RillFileStatus {
     const file = resp.files.find((f) => f.path === path) ?? resp.files[0]
     const state = file?.state ?? resp.state
+    const problems = file?.problems ?? []
+    const others = (file?.affected ?? []).filter((r) => !r.own)
     const base = {
         path,
-        problems: file?.problems ?? [],
-        alsoAffected: (file?.affected ?? []).filter((r) => !r.own),
+        problems: problems.filter((p) => !p.preExisting),
+        alsoAffected: others.filter((r) => !r.preExisting),
+        preExistingProblems: problems.filter((p) => p.preExisting),
+        preExistingAffected: others.filter((r) => r.preExisting),
         detail: file?.detail ?? '',
         done: FINAL.has(state),
     }
@@ -127,9 +149,17 @@ export function statusFromResponse(path: string, resp: GetChangeStatusResponse):
             return { ...base, kind: 'loading' }
         case ChangeState.BLOCKED:
             return { ...base, kind: 'blocked' }
+        case ChangeState.UNAVAILABLE:
+            // Starting or busy: keep asking, with the server's sentence shown.
+            // Not configured or unreachable: asking again will not change the
+            // answer, so it is final.
+            if (TRANSIENT.has(file?.unavailableReason ?? UnavailableReason.UNSPECIFIED)) {
+                return { ...base, kind: 'checking' }
+            }
+            return { ...base, kind: 'unchecked', done: true }
         default:
-            // UNAVAILABLE, or a state this Console does not know yet. Still
-            // checking while asking; the check gives up as 'unchecked'.
+            // A state this Console does not know yet. Still checking while
+            // asking; the check gives up as 'unchecked'.
             return { ...base, kind: 'checking' }
     }
 }
@@ -158,7 +188,7 @@ export function useRillFileStatus(opts: RillFileStatusOptions = {}): {
         const set = (s: Omit<RillFileStatus, 'path'>) => {
             if (current === ctl) status.value = { ...s, path: file.path }
         }
-        const empty = { problems: [], alsoAffected: [], detail: '' }
+        const empty = NONE
 
         if (!opts.client) {
             set({ ...empty, kind: 'saved', done: true })
@@ -217,7 +247,7 @@ export function useRillFileStatus(opts: RillFileStatusOptions = {}): {
     // is asking any more.
     function gaveUp(last: RillFileStatus | null): Omit<RillFileStatus, 'path'> {
         if (!last || last.kind === 'checking') {
-            return { problems: [], alsoAffected: [], detail: last?.detail ?? '', kind: 'unchecked', done: true }
+            return { ...NONE, detail: last?.detail ?? '', kind: 'unchecked', done: true }
         }
         return { ...last, done: true }
     }
