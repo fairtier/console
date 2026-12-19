@@ -198,9 +198,10 @@ not make the file rejected (a loaded file can carry such notes), and is never
 marked in the editor.
 
 Text typed while a save is in flight stays unsaved (the save records what it
-sent, not what the buffer holds when it returns), and the Console's own
-document swaps (tab switch, Reload, a loaded version) never mark a file
-unsaved.
+sent, not what the buffer holds when it returns), and Reload and loading a
+version wait until the save is done. Each open file keeps its own editor
+state and undo history, so a tab switch or Reload never marks a file unsaved
+and Ctrl+Z cannot bring another file's text in.
 
 An API from before `dashboard.v1` answers Unimplemented, and the strip just
 says "Saved." The logic lives in

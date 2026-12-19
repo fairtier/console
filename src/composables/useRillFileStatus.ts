@@ -188,13 +188,12 @@ export function useRillFileStatus(opts: RillFileStatusOptions = {}): {
         const set = (s: Omit<RillFileStatus, 'path'>) => {
             if (current === ctl) status.value = { ...s, path: file.path }
         }
-        const empty = NONE
 
         if (!opts.client) {
-            set({ ...empty, kind: 'saved', done: true })
+            set({ ...NONE, kind: 'saved', done: true })
             return
         }
-        set({ ...empty, kind: 'checking', done: false })
+        set({ ...NONE, kind: 'checking', done: false })
 
         const deadline = now() + MAX_CHECK_MS
         let errors = 0
@@ -217,12 +216,12 @@ export function useRillFileStatus(opts: RillFileStatusOptions = {}): {
             } catch (err) {
                 if (signal.aborted) return
                 if (ConnectError.from(err).code === Code.Unimplemented) {
-                    set({ ...empty, kind: 'saved', done: true })
+                    set({ ...NONE, kind: 'saved', done: true })
                     return
                 }
                 errors++
                 if (errors >= MAX_ERRORS) {
-                    set({ ...empty, kind: 'unchecked', detail: errorMessage(err, ''), done: true })
+                    set({ ...NONE, kind: 'unchecked', detail: errorMessage(err, ''), done: true })
                     return
                 }
                 await sleep(RETRY_MS, signal)

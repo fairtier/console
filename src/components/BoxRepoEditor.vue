@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ConnectError, Code } from '@connectrpc/connect'
-import { Annotation, EditorState, Compartment, StateEffect, StateField, Transaction } from '@codemirror/state'
+import { Annotation, EditorState, StateEffect, StateField, Transaction } from '@codemirror/state'
 import { EditorView, Decoration, keymap, lineNumbers, highlightActiveLine, type DecorationSet } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { bracketMatching, syntaxHighlighting, HighlightStyle } from '@codemirror/language'
@@ -229,6 +229,8 @@ async function closeBuffer(path: string) {
     if (!ok) return
   }
   buffers.value = buffers.value.filter((b) => b.path !== path)
+  editorStates.delete(path)
+  if (viewPath === path) viewPath = null
   if (activePath.value === path) {
     activePath.value = buffers.value[0]?.path ?? null
   }
@@ -272,7 +274,9 @@ async function saveActive() {
 
 async function reloadActive() {
   const buf = activeBuffer.value
-  if (!buf) return
+  // Not while a save is in flight: the file read could predate the commit,
+  // and the next save would then write the old text over it.
+  if (!buf || saving.value) return
   if (buf.dirty) {
     const ok = await confirm({
       title: tp('reloadConfirm.title'),
@@ -288,7 +292,7 @@ async function reloadActive() {
     buf.sha = resp.sha
     buf.dirty = false
     rillCheck.clear()
-    syncEditor()
+    resetEditor(buf)
   } catch (err) {
     toast.error(errorMessage(err, tp('toast.openFailed')))
   }
@@ -319,7 +323,7 @@ async function loadHistory() {
 // git revert.
 async function loadVersion(commit: FileCommit) {
   const buf = activeBuffer.value
-  if (!buf) return
+  if (!buf || saving.value) return
   try {
     const resp = await boxRepoClient.getFileAtRef({ repo: props.repo, path: buf.path, ref: commit.sha })
     buf.content = resp.content
@@ -396,6 +400,8 @@ async function draftWithAI() {
     }
     if (resp.files.length > 0) {
       activePath.value = resp.files[0]!.path
+      // The active file may itself have been redrafted; no tab switch then.
+      void nextTick(syncEditor)
     }
     toast.success(tp('ai.drafted', { count: resp.files.length }))
   } catch (err) {
@@ -414,14 +420,13 @@ async function draftWithAI() {
 // --- CodeMirror (same var-based theme approach as components/sql/SqlEditor) --
 const host = ref<HTMLElement | null>(null)
 let view: EditorView | null = null
-const langCompartment = new Compartment()
 
 // The lines Rill reported an error on, marked in the open file. Replaced
 // whole by setProblemLines; edits only move them until the status clears.
 const setProblemLines = StateEffect.define<number[]>()
-// Marks a document swap the Console made itself (tab switch, Reload, a loaded
-// version): it keeps the buffer's content but is not an edit, so it must not
-// mark the file unsaved.
+// Marks a text replacement the Console made itself (a loaded version, a draft
+// of a file not on screen): it keeps the buffer's content but is not an edit,
+// so it must not mark the file unsaved.
 const programmatic = Annotation.define<boolean>()
 const problemLineMark = Decoration.line({ class: 'cm-rill-problem-line' })
 const problemLines = StateField.define<DecorationSet>({
@@ -443,7 +448,8 @@ function markProblemLines() {
   const path = activeBuffer.value?.path
   const s = rillStatus.value
   const lines =
-    s.kind === 'rejected' && s.path === path
+    // Not on text edited since the save: Rill's lines are about the saved file.
+    s.kind === 'rejected' && s.path === path && !activeBuffer.value?.dirty
       ? s.problems.filter((p) => !p.warning && !p.preExisting && p.line > 0 && p.path === path).map((p) => p.line)
       : []
   view.dispatch({ effects: setProblemLines.of(lines) })
@@ -480,18 +486,22 @@ function langFor(path: string) {
   return path.endsWith('.sql') ? sql({ dialect: PostgreSQL }) : yaml()
 }
 
-function initEditor() {
-  if (view || !host.value || !activeBuffer.value) return
-  view = new EditorView({
-    parent: host.value,
-    state: EditorState.create({
-      doc: activeBuffer.value.content,
+// One EditorState per open file, so each keeps its own undo history: a tab
+// switch swaps the whole state rather than replacing the text, and Ctrl+Z
+// right after it cannot pull the other file's text in.
+const editorStates = new Map<string, EditorState>()
+// The open file the view's current state belongs to.
+let viewPath: string | null = null
+
+function createState(buf: RepoBuffer): EditorState {
+  return EditorState.create({
+      doc: buf.content,
       extensions: [
         lineNumbers(),
         highlightActiveLine(),
         history(),
         bracketMatching(),
-        langCompartment.of(langFor(activeBuffer.value.path)),
+        langFor(buf.path),
         theme,
         syntaxHighlighting(highlight),
         keymap.of([...defaultKeymap, ...historyKeymap]),
@@ -513,8 +523,13 @@ function initEditor() {
           }
         }),
       ],
-    }),
   })
+}
+
+function initEditor() {
+  if (view || !host.value || !activeBuffer.value) return
+  view = new EditorView({ parent: host.value, state: createState(activeBuffer.value) })
+  viewPath = activeBuffer.value.path
   markProblemLines()
 }
 
@@ -525,13 +540,28 @@ function syncEditor() {
     nextTick(initEditor)
     return
   }
+  if (viewPath !== buf.path) {
+    if (viewPath !== null && buffers.value.some((b) => b.path === viewPath)) editorStates.set(viewPath, view.state)
+    view.setState(editorStates.get(buf.path) ?? createState(buf))
+    editorStates.delete(buf.path)
+    viewPath = buf.path
+  }
+  // The buffer moved on without the editor (a loaded version, an AI draft of
+  // a file not on screen): bring the text in, undoable, as the Console's own
+  // change rather than an edit.
   if (view.state.doc.toString() !== buf.content) {
     view.dispatch({
       changes: { from: 0, to: view.state.doc.length, insert: buf.content },
       annotations: programmatic.of(true),
     })
   }
-  view.dispatch({ effects: langCompartment.reconfigure(langFor(buf.path)) })
+}
+
+// Starts the file's editor afresh (Reload): its text and an empty history.
+function resetEditor(buf: RepoBuffer) {
+  editorStates.delete(buf.path)
+  if (view && viewPath === buf.path) view.setState(createState(buf))
+  else syncEditor()
 }
 
 watch(activePath, () => {
@@ -720,7 +750,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               @click="reloadActive"
-              :disabled="!activeBuffer"
+              :disabled="!activeBuffer || saving"
               style="display:flex; align-items:center; gap:6px; height:32px; padding:0 12px; border:1px solid var(--line); border-radius:9px; background:var(--surface-2); color:var(--ink-2); font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer;"
             >
               <Icon name="refresh" :size="13" />{{ tp('editor.reload') }}
@@ -759,6 +789,7 @@ onBeforeUnmount(() => {
               <span style="flex:1; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ commitSummary(c.message) }}</span>
               <button
                 @click="loadVersion(c)"
+                :disabled="saving"
                 style="border:1px solid var(--line); background:var(--surface); color:var(--accent); border-radius:8px; height:26px; padding:0 10px; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; flex:none;"
               >{{ tp('history.load') }}</button>
             </div>

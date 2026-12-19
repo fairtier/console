@@ -69,7 +69,7 @@ export default {
         saved: 'Saved.',
         warning: 'warning:',
         alsoAffected: 'Also affected:',
-        preExisting: 'Already broken before this save, not caused by it:',
+        preExisting: 'Already broken before this save:',
         resource: {
           loaded: 'loaded',
           rejected: 'rejected',
@@ -156,7 +156,7 @@ export default {
         saved: 'Uloženo.',
         warning: 'varování:',
         alsoAffected: 'Dotčeno také:',
-        preExisting: 'Chybné už před tímto uložením (nezpůsobilo to):',
+        preExisting: 'Chybné už před tímto uložením:',
         resource: {
           loaded: 'načteno',
           rejected: 'odmítnuto',
