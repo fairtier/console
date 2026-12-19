@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { watch } from 'vue'
+import { effectScope, watch } from 'vue'
 import { create } from '@bufbuild/protobuf'
 import { Code, ConnectError, type CallOptions } from '@connectrpc/connect'
 import {
@@ -8,7 +8,7 @@ import {
     Target,
     type GetChangeStatusResponse,
 } from '../api/gen/dashboard_pb.js'
-import { MAX_CHECK_MS, useRillFileStatus, type ChangeStatusClient } from './useRillFileStatus'
+import { MAX_CHECK_MS, statusFromResponse, useRillFileStatus, type ChangeStatusClient } from './useRillFileStatus'
 
 const FILE = { path: 'metrics/orders.yaml', sha: 'blob1', commitSha: 'commit1' }
 
@@ -161,5 +161,83 @@ describe('useRillFileStatus', () => {
         release(resp(ChangeState.LOADED))
         await Promise.all([first, second])
         expect(h.status.value.kind).toBe('rejected')
+    })
+
+    test('Rill that cannot be asked reads as checking, with its reason, then gives up', async () => {
+        const seen: string[] = []
+        const h = harness([resp(ChangeState.UNAVAILABLE, { detail: 'Rill is starting' })])
+        const stop = watch(h.status, (s) => {
+            if (seen[seen.length - 1] !== s.kind) seen.push(s.kind)
+        }, { flush: 'sync' })
+        await h.check(FILE)
+        stop()
+        expect(seen).toEqual(['checking', 'unchecked'])
+        expect(h.status.value).toMatchObject({ kind: 'unchecked', detail: 'Rill is starting', done: true })
+    })
+
+    test('SUPERSEDED and NOT_LOADED are final', async () => {
+        for (const [state, kind] of [
+            [ChangeState.SUPERSEDED, 'superseded'],
+            [ChangeState.NOT_LOADED, 'notLoaded'],
+        ] as const) {
+            const h = harness([resp(state)])
+            await h.check(FILE)
+            expect(h.status.value).toMatchObject({ kind, done: true })
+            expect(h.requests).toHaveLength(1)
+        }
+    })
+
+    test('a response naming another path falls back to its first file', () => {
+        const r = create(GetChangeStatusResponseSchema, {
+            state: ChangeState.REJECTED,
+            files: [{ path: 'metrics/other.yaml', state: ChangeState.REJECTED }],
+        })
+        expect(statusFromResponse(FILE.path, r)).toMatchObject({ kind: 'rejected', path: FILE.path })
+    })
+
+    test('clear during the pause between calls asks nothing more', async () => {
+        let wake: () => void = () => {}
+        let calls = 0
+        const s = useRillFileStatus({
+            client: {
+                async getChangeStatus() {
+                    calls++
+                    return resp(ChangeState.RECONCILING)
+                },
+            },
+            sleep: (_ms, signal) =>
+                new Promise<void>((r) => {
+                    wake = r
+                    signal.addEventListener('abort', () => r())
+                }),
+        })
+        const running = s.check(FILE)
+        await Promise.resolve()
+        await Promise.resolve()
+        expect(s.status.value.kind).toBe('loading')
+        s.clear()
+        await running
+        wake()
+        expect(calls).toBe(1)
+        expect(s.status.value.kind).toBe('idle')
+    })
+
+    test('disposing the owning scope (unmount) aborts the call in flight', async () => {
+        let signal: AbortSignal | undefined
+        const scope = effectScope()
+        const s = scope.run(() =>
+            useRillFileStatus({
+                client: {
+                    getChangeStatus: (_req, options) => {
+                        signal = options?.signal
+                        return new Promise(() => {})
+                    },
+                },
+            }),
+        )!
+        void s.check(FILE)
+        scope.stop()
+        expect(signal?.aborted).toBe(true)
+        expect(s.status.value.kind).toBe('idle')
     })
 })

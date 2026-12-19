@@ -24,6 +24,8 @@ test('a new hosted transformation writes its model to marts and lists marts', as
     await expect.poll(() => api.bodies['TransformationService/CreateTransformation']?.length ?? 0).toBe(1)
     const put = api.bodies['BoxRepoService/PutFile']![0]!
     expect(put.path).toBe('models/marts/daily_revenue.sql')
+    // The Rill save check is the dashboards editor's alone.
+    expect(api.calls).not.toContain('DashboardService/GetChangeStatus')
     expect(api.bodies['TransformationService/CreateTransformation']![0]!.schemas).toEqual(['marts', 'finance'])
 })
 
@@ -50,4 +52,23 @@ test('an edit sends the list, an empty field clears it, a pause keeps it', async
     await expect.poll(() => api.bodies['TransformationService/UpdateTransformation']?.length ?? 0).toBe(2)
     // Not sent: the server keeps the list.
     expect(api.bodies['TransformationService/UpdateTransformation']![1]!).not.toHaveProperty('schemas')
+})
+
+test('the dbt files editor still toasts a save, keeps the editor, and asks Rill nothing', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto('/transformations')
+
+    await page.getByRole('button', { name: /Advanced: dbt project files/ }).click()
+    await page.getByRole('button', { name: 'New file' }).click()
+    await page.getByPlaceholder('models/marts/revenue.sql').fill('models/marts/x.sql')
+    await page.getByRole('button', { name: 'Create', exact: true }).click()
+    await page.locator('.cm-content').click()
+    await page.keyboard.type('select 1')
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+
+    await expect(page.getByText('Saved — the next transformation run will build it')).toBeVisible()
+    await expect(page.getByTestId('rill-save-status')).toHaveCount(0)
+    // The post-save refresh is silent: the editor is still there with the text.
+    await expect(page.locator('.cm-content')).toContainText('select 1')
+    expect(api.calls).not.toContain('DashboardService/GetChangeStatus')
 })

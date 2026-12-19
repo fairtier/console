@@ -97,6 +97,12 @@ const rillStatusTone = computed(() => {
   }
 })
 
+// A spinner only while an answer is on its way: not for BLOCKED, which the
+// check keeps watching but which does not resolve on its own.
+const rillWorking = computed(
+  () => !rillStatus.value.done && (rillStatus.value.kind === 'checking' || rillStatus.value.kind === 'loading'),
+)
+
 // Errors before warnings; Rill's own words, rendered as text.
 const rillProblems = computed(() =>
   [...rillStatus.value.problems].sort((a, b) => Number(a.warning) - Number(b.warning)),
@@ -284,6 +290,7 @@ async function reloadActive() {
     buf.content = resp.content
     buf.sha = resp.sha
     buf.dirty = false
+    rillCheck.clear()
     syncEditor()
   } catch (err) {
     toast.error(errorMessage(err, tp('toast.openFailed')))
@@ -320,6 +327,7 @@ async function loadVersion(commit: FileCommit) {
     const resp = await boxRepoClient.getFileAtRef({ repo: props.repo, path: buf.path, ref: commit.sha })
     buf.content = resp.content
     buf.dirty = true
+    rillCheck.clear()
     syncEditor()
     toast.info(tp('history.loaded', { sha: commit.sha.slice(0, 8) }))
   } catch (err) {
@@ -376,6 +384,7 @@ async function draftWithAI() {
       draftUnsupported.value = resp.unsupportedReason
       return
     }
+    if (resp.files.length > 0) rillCheck.clear()
     for (const f of resp.files) {
       const existing = buffers.value.find((b) => b.path === f.path)
       if (existing) {
@@ -751,17 +760,16 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- What Rill did with the last save. Rill's messages are data: text only. -->
+        <div v-if="changeStatus" role="status" aria-live="polite">
         <div
           v-if="rillStatus.kind !== 'idle'"
           data-testid="rill-save-status"
           :data-state="rillStatus.kind"
-          role="status"
-          aria-live="polite"
           style="border-bottom:1px solid var(--line); padding:10px 14px; font-size:12.5px; line-height:1.5; color:var(--ink);"
           :style="{ background: `var(--${rillStatusTone}-soft)` }"
         >
           <div style="display:flex; align-items:center; gap:8px; font-weight:600;" :style="{ color: `var(--${rillStatusTone}-ink)` }">
-            <Spinner v-if="!rillStatus.done" :size="13" />
+            <Spinner v-if="rillWorking" :size="13" />
             <Icon v-else :name="rillStatusTone === 'ok' ? 'check' : rillStatusTone === 'info' ? 'info' : 'danger'" :size="14" />
             <span>{{ rillStatusTitle }}</span>
           </div>
@@ -783,6 +791,7 @@ onBeforeUnmount(() => {
               ({{ resourceKind(r.kind) }}<template v-if="resourceState(r.state)">: {{ resourceState(r.state) }}</template>)
             </span>
           </div>
+        </div>
         </div>
 
         <!-- Editor host / placeholder -->

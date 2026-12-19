@@ -128,8 +128,9 @@ export function statusFromResponse(path: string, resp: GetChangeStatusResponse):
         case ChangeState.BLOCKED:
             return { ...base, kind: 'blocked' }
         default:
-            // UNAVAILABLE, or a state this Console does not know yet.
-            return { ...base, kind: 'unchecked' }
+            // UNAVAILABLE, or a state this Console does not know yet. Still
+            // checking while asking; the check gives up as 'unchecked'.
+            return { ...base, kind: 'checking' }
     }
 }
 
@@ -191,7 +192,7 @@ export function useRillFileStatus(opts: RillFileStatusOptions = {}): {
                 }
                 errors++
                 if (errors >= MAX_ERRORS) {
-                    set({ ...(last ?? empty), kind: 'unchecked', detail: errorMessage(err, ''), done: true })
+                    set({ ...empty, kind: 'unchecked', detail: errorMessage(err, ''), done: true })
                     return
                 }
                 await sleep(RETRY_MS, signal)

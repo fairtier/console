@@ -47,7 +47,6 @@ export default {
         loadVersionFailed: 'Could not load that version',
       },
       toast: {
-        saved: 'Saved — Rill reloads it within a minute',
         saveFailed: 'Could not save the file',
         conflict: 'This file changed outside the Console (e.g. in Rill). Reload it to get the latest version.',
         openFailed: 'Could not open the file',
@@ -135,7 +134,6 @@ export default {
         loadVersionFailed: 'Tuto verzi se nepodařilo načíst',
       },
       toast: {
-        saved: 'Uloženo — Rill změnu do minuty načte',
         saveFailed: 'Soubor se nepodařilo uložit',
         conflict: 'Soubor byl změněn mimo Konzoli (např. v Rillu). Znovu jej načtěte pro aktuální verzi.',
         openFailed: 'Soubor se nepodařilo otevřít',
