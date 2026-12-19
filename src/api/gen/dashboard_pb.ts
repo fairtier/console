@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file dashboard.proto.
  */
 export const file_dashboard: GenFile = /*@__PURE__*/
-  fileDesc("Cg9kYXNoYm9hcmQucHJvdG8SDGRhc2hib2FyZC52MSIoCgtDaGFuZ2VkRmlsZRIMCgRwYXRoGAEgASgJEgsKA3NoYRgCIAEoCSKSAQoWR2V0Q2hhbmdlU3RhdHVzUmVxdWVzdBISCgpjb21taXRfc2hhGAEgASgJEigKBWZpbGVzGAIgAygLMhkuZGFzaGJvYXJkLnYxLkNoYW5nZWRGaWxlEiQKBnRhcmdldBgDIAEoDjIULmRhc2hib2FyZC52MS5UYXJnZXQSFAoMd2FpdF9zZWNvbmRzGAQgASgNInUKB1Byb2JsZW0SDAoEcGF0aBgBIAEoCRIMCgRsaW5lGAIgASgNEg8KB21lc3NhZ2UYAyABKAkSFQoNcmVzb3VyY2Vfa2luZBgEIAEoCRIVCg1yZXNvdXJjZV9uYW1lGAUgASgJEg8KB3dhcm5pbmcYBiABKAgicwoQQWZmZWN0ZWRSZXNvdXJjZRIMCgRraW5kGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEcGF0aBgDIAEoCRIoCgVzdGF0ZRgEIAEoDjIZLmRhc2hib2FyZC52MS5DaGFuZ2VTdGF0ZRILCgNvd24YBSABKAgivAEKCkZpbGVTdGF0dXMSDAoEcGF0aBgBIAEoCRILCgNzaGEYAiABKAkSKAoFc3RhdGUYAyABKA4yGS5kYXNoYm9hcmQudjEuQ2hhbmdlU3RhdGUSJwoIcHJvYmxlbXMYBCADKAsyFS5kYXNoYm9hcmQudjEuUHJvYmxlbRIwCghhZmZlY3RlZBgFIAMoCzIeLmRhc2hib2FyZC52MS5BZmZlY3RlZFJlc291cmNlEg4KBmRldGFpbBgGIAEoCSJsChdHZXRDaGFuZ2VTdGF0dXNSZXNwb25zZRIoCgVzdGF0ZRgBIAEoDjIZLmRhc2hib2FyZC52MS5DaGFuZ2VTdGF0ZRInCgVmaWxlcxgCIAMoCzIYLmRhc2hib2FyZC52MS5GaWxlU3RhdHVzKkYKBlRhcmdldBIWChJUQVJHRVRfVU5TUEVDSUZJRUQQABIRCg1UQVJHRVRfRURJVE9SEAESEQoNVEFSR0VUX1ZJRVdFUhACKo4CCgtDaGFuZ2VTdGF0ZRIcChhDSEFOR0VfU1RBVEVfVU5TUEVDSUZJRUQQABIXChNDSEFOR0VfU1RBVEVfTE9BREVEEAESGQoVQ0hBTkdFX1NUQVRFX1JFSkVDVEVEEAISHQoZQ0hBTkdFX1NUQVRFX1BFTkRJTkdfU1lOQxADEhgKFENIQU5HRV9TVEFURV9CTE9DS0VEEAQSHAoYQ0hBTkdFX1NUQVRFX1JFQ09OQ0lMSU5HEAUSGwoXQ0hBTkdFX1NUQVRFX1NVUEVSU0VERUQQBhIbChdDSEFOR0VfU1RBVEVfTk9UX0xPQURFRBAHEhwKGENIQU5HRV9TVEFURV9VTkFWQUlMQUJMRRAIMnQKEERhc2hib2FyZFNlcnZpY2USYAoPR2V0Q2hhbmdlU3RhdHVzEiQuZGFzaGJvYXJkLnYxLkdldENoYW5nZVN0YXR1c1JlcXVlc3QaJS5kYXNoYm9hcmQudjEuR2V0Q2hhbmdlU3RhdHVzUmVzcG9uc2UiAEJCWkBnaXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vZGFzaGJvYXJkL3YxO2Rhc2hib2FyZHYxYgZwcm90bzM");
+  fileDesc("Cg9kYXNoYm9hcmQucHJvdG8SDGRhc2hib2FyZC52MSIoCgtDaGFuZ2VkRmlsZRIMCgRwYXRoGAEgASgJEgsKA3NoYRgCIAEoCSKSAQoWR2V0Q2hhbmdlU3RhdHVzUmVxdWVzdBISCgpjb21taXRfc2hhGAEgASgJEigKBWZpbGVzGAIgAygLMhkuZGFzaGJvYXJkLnYxLkNoYW5nZWRGaWxlEiQKBnRhcmdldBgDIAEoDjIULmRhc2hib2FyZC52MS5UYXJnZXQSFAoMd2FpdF9zZWNvbmRzGAQgASgNIosBCgdQcm9ibGVtEgwKBHBhdGgYASABKAkSDAoEbGluZRgCIAEoDRIPCgdtZXNzYWdlGAMgASgJEhUKDXJlc291cmNlX2tpbmQYBCABKAkSFQoNcmVzb3VyY2VfbmFtZRgFIAEoCRIPCgd3YXJuaW5nGAYgASgIEhQKDHByZV9leGlzdGluZxgHIAEoCCKJAQoQQWZmZWN0ZWRSZXNvdXJjZRIMCgRraW5kGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEcGF0aBgDIAEoCRIoCgVzdGF0ZRgEIAEoDjIZLmRhc2hib2FyZC52MS5DaGFuZ2VTdGF0ZRILCgNvd24YBSABKAgSFAoMcHJlX2V4aXN0aW5nGAYgASgIIvkBCgpGaWxlU3RhdHVzEgwKBHBhdGgYASABKAkSCwoDc2hhGAIgASgJEigKBXN0YXRlGAMgASgOMhkuZGFzaGJvYXJkLnYxLkNoYW5nZVN0YXRlEicKCHByb2JsZW1zGAQgAygLMhUuZGFzaGJvYXJkLnYxLlByb2JsZW0SMAoIYWZmZWN0ZWQYBSADKAsyHi5kYXNoYm9hcmQudjEuQWZmZWN0ZWRSZXNvdXJjZRIOCgZkZXRhaWwYBiABKAkSOwoSdW5hdmFpbGFibGVfcmVhc29uGAcgASgOMh8uZGFzaGJvYXJkLnYxLlVuYXZhaWxhYmxlUmVhc29uImwKF0dldENoYW5nZVN0YXR1c1Jlc3BvbnNlEigKBXN0YXRlGAEgASgOMhkuZGFzaGJvYXJkLnYxLkNoYW5nZVN0YXRlEicKBWZpbGVzGAIgAygLMhguZGFzaGJvYXJkLnYxLkZpbGVTdGF0dXMqRgoGVGFyZ2V0EhYKElRBUkdFVF9VTlNQRUNJRklFRBAAEhEKDVRBUkdFVF9FRElUT1IQARIRCg1UQVJHRVRfVklFV0VSEAIqjgIKC0NoYW5nZVN0YXRlEhwKGENIQU5HRV9TVEFURV9VTlNQRUNJRklFRBAAEhcKE0NIQU5HRV9TVEFURV9MT0FERUQQARIZChVDSEFOR0VfU1RBVEVfUkVKRUNURUQQAhIdChlDSEFOR0VfU1RBVEVfUEVORElOR19TWU5DEAMSGAoUQ0hBTkdFX1NUQVRFX0JMT0NLRUQQBBIcChhDSEFOR0VfU1RBVEVfUkVDT05DSUxJTkcQBRIbChdDSEFOR0VfU1RBVEVfU1VQRVJTRURFRBAGEhsKF0NIQU5HRV9TVEFURV9OT1RfTE9BREVEEAcSHAoYQ0hBTkdFX1NUQVRFX1VOQVZBSUxBQkxFEAgqwAEKEVVuYXZhaWxhYmxlUmVhc29uEiIKHlVOQVZBSUxBQkxFX1JFQVNPTl9VTlNQRUNJRklFRBAAEiUKIVVOQVZBSUxBQkxFX1JFQVNPTl9OT1RfQ09ORklHVVJFRBABEiIKHlVOQVZBSUxBQkxFX1JFQVNPTl9VTlJFQUNIQUJMRRACEh8KG1VOQVZBSUxBQkxFX1JFQVNPTl9TVEFSVElORxADEhsKF1VOQVZBSUxBQkxFX1JFQVNPTl9CVVNZEAQydAoQRGFzaGJvYXJkU2VydmljZRJgCg9HZXRDaGFuZ2VTdGF0dXMSJC5kYXNoYm9hcmQudjEuR2V0Q2hhbmdlU3RhdHVzUmVxdWVzdBolLmRhc2hib2FyZC52MS5HZXRDaGFuZ2VTdGF0dXNSZXNwb25zZSIAQkJaQGdpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by9kYXNoYm9hcmQvdjE7ZGFzaGJvYXJkdjFiBnByb3RvMw");
 
 /**
  * ChangedFile is one file a commit wrote.
@@ -124,6 +124,15 @@ export type Problem = Message<"dashboard.v1.Problem"> & {
    * @generated from field: bool warning = 6;
    */
   warning: boolean;
+
+  /**
+   * The resource had this same error before the save, so the save did not
+   * cause it and it does not make the file REJECTED. Only set for resources
+   * that depend on the file's, never for the file's own.
+   *
+   * @generated from field: bool pre_existing = 7;
+   */
+  preExisting: boolean;
 };
 
 /**
@@ -171,6 +180,14 @@ export type AffectedResource = Message<"dashboard.v1.AffectedResource"> & {
    * @generated from field: bool own = 5;
    */
   own: boolean;
+
+  /**
+   * REJECTED with the same error it had before the save (see
+   * Problem.pre_existing).
+   *
+   * @generated from field: bool pre_existing = 6;
+   */
+  preExisting: boolean;
 };
 
 /**
@@ -215,6 +232,14 @@ export type FileStatus = Message<"dashboard.v1.FileStatus"> & {
    * @generated from field: string detail = 6;
    */
   detail: string;
+
+  /**
+   * Why the state is UNAVAILABLE; UNSPECIFIED for every other state. Only
+   * STARTING and BUSY are worth asking again soon.
+   *
+   * @generated from field: dashboard.v1.UnavailableReason unavailable_reason = 7;
+   */
+  unavailableReason: UnavailableReason;
 };
 
 /**
@@ -299,17 +324,19 @@ export enum ChangeState {
   UNSPECIFIED = 0,
 
   /**
-   * Final. Rill parsed the file and every resource it defines, and every
-   * resource depending on those, reconciled without an error.
+   * Final. Rill parsed the file, every resource it defines reconciled
+   * without an error, and no resource depending on those has an error the
+   * save caused (one it already had is listed as pre_existing).
    *
    * @generated from enum value: CHANGE_STATE_LOADED = 1;
    */
   LOADED = 1,
 
   /**
-   * Final. Rill rejected the file: a parse error in it, or a reconcile error
-   * on a resource it defines or on one depending on those. The commit stays
-   * in the repo; problems say what to fix.
+   * Final. Rill rejected the file: a parse error in it (or in rill.yaml), a
+   * reconcile error on a resource it defines, or a new or changed reconcile
+   * error on a resource depending on those. The commit stays in the repo;
+   * problems say what to fix.
    *
    * @generated from enum value: CHANGE_STATE_REJECTED = 2;
    */
@@ -372,6 +399,52 @@ export enum ChangeState {
  */
 export const ChangeStateSchema: GenEnum<ChangeState> = /*@__PURE__*/
   enumDesc(file_dashboard, 1);
+
+/**
+ * UnavailableReason says why Rill could not be asked.
+ *
+ * @generated from enum dashboard.v1.UnavailableReason
+ */
+export enum UnavailableReason {
+  /**
+   * @generated from enum value: UNAVAILABLE_REASON_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The workspace has no address for its Rill configured.
+   *
+   * @generated from enum value: UNAVAILABLE_REASON_NOT_CONFIGURED = 1;
+   */
+  NOT_CONFIGURED = 1,
+
+  /**
+   * Rill did not answer.
+   *
+   * @generated from enum value: UNAVAILABLE_REASON_UNREACHABLE = 2;
+   */
+  UNREACHABLE = 2,
+
+  /**
+   * Rill is starting and loading the project; ask again shortly.
+   *
+   * @generated from enum value: UNAVAILABLE_REASON_STARTING = 3;
+   */
+  STARTING = 3,
+
+  /**
+   * Too many status checks are running at once; ask again shortly.
+   *
+   * @generated from enum value: UNAVAILABLE_REASON_BUSY = 4;
+   */
+  BUSY = 4,
+}
+
+/**
+ * Describes the enum dashboard.v1.UnavailableReason.
+ */
+export const UnavailableReasonSchema: GenEnum<UnavailableReason> = /*@__PURE__*/
+  enumDesc(file_dashboard, 2);
 
 /**
  * DashboardService answers what the workspace's dashboard engine (Rill) did
