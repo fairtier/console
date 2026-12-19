@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { assistClient } from '../api'
+import { assistClient, dashboardClient } from '../api'
 import type { FileEntry } from '../api/gen/boxrepo_pb.js'
 import { useWorkspaceStore } from '../stores/workspace'
 import Icon from '../components/ui/Icon.vue'
@@ -71,6 +71,7 @@ onMounted(() => {
       :new-file-roots="['models/', 'metrics/', 'dashboards/']"
       new-file-placeholder="dashboards/revenue.yaml"
       :ai-draft="draftRill"
+      :change-status="dashboardClient"
       @loaded="onLoaded"
     />
 

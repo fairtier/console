@@ -2,8 +2,8 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ConnectError, Code } from '@connectrpc/connect'
-import { EditorState, Compartment } from '@codemirror/state'
-import { EditorView, keymap, lineNumbers, highlightActiveLine } from '@codemirror/view'
+import { Annotation, EditorState, StateEffect, StateField, Transaction } from '@codemirror/state'
+import { EditorView, Decoration, keymap, lineNumbers, highlightActiveLine, type DecorationSet } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { bracketMatching, syntaxHighlighting, HighlightStyle } from '@codemirror/language'
 import { sql, PostgreSQL } from '@codemirror/lang-sql'
@@ -17,6 +17,9 @@ import Icon from './ui/Icon.vue'
 import Spinner from './ui/Spinner.vue'
 import { useToast } from '../composables/useToast'
 import { useConfirm } from '../composables/useConfirm'
+import { useRillFileStatus, type ChangeStatusClient } from '../composables/useRillFileStatus'
+import { ChangeState } from '../api/gen/dashboard_pb.js'
+import { markSaved, type RepoBuffer } from '../lib/repoBuffer'
 
 // Generic box-repo file editor (CodeMirror tree + tabs + save-with-conflict +
 // version history + optional AI draft). Drives the box Gitea REST contents API
@@ -42,6 +45,11 @@ const props = defineProps<{
     prompt: string,
     existingPaths: string[],
   ) => Promise<{ files: DraftFile[]; notes: string; unsupportedReason?: string }>
+  // When provided, a save is followed by asking the dashboard engine (Rill)
+  // whether it loaded the file, and a status strip under the tabs says what it
+  // answered instead of the "saved" toast. Only the Rill host passes it; the
+  // strip's copy lives under `${tPrefix}.status`.
+  changeStatus?: ChangeStatusClient
 }>()
 
 const emit = defineEmits<{
@@ -60,19 +68,73 @@ function tp(key: string, named?: Record<string, unknown>): string {
 const toast = useToast()
 const { confirm } = useConfirm()
 
+// --- What Rill did with the last save (only with props.changeStatus) --------
+const rillCheck = useRillFileStatus({ client: props.changeStatus })
+const rillStatus = rillCheck.status
+
+const rillStatusTitle = computed(() => {
+  const s = rillStatus.value
+  switch (s.kind) {
+    case 'loading':
+      return tp(s.done ? 'status.loadingStopped' : 'status.loading')
+    case 'idle':
+      return ''
+    default:
+      return tp(`status.${s.kind}`)
+  }
+})
+
+const rillStatusTone = computed(() => {
+  switch (rillStatus.value.kind) {
+    case 'rejected':
+      return 'err'
+    case 'blocked':
+    case 'unchecked':
+      return 'warn'
+    case 'loaded':
+      return 'ok'
+    default:
+      return 'info'
+  }
+})
+
+// A spinner only while an answer is on its way: not for BLOCKED, which the
+// check keeps watching but which does not resolve on its own.
+const rillWorking = computed(
+  () => !rillStatus.value.done && (rillStatus.value.kind === 'checking' || rillStatus.value.kind === 'loading'),
+)
+
+// Errors before warnings; Rill's own words, rendered as text.
+const rillProblems = computed(() =>
+  [...rillStatus.value.problems].sort((a, b) => Number(a.warning) - Number(b.warning)),
+)
+
+function resourceKind(kind: string): string {
+  return kind.split('.').pop() ?? kind
+}
+
+function resourceState(state: ChangeState): string {
+  switch (state) {
+    case ChangeState.LOADED:
+      return tp('status.resource.loaded')
+    case ChangeState.REJECTED:
+      return tp('status.resource.rejected')
+    case ChangeState.RECONCILING:
+      return tp('status.resource.loading')
+    case ChangeState.NOT_LOADED:
+      return tp('status.resource.removed')
+    default:
+      return ''
+  }
+}
+
 type ViewState = 'loading' | 'unavailable' | 'error' | 'ready'
 const viewState = ref<ViewState>('loading')
 const loadError = ref('')
 
 const files = ref<FileEntry[]>([])
 
-interface Buffer {
-  path: string
-  content: string
-  sha: string // '' = new file, PutFile creates it
-  dirty: boolean
-}
-const buffers = ref<Buffer[]>([])
+const buffers = ref<RepoBuffer[]>([])
 const activePath = ref<string | null>(null)
 const saving = ref(false)
 const fileLoading = ref(false)
@@ -167,6 +229,8 @@ async function closeBuffer(path: string) {
     if (!ok) return
   }
   buffers.value = buffers.value.filter((b) => b.path !== path)
+  editorStates.delete(path)
+  if (viewPath === path) viewPath = null
   if (activePath.value === path) {
     activePath.value = buffers.value[0]?.path ?? null
   }
@@ -176,19 +240,27 @@ async function saveActive() {
   const buf = activeBuffer.value
   if (!buf || saving.value) return
   saving.value = true
+  // What goes out: typing goes on while the save is in flight, and those
+  // edits must not be marked saved with it.
+  const sent = buf.content
   try {
     const resp = await boxRepoClient.putFile({
       repo: props.repo,
       path: buf.path,
-      content: buf.content,
+      content: sent,
       sha: buf.sha,
       message: '',
     })
-    buf.sha = resp.sha
-    buf.dirty = false
-    toast.success(tp('toast.saved'))
+    markSaved(buf, sent, resp.sha)
+    if (props.changeStatus) {
+      void rillCheck.check({ path: buf.path, sha: resp.sha, commitSha: resp.commitSha })
+    } else {
+      toast.success(tp('toast.saved'))
+    }
     emit('changed')
-    await loadFiles()
+    // Silent: a full reload swaps the editor grid for a spinner, which
+    // destroys CodeMirror's host element and left the pane blank after a save.
+    await loadFiles(true)
   } catch (err) {
     if (err instanceof ConnectError && err.code === Code.Aborted) {
       toast.error(tp('toast.conflict'))
@@ -202,7 +274,9 @@ async function saveActive() {
 
 async function reloadActive() {
   const buf = activeBuffer.value
-  if (!buf) return
+  // Not while a save is in flight: the file read could predate the commit,
+  // and the next save would then write the old text over it.
+  if (!buf || saving.value) return
   if (buf.dirty) {
     const ok = await confirm({
       title: tp('reloadConfirm.title'),
@@ -217,7 +291,8 @@ async function reloadActive() {
     buf.content = resp.content
     buf.sha = resp.sha
     buf.dirty = false
-    syncEditor()
+    rillCheck.clear()
+    resetEditor(buf)
   } catch (err) {
     toast.error(errorMessage(err, tp('toast.openFailed')))
   }
@@ -248,11 +323,12 @@ async function loadHistory() {
 // git revert.
 async function loadVersion(commit: FileCommit) {
   const buf = activeBuffer.value
-  if (!buf) return
+  if (!buf || saving.value) return
   try {
     const resp = await boxRepoClient.getFileAtRef({ repo: props.repo, path: buf.path, ref: commit.sha })
     buf.content = resp.content
     buf.dirty = true
+    rillCheck.clear()
     syncEditor()
     toast.info(tp('history.loaded', { sha: commit.sha.slice(0, 8) }))
   } catch (err) {
@@ -309,6 +385,7 @@ async function draftWithAI() {
       draftUnsupported.value = resp.unsupportedReason
       return
     }
+    if (resp.files.length > 0) rillCheck.clear()
     for (const f of resp.files) {
       const existing = buffers.value.find((b) => b.path === f.path)
       if (existing) {
@@ -323,6 +400,8 @@ async function draftWithAI() {
     }
     if (resp.files.length > 0) {
       activePath.value = resp.files[0]!.path
+      // The active file may itself have been redrafted; no tab switch then.
+      void nextTick(syncEditor)
     }
     toast.success(tp('ai.drafted', { count: resp.files.length }))
   } catch (err) {
@@ -341,7 +420,40 @@ async function draftWithAI() {
 // --- CodeMirror (same var-based theme approach as components/sql/SqlEditor) --
 const host = ref<HTMLElement | null>(null)
 let view: EditorView | null = null
-const langCompartment = new Compartment()
+
+// The lines Rill reported an error on, marked in the open file. Replaced
+// whole by setProblemLines; edits only move them until the status clears.
+const setProblemLines = StateEffect.define<number[]>()
+// Marks a text replacement the Console made itself (a loaded version, a draft
+// of a file not on screen): it keeps the buffer's content but is not an edit,
+// so it must not mark the file unsaved.
+const programmatic = Annotation.define<boolean>()
+const problemLineMark = Decoration.line({ class: 'cm-rill-problem-line' })
+const problemLines = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(deco, tr) {
+    for (const e of tr.effects) {
+      if (!e.is(setProblemLines)) continue
+      const doc = tr.state.doc
+      const lines = [...new Set(e.value)].filter((n) => n >= 1 && n <= doc.lines).sort((a, b) => a - b)
+      return Decoration.set(lines.map((n) => problemLineMark.range(doc.line(n).from)))
+    }
+    return deco.map(tr.changes)
+  },
+  provide: (f) => EditorView.decorations.from(f),
+})
+
+function markProblemLines() {
+  if (!view) return
+  const path = activeBuffer.value?.path
+  const s = rillStatus.value
+  const lines =
+    // Not on text edited since the save: Rill's lines are about the saved file.
+    s.kind === 'rejected' && s.path === path && !activeBuffer.value?.dirty
+      ? s.problems.filter((p) => !p.warning && !p.preExisting && p.line > 0 && p.path === path).map((p) => p.line)
+      : []
+  view.dispatch({ effects: setProblemLines.of(lines) })
+}
 
 const theme = EditorView.theme({
   '&': { fontSize: '13px', height: '100%', backgroundColor: 'var(--surface)', color: 'var(--ink)' },
@@ -359,6 +471,7 @@ const theme = EditorView.theme({
     fontSize: '11.5px',
   },
   '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--ink-2)' },
+  '.cm-rill-problem-line': { backgroundColor: 'color-mix(in srgb, var(--err) 14%, transparent)' },
 })
 
 const highlight = HighlightStyle.define([
@@ -373,30 +486,51 @@ function langFor(path: string) {
   return path.endsWith('.sql') ? sql({ dialect: PostgreSQL }) : yaml()
 }
 
-function initEditor() {
-  if (view || !host.value || !activeBuffer.value) return
-  view = new EditorView({
-    parent: host.value,
-    state: EditorState.create({
-      doc: activeBuffer.value.content,
+// One EditorState per open file, so each keeps its own undo history: a tab
+// switch swaps the whole state rather than replacing the text, and Ctrl+Z
+// right after it cannot pull the other file's text in.
+const editorStates = new Map<string, EditorState>()
+// The open file the view's current state belongs to.
+let viewPath: string | null = null
+
+function createState(buf: RepoBuffer): EditorState {
+  return EditorState.create({
+      doc: buf.content,
       extensions: [
         lineNumbers(),
         highlightActiveLine(),
         history(),
         bracketMatching(),
-        langCompartment.of(langFor(activeBuffer.value.path)),
+        langFor(buf.path),
         theme,
         syntaxHighlighting(highlight),
         keymap.of([...defaultKeymap, ...historyKeymap]),
+        problemLines,
         EditorView.updateListener.of((update) => {
           if (update.docChanged && activeBuffer.value) {
             activeBuffer.value.content = update.state.doc.toString()
-            activeBuffer.value.dirty = true
+            if (update.transactions.some((tr) => tr.docChanged && !tr.annotation(programmatic))) {
+              activeBuffer.value.dirty = true
+            }
+          }
+          // A person's edit (typing, paste, undo — not a tab switch or a
+          // reload) makes the last save's status stale.
+          if (
+            rillStatus.value.kind !== 'idle' &&
+            update.transactions.some((tr) => tr.docChanged && tr.annotation(Transaction.userEvent) !== undefined)
+          ) {
+            rillCheck.clear()
           }
         }),
       ],
-    }),
   })
+}
+
+function initEditor() {
+  if (view || !host.value || !activeBuffer.value) return
+  view = new EditorView({ parent: host.value, state: createState(activeBuffer.value) })
+  viewPath = activeBuffer.value.path
+  markProblemLines()
 }
 
 function syncEditor() {
@@ -406,16 +540,38 @@ function syncEditor() {
     nextTick(initEditor)
     return
   }
-  if (view.state.doc.toString() !== buf.content) {
-    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: buf.content } })
+  if (viewPath !== buf.path) {
+    if (viewPath !== null && buffers.value.some((b) => b.path === viewPath)) editorStates.set(viewPath, view.state)
+    view.setState(editorStates.get(buf.path) ?? createState(buf))
+    editorStates.delete(buf.path)
+    viewPath = buf.path
   }
-  view.dispatch({ effects: langCompartment.reconfigure(langFor(buf.path)) })
+  // The buffer moved on without the editor (a loaded version, an AI draft of
+  // a file not on screen): bring the text in, undoable, as the Console's own
+  // change rather than an edit.
+  if (view.state.doc.toString() !== buf.content) {
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: buf.content },
+      annotations: programmatic.of(true),
+    })
+  }
+}
+
+// Starts the file's editor afresh (Reload): its text and an empty history.
+function resetEditor(buf: RepoBuffer) {
+  editorStates.delete(buf.path)
+  if (view && viewPath === buf.path) view.setState(createState(buf))
+  else syncEditor()
 }
 
 watch(activePath, () => {
   nextTick(syncEditor)
   if (historyOpen.value) void loadHistory()
 })
+
+// After syncEditor (registered first), so a tab switch's doc swap lands before
+// the marks for the new file.
+watch([rillStatus, activePath], () => nextTick(markProblemLines))
 
 onMounted(() => {
   void loadFiles()
@@ -594,7 +750,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               @click="reloadActive"
-              :disabled="!activeBuffer"
+              :disabled="!activeBuffer || saving"
               style="display:flex; align-items:center; gap:6px; height:32px; padding:0 12px; border:1px solid var(--line); border-radius:9px; background:var(--surface-2); color:var(--ink-2); font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer;"
             >
               <Icon name="refresh" :size="13" />{{ tp('editor.reload') }}
@@ -633,10 +789,65 @@ onBeforeUnmount(() => {
               <span style="flex:1; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ commitSummary(c.message) }}</span>
               <button
                 @click="loadVersion(c)"
+                :disabled="saving"
                 style="border:1px solid var(--line); background:var(--surface); color:var(--accent); border-radius:8px; height:26px; padding:0 10px; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; flex:none;"
               >{{ tp('history.load') }}</button>
             </div>
           </div>
+        </div>
+
+        <!-- What Rill did with the last save. Rill's messages are data: text only. -->
+        <div v-if="changeStatus" role="status" aria-live="polite">
+        <div
+          v-if="rillStatus.kind !== 'idle'"
+          data-testid="rill-save-status"
+          :data-state="rillStatus.kind"
+          style="border-bottom:1px solid var(--line); padding:10px 14px; font-size:12.5px; line-height:1.5; color:var(--ink);"
+          :style="{ background: `var(--${rillStatusTone}-soft)` }"
+        >
+          <div style="display:flex; align-items:center; gap:8px; font-weight:600;" :style="{ color: `var(--${rillStatusTone}-ink)` }">
+            <Spinner v-if="rillWorking" :size="13" />
+            <Icon v-else :name="rillStatusTone === 'ok' ? 'check' : rillStatusTone === 'info' ? 'info' : 'danger'" :size="14" />
+            <span>{{ rillStatusTitle }}</span>
+          </div>
+          <div v-if="rillStatus.kind === 'blocked'" style="margin-top:4px; color:var(--ink-2);">
+            {{ rillStatus.detail || tp('status.blockedDefault') }} {{ tp('status.blockedHint') }}
+          </div>
+          <div v-else-if="rillStatus.detail" style="margin-top:4px; color:var(--ink-2);">{{ rillStatus.detail }}</div>
+          <ul v-if="rillProblems.length" data-testid="rill-save-problems" style="margin:6px 0 0; padding:0; list-style:none;">
+            <li v-for="(p, i) in rillProblems" :key="i" style="margin-top:3px; white-space:pre-wrap; word-break:break-word;">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px;" :style="{ color: p.warning ? 'var(--warn-ink)' : 'var(--err-ink)' }">{{ p.path }}<template v-if="p.line">:{{ p.line }}</template></span>
+              <span v-if="p.warning" style="color:var(--warn-ink); font-weight:600;"> {{ tp('status.warning') }}</span>
+              {{ p.message }}
+            </li>
+          </ul>
+          <div v-if="rillStatus.alsoAffected.length" data-testid="rill-save-affected" style="margin-top:6px;">
+            <span style="font-weight:600; color:var(--ink-2);">{{ tp('status.alsoAffected') }}</span>
+            <span v-for="(r, i) in rillStatus.alsoAffected" :key="`${r.kind}/${r.name}`">
+              {{ i ? ', ' : ' ' }}<span style="font-family:'JetBrains Mono',monospace; font-size:11.5px;">{{ r.name }}</span>
+              ({{ resourceKind(r.kind) }}<template v-if="resourceState(r.state)">: {{ resourceState(r.state) }}</template>)
+            </span>
+          </div>
+          <!-- Errors dependents already had before this save: context, not
+               the save's fault, so muted and never marked in the editor. -->
+          <div
+            v-if="rillStatus.preExistingProblems.length || rillStatus.preExistingAffected.length"
+            data-testid="rill-save-preexisting"
+            style="margin-top:6px; color:var(--ink-3);"
+          >
+            <span style="font-weight:600;">{{ tp('status.preExisting') }}</span>
+            <span v-for="(r, i) in rillStatus.preExistingAffected" :key="`${r.kind}/${r.name}`">
+              {{ i ? ', ' : ' ' }}<span style="font-family:'JetBrains Mono',monospace; font-size:11.5px;">{{ r.name }}</span>
+              ({{ resourceKind(r.kind) }})
+            </span>
+            <ul v-if="rillStatus.preExistingProblems.length" style="margin:3px 0 0; padding:0; list-style:none;">
+              <li v-for="(p, i) in rillStatus.preExistingProblems" :key="i" style="margin-top:3px; white-space:pre-wrap; word-break:break-word;">
+                <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px;">{{ p.path }}<template v-if="p.line">:{{ p.line }}</template></span>
+                {{ p.message }}
+              </li>
+            </ul>
+          </div>
+        </div>
         </div>
 
         <!-- Editor host / placeholder -->

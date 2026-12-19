@@ -1,15 +1,15 @@
-// Copy for the Rill project file editor (box Gitea repo, AI drafting).
+// Copy for the Rill project file editor (the workspace's rill repo, AI drafting).
 // Namespaced under `rillUi`, mirroring pipelines.ts.
 export default {
   en: {
     rillUi: {
       heading: 'Dashboards (Rill)',
-      subtitle: 'Edit your Rill dashboards and models — saves commit to your box and hot-reload in Rill within a minute.',
+      subtitle: 'Edit your Rill dashboards and models — each save is a commit, and the Console tells you whether Rill loaded it.',
       openRill: 'Open Rill',
       retry: 'Retry',
       unavailable: {
         title: 'The dashboard editor isn’t available yet',
-        body: 'Editing Rill files from the Console needs a dedicated workspace box with Rill enabled, and the box has to publish its editor credentials first (this happens automatically shortly after deployment).',
+        body: 'Editing Rill files from the Console needs a workspace on its own machine with Rill enabled, and the workspace has to publish its editor credentials first (this happens automatically shortly after it is set up).',
       },
       error: {
         title: 'Could not load the Rill project',
@@ -25,7 +25,7 @@ export default {
         save: 'Save',
         reload: 'Reload',
         placeholder: 'Select a file on the left, or draft a dashboard with AI.',
-        hint: 'Saving commits to your box repo; Rill hot-reloads the change within ~1 minute.',
+        hint: 'Saving commits to the workspace’s Rill repo; Rill picks the change up within seconds and the status above says whether it loaded.',
       },
       ai: {
         button: 'Draft with AI',
@@ -47,12 +47,35 @@ export default {
         loadVersionFailed: 'Could not load that version',
       },
       toast: {
-        saved: 'Saved — Rill reloads it within a minute',
         saveFailed: 'Could not save the file',
         conflict: 'This file changed outside the Console (e.g. in Rill). Reload it to get the latest version.',
         openFailed: 'Could not open the file',
         loadFailed: 'Could not load the project files',
         badNewPath: 'The path must be inside models/, metrics/ or dashboards/.',
+      },
+      // The strip under the tabs after a save: what Rill did with the file.
+      status: {
+        checking: 'Saved. Checking whether Rill loaded it…',
+        loaded: 'Saved, and Rill loaded it.',
+        rejected: 'Saved, but Rill rejected it. Fix the problem below and save again.',
+        loading: 'Saved. Rill is still loading it; a model refresh can take a few minutes.',
+        loadingStopped: 'Saved. Rill was still loading it when the Console stopped checking; open Rill to see the result.',
+        blocked: 'Saved, but Rill can’t pick it up yet.',
+        blockedDefault: 'Rill’s project has unsaved edits of its own, made in Rill’s editor.',
+        blockedHint: 'Rill takes the change once those are saved or discarded there.',
+        notLoaded: 'Saved. Rill loads nothing from this file.',
+        superseded: 'Saved. The file has changed again since; the newer save is the one that counts.',
+        unchecked: 'Saved, but the Console couldn’t check whether Rill loaded it.',
+        saved: 'Saved.',
+        warning: 'warning:',
+        alsoAffected: 'Also affected:',
+        preExisting: 'Already broken before this save:',
+        resource: {
+          loaded: 'loaded',
+          rejected: 'rejected',
+          loading: 'loading',
+          removed: 'removed',
+        },
       },
       closeConfirm: {
         title: 'Discard unsaved changes?',
@@ -69,12 +92,12 @@ export default {
   cs: {
     rillUi: {
       heading: 'Dashboardy (Rill)',
-      subtitle: 'Upravujte své Rill dashboardy a modely — uložení commitne na váš box a Rill změnu do minuty načte.',
+      subtitle: 'Upravujte své Rill dashboardy a modely — každé uložení je commit a Konzole vám řekne, zda ho Rill načetl.',
       openRill: 'Otevřít Rill',
       retry: 'Zkusit znovu',
       unavailable: {
         title: 'Editor dashboardů zatím není k dispozici',
-        body: 'Úprava Rill souborů z Konzole vyžaduje dedikovaný workspace box se zapnutým Rillem a box musí nejdřív publikovat přihlašovací údaje editoru (proběhne automaticky krátce po nasazení).',
+        body: 'Úprava Rill souborů z Konzole vyžaduje workspace na vlastním stroji se zapnutým Rillem a workspace musí nejdřív zveřejnit přihlašovací údaje editoru (proběhne automaticky krátce po jeho založení).',
       },
       error: {
         title: 'Rill projekt se nepodařilo načíst',
@@ -90,7 +113,7 @@ export default {
         save: 'Uložit',
         reload: 'Znovu načíst',
         placeholder: 'Vyberte soubor vlevo, nebo si nechte navrhnout dashboard pomocí AI.',
-        hint: 'Uložení commitne do repozitáře na vašem boxu; Rill změnu načte do ~1 minuty.',
+        hint: 'Uložení commitne do Rill repozitáře workspace; Rill změnu převezme během několika sekund a stav nahoře ukáže, zda ji načetl.',
       },
       ai: {
         button: 'Navrhnout pomocí AI',
@@ -112,12 +135,34 @@ export default {
         loadVersionFailed: 'Tuto verzi se nepodařilo načíst',
       },
       toast: {
-        saved: 'Uloženo — Rill změnu do minuty načte',
         saveFailed: 'Soubor se nepodařilo uložit',
         conflict: 'Soubor byl změněn mimo Konzoli (např. v Rillu). Znovu jej načtěte pro aktuální verzi.',
         openFailed: 'Soubor se nepodařilo otevřít',
         loadFailed: 'Soubory projektu se nepodařilo načíst',
         badNewPath: 'Cesta musí být uvnitř models/, metrics/ nebo dashboards/.',
+      },
+      status: {
+        checking: 'Uloženo. Ověřujeme, zda to Rill načetl…',
+        loaded: 'Uloženo a Rill to načetl.',
+        rejected: 'Uloženo, ale Rill soubor odmítl. Opravte chybu níže a uložte znovu.',
+        loading: 'Uloženo. Rill to ještě načítá; obnovení modelu může trvat několik minut.',
+        loadingStopped: 'Uloženo. Rill to ještě načítal, když Konzole přestala ověřovat; výsledek uvidíte v Rillu.',
+        blocked: 'Uloženo, ale Rill změnu zatím nemůže převzít.',
+        blockedDefault: 'Rill projekt má vlastní neuložené úpravy z editoru Rillu.',
+        blockedHint: 'Rill změnu převezme, jakmile tam tyto úpravy uložíte nebo zahodíte.',
+        notLoaded: 'Uloženo. Rill z tohoto souboru nic nenačítá.',
+        superseded: 'Uloženo. Soubor se mezitím znovu změnil; platí novější uložení.',
+        unchecked: 'Uloženo, ale nepodařilo se ověřit, zda to Rill načetl.',
+        saved: 'Uloženo.',
+        warning: 'varování:',
+        alsoAffected: 'Dotčeno také:',
+        preExisting: 'Chybné už před tímto uložením:',
+        resource: {
+          loaded: 'načteno',
+          rejected: 'odmítnuto',
+          loading: 'načítá se',
+          removed: 'odstraněno',
+        },
       },
       closeConfirm: {
         title: 'Zahodit neuložené změny?',
