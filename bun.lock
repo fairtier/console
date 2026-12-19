@@ -14,7 +14,7 @@
         "@codemirror/state": "^6.7.6",
         "@codemirror/view": "^6.44.2",
         "@connectrpc/connect": "^2.3.2",
-        "@connectrpc/connect-web": "^2.3.2",
+        "@connectrpc/connect-web": "^2.4.1",
         "@lezer/highlight": "^1.2.5",
         "@sentry/vue": "^11.24.0",
         "@tailwindcss/vite": "^4.3.5",
@@ -71,7 +71,7 @@
 
     "@connectrpc/connect": ["@connectrpc/connect@2.3.2", "", { "peerDependencies": { "@bufbuild/protobuf": "^2.7.0" } }, "sha512-xW3AvCokl4BSnf8V5aiucC+W7Z/c1rtc3vIw5kZNVEWt74kt0yRFUtQOHOXvbBH/J7X99jZMyZxYOOvKzOFrHQ=="],
 
-    "@connectrpc/connect-web": ["@connectrpc/connect-web@2.3.2", "", { "peerDependencies": { "@bufbuild/protobuf": "^2.7.0", "@connectrpc/connect": "2.3.2" } }, "sha512-ogSvq6s6ZLa31jACW4gLSBCm4xdHNbMpXIYE2qkOnydLKbs4Wed4d/hgpXNX4pOQL++RZ+rauGKF/UjlSSyimQ=="],
+    "@connectrpc/connect-web": ["@connectrpc/connect-web@2.4.1", "", { "peerDependencies": { "@bufbuild/protobuf": "^2.7.0", "@connectrpc/connect": "2.4.1" } }, "sha512-qN6zu6WfL4rGUf+1EoMzU+TwV8UlBq2HDhXw/5DKAzmTQn1uLcPWBH29gi1wfB7Q17Yu3Lj+fAPXkjw6dsvD2Q=="],
 
     "@intlify/core-base": ["@intlify/core-base@11.4.27", "", { "dependencies": { "@intlify/devtools-types": "11.4.27", "@intlify/message-compiler": "11.4.27", "@intlify/shared": "11.4.27" } }, "sha512-6xnEyXVXhQhLd1A8X7GqoumJVMKmyXK9GzK+cYNXFEdfQry8kSYW4TezOiPEK/isg25NDSptXA0s10sGj+KRMw=="],
 

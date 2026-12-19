@@ -24,7 +24,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
     "@connectrpc/connect": "^2.3.2",
-    "@connectrpc/connect-web": "^2.3.2",
+    "@connectrpc/connect-web": "^2.4.1",
     "@lezer/highlight": "^1.2.5",
     "@sentry/vue": "^11.24.0",
     "@tailwindcss/vite": "^4.3.5",
