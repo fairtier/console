@@ -4,8 +4,9 @@
 // JSON editor. The per-type knowledge is the registry's
 // (src/lib/pipelineSources); the per-type markup is SOURCE_FORMS'. This card
 // only decides which of the three to show.
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { guidedConfigText, guidedFieldsFromText, parseConfigObject } from '../../lib/pipelineConfig'
 import type { PipelineForm, PipelineSource } from '../../lib/pipelineSources'
 import FileDropManager from '../FileDropManager.vue'
 import Icon from '../ui/Icon.vue'
@@ -36,6 +37,51 @@ const { t } = useI18n()
 // By variant key, not by proto type: 'duckdb/mysql' and 'duckdb/gdrive' are
 // one source_type and two entirely different forms.
 const guidedForm = computed(() => (props.source.guided ? SOURCE_FORMS[props.source.key] : undefined))
+
+// The guided form and the JSON editor are two views of one config, so the
+// toggle carries the config across rather than showing whatever text was
+// loaded before the form was edited. The way back is refused, with a reason,
+// when the form cannot hold what the editor says — switching anyway would
+// drop it on the next save.
+const cannotGuide = ref(false)
+// The text the toggle wrote on the way to JSON. Unchanged, the way back needs
+// no parsing: a half-filled form (a new MySQL pipeline with no tables yet) is
+// not a config isGuidable accepts, and looking at its JSON must not trap it.
+let writtenText: string | null = null
+watch(
+    () => props.form.sourceConfigRaw,
+    () => (cannotGuide.value = false),
+)
+function toggleMode() {
+    cannotGuide.value = false
+    if (!advancedJson.value) {
+        writtenText = guidedConfigText(props.form)
+        props.form.sourceConfigRaw = writtenText
+        advancedJson.value = true
+        return
+    }
+    if (writtenText !== null && props.form.sourceConfigRaw === writtenText) {
+        advancedJson.value = false
+        return
+    }
+    const fields = guidedFieldsFromText(props.form)
+    if (!fields) {
+        cannotGuide.value = true
+        return
+    }
+    Object.assign(props.form, fields)
+    writtenText = null
+    advancedJson.value = false
+}
+
+// What the source has to say about the config in the editor — e.g. that a
+// rest_api pipeline is still in the old format. Read live, so it goes away
+// once the config is fixed.
+const configNotice = computed(() => {
+    if (!props.source.configNotice || (props.source.guided && !advancedJson.value)) return null
+    const parsed = parseConfigObject(props.form.sourceConfigRaw)
+    return parsed ? props.source.configNotice(parsed) : null
+})
 </script>
 
 <template>
@@ -49,7 +95,7 @@ const guidedForm = computed(() => (props.source.guided ? SOURCE_FORMS[props.sour
                 v-if="source.guided"
                 class="flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-[5px] font-sans text-xs font-semibold"
                 style="background: var(--surface-2); border-color: var(--line); color: var(--ink-3)"
-                @click="advancedJson = !advancedJson"
+                @click="toggleMode"
             >
                 <Icon name="code" :size="13" />
                 {{ advancedJson ? t('pipelinesUi.wizard.configure.guided') : t('pipelinesUi.wizard.configure.advancedJson') }}
@@ -113,6 +159,18 @@ const guidedForm = computed(() => (props.source.guided ? SOURCE_FORMS[props.sour
 
             <!-- generic / advanced raw JSON -->
             <div v-else class="col-span-full">
+                <div
+                    v-if="configNotice"
+                    class="mb-2.5 flex items-start gap-[9px] rounded-[10px] border px-3 py-2.5 text-[12.5px] leading-[1.55]"
+                    style="background: var(--warn-soft); border-color: var(--line); color: var(--warn-ink)"
+                    role="note"
+                >
+                    <Icon name="info" :size="15" class="mt-0.5 flex-none" />
+                    <span>{{ t(configNotice) }}</span>
+                </div>
+                <p v-if="cannotGuide" class="mb-2.5 text-xs leading-[1.5]" style="color: var(--warn-ink)">
+                    {{ t('pipelinesUi.wizard.configure.cannotGuide') }}
+                </p>
                 <label class="mb-1.5 block text-[12.5px] font-semibold" style="color: var(--ink-2)">
                     {{ t('pipelinesUi.wizard.configure.genericConfig') }}
                 </label>

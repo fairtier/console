@@ -31,11 +31,22 @@ export type {
     PipelineSource,
     ReaderFunction,
     ReaderSpec,
+    RestAuthType,
+    RestForm,
+    RestPaginatorType,
     RestResource,
     SourceBadge,
     SourceGroup,
 } from './types'
-export { toRestResource } from './restApi'
+export {
+    DEFAULT_AUTH_SECRET,
+    emptyRestForm,
+    isOldShape,
+    newRestResource,
+    PAGINATOR_FIELDS,
+    PAGINATOR_TYPES,
+    type PaginatorField,
+} from './restApi'
 export { toDriveId } from './duckDbReader'
 
 /** Every source the wizard offers, in the order it offers them. */

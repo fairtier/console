@@ -14,6 +14,12 @@
 // the other reads files in Drive, and telling a Drive customer to share a
 // spreadsheet with a service account would be nonsense.
 //
+// A source whose config holds `{"$secret": <name>}` references (rest_api) gets
+// one password field per name found in the config — the guided form's output
+// or the JSON editor's text, whichever is on screen — and sends only the values
+// typed (`{"secrets": {...}}`; an empty field keeps what is stored). Never the
+// raw textarea: it would let a pre-$secret object or an `origins` list through.
+//
 // A source that names its credentials — a database's one password — gets those
 // fields instead of the textarea: `source.credentialFields`, packed into
 // `attach_params.password` by buildCredentials. And a source that needs none at
@@ -27,6 +33,7 @@
 import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DETACH, type GoogleConnect } from '../../composables/useGoogleConnect'
+import { secretNamesFor } from '../../lib/pipelineConfig'
 import type { PipelineForm, PipelineSource } from '../../lib/pipelineSources'
 import Icon from '../ui/Icon.vue'
 import Select from '../ui/Select.vue'
@@ -58,6 +65,19 @@ const { t } = useI18n()
 const namedFields = computed(() =>
     props.source.guided && !props.advancedJson ? props.source.credentialFields : [],
 )
+
+// The secret names the config refers to, for a secretRefs source; [] otherwise.
+const secretNames = computed(() => (props.source.secretRefs ? secretNamesFor(props.form, props.advancedJson) : []))
+
+// A name the guided auth refers to is labelled by what it is ("API key");
+// any other is labelled by its name, which is all the config says about it.
+function secretLabel(name: string): string {
+    const rest = props.form.rest
+    if (!props.advancedJson && rest.authType !== 'none' && name === rest.authSecret) {
+        return t(`pipelinesUi.wizard.configure.rest.secretLabel.${rest.authType}`)
+    }
+    return name
+}
 
 // Sheets and Drive differ in what they ask for, so they differ in what they
 // say. Only the strings that would be wrong for the other one are switched;
@@ -260,6 +280,39 @@ watch(
                     </p>
                 </div>
             </details>
+        </template>
+
+        <!-- A source whose config refers to its secrets by name: one field per
+             name, in guided and JSON mode alike. -->
+        <template v-else-if="source.secretRefs">
+            <div v-for="name in secretNames" :key="name" class="mb-2.5">
+                <label class="mb-1.5 flex items-baseline gap-2 text-[12.5px] font-semibold" style="color: var(--ink-2)">
+                    {{ secretLabel(name) }}
+                    <code v-if="secretLabel(name) !== name" class="text-[11.5px] font-normal" style="color: var(--ink-3)">{{ name }}</code>
+                </label>
+                <input
+                    v-model="form.secretValues[name]"
+                    type="password"
+                    autocomplete="new-password"
+                    :aria-label="name"
+                    :placeholder="isEdit && hasStoredCredentials ? t('pipelinesUi.wizard.configure.credentialsKeep') : ''"
+                    class="h-10 w-full rounded-[10px] border px-[13px] font-mono text-[13px] outline-none"
+                    style="background: var(--surface-2); border-color: var(--line); color: var(--ink)"
+                />
+                <p v-if="fieldErrors[`secrets.${name}`]" class="mt-1.5 text-xs" style="color: var(--err)">
+                    {{ fieldErrors[`secrets.${name}`] }}
+                </p>
+            </div>
+            <p class="text-xs leading-[1.5]" style="color: var(--ink-3)">
+                {{
+                    secretNames.length
+                        ? t('pipelinesUi.wizard.configure.rest.secretsHint')
+                        : t('pipelinesUi.wizard.configure.rest.noSecrets')
+                }}
+            </p>
+            <p v-if="fieldErrors.credentialsRaw" class="mt-1.5 text-xs" style="color: var(--err)">
+                {{ fieldErrors.credentialsRaw }}
+            </p>
         </template>
 
         <!-- A source that names its credentials: one labelled field each,

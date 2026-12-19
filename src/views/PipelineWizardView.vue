@@ -25,15 +25,16 @@ import {
     formFieldFor,
     googleScopeFor,
     isValidJson,
+    missingSecrets,
     unpackSourceConfig,
 } from '../lib/pipelineConfig'
 import {
+    emptyRestForm,
     SOURCE_GROUPS,
     sourceForKey,
     visibleSources,
     type DuckTable,
     type PipelineForm,
-    type RestResource,
 } from '../lib/pipelineSources'
 
 const { t } = useI18n()
@@ -68,11 +69,10 @@ const form = reactive<PipelineForm>({
   name: '',
   // The picker's variant key, not the proto source_type — see PipelineForm.
   sourceKey: 'rest_api',
-  // rest_api guided fields
-  baseUrl: '',
-  resources: [] as RestResource[],
-  authMethod: 'bearer',
-  pagination: 'none',
+  // rest_api guided form, a view over a dlt RESTAPIConfig
+  rest: emptyRestForm(),
+  // values for the config's {"$secret": <name>} references (write-only)
+  secretValues: {} as Record<string, string>,
   // google_sheets guided fields
   spreadsheet: '',
   rangeNames: [] as string[],
@@ -230,7 +230,17 @@ function validate(): boolean {
   }
   // A connected Google account uses the connection/grant, not the raw
   // textarea, so only validate the service-account JSON when neither is set.
-  if (!form.connectionId && !form.oauthGrantId && !isValidJson(form.credentialsRaw)) {
+  // A $secret-referencing source (rest_api) needs a value for every name it
+  // refers to wherever nothing can be kept: a new pipeline, or one with no
+  // stored credentials. Otherwise the server knows which names it holds.
+  if (source.value.secretRefs && (!isEdit.value || !hasStoredCredentials.value)) {
+    for (const name of missingSecrets(form, advancedJson.value)) {
+      errors.push(t('pipelines.validation.secretRequired', { name }))
+    }
+  }
+  // Its credentials are those values, never the raw textarea, so whatever
+  // another type left there is not this pipeline's problem.
+  if (!source.value.secretRefs && !form.connectionId && !form.oauthGrantId && !isValidJson(form.credentialsRaw)) {
     errors.push(`${t('pipelines.sourceCredentials')}: ${t('pipelines.validation.invalidJson')}`)
   }
   // On create, a Google-backed pipeline needs one credential method: a Google
@@ -347,6 +357,7 @@ async function loadForEdit() {
     // believes they removed.
     attachedConnectionId.value = resp.connectionId
     hasStoredCredentials.value = resp.hasCredentials
+    form.secretValues = {}
     form.connectionId = resp.connectionId
     form.detach = false
   } finally {
@@ -389,6 +400,7 @@ function applyDraft(d: {
   // Credentials are never drafted — the user fills them in Configure.
   form.credentialsRaw = ''
   form.dbPassword = ''
+  form.secretValues = {}
   google.disconnect()
   // Resolves the variant too: a drafted {source_type: duckdb, extension:
   // mysql} lands on the MySQL form, which is the path most users arrive by.

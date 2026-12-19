@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { SOURCES, sourceFor, sourceForKey, toRestResource, visibleSources } from './index'
+import { emptyRestForm, SOURCES, sourceFor, sourceForKey, visibleSources } from './index'
 import type { PipelineForm } from './types'
 
 /** A blank wizard form, as the view initializes it. */
@@ -7,10 +7,8 @@ function blankForm(over: Partial<PipelineForm> = {}): PipelineForm {
     return {
         name: '',
         sourceKey: 'rest_api',
-        baseUrl: '',
-        resources: [],
-        authMethod: 'bearer',
-        pagination: 'none',
+        rest: emptyRestForm(),
+        secretValues: {},
         spreadsheet: '',
         rangeNames: [],
         dbHost: '',
@@ -148,112 +146,7 @@ describe('the registry', () => {
     })
 })
 
-describe('rest_api', () => {
-    const restApi = sourceFor('rest_api')
-
-    test('accepts the four keys the guided form has fields for', () => {
-        expect(
-            restApi.isGuidable({
-                base_url: 'https://api.example.com',
-                resources: ['users', 'orders'],
-                auth_method: 'bearer',
-                pagination: 'cursor',
-            }),
-        ).toBe(true)
-        expect(restApi.isGuidable({})).toBe(true)
-    })
-
-    test('rejects any key the form would drop on save', () => {
-        // The exact keys named in the review: a config carrying these opens in
-        // the JSON editor rather than losing them.
-        for (const extra of ['params', 'paginator', 'incremental', 'headers']) {
-            expect(restApi.isGuidable({ base_url: 'https://x', [extra]: {} })).toBe(false)
-        }
-    })
-
-    test('accepts object resources with exactly name and endpoint', () => {
-        expect(restApi.isGuidable({ resources: [{ name: 'users', endpoint: '/v2/users' }] })).toBe(true)
-        expect(restApi.isGuidable({ resources: [{ name: 'users' }] })).toBe(true)
-    })
-
-    test('rejects a resource carrying anything else', () => {
-        expect(restApi.isGuidable({ resources: [{ name: 'users', primary_key: 'id' }] })).toBe(false)
-    })
-
-    test('rejects resources that are not an array of strings or objects', () => {
-        expect(restApi.isGuidable({ resources: 'users' })).toBe(false)
-        expect(restApi.isGuidable({ resources: [42] })).toBe(false)
-        expect(restApi.isGuidable({ resources: [null] })).toBe(false)
-        expect(restApi.isGuidable({ resources: [['users']] })).toBe(false)
-    })
-
-    test('a fully specified config survives the round trip unchanged', () => {
-        const cfg = {
-            base_url: 'https://api.example.com',
-            resources: [{ name: 'users', endpoint: '/v2/users' }],
-            auth_method: 'api_key',
-            pagination: 'cursor',
-        }
-        expect(roundTrip('rest_api', cfg)).toEqual(cfg)
-    })
-
-    test('a partial config gains the two defaults it was already treated as having', () => {
-        // auth_method and pagination are always written: the form has a
-        // selected value for each, and an omitted key means the default.
-        expect(roundTrip('rest_api', { base_url: 'https://x' })).toEqual({
-            base_url: 'https://x',
-            auth_method: 'bearer',
-            pagination: 'none',
-        })
-    })
-
-    test('the string shorthand expands to the object form on save', () => {
-        expect(roundTrip('rest_api', { resources: ['users'] })).toEqual({
-            resources: [{ name: 'users', endpoint: '/users' }],
-            auth_method: 'bearer',
-            pagination: 'none',
-        })
-    })
-
-    test('an empty guided form writes no base_url and no resources', () => {
-        expect(restApi.toConfig(blankForm())).toEqual({ auth_method: 'bearer', pagination: 'none' })
-    })
-
-    test('toForm always writes every field, so another type leaves no residue', () => {
-        const fields = restApi.toForm({})
-        expect(fields).toEqual({ baseUrl: '', resources: [], authMethod: 'bearer', pagination: 'none' })
-    })
-
-    test('toForm drops resource entries it cannot name', () => {
-        const fields = restApi.toForm({ resources: ['users', '', { endpoint: '/x' }] })
-        expect(fields.resources).toEqual([{ name: 'users', endpoint: '/users' }])
-    })
-})
-
-describe('toRestResource', () => {
-    test('expands the string shorthand into name + derived endpoint', () => {
-        expect(toRestResource('users')).toEqual({ name: 'users', endpoint: '/users' })
-    })
-
-    test('keeps an explicit endpoint', () => {
-        expect(toRestResource({ name: 'users', endpoint: '/v2/users' })).toEqual({
-            name: 'users',
-            endpoint: '/v2/users',
-        })
-    })
-
-    test('derives the endpoint when the object omits or blanks it', () => {
-        expect(toRestResource({ name: 'users' })).toEqual({ name: 'users', endpoint: '/users' })
-        expect(toRestResource({ name: 'users', endpoint: '' })).toEqual({ name: 'users', endpoint: '/users' })
-    })
-
-    test('drops anything unnamed rather than inventing a name', () => {
-        expect(toRestResource('')).toBeNull()
-        expect(toRestResource({ endpoint: '/users' })).toBeNull()
-        expect(toRestResource(null)).toBeNull()
-        expect(toRestResource(42)).toBeNull()
-    })
-})
+// rest_api has its own file: restApi.test.ts.
 
 describe('google_sheets', () => {
     const sheets = sourceFor('google_sheets')
