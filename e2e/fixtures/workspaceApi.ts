@@ -236,7 +236,19 @@ export interface FakeOptions {
     noWorkflowService?: boolean
     /** What NotificationService/ListNotifications returns (default: none). */
     notifications?: Json[]
+    /** Files of the "rill" repo, path → content (default: none). */
+    rillFiles?: Record<string, string>
+    /**
+     * DashboardService/GetChangeStatus answers, one per call, the last one
+     * repeating; each is the file's FileStatus without path and sha (filled
+     * in from the request). Default: every file LOADED. 'unimplemented'
+     * answers as a workspace-api from before dashboard.v1.
+     */
+    changeStatus?: Json[] | 'unimplemented'
 }
+
+/** The commit PutFile reports, as a Gitea that returns one does. */
+export const PUT_COMMIT = 'e2e-commit'
 
 export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Promise<FakeApi> {
     const api: FakeApi = {
@@ -318,10 +330,25 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 const { schemas, ...rest } = body as Json & { schemas?: { names?: string[] } }
                 return ok(route, { transformation: { ...rest, schemas: schemas?.names ?? [] } })
             }
-            case 'BoxRepoService/ListFiles':
-                return ok(route, { files: [] })
+            case 'BoxRepoService/ListFiles': {
+                const files = body.repo === 'rill' ? Object.keys(opts.rillFiles ?? {}).map((path) => ({ path, sha: `sha-${path}` })) : []
+                return ok(route, { files })
+            }
+            case 'BoxRepoService/GetFile': {
+                const content = body.repo === 'rill' ? opts.rillFiles?.[String(body.path)] : undefined
+                if (content === undefined) return fail(route, 'not_found', 'file not found')
+                return ok(route, { content, sha: `sha-${String(body.path)}` })
+            }
             case 'BoxRepoService/PutFile':
-                return ok(route, { sha: 'e2e-sha' })
+                return ok(route, { sha: 'e2e-sha', commitSha: PUT_COMMIT })
+            case 'DashboardService/GetChangeStatus': {
+                const script = opts.changeStatus ?? [{ state: 'CHANGE_STATE_LOADED' }]
+                if (script === 'unimplemented') break
+                const n = api.bodies[rpc]!.length - 1
+                const answer = script[Math.min(n, script.length - 1)]!
+                const files = ((body.files as Json[] | undefined) ?? []).map((f) => ({ path: f.path, sha: f.sha, ...answer }))
+                return ok(route, { state: answer.state, files })
+            }
             case 'DemoService/GetDemoStatus':
                 return ok(route, { status: { available: false } })
 

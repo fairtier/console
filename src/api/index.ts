@@ -9,6 +9,7 @@ import { PipelineAssistService } from "./gen/pipeline_assist_pb.js"
 import { TransformationService } from "./gen/transformation_pb.js"
 import { AssistService } from "./gen/assist_pb.js"
 import { BoxRepoService } from "./gen/boxrepo_pb.js"
+import { DashboardService } from "./gen/dashboard_pb.js"
 import { NotificationService } from "./gen/notification_pb.js"
 import { QueryService } from "./gen/query_pb.js"
 import { DemoService } from "./gen/demo_pb.js"
@@ -30,6 +31,8 @@ export const pipelineAssistClient = createClient(PipelineAssistService, transpor
 export const transformationClient = createClient(TransformationService, transport)
 export const assistClient = createClient(AssistService, transport)
 export const boxRepoClient = createClient(BoxRepoService, transport)
+// What Rill did with a save to the "rill" repo. Older APIs answer Unimplemented.
+export const dashboardClient = createClient(DashboardService, transport)
 export const notificationClient = createClient(NotificationService, transport)
 export const queryClient = createClient(QueryService, transport)
 export const demoClient = createClient(DemoService, transport)

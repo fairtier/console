@@ -2,8 +2,8 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ConnectError, Code } from '@connectrpc/connect'
-import { EditorState, Compartment } from '@codemirror/state'
-import { EditorView, keymap, lineNumbers, highlightActiveLine } from '@codemirror/view'
+import { EditorState, Compartment, StateEffect, StateField, Transaction } from '@codemirror/state'
+import { EditorView, Decoration, keymap, lineNumbers, highlightActiveLine, type DecorationSet } from '@codemirror/view'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { bracketMatching, syntaxHighlighting, HighlightStyle } from '@codemirror/language'
 import { sql, PostgreSQL } from '@codemirror/lang-sql'
@@ -17,6 +17,8 @@ import Icon from './ui/Icon.vue'
 import Spinner from './ui/Spinner.vue'
 import { useToast } from '../composables/useToast'
 import { useConfirm } from '../composables/useConfirm'
+import { useRillFileStatus, type ChangeStatusClient } from '../composables/useRillFileStatus'
+import { ChangeState } from '../api/gen/dashboard_pb.js'
 
 // Generic box-repo file editor (CodeMirror tree + tabs + save-with-conflict +
 // version history + optional AI draft). Drives the box Gitea REST contents API
@@ -42,6 +44,11 @@ const props = defineProps<{
     prompt: string,
     existingPaths: string[],
   ) => Promise<{ files: DraftFile[]; notes: string; unsupportedReason?: string }>
+  // When provided, a save is followed by asking the dashboard engine (Rill)
+  // whether it loaded the file, and a status strip under the tabs says what it
+  // answered instead of the "saved" toast. Only the Rill host passes it; the
+  // strip's copy lives under `${tPrefix}.status`.
+  changeStatus?: ChangeStatusClient
 }>()
 
 const emit = defineEmits<{
@@ -59,6 +66,60 @@ function tp(key: string, named?: Record<string, unknown>): string {
 
 const toast = useToast()
 const { confirm } = useConfirm()
+
+// --- What Rill did with the last save (only with props.changeStatus) --------
+const rillCheck = useRillFileStatus({ client: props.changeStatus })
+const rillStatus = rillCheck.status
+
+const rillStatusTitle = computed(() => {
+  const s = rillStatus.value
+  switch (s.kind) {
+    case 'loading':
+      return tp(s.done ? 'status.loadingStopped' : 'status.loading')
+    case 'idle':
+      return ''
+    default:
+      return tp(`status.${s.kind}`)
+  }
+})
+
+const rillStatusTone = computed(() => {
+  switch (rillStatus.value.kind) {
+    case 'rejected':
+      return 'err'
+    case 'blocked':
+    case 'unchecked':
+      return 'warn'
+    case 'loaded':
+      return 'ok'
+    default:
+      return 'info'
+  }
+})
+
+// Errors before warnings; Rill's own words, rendered as text.
+const rillProblems = computed(() =>
+  [...rillStatus.value.problems].sort((a, b) => Number(a.warning) - Number(b.warning)),
+)
+
+function resourceKind(kind: string): string {
+  return kind.split('.').pop() ?? kind
+}
+
+function resourceState(state: ChangeState): string {
+  switch (state) {
+    case ChangeState.LOADED:
+      return tp('status.resource.loaded')
+    case ChangeState.REJECTED:
+      return tp('status.resource.rejected')
+    case ChangeState.RECONCILING:
+      return tp('status.resource.loading')
+    case ChangeState.NOT_LOADED:
+      return tp('status.resource.removed')
+    default:
+      return ''
+  }
+}
 
 type ViewState = 'loading' | 'unavailable' | 'error' | 'ready'
 const viewState = ref<ViewState>('loading')
@@ -186,9 +247,15 @@ async function saveActive() {
     })
     buf.sha = resp.sha
     buf.dirty = false
-    toast.success(tp('toast.saved'))
+    if (props.changeStatus) {
+      void rillCheck.check({ path: buf.path, sha: resp.sha, commitSha: resp.commitSha })
+    } else {
+      toast.success(tp('toast.saved'))
+    }
     emit('changed')
-    await loadFiles()
+    // Silent: a full reload swaps the editor grid for a spinner, which
+    // destroys CodeMirror's host element and left the pane blank after a save.
+    await loadFiles(true)
   } catch (err) {
     if (err instanceof ConnectError && err.code === Code.Aborted) {
       toast.error(tp('toast.conflict'))
@@ -343,6 +410,35 @@ const host = ref<HTMLElement | null>(null)
 let view: EditorView | null = null
 const langCompartment = new Compartment()
 
+// The lines Rill reported an error on, marked in the open file. Replaced
+// whole by setProblemLines; edits only move them until the status clears.
+const setProblemLines = StateEffect.define<number[]>()
+const problemLineMark = Decoration.line({ class: 'cm-rill-problem-line' })
+const problemLines = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(deco, tr) {
+    for (const e of tr.effects) {
+      if (!e.is(setProblemLines)) continue
+      const doc = tr.state.doc
+      const lines = [...new Set(e.value)].filter((n) => n >= 1 && n <= doc.lines).sort((a, b) => a - b)
+      return Decoration.set(lines.map((n) => problemLineMark.range(doc.line(n).from)))
+    }
+    return deco.map(tr.changes)
+  },
+  provide: (f) => EditorView.decorations.from(f),
+})
+
+function markProblemLines() {
+  if (!view) return
+  const path = activeBuffer.value?.path
+  const s = rillStatus.value
+  const lines =
+    s.kind === 'rejected' && s.path === path
+      ? s.problems.filter((p) => !p.warning && p.line > 0 && p.path === path).map((p) => p.line)
+      : []
+  view.dispatch({ effects: setProblemLines.of(lines) })
+}
+
 const theme = EditorView.theme({
   '&': { fontSize: '13px', height: '100%', backgroundColor: 'var(--surface)', color: 'var(--ink)' },
   '.cm-content': { fontFamily: "'JetBrains Mono', monospace", caretColor: 'var(--accent)', padding: '10px 0' },
@@ -359,6 +455,7 @@ const theme = EditorView.theme({
     fontSize: '11.5px',
   },
   '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--ink-2)' },
+  '.cm-rill-problem-line': { backgroundColor: 'color-mix(in srgb, var(--err) 14%, transparent)' },
 })
 
 const highlight = HighlightStyle.define([
@@ -388,15 +485,25 @@ function initEditor() {
         theme,
         syntaxHighlighting(highlight),
         keymap.of([...defaultKeymap, ...historyKeymap]),
+        problemLines,
         EditorView.updateListener.of((update) => {
           if (update.docChanged && activeBuffer.value) {
             activeBuffer.value.content = update.state.doc.toString()
             activeBuffer.value.dirty = true
           }
+          // A person's edit (typing, paste, undo — not a tab switch or a
+          // reload) makes the last save's status stale.
+          if (
+            rillStatus.value.kind !== 'idle' &&
+            update.transactions.some((tr) => tr.docChanged && tr.annotation(Transaction.userEvent) !== undefined)
+          ) {
+            rillCheck.clear()
+          }
         }),
       ],
     }),
   })
+  markProblemLines()
 }
 
 function syncEditor() {
@@ -416,6 +523,10 @@ watch(activePath, () => {
   nextTick(syncEditor)
   if (historyOpen.value) void loadHistory()
 })
+
+// After syncEditor (registered first), so a tab switch's doc swap lands before
+// the marks for the new file.
+watch([rillStatus, activePath], () => nextTick(markProblemLines))
 
 onMounted(() => {
   void loadFiles()
@@ -636,6 +747,41 @@ onBeforeUnmount(() => {
                 style="border:1px solid var(--line); background:var(--surface); color:var(--accent); border-radius:8px; height:26px; padding:0 10px; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; flex:none;"
               >{{ tp('history.load') }}</button>
             </div>
+          </div>
+        </div>
+
+        <!-- What Rill did with the last save. Rill's messages are data: text only. -->
+        <div
+          v-if="rillStatus.kind !== 'idle'"
+          data-testid="rill-save-status"
+          :data-state="rillStatus.kind"
+          role="status"
+          aria-live="polite"
+          style="border-bottom:1px solid var(--line); padding:10px 14px; font-size:12.5px; line-height:1.5; color:var(--ink);"
+          :style="{ background: `var(--${rillStatusTone}-soft)` }"
+        >
+          <div style="display:flex; align-items:center; gap:8px; font-weight:600;" :style="{ color: `var(--${rillStatusTone}-ink)` }">
+            <Spinner v-if="!rillStatus.done" :size="13" />
+            <Icon v-else :name="rillStatusTone === 'ok' ? 'check' : rillStatusTone === 'info' ? 'info' : 'danger'" :size="14" />
+            <span>{{ rillStatusTitle }}</span>
+          </div>
+          <div v-if="rillStatus.kind === 'blocked'" style="margin-top:4px; color:var(--ink-2);">
+            {{ rillStatus.detail || tp('status.blockedDefault') }} {{ tp('status.blockedHint') }}
+          </div>
+          <div v-else-if="rillStatus.detail" style="margin-top:4px; color:var(--ink-2);">{{ rillStatus.detail }}</div>
+          <ul v-if="rillProblems.length" data-testid="rill-save-problems" style="margin:6px 0 0; padding:0; list-style:none;">
+            <li v-for="(p, i) in rillProblems" :key="i" style="margin-top:3px; white-space:pre-wrap; word-break:break-word;">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px;" :style="{ color: p.warning ? 'var(--warn-ink)' : 'var(--err-ink)' }">{{ p.path }}<template v-if="p.line">:{{ p.line }}</template></span>
+              <span v-if="p.warning" style="color:var(--warn-ink); font-weight:600;"> {{ tp('status.warning') }}</span>
+              {{ p.message }}
+            </li>
+          </ul>
+          <div v-if="rillStatus.alsoAffected.length" data-testid="rill-save-affected" style="margin-top:6px;">
+            <span style="font-weight:600; color:var(--ink-2);">{{ tp('status.alsoAffected') }}</span>
+            <span v-for="(r, i) in rillStatus.alsoAffected" :key="`${r.kind}/${r.name}`">
+              {{ i ? ', ' : ' ' }}<span style="font-family:'JetBrains Mono',monospace; font-size:11.5px;">{{ r.name }}</span>
+              ({{ resourceKind(r.kind) }}<template v-if="resourceState(r.state)">: {{ resourceState(r.state) }}</template>)
+            </span>
           </div>
         </div>
 

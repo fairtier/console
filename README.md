@@ -55,7 +55,8 @@ Two tiers, and the split is enforced by config rather than habit:
   builds the app and starts [`server.ts`](./server.ts) with dummy `FT_*`
   values, then asserts what a fresh deployment serves before anyone signs in.
   No backend and no identity provider. Specs that need a page past the login
-  (`e2e/workflows.spec.ts`, `e2e/agents.spec.ts`, `e2e/deeplinks.spec.ts`)
+  (`e2e/workflows.spec.ts`, `e2e/agents.spec.ts`, `e2e/deeplinks.spec.ts`,
+  `e2e/dashboards.spec.ts`, …)
   seed a session in localStorage and answer the Connect calls at the network
   layer with [`e2e/fixtures/workspaceApi.ts`](./e2e/fixtures/workspaceApi.ts)
   — a fake, so the real API contract is still tested against a live
@@ -173,6 +174,25 @@ suspecting the SDK.
 Two deliberate omissions, both a config change away: no tracing (errors only),
 and no source maps (production stack traces are minified; un-minifying them
 would need a CI upload step and an API token — a real secret).
+
+## Dashboards (Rill): what a save did
+
+The **Dashboards** page (`/rill`) edits the workspace's `rill` git repo. A
+save is a commit; Rill's own project clone pulls it seconds later and may
+still reject it. So after a save the editor asks workspace-api's
+`dashboard.v1.DashboardService.GetChangeStatus` (target `EDITOR`, long-polling
+20 s per call, for up to about three minutes in all) and keeps a status strip
+under the tabs: checking, loaded, rejected (Rill's messages as `path:line
+message`, the line marked in the open file, plus the other resources the
+change broke), still loading (a model refresh can take minutes), blocked
+(Rill's clone holds uncommitted edits made in Rill's own editor, or has
+diverged), not loaded by Rill, superseded, or "couldn't check". The strip
+clears on the next edit. Rill's messages are shown as text, never as HTML.
+
+An API from before `dashboard.v1` answers Unimplemented, and the strip just
+says "Saved." The logic lives in
+[`src/composables/useRillFileStatus.ts`](./src/composables/useRillFileStatus.ts);
+the transformations editor, which shares `BoxRepoEditor`, does not use it.
 
 ## AI agents (MCP)
 
