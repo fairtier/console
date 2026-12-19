@@ -26,6 +26,56 @@ export const PIPELINES: Json[] = [
     { id: '11111111-0000-4000-8000-000000000002', name: 'customers', sourceType: 'rest_api', sourceConfig: '{}', datasetName: 'raw_customers', schedule: '', enabled: true, lastRunStatus: 'success', lastRunAt: ago(130) },
     { id: '11111111-0000-4000-8000-000000000003', name: 'web_events', sourceType: 'duckdb', sourceConfig: '{}', datasetName: 'raw_events', schedule: '', enabled: false },
 ]
+/**
+ * Recent runs by pipeline id, as GetPipeline serves them. The orders pipeline's
+ * last run succeeded with warnings: one this build translates, one it does
+ * not know (a newer worker), which must show the box's own message.
+ */
+export const PIPELINE_RUNS: Record<string, Json[]> = {
+    '11111111-0000-4000-8000-000000000001': [
+        {
+            id: 'prun-2',
+            pipelineId: '11111111-0000-4000-8000-000000000001',
+            status: 'success',
+            startedAt: ago(300),
+            completedAt: ago(290),
+            rowsLoaded: '100',
+            warnings: [
+                { code: 'paginator_fallback', message: 'resource orders: only the first page was loaded', params: { resource: 'orders' } },
+                { code: 'brand_new_code', message: 'Something a newer worker noticed.', params: {} },
+            ],
+        },
+        {
+            id: 'prun-1',
+            pipelineId: '11111111-0000-4000-8000-000000000001',
+            status: 'success',
+            startedAt: ago(90000),
+            completedAt: ago(89990),
+            rowsLoaded: '250',
+        },
+    ],
+}
+
+/**
+ * A rest_api pipeline still in the pre-RESTAPIConfig flat format. Served by
+ * GetPipeline only — it is not in the list, so no list assertion moves.
+ */
+export const OLD_REST_PIPELINE: Json = {
+    id: '11111111-0000-4000-8000-000000000009',
+    name: 'legacy-posts',
+    sourceType: 'rest_api',
+    sourceConfig: JSON.stringify({
+        base_url: 'https://api.example.com',
+        resources: [{ name: 'posts', endpoint: '/posts' }],
+        auth_method: 'bearer',
+        pagination: 'none',
+    }),
+    datasetName: 'raw_posts',
+    schedule: '',
+    writeDisposition: 'replace',
+    enabled: true,
+}
+
 export const TRANSFORMATIONS: Json[] = [
     { id: '22222222-0000-4000-8000-000000000001', name: 'stg_orders', repoRef: 'main', dbtSelector: 'stg_orders', schedule: '', enabled: true, triggerAfterPipelineId: PIPELINES[0]!.id },
     { id: '22222222-0000-4000-8000-000000000002', name: 'marts', repoRef: 'main', dbtSelector: 'marts', schedule: '', enabled: true, triggerAfterPipelineId: '', schemas: ['staging', 'marts'] },
@@ -316,10 +366,12 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 return ok(route, { notifications, unreadCount: notifications.filter((n) => !n.read).length })
             }
             case 'PipelineService/GetPipeline': {
-                const pipeline = PIPELINES.find((p) => p.id === body.id)
+                const pipeline = [...PIPELINES, OLD_REST_PIPELINE].find((p) => p.id === body.id)
                 if (!pipeline) return fail(route, 'not_found', 'pipeline not found')
-                return ok(route, { pipeline, recentRuns: [] })
+                return ok(route, { pipeline, recentRuns: PIPELINE_RUNS[String(pipeline.id)] ?? [] })
             }
+            case 'PipelineService/CreatePipeline':
+                return ok(route, { pipeline: { id: '11111111-0000-4000-8000-0000000000ff', ...body } })
             case 'TransformationService/GetTransformation': {
                 const transformation = TRANSFORMATIONS.find((x) => x.id === body.id)
                 if (!transformation) return fail(route, 'not_found', 'transformation not found')

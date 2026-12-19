@@ -11,7 +11,9 @@
 # @bufbuild/protobuf in package.json — an unpinned plugin rewrites every
 # stub's header and fails the drift check spuriously.
 
-WORKSPACE_API_VERSION := v0.43.0
+# A tag, or a full 40-character commit sha while a paired workspace-api change is unreleased
+# (fetched by ref, so either works). Move it to the tag at release.
+WORKSPACE_API_VERSION := v0.44.0
 WORKSPACE_API_REPO := https://github.com/fairtier/workspace-api
 
 # Local development only: point at an existing workspace-api checkout to
@@ -30,7 +32,9 @@ proto: proto-workspace
 ifeq ($(strip $(WORKSPACE_API_SRC)),)
 proto-workspace:
 	rm -rf .workspace-api-src
-	git clone --quiet --depth 1 --branch $(WORKSPACE_API_VERSION) $(WORKSPACE_API_REPO) .workspace-api-src
+	git init --quiet .workspace-api-src
+	git -C .workspace-api-src fetch --quiet --depth 1 $(WORKSPACE_API_REPO) $(WORKSPACE_API_VERSION)
+	git -C .workspace-api-src -c advice.detachedHead=false checkout --quiet FETCH_HEAD
 	rm -f src/api/gen/*_pb.ts
 	buf generate --template buf.gen.yaml .workspace-api-src
 	rm -rf .workspace-api-src

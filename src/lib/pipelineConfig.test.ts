@@ -8,16 +8,14 @@ import {
     isValidJson,
     unpackSourceConfig,
 } from './pipelineConfig'
-import type { PipelineForm } from './pipelineSources'
+import { emptyRestForm, type PipelineForm } from './pipelineSources'
 
 function blankForm(over: Partial<PipelineForm> = {}): PipelineForm {
     return {
         name: '',
         sourceKey: 'rest_api',
-        baseUrl: '',
-        resources: [],
-        authMethod: 'bearer',
-        pagination: 'none',
+        rest: emptyRestForm(),
+        secretValues: {},
         spreadsheet: '',
         rangeNames: [],
         dbHost: '',
@@ -57,13 +55,16 @@ describe('isValidJson', () => {
 
 describe('buildSourceConfig', () => {
     test('a guided type builds from its fields', () => {
-        const cfg = buildSourceConfig(blankForm({ baseUrl: 'https://api.example.com' }), false)
-        expect(cfg).toEqual({ base_url: 'https://api.example.com', auth_method: 'bearer', pagination: 'none' })
+        const cfg = buildSourceConfig(blankForm({ rest: { ...emptyRestForm(), baseUrl: 'https://api.example.com' } }), false)
+        expect(cfg).toEqual({ client: { base_url: 'https://api.example.com' }, resources: [] })
     })
 
     test('advanced JSON wins over the guided fields', () => {
-        const form = blankForm({ baseUrl: 'https://ignored', sourceConfigRaw: '{"base_url":"https://typed"}' })
-        expect(buildSourceConfig(form, true)).toEqual({ base_url: 'https://typed' })
+        const form = blankForm({
+            rest: { ...emptyRestForm(), baseUrl: 'https://ignored' },
+            sourceConfigRaw: '{"client":{"base_url":"https://typed"}}',
+        })
+        expect(buildSourceConfig(form, true)).toEqual({ client: { base_url: 'https://typed' } })
     })
 
     test('a type with no guided form uses the raw editor whatever the toggle says', () => {
@@ -110,10 +111,15 @@ describe('buildCredentials', () => {
 
     test('a non-Google source ignores any stray connection reference', () => {
         // Selecting another type clears these, but the precedence must not
-        // depend on that having happened: a rest_api pipeline must never be
+        // depend on that having happened: a filesystem pipeline must never be
         // saved with an oauth credential.
-        const form = blankForm({ connectionId: 'conn-1', oauthGrantId: 'g-1', credentialsRaw: '{"api_key":"k"}' })
-        expect(buildCredentials(form)).toEqual({ api_key: 'k' })
+        const form = blankForm({
+            sourceKey: 'filesystem',
+            connectionId: 'conn-1',
+            oauthGrantId: 'g-1',
+            credentialsRaw: '{"access_key_id":"k"}',
+        })
+        expect(buildCredentials(form)).toEqual({ access_key_id: 'k' })
     })
 
     test('nothing supplied is an empty object, not a parse error', () => {
@@ -216,9 +222,9 @@ describe('credentialsProvided', () => {
     })
 
     test('true for each of the three ways to supply one', () => {
-        expect(credentialsProvided(blankForm({ connectionId: 'conn-1' }))).toBe(true)
-        expect(credentialsProvided(blankForm({ oauthGrantId: 'g-1' }))).toBe(true)
-        expect(credentialsProvided(blankForm({ credentialsRaw: '{"api_key":"k"}' }))).toBe(true)
+        expect(credentialsProvided(blankForm({ sourceKey: 'google_sheets', connectionId: 'conn-1' }))).toBe(true)
+        expect(credentialsProvided(blankForm({ sourceKey: 'google_sheets', oauthGrantId: 'g-1' }))).toBe(true)
+        expect(credentialsProvided(blankForm({ sourceKey: 'filesystem', credentialsRaw: '{"access_key_id":"k"}' }))).toBe(true)
     })
 })
 
@@ -226,23 +232,25 @@ describe('unpackSourceConfig', () => {
     // One function now serves both entry points — opening a pipeline to edit
     // and applying an AI draft. They must land on the same form.
     test('a guidable config fills the guided fields and stays out of JSON mode', () => {
-        const out = unpackSourceConfig('rest_api', '{"base_url":"https://x","resources":["users"]}')
+        const out = unpackSourceConfig('rest_api', '{"client":{"base_url":"https://x"},"resources":["users"]}')
         expect(out.advanced).toBe(false)
         expect(out.fields).toEqual({
-            baseUrl: 'https://x',
-            resources: [{ name: 'users', endpoint: '/users' }],
-            authMethod: 'bearer',
-            pagination: 'none',
+            rest: {
+                ...emptyRestForm(),
+                baseUrl: 'https://x',
+                resources: [{ name: 'users', path: 'users', dataSelector: '', primaryKey: '' }],
+            },
         })
     })
 
     test('a config the form cannot render opens the JSON editor', () => {
-        const out = unpackSourceConfig('rest_api', '{"base_url":"https://x","paginator":{"type":"json_link"}}')
+        const cfg = { client: { base_url: 'https://x', headers: { Accept: 'application/json' } }, resources: ['users'] }
+        const out = unpackSourceConfig('rest_api', JSON.stringify(cfg))
         expect(out.advanced).toBe(true)
         expect(out.fields).toEqual({})
         // …and the JSON editor gets the whole config, pretty-printed, so the
         // key that caused the fallback is right there to edit.
-        expect(JSON.parse(out.raw)).toEqual({ base_url: 'https://x', paginator: { type: 'json_link' } })
+        expect(JSON.parse(out.raw)).toEqual(cfg)
         expect(out.raw).toContain('\n')
     })
 
@@ -313,7 +321,7 @@ describe('unpackSourceConfig', () => {
 
 describe('formFieldFor', () => {
     test('routes the guided fields to their own inputs', () => {
-        expect(formFieldFor('base_url')).toBe('baseUrl')
+        expect(formFieldFor('client.base_url')).toBe('baseUrl')
         expect(formFieldFor('spreadsheet_url_or_id')).toBe('spreadsheet')
         expect(formFieldFor('range_names')).toBe('rangeNames')
     })
@@ -322,6 +330,20 @@ describe('formFieldFor', () => {
         expect(formFieldFor('resources')).toBe('resources')
         expect(formFieldFor('resources[0].endpoint')).toBe('resources')
         expect(formFieldFor('resources[3].name')).toBe('resources')
+        expect(formFieldFor('resources[1].endpoint.path')).toBe('resources')
+        expect(formFieldFor('resources[1].primary_key')).toBe('resources')
+    })
+
+    test('routes rest_api auth, paginator and secret violations to their controls', () => {
+        expect(formFieldFor('client.auth.username')).toBe('auth')
+        expect(formFieldFor('client.paginator')).toBe('paginator')
+        expect(formFieldFor('client.paginator.limit')).toBe('paginator')
+        // A secret's own error goes under its own input in the Credentials card…
+        expect(formFieldFor('secrets.api_key')).toBe('secrets.api_key')
+        // …and one about the secrets as a whole under the card itself.
+        expect(formFieldFor('secrets')).toBe('credentialsRaw')
+        // The old flat shape's keys have no field any more: the JSON editor.
+        expect(formFieldFor('base_url')).toBe('sourceConfigRaw')
     })
 
     test('routes every credential path to the one credentials box', () => {
@@ -361,12 +383,13 @@ describe('formFieldFor', () => {
         // The wizard renders an error only where a field with this id exists;
         // a typo here is an error that disappears.
         const known = new Set([
-            'baseUrl', 'resources', 'spreadsheet', 'rangeNames',
+            'baseUrl', 'resources', 'auth', 'paginator', 'spreadsheet', 'rangeNames',
             'credentialsRaw', 'sourceConfigRaw', 'datasetName', 'connectionId',
             'sourceKey', 'attach', 'tables', 'dbPassword',
         ])
         const paths = [
-            'base_url', 'resources', 'resources[0].name', 'resources[0].endpoint',
+            'base_url', 'client.base_url', 'client.auth', 'client.paginator.cursor_path',
+            'resources', 'resources[0].name', 'resources[0].endpoint', 'resources[0].endpoint.path',
             'spreadsheet_url_or_id', 'range_names', 'connection_string', 'access_key_id',
             'secret_access_key', 'service_account_key', 'oauth', 'dataset_name', 'bucket_url',
             'extension', 'attach', 'tables', 'tables[0].name', 'tables[0].query',

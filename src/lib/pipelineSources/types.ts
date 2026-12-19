@@ -6,14 +6,64 @@
 // ./index.ts — the fallback is part of the contract, not a safety net.
 
 /**
- * A rest_api resource as the backend expects it: name and endpoint are both
- * required (see domain.restAPIResource). The guided form models the full
- * object so object-shaped configs round-trip instead of being flattened to
- * bare names.
+ * One `resources[]` entry of a rest_api config (a dlt EndpointResource), as
+ * the guided form edits it.
+ *
+ * Only the keys the form has controls for. A resource carrying more — a
+ * per-resource write_disposition, params, incremental — is not guidable and
+ * opens in the JSON editor instead.
  */
 export interface RestResource {
     name: string
-    endpoint: string
+    /** `endpoint.path`, relative to client.base_url. */
+    path: string
+    /** `endpoint.data_selector`; empty = dlt finds the list itself. */
+    dataSelector: string
+    /** `primary_key`; comma-separated for a compound key, empty = none. */
+    primaryKey: string
+}
+
+/** The auth types the guided rest_api form offers. */
+export type RestAuthType = 'none' | 'bearer' | 'api_key' | 'http_basic'
+
+/**
+ * The paginator types the guided rest_api form offers. '' is "not chosen yet":
+ * the form never picks one on the user's behalf — `auto` included, because a
+ * guess that falls back to a single page loads page one and calls it a run.
+ */
+export type RestPaginatorType =
+    | ''
+    | 'single_page'
+    | 'page_number'
+    | 'offset'
+    | 'cursor'
+    | 'json_link'
+    | 'header_link'
+    | 'auto'
+
+/**
+ * The guided view over a dlt RESTAPIConfig. See restApi.ts for which configs
+ * it can hold; everything else is edited as JSON.
+ */
+export interface RestForm {
+    /** `client.base_url`. */
+    baseUrl: string
+    authType: RestAuthType
+    /**
+     * The `{"$secret": <name>}` the auth's secret field (bearer token, API
+     * key, basic password) refers to. Its value is typed in the Credentials
+     * card and never enters the config.
+     */
+    authSecret: string
+    /** api_key: the header or query parameter name. */
+    apiKeyName: string
+    apiKeyLocation: 'header' | 'query'
+    /** http_basic: the user name, plain (it is not a secret). */
+    basicUsername: string
+    paginatorType: RestPaginatorType
+    /** The chosen paginator's fields, as typed; see PAGINATOR_FIELDS. */
+    paginatorParams: Record<string, string>
+    resources: RestResource[]
 }
 
 /**
@@ -47,11 +97,14 @@ export interface PipelineForm {
      * is `sourceForKey(form.sourceKey).id`, never this.
      */
     sourceKey: string
-    // rest_api guided fields
-    baseUrl: string
-    resources: RestResource[]
-    authMethod: string
-    pagination: string
+    // rest_api guided form (a view over a dlt RESTAPIConfig)
+    rest: RestForm
+    /**
+     * Values typed for the config's `{"$secret": <name>}` references, by name.
+     * Write-only: sent as credentials `{"secrets": {...}}`, never put in the
+     * config, and empty on edit (empty = keep what is stored).
+     */
+    secretValues: Record<string, string>
     // google_sheets guided fields
     spreadsheet: string
     rangeNames: string[]
@@ -271,6 +324,20 @@ export interface PipelineSource {
 
     /** Fields forced when the user selects this type while creating. */
     defaults?: Partial<PipelineForm>
+
+    /**
+     * Its credentials are the values of `{"$secret": <name>}` references in
+     * the config (rest_api): the Credentials card asks for one value per name
+     * found, in guided and JSON mode alike, and sends `{"secrets": {...}}`.
+     */
+    secretRefs?: boolean
+
+    /**
+     * A note to show above the JSON editor for this config, as an i18n key —
+     * e.g. "this pipeline uses the old format". Null when there is nothing to
+     * say. Never a migration: the note explains, the user edits.
+     */
+    configNotice?(parsed: Record<string, unknown>): string | null
 
     /** Named credential fields the guided form asks for; [] means none. */
     credentialFields: CredentialField[]

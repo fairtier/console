@@ -1,0 +1,109 @@
+/**
+ * The pipeline wizard's rest_api form against a faked workspace API
+ * (./fixtures/workspaceApi): the guided form writes a dlt RESTAPIConfig whose
+ * secrets are `{"$secret": <name>}` references, the value goes only into the
+ * credentials, the paginator is never chosen for the user, and a pipeline in
+ * the old flat format opens in JSON with a note instead of being converted.
+ */
+
+import { test, expect } from '@playwright/test'
+import { OLD_REST_PIPELINE, PIPELINES, fakeWorkspaceApi } from './fixtures/workspaceApi'
+
+test.use({ viewport: { width: 1360, height: 1400 } })
+
+test('a guided rest_api pipeline saves a $secret reference and sends the value as a secret', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto('/pipelines/new')
+    await page.getByRole('button', { name: 'Set it up manually instead' }).click()
+
+    await page.getByPlaceholder('github-issues').fill('orders-api')
+    await page.getByPlaceholder('https://api.example.com').fill('https://api.example.com/v1/')
+
+    await page.getByRole('combobox', { name: 'Authentication' }).click()
+    await page.getByRole('option', { name: 'Bearer token', exact: true }).click()
+
+    await page.getByPlaceholder('add a resource…').fill('orders')
+    await page.getByPlaceholder('add a resource…').press('Enter')
+    await page.getByPlaceholder('raw_github').fill('raw_orders')
+
+    // No paginator was chosen, so the save is refused, naming why.
+    await page.getByRole('button', { name: 'Create pipeline' }).click()
+    await expect(page.getByText('Choose how the API pages its results.')).toBeVisible()
+    await expect(page.getByText('Enter a value for the secret "token".')).toBeVisible()
+    expect(api.calls).not.toContain('PipelineService/CreatePipeline')
+
+    await page.getByRole('combobox', { name: 'Pagination' }).click()
+    await page.getByRole('option', { name: 'No pagination (one request)' }).click()
+
+    // The Credentials card asks for the one secret the config refers to.
+    const token = page.getByLabel('token', { exact: true })
+    await expect(token).toHaveAttribute('type', 'password')
+    await token.fill('tok-e2e-VALUE')
+
+    // Edit as JSON shows the config the form would save, reference and all.
+    await page.getByRole('button', { name: 'Advanced JSON' }).click()
+    const editor = page.locator('textarea').first()
+    const shown = JSON.parse(await editor.inputValue())
+    expect(shown.client.auth).toEqual({ type: 'bearer', token: { $secret: 'token' } })
+    expect(JSON.stringify(shown)).not.toContain('tok-e2e-VALUE')
+    await page.getByRole('button', { name: 'Guided' }).click()
+
+    await page.getByRole('button', { name: 'Create pipeline' }).click()
+    await expect.poll(() => api.calls).toContain('PipelineService/CreatePipeline')
+    const body = api.bodies['PipelineService/CreatePipeline']!.at(-1) as { sourceConfig: string; sourceCredentials: string }
+    expect(JSON.parse(body.sourceConfig)).toEqual({
+        client: {
+            base_url: 'https://api.example.com/v1/',
+            auth: { type: 'bearer', token: { $secret: 'token' } },
+            paginator: { type: 'single_page' },
+        },
+        resources: [{ name: 'orders', endpoint: { path: 'orders' } }],
+    })
+    expect(body.sourceConfig).not.toContain('tok-e2e-VALUE')
+    expect(JSON.parse(body.sourceCredentials)).toEqual({ secrets: { token: 'tok-e2e-VALUE' } })
+})
+
+test('a pipeline in the old rest_api format opens in JSON, unconverted, with a note', async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto(`/pipelines/new?id=${String(OLD_REST_PIPELINE.id)}`)
+
+    await expect(page.getByRole('note')).toContainText('old REST API configuration format')
+    const editor = page.locator('textarea').first()
+    expect(JSON.parse(await editor.inputValue())).toEqual(JSON.parse(String(OLD_REST_PIPELINE.sourceConfig)))
+
+    // The guided form cannot hold it, so switching is refused with a reason.
+    await page.getByRole('button', { name: 'Guided' }).click()
+    await expect(page.getByText("The guided form can't show this configuration")).toBeVisible()
+    await expect(page.getByRole('note')).toBeVisible()
+})
+
+test('looking at a half-filled guided form as JSON does not trap it there', async ({ page }) => {
+    // A new MySQL pipeline with no host or tables is not a config the guided
+    // form would accept from outside; its own unchanged JSON must still go back.
+    await fakeWorkspaceApi(page)
+    await page.goto('/pipelines/new')
+    await page.getByRole('button', { name: 'Set it up manually instead' }).click()
+    await page.getByRole('combobox').first().click()
+    await page.getByRole('option', { name: 'MySQL', exact: true }).click()
+    await page.getByRole('button', { name: 'Advanced JSON' }).click()
+    await page.getByRole('button', { name: 'Guided' }).click()
+    await expect(page.getByRole('button', { name: 'Advanced JSON' })).toBeVisible()
+    await expect(page.getByText("The guided form can't show this configuration")).toHaveCount(0)
+})
+
+test('a run that succeeded with warnings says so, translated by code', async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto(`/pipelines?pipeline=${String(PIPELINES[0]!.id)}`)
+
+    const runs = page.getByTestId('pipeline-runs')
+    await expect(runs.getByTestId('run-warning-count')).toHaveCount(1)
+    await expect(runs.getByTestId('run-warning-count')).toHaveText('2 warnings')
+    const items = runs.getByTestId('run-warnings').locator('li')
+    await expect(items).toHaveCount(2)
+    // A known code: this build's own text, its params filled in.
+    await expect(items.nth(0)).toHaveText(
+        'Only the first page of orders was loaded: no paginator was set and none could be detected. Set one in the pipeline configuration.',
+    )
+    // An unknown code (a newer worker): the box's own message.
+    await expect(items.nth(1)).toHaveText('Something a newer worker noticed.')
+})

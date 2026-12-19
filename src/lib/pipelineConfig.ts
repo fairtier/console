@@ -9,6 +9,7 @@
 
 import { sourceFor, sourceForKey } from './pipelineSources'
 import type { GoogleScope, PipelineForm, PipelineSource } from './pipelineSources'
+import { collectSecretRefs, secretsPayload } from './secretRefs'
 
 /**
  * parseConfigObject turns a stored source_config string into an object, or null
@@ -103,7 +104,13 @@ export function buildCredentials(form: PipelineForm, advancedJson = false): unkn
     // left in the raw box: file_upload (the platform injects the workspace's
     // own storage credentials) and the public-URL readers have no card at all,
     // so there is no field the user could have meant this by.
-    if (!sourceForForm(form).credentials) return {}
+    const source = sourceForForm(form)
+    if (!source.credentials) return {}
+    // A source whose secrets are `{"$secret": <name>}` references sends their
+    // values and nothing else, in guided and JSON mode alike. Not the raw
+    // textarea: it is not shown for these, and it is how a stale `origins` or
+    // a pre-$secret credentials object would reach the server.
+    if (source.secretRefs) return secretsPayload(secretNamesFor(form, advancedJson), form.secretValues) ?? {}
     // One envelope for every Google-backed type: google_sheets and
     // duckdb/gdrive both carry the credential under "oauth", which is what
     // lets one sign-in feed either.
@@ -158,9 +165,60 @@ function namedCredentials(form: PipelineForm, advancedJson: boolean): Record<str
  * overwrite a working credential with {}.
  */
 export function credentialsProvided(form: PipelineForm, advancedJson = false): boolean {
-    if (!sourceForForm(form).credentials) return false
+    const source = sourceForForm(form)
+    if (!source.credentials) return false
+    if (source.secretRefs) return secretsPayload(secretNamesFor(form, advancedJson), form.secretValues) !== null
     if (form.connectionId || form.oauthGrantId || form.credentialsRaw.trim()) return true
     return namedCredentials(form, advancedJson) !== null
+}
+
+/**
+ * secretNamesFor lists the `{"$secret": <name>}` references in the config the
+ * form would save right now — the guided form's output, or the JSON editor's
+ * text. A JSON config still being typed refers to nothing yet.
+ */
+export function secretNamesFor(form: PipelineForm, advancedJson: boolean): string[] {
+    const source = sourceForForm(form)
+    if (!source.secretRefs) return []
+    try {
+        return collectSecretRefs(buildSourceConfig(form, advancedJson))
+    } catch {
+        return []
+    }
+}
+
+/**
+ * missingSecrets lists the referenced names with no value typed. Only an
+ * error where nothing can be kept — a new pipeline, or one with no stored
+ * credentials; otherwise the server knows which names it holds and says.
+ */
+export function missingSecrets(form: PipelineForm, advancedJson: boolean): string[] {
+    const typed = (n: string) => Object.prototype.hasOwnProperty.call(form.secretValues, n) && !!form.secretValues[n]
+    return secretNamesFor(form, advancedJson).filter((n) => !typed(n))
+}
+
+/**
+ * guidedConfigText is what the JSON editor shows when the user switches to it
+ * from the guided form: the config the form would save, not whatever text was
+ * loaded before the form was edited.
+ */
+export function guidedConfigText(form: PipelineForm): string {
+    return JSON.stringify(sourceForForm(form).toConfig(form), null, 2)
+}
+
+/**
+ * guidedFieldsFromText is the way back: the guided fields for the JSON
+ * editor's text, or null when the form cannot show it — invalid JSON, a key
+ * the form has no control for, or a config that belongs to another variant.
+ * Null keeps the user in the JSON editor; switching anyway would drop what
+ * the form cannot hold.
+ */
+export function guidedFieldsFromText(form: PipelineForm): Partial<PipelineForm> | null {
+    const source = sourceForForm(form)
+    if (!source.guided || !isValidJson(form.sourceConfigRaw)) return null
+    const unpacked = unpackSourceConfig(source.id, form.sourceConfigRaw.trim() || '{}')
+    if (unpacked.advanced || unpacked.key !== source.key) return null
+    return unpacked.fields
 }
 
 /** What a stored source_config unpacks into. */
@@ -223,12 +281,30 @@ export function unpackSourceConfig(sourceType: string, sourceConfig: string): Un
  */
 export function formFieldFor(path: string): string {
     const p = path.replace(/\[\d+\]/g, '') // strip array indices
+    // A missing or refused secret value: shown under that secret's own input
+    // in the Credentials card, which keys its errors the same way.
+    if (p.startsWith('secrets.')) return p
+    // The secrets as a whole ("re-enter them: base_url moved to another
+    // origin"): the Credentials card's own error line.
+    if (p === 'secrets' || p === 'origins') return 'credentialsRaw'
+    // Any paginator field: the paginator group is where they are all typed.
+    if (p === 'client.paginator' || p.startsWith('client.paginator.')) return 'paginator'
     switch (p) {
-        case 'base_url':
+        // --- rest_api (a dlt RESTAPIConfig) ---
+        case 'client.base_url':
             return 'baseUrl'
+        case 'client.auth':
+        case 'client.auth.type':
+        case 'client.auth.name':
+        case 'client.auth.location':
+        case 'client.auth.username':
+            return 'auth'
         case 'resources':
         case 'resources.name':
         case 'resources.endpoint':
+        case 'resources.endpoint.path':
+        case 'resources.endpoint.data_selector':
+        case 'resources.primary_key':
             return 'resources'
         case 'spreadsheet_url_or_id':
             return 'spreadsheet'

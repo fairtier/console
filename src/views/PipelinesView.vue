@@ -14,6 +14,7 @@ import { useConfirm } from '../composables/useConfirm'
 import { useCronText } from '../composables/useCronText'
 import { useExplain } from '../composables/useExplain'
 import { parseConfigObject } from '../lib/pipelineConfig'
+import { runWarningText } from '../lib/runWarnings'
 import { sourceFor } from '../lib/pipelineSources'
 import ExplainPanel from '../components/ExplainPanel.vue'
 
@@ -371,11 +372,25 @@ async function deletePipeline(id: string) {
             :key="run.id"
             style="display:grid; grid-template-columns:.9fr 1fr .8fr 2.5fr; gap:12px; align-items:start; padding:8px 0; border-top:1px solid var(--line-2); font-size:12.5px;"
           >
-            <div><StatusChip :status="run.status" /></div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <StatusChip :status="run.status" />
+              <!-- A run can succeed and still have missed something (one page
+                   of a paginated API): say so next to the status. -->
+              <span
+                v-if="run.warnings.length"
+                data-testid="run-warning-count"
+                style="display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:600; color:var(--warn-ink);"
+              >
+                <Icon name="info" :size="12" />{{ t('pipelinesUi.runWarnings.count', { n: run.warnings.length }, run.warnings.length) }}
+              </span>
+            </div>
             <div style="color:var(--ink-2);">{{ formatRelative(run.startedAt) }}</div>
             <div style="color:var(--ink-2);">{{ run.rowsLoaded }}</div>
             <div style="min-width:0;">
               <div style="color:var(--err); white-space:pre-line; word-break:break-word;" :title="run.errorMessage">{{ run.errorMessage }}</div>
+              <ul v-if="run.warnings.length" data-testid="run-warnings" style="margin:0; padding:0; list-style:none; color:var(--warn-ink); word-break:break-word;">
+                <li v-for="(w, i) in run.warnings" :key="i" :data-code="w.code">{{ runWarningText(w, t) }}</li>
+              </ul>
               <button
                 v-if="run.errorMessage"
                 :disabled="explaining"

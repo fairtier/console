@@ -72,8 +72,10 @@ belong to whoever hosts the workspace, not to this app.
 `src/api/gen/*_pb.ts` is generated, never hand-edited, and the Console owns
 all of it — `make proto` here is the only thing that writes to it. The protos
 come from the public `github.com/fairtier/workspace-api` repo (which itself
-generates Go only), cloned at the tag pinned by `WORKSPACE_API_VERSION` in the
-[Makefile](./Makefile); CI drift-checks the committed stubs against it.
+generates Go only), fetched at the ref pinned by `WORKSPACE_API_VERSION` in the
+[Makefile](./Makefile); CI drift-checks the committed stubs against it. The
+pin is normally a tag; while a paired workspace-api change is unreleased it
+may be a commit sha on that change's branch, and moves to the tag at release.
 
 Changing a proto therefore means: land it in the public workspace-api repo,
 tag a release, bump the Makefile pin, then `make proto` here. To build
