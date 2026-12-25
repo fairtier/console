@@ -12,7 +12,7 @@
 // mounts its own instance, and a person who switches guides while the request
 // is in flight unmounts this one. An event emitted after that is dropped, and
 // the secret with it; the page's own handler still runs.
-import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { errorMessage, fieldViolations } from '../../api/errors'
 import Icon from '../ui/Icon.vue'
@@ -44,14 +44,18 @@ const props = withDefaults(
     accesses?: readonly Access[]
     /** Offer "owned by the workspace" (administrators only). */
     workspaceOwnable?: boolean
+    /** Offer to paste an existing token instead (only where one would work). */
+    reuseHint?: boolean
   }>(),
-  { accesses: () => ['read', 'operate'] as const, workspaceOwnable: false },
+  { accesses: () => ['read', 'operate'] as const, workspaceOwnable: false, reuseHint: true },
 )
 const emit = defineEmits<{
   dismiss: []
 }>()
 
 const { t } = useI18n()
+// Two of these can be open at once (an agent guide and API access).
+const nameId = useId()
 
 const creating = ref(false)
 const submitting = ref(false)
@@ -172,11 +176,11 @@ async function submit() {
     novalidate
     @submit.prevent="submit"
   >
-    <label for="agent-token-name" class="mb-[6px] block text-[12.5px] font-semibold" style="color: var(--ink-2)">{{
+    <label :for="nameId" class="mb-[6px] block text-[12.5px] font-semibold" style="color: var(--ink-2)">{{
       t('agentsUi.form.name')
     }}</label>
     <input
-      id="agent-token-name"
+      :id="nameId"
       ref="nameInput"
       v-model="form.name"
       type="text"
@@ -256,6 +260,6 @@ async function submit() {
       <Icon name="plus" :size="15" />
       {{ t('agentsUi.tokenStep.create') }}
     </button>
-    <span class="text-[12.5px]" style="color: var(--ink-3)">{{ t('agentsUi.tokenStep.reuse', { placeholder: TOKEN_PLACEHOLDER }) }}</span>
+    <span v-if="reuseHint" class="text-[12.5px]" style="color: var(--ink-3)">{{ t('agentsUi.tokenStep.reuse', { placeholder: TOKEN_PLACEHOLDER }) }}</span>
   </div>
 </template>

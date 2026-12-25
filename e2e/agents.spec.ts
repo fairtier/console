@@ -291,6 +291,10 @@ test('API access: a manage token, kept apart from the agent guides', async ({ pa
     await page.goto('/agents')
 
     const section = page.getByTestId('agents-api')
+    // Agent tokens do not work here, so the section does not offer one.
+    await expect(section.getByRole('button', { name: 'Create token' })).toBeVisible()
+    await expect(section).not.toContainText('one you already have')
+    await expect(page.getByTestId('agents-connect')).toContainText('one you already have')
     await section.getByRole('button', { name: 'Create token' }).click()
     const form = section.getByTestId('agents-create')
     await expect(form).toContainText('Manage through the API')

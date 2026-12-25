@@ -72,7 +72,7 @@ export default {
       },
       tokens: {
         title: 'Access tokens',
-        intro: 'Each token acts as you, within its access, and works only for agents. Revoke one and the agent using it is cut off at its next request.',
+        intro: 'Each token acts as you, within its access: read and operate tokens work for agents, manage tokens for the API. Revoke one and whatever uses it is cut off at its next request.',
         empty: 'No access tokens yet. Create one in the steps above.',
         loading: 'Loading access tokens…',
         cols: {
@@ -118,7 +118,7 @@ export default {
         accessOperate: 'Read and operate',
         accessOperateHint: 'Also trigger runs, create and change workflows, and commit to the dbt and Rill repositories. No deleting.',
         accessManage: 'Manage through the API',
-        accessManageHint: 'Everything you can do in the console, deleting included, through the workspace API. Not for agents: MCP refuses it. Cannot create tokens, add users or set up a push mirror.',
+        accessManageHint: 'Everything you can do in the console, deleting included, through the workspace API. Not for agents: MCP refuses it. Cannot create tokens, manage catalog users, set up a push mirror or the OAuth client, or use the assistant.',
         workspaceOwned: 'Owned by the workspace',
         workspaceOwnedHint: 'For CI and infrastructure as code: keeps working after you leave, acts as itself rather than as you, and only administrators can see and revoke it.',
         expiry: 'Expires after',
@@ -256,7 +256,7 @@ export default {
       },
       tokens: {
         title: 'Přístupové tokeny',
-        intro: 'Každý token jedná za vás v rámci svého přístupu a funguje jen pro agenty. Když ho zrušíte, agent, který ho používá, ztratí přístup při dalším požadavku.',
+        intro: 'Každý token jedná za vás v rámci svého přístupu: tokeny pro čtení a ovládání fungují pro agenty, tokeny pro správu pro API. Když ho zrušíte, co ho používá, ztratí přístup při dalším požadavku.',
         empty: 'Zatím žádné přístupové tokeny. Vytvořte si jeden v krocích výše.',
         loading: 'Načítám přístupové tokeny…',
         cols: {
@@ -302,7 +302,7 @@ export default {
         accessOperate: 'Čtení a ovládání',
         accessOperateHint: 'Navíc spouštět běhy, vytvářet a měnit workflowy a commitovat do dbt a Rill repozitářů. Nic nemaže.',
         accessManage: 'Správa přes API',
-        accessManageHint: 'Vše, co můžete v konzoli, včetně mazání, přes API pracovního prostoru. Ne pro agenty: MCP ho odmítne. Nemůže vytvářet tokeny, přidávat uživatele ani nastavit push mirror.',
+        accessManageHint: 'Vše, co můžete v konzoli, včetně mazání, přes API pracovního prostoru. Ne pro agenty: MCP ho odmítne. Nemůže vytvářet tokeny, spravovat uživatele katalogu, nastavit push mirror ani OAuth klienta ani používat asistenta.',
         workspaceOwned: 'Patří pracovnímu prostoru',
         workspaceOwnedHint: 'Pro CI a infrastrukturu jako kód: funguje i po vašem odchodu, nejedná za vás a vidí a ruší ho jen správci.',
         expiry: 'Platnost',

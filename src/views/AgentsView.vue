@@ -374,6 +374,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
               :create="createApiToken"
               :accesses="['manage']"
               :workspace-ownable="canAdminister"
+              :reuse-hint="false"
               @dismiss="apiSecret = ''"
             />
           </GuideStep>
