@@ -7,7 +7,7 @@
  */
 
 import { test, expect } from '@playwright/test'
-import { OLD_REST_PIPELINE, PIPELINES, fakeWorkspaceApi } from './fixtures/workspaceApi'
+import { ARCHIVED_PIPELINE, OLD_REST_PIPELINE, PIPELINES, fakeWorkspaceApi } from './fixtures/workspaceApi'
 
 test.use({ viewport: { width: 1360, height: 1400 } })
 
@@ -117,4 +117,48 @@ test('a run that succeeded with warnings says so, translated by code', async ({ 
     )
     // An unknown code (a newer worker): the box's own message.
     await expect(items.nth(1)).toHaveText('Something a newer worker noticed.')
+})
+
+test('deleted pipelines are listed apart, keep their runs, and only purge from there', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto('/pipelines')
+    await expect(page.getByText('orders', { exact: true })).toBeVisible()
+    await expect(page.getByText('Old orders')).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Deleted', exact: true }).click()
+    await expect(page.getByText('Old orders')).toBeVisible()
+    await expect(page.getByText('orders', { exact: true })).toHaveCount(0)
+    await expect(page.getByTestId('pipeline-archived-at')).toContainText('Deleted')
+    expect(api.bodies['PipelineService/ListPipelines']!.at(-1)).toMatchObject({ archived: true })
+    await expect(page.getByRole('button', { name: 'New pipeline' })).toHaveCount(0)
+
+    // Its run history is still there.
+    await page.getByText('Old orders').click()
+    await expect(page.getByTestId('pipeline-runs')).toContainText('4242')
+
+    // Its menu offers no run or edit, only the permanent delete.
+    await page.getByTestId('pipeline-menu').click()
+    await expect(page.getByTestId('pipeline-purge')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Run now' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Edit' })).toHaveCount(0)
+    await page.getByTestId('pipeline-purge').click()
+    await page.getByRole('button', { name: 'Delete permanently' }).last().click()
+    await expect.poll(() => api.calls).toContain('PipelineService/PurgePipeline')
+    expect(api.bodies['PipelineService/PurgePipeline']!.at(-1)).toMatchObject({ id: ARCHIVED_PIPELINE.id })
+    await expect(page.getByText('Pipeline deleted permanently')).toBeVisible()
+    await expect(page.getByTestId('pipelines-archived-empty')).toBeVisible()
+
+    // Back to the live ones.
+    await page.getByRole('button', { name: 'Active', exact: true }).click()
+    await expect(page.getByText('orders', { exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'New pipeline' })).toBeVisible()
+})
+
+test('a link to a deleted pipeline opens it in the Deleted list', async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto(`/pipelines?pipeline=${String(ARCHIVED_PIPELINE.id)}`)
+    await expect(page.getByText('Old orders')).toBeVisible()
+    await expect(page.getByTestId('pipeline-runs')).toContainText('4242')
+    await expect(page.getByRole('button', { name: 'Deleted', exact: true })).toBeVisible()
+    await expect(page.getByText('orders', { exact: true })).toHaveCount(0)
 })

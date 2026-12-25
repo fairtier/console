@@ -18,6 +18,14 @@ export default {
       state: {
         on: 'On',
         paused: 'Paused',
+        deleted: 'Deleted',
+      },
+      filter: {
+        live: 'Active',
+        archived: 'Deleted',
+      },
+      archived: {
+        empty: 'No deleted pipelines. A deleted pipeline is kept here with its run history.',
       },
       manualOnly: 'Manual only',
       neverRun: 'Never run',
@@ -42,6 +50,7 @@ export default {
         runNow: 'Run now',
         edit: 'Edit',
         delete: 'Delete',
+        purge: 'Delete permanently',
       },
       empty: {
         title: 'No pipelines yet',
@@ -53,6 +62,8 @@ export default {
         triggerFailed: 'Could not start the run',
         deleted: 'Pipeline deleted',
         deleteFailed: 'Could not delete the pipeline',
+        purged: 'Pipeline deleted permanently',
+        purgeFailed: 'Could not delete the pipeline permanently',
         created: 'Pipeline created',
         updated: 'Pipeline saved',
         saveFailed: 'Could not save the pipeline',
@@ -60,8 +71,13 @@ export default {
       },
       deleteConfirm: {
         title: 'Delete pipeline?',
-        body: 'This permanently removes the pipeline and its run history. This cannot be undone.',
+        body: 'The pipeline stops running, its file leaves the repository, it is removed from every workflow, and it no longer triggers transformations. It stays under Deleted with its run history. Putting its file back in the repository restores it, but you have to add it to workflows and transformation triggers again.',
         confirm: 'Delete pipeline',
+      },
+      purgeConfirm: {
+        title: 'Delete pipeline permanently?',
+        body: 'This removes the pipeline and its run history for good. Only a workspace administrator can do this, and it cannot be undone.',
+        confirm: 'Delete permanently',
       },
       wizard: {
         back: 'Pipelines',
@@ -342,6 +358,14 @@ export default {
       state: {
         on: 'Zapnuto',
         paused: 'Pozastaveno',
+        deleted: 'Smazáno',
+      },
+      filter: {
+        live: 'Aktivní',
+        archived: 'Smazané',
+      },
+      archived: {
+        empty: 'Žádné smazané pipelines. Smazaný pipeline tu zůstává i s historií běhů.',
       },
       manualOnly: 'Jen ručně',
       neverRun: 'Zatím nespuštěno',
@@ -364,6 +388,7 @@ export default {
         runNow: 'Spustit nyní',
         edit: 'Upravit',
         delete: 'Smazat',
+        purge: 'Smazat natrvalo',
       },
       empty: {
         title: 'Zatím žádné pipelines',
@@ -375,6 +400,8 @@ export default {
         triggerFailed: 'Běh se nepodařilo spustit',
         deleted: 'Pipeline smazán',
         deleteFailed: 'Pipeline se nepodařilo smazat',
+        purged: 'Pipeline smazán natrvalo',
+        purgeFailed: 'Pipeline se nepodařilo smazat natrvalo',
         created: 'Pipeline vytvořen',
         updated: 'Pipeline uložen',
         saveFailed: 'Pipeline se nepodařilo uložit',
@@ -382,8 +409,13 @@ export default {
       },
       deleteConfirm: {
         title: 'Smazat pipeline?',
-        body: 'Trvale odstraní pipeline i historii jeho běhů. Tuto akci nelze vrátit.',
+        body: 'Pipeline přestane běžet, jeho soubor zmizí z repozitáře, vypadne ze všech workflows a už nebude spouštět navázané transformace. Zůstane mezi smazanými i s historií běhů. Když jeho soubor vrátíte do repozitáře, pipeline se obnoví, ale do workflows a ke spouštění transformací ho musíte přidat znovu.',
         confirm: 'Smazat pipeline',
+      },
+      purgeConfirm: {
+        title: 'Smazat pipeline natrvalo?',
+        body: 'Pipeline i historie jeho běhů budou odstraněny natrvalo. Může to udělat jen správce workspace a nelze to vrátit.',
+        confirm: 'Smazat natrvalo',
       },
       wizard: {
         back: 'Pipelines',
