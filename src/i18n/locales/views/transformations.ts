@@ -360,7 +360,7 @@ export default {
       },
       deleteConfirm: {
         title: 'Smazat transformaci?',
-        body: 'Odstraní transformaci a historii jejích běhů a její definiční soubor zmizí z repozitáře. Modelů dbt se to nedotkne. Transformaci, kterou ještě používá nějaké workflow, smazat nejde: nejdřív ji odeberte tam.',
+        body: 'Odstraní transformaci a historii jejích běhů a její definiční soubor zmizí z repozitáře. Modelů dbt se to nedotkne. Transformaci, kterou ještě používá nějaké workflow, smazat nejde: nejdřív ji odtamtud odeberte.',
         confirm: 'Smazat',
       },
     },
