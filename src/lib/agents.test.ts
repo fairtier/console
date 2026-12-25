@@ -15,6 +15,7 @@ import {
     mcpAvailability,
     mcpEndpoint,
     resolveMcpEndpoint,
+    revokeReasonKey,
     scopeLabel,
     scopesFor,
     sortTokens,
@@ -22,6 +23,7 @@ import {
     tokenViolationField,
     validateTokenName,
 } from './agents'
+import { RevokeReason } from '../api/gen/access_token_pb.js'
 
 const DAY = 86_400_000
 const NOW = Date.parse('2026-11-14T12:00:00Z')
@@ -199,5 +201,22 @@ describe('the capability table', () => {
     })
     test('groups read first', () => {
         expect(capabilitiesByScope().map((g) => g.scope)).toEqual(['read', 'write'])
+    })
+})
+
+describe('revokeReasonKey', () => {
+    const live = { expiresAt: '2099-01-01T00:00:00Z', revokedAt: '' }
+    const gone = { expiresAt: '2099-01-01T00:00:00Z', revokedAt: '2026-01-01T00:00:00Z' }
+    test('null while not revoked, whatever the reason field says', () => {
+        expect(revokeReasonKey({ ...live, revokedReason: RevokeReason.ADMIN })).toBeNull()
+    })
+    test('maps each reason', () => {
+        expect(revokeReasonKey({ ...gone, revokedReason: RevokeReason.OWNER })).toBe('owner')
+        expect(revokeReasonKey({ ...gone, revokedReason: RevokeReason.ADMIN })).toBe('admin')
+        expect(revokeReasonKey({ ...gone, revokedReason: RevokeReason.OWNER_REMOVED })).toBe('ownerRemoved')
+    })
+    test('a revocation without a reason (older workspace-api) is the owner\'s', () => {
+        expect(revokeReasonKey({ ...gone, revokedReason: RevokeReason.UNSPECIFIED })).toBe('owner')
+        expect(revokeReasonKey(gone)).toBe('owner')
     })
 })

@@ -233,3 +233,55 @@ test('switching guides while a token is being created keeps its secret', async (
     await expect(page.getByTestId('agents-secret-value')).toHaveText(NEW_SECRET)
     await expect(page.getByTestId('agents-token-row').first()).toContainText('Claude Code')
 })
+
+test('a member sees only their own tokens: no workspace-wide list', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { mcp: true })
+    await page.goto('/agents')
+    await expect(page.getByTestId('agents-token-row')).toHaveCount(3)
+    await expect(page.getByTestId('agents-workspace-tokens')).toHaveCount(0)
+    expect(api.calls).not.toContain('AccessTokenService/ListWorkspaceAccessTokens')
+})
+
+test("an admin sees everyone's tokens, why one stopped working, and revokes another person's", async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { mcp: true, admin: true })
+    await page.goto('/agents')
+
+    const section = page.getByTestId('agents-workspace-tokens')
+    await expect(section).toBeVisible()
+    const rows = section.getByTestId('agents-workspace-token-row')
+    await expect(rows).toHaveCount(5)
+
+    // A former member's token: no name to show, revoked because they left.
+    const carol = rows.filter({ hasText: 'carol ci' })
+    await expect(carol).toContainText('Former member')
+    await expect(carol).toContainText('Owner removed')
+    await expect(carol).toHaveAttribute('data-state', 'revoked')
+    await expect(carol.getByRole('button', { name: 'Revoke' })).toHaveCount(0)
+    await shot(page, 'agents-admin')
+
+    const bob = rows.filter({ hasText: "bob's notebook" })
+    await expect(bob).toContainText('Bob Builder')
+    await bob.getByRole('button', { name: 'Revoke' }).click()
+    await expect(page.getByText('Agents using the token "bob\'s notebook" of Bob Builder lose access')).toBeVisible()
+    await page.getByRole('button', { name: 'Revoke token' }).click()
+    await expect(page.getByText('Access token revoked.')).toBeVisible()
+    expect(api.bodies['AccessTokenService/RevokeWorkspaceAccessToken']!.at(-1)).toEqual({ id: 'tok-b1' })
+    await expect(rows.filter({ hasText: "bob's notebook" })).toContainText('Revoked by an admin')
+
+    // The admin's own token revoked from the workspace list shows in their list too.
+    await rows.filter({ hasText: 'laptop claude code' }).getByRole('button', { name: 'Revoke' }).click()
+    await page.getByRole('button', { name: 'Revoke token' }).click()
+    await expect(page.getByTestId('agents-token-row').filter({ hasText: 'laptop claude code' })).toContainText('Revoked by an admin')
+})
+
+test("an admin's own new token shows in the workspace list too", async ({ page }) => {
+    await fakeWorkspaceApi(page, { mcp: true, admin: true })
+    await page.goto('/agents')
+    const rows = page.getByTestId('agents-workspace-tokens').getByTestId('agents-workspace-token-row')
+    await expect(rows).toHaveCount(5)
+    await page.getByRole('button', { name: 'Claude Code' }).click()
+    await page.getByRole('button', { name: 'Create token' }).click()
+    await page.getByTestId('agents-create').getByRole('button', { name: 'Create token' }).click()
+    await expect(page.getByTestId('agents-secret')).toBeVisible()
+    await expect(rows).toHaveCount(6)
+})

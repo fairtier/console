@@ -230,6 +230,15 @@ error. The
 threat model (tokens act as their owner; data can contain text that steers an
 agent) is in workspace-api's `docs/mcp.md`.
 
+A **workspace administrator** — `ListAccessTokens` answers `can_administer`
+(workspace-api 0.46.0 and later: Casdoor's "Is admin" on a user of the
+workspace's organization) — also gets **All tokens in this workspace**: every
+person's tokens with their owner, and revoke on any of them
+(`ListWorkspaceAccessTokens`, `RevokeWorkspaceAccessToken`). A token whose
+owner left the workspace shows as revoked with the reason *Owner removed* and
+the owner as *Former member*; the server stops such tokens itself, the list
+only shows why. Revoked tokens in a person's own list name the reason too.
+
 ## Server routes
 
 [`server.ts`](./server.ts) is a minimal Bun.serve handler:

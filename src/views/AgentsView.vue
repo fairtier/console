@@ -19,6 +19,9 @@
 //
 // The secret of a freshly created token lives in this component only: shown
 // once, filled into the guides, gone on reload or dismissal.
+//
+// A workspace administrator (ListAccessTokens can_administer) also gets the
+// list of everyone's tokens, with revoke (WorkspaceTokens).
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Code, ConnectError } from '@connectrpc/connect'
@@ -34,6 +37,7 @@ import Spinner from '../components/ui/Spinner.vue'
 import AgentTokenStep from '../components/agents/AgentTokenStep.vue'
 import CopyRow from '../components/agents/CopyRow.vue'
 import GuideStep from '../components/agents/GuideStep.vue'
+import WorkspaceTokens from '../components/agents/WorkspaceTokens.vue'
 import { useConfirm } from '../composables/useConfirm'
 import { useToast } from '../composables/useToast'
 import {
@@ -48,6 +52,7 @@ import {
   defaultTokenName,
   mcpAvailability,
   resolveMcpEndpoint,
+  revokeReasonKey,
   scopeLabel,
   sortTokens,
   tokenState,
@@ -63,6 +68,10 @@ const { confirm } = useConfirm()
 const loading = ref(true)
 const unavailable = ref(false)
 const tokens = ref<AccessToken[]>([])
+const canAdminister = ref(false)
+// Bumped after the person's own create or revoke, so the administrator's
+// workspace-wide list (a separate request) shows it too.
+const workspaceListKey = ref(0)
 const now = ref(Date.now())
 const sorted = computed(() => sortTokens(tokens.value, now.value))
 
@@ -74,6 +83,7 @@ async function loadTokens(initial = false) {
   try {
     const resp = await accessTokenClient.listAccessTokens({})
     tokens.value = resp.tokens
+    canAdminister.value = resp.canAdminister
     unavailable.value = false
     now.value = Date.now()
   } catch (err) {
@@ -115,6 +125,7 @@ async function createToken(req: { name: string; scopes: string[]; expiresInDays:
   const tok = resp.token
   if (tok) tokens.value = [tok, ...tokens.value.filter((x) => x.id !== tok.id)]
   now.value = Date.now()
+  workspaceListKey.value++
 }
 
 // --- Revoke -----------------------------------------------------------------------------
@@ -132,6 +143,7 @@ async function revoke(tok: AccessToken) {
     await accessTokenClient.revokeAccessToken({ id: tok.id })
     toast.success(t('agentsUi.toast.revoked'))
     await loadTokens()
+    workspaceListKey.value++
   } catch (err) {
     toast.error(errorMessage(err, t('agentsUi.toast.revokeFailed')))
   } finally {
@@ -394,7 +406,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
               class="rounded-full px-[9px] py-[2px] text-[11.5px] font-bold"
               style="background: var(--surface-2); color: var(--ink-3); border: 1px solid var(--line)"
               :title="tok.revokedAt"
-              >{{ t('agentsUi.tokens.revoked') }}</span
+              >{{ t(`agentsUi.tokens.revokedBy.${revokeReasonKey(tok)}`) }}</span
             >
             <span
               v-else-if="rowState(tok) === 'expired'"
@@ -431,6 +443,8 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
           </div>
         </div>
       </section>
+
+      <WorkspaceTokens v-if="canAdminister" :key="workspaceListKey" @revoked="loadTokens()" />
     </template>
 
     <!-- What the agent can do + prompts + safety (also shown when disabled: it is what the operator would be turning on) -->
