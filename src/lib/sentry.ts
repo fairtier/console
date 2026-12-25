@@ -13,6 +13,9 @@
 
 import type { App } from 'vue'
 import * as Sentry from '@sentry/vue'
+// @sentry/vue does not re-export it; @sentry/core is declared beside it at
+// the same version so that this is the type the SDK in use checks against.
+import type { ExhaustiveDataCollection } from '@sentry/core'
 import { runtimeConfig } from '../config/runtime'
 
 /**
@@ -20,14 +23,26 @@ import { runtimeConfig } from '../config/runtime'
  * spelled out because the SDK collects whatever is left unset: since v11 an
  * omitted field means "yes" (v10's `sendDefaultPii` defaulted to "no").
  *
+ * `satisfies ExhaustiveDataCollection` makes that hold over time: an SDK
+ * release (a minor one included) that adds a category fails `type-check`
+ * until it is decided here, instead of arriving switched on.
+ *
  * `userInfo: false` is also what tells the receiving side not to store the IP
  * address the report came from. URLs keep their query string, minus anything
  * the SDK recognises as a credential and the terms listed here — `code` and
  * `state` are what the sign-in redirect carries.
  *
+ * `stackFrameVariables: false`: no local variable values. The browser SDK
+ * captures none today; this keeps it that way if it starts. And
+ * `frameContextLines: 0`: only `contextLinesIntegration` reads it (not
+ * enabled here), and it cuts its lines from the page's live `innerHTML`,
+ * which in this SPA is the rendered app — table contents, query results —
+ * not source code. Frames into the bundle get their context on the
+ * receiving side, from the published JS, either way.
+ *
  * e2e/error-tracking.spec.ts checks a real report against this.
  */
-const errorReportDataCollection: NonNullable<Sentry.BrowserOptions['dataCollection']> = {
+const errorReportDataCollection = {
     userInfo: false,
     cookies: false,
     httpHeaders: {
@@ -41,7 +56,9 @@ const errorReportDataCollection: NonNullable<Sentry.BrowserOptions['dataCollecti
     mcp: { inputs: false, outputs: false },
     databaseQueryData: false,
     queues: false,
-}
+    stackFrameVariables: false,
+    frameContextLines: 0,
+} satisfies ExhaustiveDataCollection
 
 /**
  * Installs the error handler on a Vue app. Call before `mount()` — Sentry

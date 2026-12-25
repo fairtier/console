@@ -20,7 +20,8 @@ belong to whoever hosts the workspace, not to this app.
 
 ## Tech Stack (2026 Standards)
 
-- **Runtime & PM:** Bun 1.4+ (Rust-powered — 1.4 rewrote Bun from Zig to Rust).
+- **Runtime & PM:** Bun 1.5 (Rust-powered — 1.4 rewrote Bun from Zig to Rust).
+  Pinned in the Dockerfile and in CI's `bun-version`; they move together.
 - **Frontend:** Vue 3.5+ (Composition API with `<script setup>`).
 - **Build Tool:** Vite + Rolldown (Rust-powered unified bundler).
 - **State:** Pinia (Store-per-feature).
@@ -89,7 +90,7 @@ the same protoc-gen-es major/minor; bump them together.
 
 ## Deployment Guardrails
 
-- **Docker:** Multi-stage `oven/bun:slim` build.
+- **Docker:** Multi-stage `oven/bun:1.5-slim` build.
 - **SPA routing:** always ensure `server.ts` handles fallbacks (index.html
   for non-existent paths).
 - **TLS:** terminated in front of the container; Bun serves plain HTTP.
