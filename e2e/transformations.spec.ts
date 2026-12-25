@@ -17,6 +17,8 @@ test('a new hosted transformation writes its model to marts and lists marts', as
     await expect(page.getByText('Every model needs a schema of its own')).toBeVisible()
 
     await page.getByLabel('Name', { exact: true }).fill('Daily revenue')
+    // The name in files is proposed from the name, and left to the server.
+    await expect(page.getByTestId('transformation-slug')).toHaveValue('daily-revenue')
     await page.locator('.cm-content').fill('select 1 as id')
     await schemas.fill('marts, finance')
     await page.getByRole('button', { name: 'Create transformation' }).click()
@@ -26,7 +28,10 @@ test('a new hosted transformation writes its model to marts and lists marts', as
     expect(put.path).toBe('models/marts/daily_revenue.sql')
     // The Rill save check is the dashboards editor's alone.
     expect(api.calls).not.toContain('DashboardService/GetChangeStatus')
-    expect(api.bodies['TransformationService/CreateTransformation']![0]!.schemas).toEqual(['marts', 'finance'])
+    const created = api.bodies['TransformationService/CreateTransformation']![0]!
+    expect(created.schemas).toEqual(['marts', 'finance'])
+    expect(created).toMatchObject({ name: 'Daily revenue', displayName: 'Daily revenue' })
+    expect(created.slug ?? '').toBe('')
 })
 
 test('an edit sends the list, an empty field clears it, a pause keeps it', async ({ page }) => {

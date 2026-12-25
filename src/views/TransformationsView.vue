@@ -18,6 +18,7 @@ import { useToast } from '../composables/useToast'
 import { useConfirm } from '../composables/useConfirm'
 import { useCronText } from '../composables/useCronText'
 import { useExplain } from '../composables/useExplain'
+import { deriveResourceName, isValidResourceName } from '../lib/pipelineName'
 import ExplainPanel from '../components/ExplainPanel.vue'
 
 const { t } = useI18n()
@@ -68,6 +69,9 @@ const editingId = ref<string | null>(null)
 const saving = ref(false)
 const form = reactive({
   name: '',
+  // The name in files (the API's slug): transformations/<slug>.yaml. Fixed
+  // once the transformation exists.
+  slug: '',
   hosted: true,
   repoUrl: '',
   gitCredentials: '',
@@ -151,6 +155,7 @@ const scheduleNextRuns = computed(() =>
 const submitDisabled = computed(
   () =>
     !form.name.trim() ||
+    slugInvalid.value ||
     saving.value ||
     !!scheduleError.value ||
     (inlineMode.value && (!modelSlug.value || !modelSql.value.trim())),
@@ -164,7 +169,26 @@ watch(modelSql, () => {
 })
 watch(() => form.name, () => {
   modelError.value = ''
+  slugError.value = ''
 })
+
+// As in the pipeline wizard: the name in files follows the name while
+// creating (typed, or an AI draft) until the user types one of their own;
+// emptying it hands it back.
+const slugTouched = ref(false)
+const slugError = ref('')
+watch(
+  () => form.name,
+  (name) => {
+    if (!editingId.value && !slugTouched.value) form.slug = deriveResourceName(name)
+  },
+)
+function onSlugInput(value: string) {
+  form.slug = value.trim().toLowerCase()
+  slugTouched.value = form.slug !== ''
+  slugError.value = ''
+}
+const slugInvalid = computed(() => !editingId.value && !!form.slug && !isValidResourceName(form.slug))
 // Flipping a connected row to hosted mid-edit has no resolved model file —
 // stay config-only (editable selector); also probe if it never ran (edit of a
 // connected row skips the probe on open).
@@ -356,7 +380,9 @@ async function toggleEnabled(tr: Transformation) {
     // Update requires the full field set; git_credentials "" = keep existing.
     await transformationClient.updateTransformation({
       id: tr.id,
-      name: tr.name,
+      name: tr.displayName || tr.name,
+      displayName: tr.displayName || tr.name,
+      slug: tr.slug,
       repoUrl: tr.repoUrl,
       repoRef: tr.repoRef,
       gitCredentials: '',
@@ -384,6 +410,9 @@ function resetModelState() {
 function startCreate() {
   editingId.value = null
   form.name = ''
+  form.slug = ''
+  slugTouched.value = false
+  slugError.value = ''
   form.hosted = true
   form.repoUrl = ''
   form.gitCredentials = ''
@@ -404,7 +433,10 @@ function startCreate() {
 function startEdit(tr: Transformation) {
   closeMenus()
   editingId.value = tr.id
-  form.name = tr.name
+  form.name = tr.displayName || tr.name
+  form.slug = tr.slug
+  slugTouched.value = false
+  slugError.value = ''
   form.hosted = !tr.repoUrl
   form.repoUrl = tr.repoUrl
   form.gitCredentials = ''
@@ -526,7 +558,11 @@ async function submitForm() {
       }
       await transformationClient.updateTransformation({
         id: editingId.value,
+        // A rename changes the display name only; name is the same label for
+        // an API that predates display_name, and the slug is a precondition.
         name: form.name,
+        displayName: form.name,
+        slug: form.slug,
         repoUrl: form.hosted ? '' : form.repoUrl,
         repoRef: form.repoRef,
         gitCredentials: form.hosted ? '' : form.gitCredentials,
@@ -562,6 +598,10 @@ async function submitForm() {
       }
       await transformationClient.createTransformation({
         name: form.name,
+        displayName: form.name,
+        // Only a name the user typed: a proposed one is the server's to
+        // derive, which also makes it free (-2, -3 …) when it is taken.
+        slug: slugTouched.value ? form.slug : '',
         repoUrl: form.hosted ? '' : form.repoUrl,
         repoRef: form.repoRef,
         gitCredentials: form.hosted ? '' : form.gitCredentials,
@@ -576,6 +616,9 @@ async function submitForm() {
     await loadTransformations()
     repoEditorRef.value?.reload()
   } catch (err) {
+    if (!editingId.value && slugTouched.value && err instanceof ConnectError && err.code === Code.AlreadyExists) {
+      slugError.value = t('transformationsUi.form.slugTaken')
+    }
     if (!editingId.value && inlineMode.value && modelFileCommitted.value) {
       // The model file is already committed — keep that context and append
       // the server's reason for the failed create.
@@ -795,10 +838,29 @@ async function copyFile(f: DraftFile) {
 
       <!-- Fields -->
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+        <div>
         <label style="display:block;">
           <span style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-2); margin-bottom:6px;">{{ t('transformationsUi.form.name') }}</span>
           <input v-model="form.name" type="text" style="width:100%; height:40px; padding:0 13px; border:1px solid var(--line); border-radius:11px; background:var(--surface-2); color:var(--ink); font-family:inherit; font-size:14px; outline:none;" />
         </label>
+        <label style="display:block;">
+          <span style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-2); margin:12px 0 6px;">{{ t('transformationsUi.form.slug') }}</span>
+          <input
+            :value="form.slug"
+            type="text"
+            :disabled="!!editingId"
+            :placeholder="t('transformationsUi.form.slugPlaceholder')"
+            data-testid="transformation-slug"
+            spellcheck="false"
+            autocapitalize="off"
+            :aria-invalid="!!slugError || slugInvalid"
+            :style="{ width: '100%', height: '40px', padding: '0 13px', border: `1px solid ${slugError || slugInvalid ? 'var(--err)' : 'var(--line)'}`, borderRadius: '11px', background: 'var(--surface-2)', color: 'var(--ink)', fontFamily: `'JetBrains Mono',monospace`, fontSize: '13px', outline: 'none', opacity: editingId ? 0.7 : 1 }"
+            @input="onSlugInput(($event.target as HTMLInputElement).value)"
+          />
+        </label>
+        <span v-if="slugError || slugInvalid" style="display:block; margin-top:6px; font-size:12px; color:var(--err);">{{ slugError || t('transformationsUi.form.slugInvalid') }}</span>
+        <span v-else style="display:block; margin-top:6px; font-size:12px; color:var(--ink-3);">{{ editingId ? (form.slug ? t('transformationsUi.form.slugFixed', { path: `transformations/${form.slug}.yaml` }) : '') : t('transformationsUi.form.slugHint', { path: `transformations/${form.slug || '…'}.yaml` }) }}</span>
+        </div>
         <label style="display:block;">
           <span style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-2); margin-bottom:6px;">{{ t('transformationsUi.form.schedule') }}</span>
           <input
@@ -1035,8 +1097,8 @@ async function copyFile(f: DraftFile) {
           <div style="display:flex; align-items:center; gap:11px; min-width:0;">
             <div style="width:32px; height:32px; border-radius:9px; border:1px solid var(--line); background:var(--info-soft); color:var(--info-ink); display:flex; align-items:center; justify-content:center; flex:none; font-size:10px; font-weight:700; letter-spacing:.03em;">DBT</div>
             <div style="min-width:0;">
-              <div style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ tr.name }}</div>
-              <div style="font-size:11.5px; color:var(--ink-3); font-family:'JetBrains Mono',monospace;">{{ tr.repoRef || 'main' }}<template v-if="tr.dbtSelector"> · {{ tr.dbtSelector }}</template></div>
+              <div style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ tr.displayName || tr.name }}</div>
+              <div style="font-size:11.5px; color:var(--ink-3); font-family:'JetBrains Mono',monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><template v-if="tr.slug"><span :title="`transformations/${tr.slug}.yaml`">{{ tr.slug }}</span> · </template>{{ tr.repoRef || 'main' }}<template v-if="tr.dbtSelector"> · {{ tr.dbtSelector }}</template></div>
             </div>
           </div>
 

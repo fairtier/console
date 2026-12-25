@@ -95,6 +95,8 @@ test('the editor builds a step list and warns about double runs', async ({ page 
 
     const editor = page.getByTestId('workflow-editor')
     await editor.getByRole('textbox').first().fill('orders_daily')
+    await expect(editor.getByTestId('workflow-slug')).toHaveValue('orders-daily')
+    await editor.getByTestId('workflow-slug').fill('orders-every-day')
     await editor.getByPlaceholder('Empty = manual runs only').fill('0 7 * * *')
 
     const picker = editor.getByRole('combobox', { name: 'Add a step…' })
@@ -132,6 +134,8 @@ test('the editor builds a step list and warns about double runs', async ({ page 
     const sent = api.bodies['WorkflowService/CreateWorkflow']!.at(-1)!
     expect(sent).toMatchObject({
         name: 'orders_daily',
+        displayName: 'orders_daily',
+        slug: 'orders-every-day',
         schedule: '0 7 * * *',
         enabled: false,
         steps: [{ kind: 'pipeline' }, { kind: 'transformation' }],

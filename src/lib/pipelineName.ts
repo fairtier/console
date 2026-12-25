@@ -27,6 +27,10 @@ export function isValidPipelineName(name: string): boolean {
     return NAME_RE.test(name)
 }
 
+// Transformations and workflows are named by the same rule (their files are
+// transformations/<name>.yaml and workflows/<name>.yaml).
+export const isValidResourceName = isValidPipelineName
+
 /** "Přehled tržeb 2026" → "prehled-trzeb-2026"; "" when nothing usable is left. */
 export function derivePipelineName(displayName: string): string {
     let out = ''
@@ -49,3 +53,5 @@ export function derivePipelineName(displayName: string): string {
     if (out.length > MAX_LEN) out = out.slice(0, MAX_LEN).replace(/-+$/, '')
     return out
 }
+
+export const deriveResourceName = derivePipelineName

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file transformation.proto.
  */
 export const file_transformation: GenFile = /*@__PURE__*/
-  fileDesc("ChR0cmFuc2Zvcm1hdGlvbi5wcm90bxIRdHJhbnNmb3JtYXRpb24udjEiqAIKDlRyYW5zZm9ybWF0aW9uEgoKAmlkGAEgASgJEhUKDWN1c3RvbWVyX3NsdWcYAiABKAkSDAoEbmFtZRgDIAEoCRIQCghyZXBvX3VybBgEIAEoCRIQCghyZXBvX3JlZhgFIAEoCRIQCghzY2hlZHVsZRgGIAEoCRIhChl0cmlnZ2VyX2FmdGVyX3BpcGVsaW5lX2lkGAcgASgJEhQKDGRidF9zZWxlY3RvchgIIAEoCRIPCgdlbmFibGVkGAkgASgIEhIKCmNyZWF0ZWRfYXQYCiABKAkSEgoKdXBkYXRlZF9hdBgLIAEoCRITCgtsYXN0X3J1bl9hdBgMIAEoCRIXCg9sYXN0X3J1bl9zdGF0dXMYDSABKAkSDwoHc2NoZW1hcxgOIAMoCSKiAgoRVHJhbnNmb3JtYXRpb25SdW4SCgoCaWQYASABKAkSGQoRdHJhbnNmb3JtYXRpb25faWQYAiABKAkSDgoGc3RhdHVzGAMgASgJEhIKCnN0YXJ0ZWRfYXQYBCABKAkSFAoMY29tcGxldGVkX2F0GAUgASgJEhIKCmNvbW1pdF9zaGEYBiABKAkSFAoMbW9kZWxzX3RvdGFsGAcgASgFEhUKDW1vZGVsc19mYWlsZWQYCCABKAUSEwoLdGVzdHNfdG90YWwYCSABKAUSFAoMdGVzdHNfZmFpbGVkGAogASgFEhUKDW1vZGVsX3Jlc3VsdHMYCyABKAkSFQoNZXJyb3JfbWVzc2FnZRgMIAEoCRISCgpjcmVhdGVkX2F0GA0gASgJIsQBChtDcmVhdGVUcmFuc2Zvcm1hdGlvblJlcXVlc3QSDAoEbmFtZRgBIAEoCRIQCghyZXBvX3VybBgCIAEoCRIQCghyZXBvX3JlZhgDIAEoCRIXCg9naXRfY3JlZGVudGlhbHMYBCABKAkSEAoIc2NoZWR1bGUYBSABKAkSIQoZdHJpZ2dlcl9hZnRlcl9waXBlbGluZV9pZBgGIAEoCRIUCgxkYnRfc2VsZWN0b3IYByABKAkSDwoHc2NoZW1hcxgIIAMoCSJZChxDcmVhdGVUcmFuc2Zvcm1hdGlvblJlc3BvbnNlEjkKDnRyYW5zZm9ybWF0aW9uGAEgASgLMiEudHJhbnNmb3JtYXRpb24udjEuVHJhbnNmb3JtYXRpb24iHAoaTGlzdFRyYW5zZm9ybWF0aW9uc1JlcXVlc3QiWQobTGlzdFRyYW5zZm9ybWF0aW9uc1Jlc3BvbnNlEjoKD3RyYW5zZm9ybWF0aW9ucxgBIAMoCzIhLnRyYW5zZm9ybWF0aW9uLnYxLlRyYW5zZm9ybWF0aW9uIiYKGEdldFRyYW5zZm9ybWF0aW9uUmVxdWVzdBIKCgJpZBgBIAEoCSKRAQoZR2V0VHJhbnNmb3JtYXRpb25SZXNwb25zZRI5Cg50cmFuc2Zvcm1hdGlvbhgBIAEoCzIhLnRyYW5zZm9ybWF0aW9uLnYxLlRyYW5zZm9ybWF0aW9uEjkKC3JlY2VudF9ydW5zGAIgAygLMiQudHJhbnNmb3JtYXRpb24udjEuVHJhbnNmb3JtYXRpb25SdW4igAIKG1VwZGF0ZVRyYW5zZm9ybWF0aW9uUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCHJlcG9fdXJsGAMgASgJEhAKCHJlcG9fcmVmGAQgASgJEhcKD2dpdF9jcmVkZW50aWFscxgFIAEoCRIQCghzY2hlZHVsZRgGIAEoCRIhChl0cmlnZ2VyX2FmdGVyX3BpcGVsaW5lX2lkGAcgASgJEhQKDGRidF9zZWxlY3RvchgIIAEoCRIPCgdlbmFibGVkGAkgASgIEi4KB3NjaGVtYXMYCiABKAsyHS50cmFuc2Zvcm1hdGlvbi52MS5TY2hlbWFMaXN0IhsKClNjaGVtYUxpc3QSDQoFbmFtZXMYASADKAkiWQocVXBkYXRlVHJhbnNmb3JtYXRpb25SZXNwb25zZRI5Cg50cmFuc2Zvcm1hdGlvbhgBIAEoCzIhLnRyYW5zZm9ybWF0aW9uLnYxLlRyYW5zZm9ybWF0aW9uIikKG0RlbGV0ZVRyYW5zZm9ybWF0aW9uUmVxdWVzdBIKCgJpZBgBIAEoCSIeChxEZWxldGVUcmFuc2Zvcm1hdGlvblJlc3BvbnNlIioKHFRyaWdnZXJUcmFuc2Zvcm1hdGlvblJlcXVlc3QSCgoCaWQYASABKAkiUgodVHJpZ2dlclRyYW5zZm9ybWF0aW9uUmVzcG9uc2USMQoDcnVuGAEgASgLMiQudHJhbnNmb3JtYXRpb24udjEuVHJhbnNmb3JtYXRpb25SdW4iOAofR2V0VHJhbnNmb3JtYXRpb25Db25maWdzUmVxdWVzdBIVCg1jdXN0b21lcl9zbHVnGAEgASgJImgKIEdldFRyYW5zZm9ybWF0aW9uQ29uZmlnc1Jlc3BvbnNlEkQKD3RyYW5zZm9ybWF0aW9ucxgBIAMoCzIrLnRyYW5zZm9ybWF0aW9uLnYxLlRyYW5zZm9ybWF0aW9uQ29uZmlnSXRlbSK0AgoYVHJhbnNmb3JtYXRpb25Db25maWdJdGVtEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIcmVwb191cmwYAyABKAkSEAoIcmVwb19yZWYYBCABKAkSFwoPZ2l0X2NyZWRlbnRpYWxzGAUgASgJEhAKCHNjaGVkdWxlGAYgASgJEiEKGXRyaWdnZXJfYWZ0ZXJfcGlwZWxpbmVfaWQYByABKAkSFAoMZGJ0X3NlbGVjdG9yGAggASgJEg8KB2VuYWJsZWQYCSABKAgSEwoLdHJpZ2dlcl9ub3cYCiABKAgSFgoOcGVuZGluZ19ydW5faWQYCyABKAkSEwoLbGFzdF9ydW5fYXQYDCABKAkSIwobdHJpZ2dlcl9hZnRlcl9waXBlbGluZV9zbHVnGA0gASgJIp8CCh5SZXBvcnRUcmFuc2Zvcm1hdGlvblJ1blJlcXVlc3QSGQoRdHJhbnNmb3JtYXRpb25faWQYASABKAkSDgoGc3RhdHVzGAIgASgJEhIKCnN0YXJ0ZWRfYXQYAyABKAkSFAoMY29tcGxldGVkX2F0GAQgASgJEhIKCmNvbW1pdF9zaGEYBSABKAkSFAoMbW9kZWxzX3RvdGFsGAYgASgFEhUKDW1vZGVsc19mYWlsZWQYByABKAUSEwoLdGVzdHNfdG90YWwYCCABKAUSFAoMdGVzdHNfZmFpbGVkGAkgASgFEhUKDW1vZGVsX3Jlc3VsdHMYCiABKAkSFQoNZXJyb3JfbWVzc2FnZRgLIAEoCRIOCgZydW5faWQYDCABKAkiIQofUmVwb3J0VHJhbnNmb3JtYXRpb25SdW5SZXNwb25zZTL9BwoVVHJhbnNmb3JtYXRpb25TZXJ2aWNlEnkKFENyZWF0ZVRyYW5zZm9ybWF0aW9uEi4udHJhbnNmb3JtYXRpb24udjEuQ3JlYXRlVHJhbnNmb3JtYXRpb25SZXF1ZXN0Gi8udHJhbnNmb3JtYXRpb24udjEuQ3JlYXRlVHJhbnNmb3JtYXRpb25SZXNwb25zZSIAEnYKE0xpc3RUcmFuc2Zvcm1hdGlvbnMSLS50cmFuc2Zvcm1hdGlvbi52MS5MaXN0VHJhbnNmb3JtYXRpb25zUmVxdWVzdBouLnRyYW5zZm9ybWF0aW9uLnYxLkxpc3RUcmFuc2Zvcm1hdGlvbnNSZXNwb25zZSIAEnAKEUdldFRyYW5zZm9ybWF0aW9uEisudHJhbnNmb3JtYXRpb24udjEuR2V0VHJhbnNmb3JtYXRpb25SZXF1ZXN0GiwudHJhbnNmb3JtYXRpb24udjEuR2V0VHJhbnNmb3JtYXRpb25SZXNwb25zZSIAEnkKFFVwZGF0ZVRyYW5zZm9ybWF0aW9uEi4udHJhbnNmb3JtYXRpb24udjEuVXBkYXRlVHJhbnNmb3JtYXRpb25SZXF1ZXN0Gi8udHJhbnNmb3JtYXRpb24udjEuVXBkYXRlVHJhbnNmb3JtYXRpb25SZXNwb25zZSIAEnkKFERlbGV0ZVRyYW5zZm9ybWF0aW9uEi4udHJhbnNmb3JtYXRpb24udjEuRGVsZXRlVHJhbnNmb3JtYXRpb25SZXF1ZXN0Gi8udHJhbnNmb3JtYXRpb24udjEuRGVsZXRlVHJhbnNmb3JtYXRpb25SZXNwb25zZSIAEnwKFVRyaWdnZXJUcmFuc2Zvcm1hdGlvbhIvLnRyYW5zZm9ybWF0aW9uLnYxLlRyaWdnZXJUcmFuc2Zvcm1hdGlvblJlcXVlc3QaMC50cmFuc2Zvcm1hdGlvbi52MS5UcmlnZ2VyVHJhbnNmb3JtYXRpb25SZXNwb25zZSIAEoUBChhHZXRUcmFuc2Zvcm1hdGlvbkNvbmZpZ3MSMi50cmFuc2Zvcm1hdGlvbi52MS5HZXRUcmFuc2Zvcm1hdGlvbkNvbmZpZ3NSZXF1ZXN0GjMudHJhbnNmb3JtYXRpb24udjEuR2V0VHJhbnNmb3JtYXRpb25Db25maWdzUmVzcG9uc2UiABKCAQoXUmVwb3J0VHJhbnNmb3JtYXRpb25SdW4SMS50cmFuc2Zvcm1hdGlvbi52MS5SZXBvcnRUcmFuc2Zvcm1hdGlvblJ1blJlcXVlc3QaMi50cmFuc2Zvcm1hdGlvbi52MS5SZXBvcnRUcmFuc2Zvcm1hdGlvblJ1blJlc3BvbnNlIgBCTFpKZ2l0aHViLmNvbS9mYWlydGllci93b3Jrc3BhY2UtYXBpL3Byb3RvL3RyYW5zZm9ybWF0aW9uL3YxO3RyYW5zZm9ybWF0aW9udjFiBnByb3RvMw");
+  fileDesc("ChR0cmFuc2Zvcm1hdGlvbi5wcm90bxIRdHJhbnNmb3JtYXRpb24udjEi8QIKDlRyYW5zZm9ybWF0aW9uEgoKAmlkGAEgASgJEhUKDWN1c3RvbWVyX3NsdWcYAiABKAkSDAoEbmFtZRgDIAEoCRIQCghyZXBvX3VybBgEIAEoCRIQCghyZXBvX3JlZhgFIAEoCRIQCghzY2hlZHVsZRgGIAEoCRIhChl0cmlnZ2VyX2FmdGVyX3BpcGVsaW5lX2lkGAcgASgJEhQKDGRidF9zZWxlY3RvchgIIAEoCRIPCgdlbmFibGVkGAkgASgIEhIKCmNyZWF0ZWRfYXQYCiABKAkSEgoKdXBkYXRlZF9hdBgLIAEoCRITCgtsYXN0X3J1bl9hdBgMIAEoCRIXCg9sYXN0X3J1bl9zdGF0dXMYDSABKAkSDwoHc2NoZW1hcxgOIAMoCRIUCgxkaXNwbGF5X25hbWUYDyABKAkSDAoEc2x1ZxgQIAEoCRIjCht0cmlnZ2VyX2FmdGVyX3BpcGVsaW5lX3NsdWcYESABKAkiogIKEVRyYW5zZm9ybWF0aW9uUnVuEgoKAmlkGAEgASgJEhkKEXRyYW5zZm9ybWF0aW9uX2lkGAIgASgJEg4KBnN0YXR1cxgDIAEoCRISCgpzdGFydGVkX2F0GAQgASgJEhQKDGNvbXBsZXRlZF9hdBgFIAEoCRISCgpjb21taXRfc2hhGAYgASgJEhQKDG1vZGVsc190b3RhbBgHIAEoBRIVCg1tb2RlbHNfZmFpbGVkGAggASgFEhMKC3Rlc3RzX3RvdGFsGAkgASgFEhQKDHRlc3RzX2ZhaWxlZBgKIAEoBRIVCg1tb2RlbF9yZXN1bHRzGAsgASgJEhUKDWVycm9yX21lc3NhZ2UYDCABKAkSEgoKY3JlYXRlZF9hdBgNIAEoCSKNAgobQ3JlYXRlVHJhbnNmb3JtYXRpb25SZXF1ZXN0EgwKBG5hbWUYASABKAkSEAoIcmVwb191cmwYAiABKAkSEAoIcmVwb19yZWYYAyABKAkSFwoPZ2l0X2NyZWRlbnRpYWxzGAQgASgJEhAKCHNjaGVkdWxlGAUgASgJEiEKGXRyaWdnZXJfYWZ0ZXJfcGlwZWxpbmVfaWQYBiABKAkSFAoMZGJ0X3NlbGVjdG9yGAcgASgJEg8KB3NjaGVtYXMYCCADKAkSFAoMZGlzcGxheV9uYW1lGAkgASgJEgwKBHNsdWcYCiABKAkSIwobdHJpZ2dlcl9hZnRlcl9waXBlbGluZV9zbHVnGAsgASgJIlkKHENyZWF0ZVRyYW5zZm9ybWF0aW9uUmVzcG9uc2USOQoOdHJhbnNmb3JtYXRpb24YASABKAsyIS50cmFuc2Zvcm1hdGlvbi52MS5UcmFuc2Zvcm1hdGlvbiIcChpMaXN0VHJhbnNmb3JtYXRpb25zUmVxdWVzdCJZChtMaXN0VHJhbnNmb3JtYXRpb25zUmVzcG9uc2USOgoPdHJhbnNmb3JtYXRpb25zGAEgAygLMiEudHJhbnNmb3JtYXRpb24udjEuVHJhbnNmb3JtYXRpb24iNAoYR2V0VHJhbnNmb3JtYXRpb25SZXF1ZXN0EgoKAmlkGAEgASgJEgwKBHNsdWcYAiABKAkikQEKGUdldFRyYW5zZm9ybWF0aW9uUmVzcG9uc2USOQoOdHJhbnNmb3JtYXRpb24YASABKAsyIS50cmFuc2Zvcm1hdGlvbi52MS5UcmFuc2Zvcm1hdGlvbhI5CgtyZWNlbnRfcnVucxgCIAMoCzIkLnRyYW5zZm9ybWF0aW9uLnYxLlRyYW5zZm9ybWF0aW9uUnVuIskCChtVcGRhdGVUcmFuc2Zvcm1hdGlvblJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIQCghyZXBvX3VybBgDIAEoCRIQCghyZXBvX3JlZhgEIAEoCRIXCg9naXRfY3JlZGVudGlhbHMYBSABKAkSEAoIc2NoZWR1bGUYBiABKAkSIQoZdHJpZ2dlcl9hZnRlcl9waXBlbGluZV9pZBgHIAEoCRIUCgxkYnRfc2VsZWN0b3IYCCABKAkSDwoHZW5hYmxlZBgJIAEoCBIuCgdzY2hlbWFzGAogASgLMh0udHJhbnNmb3JtYXRpb24udjEuU2NoZW1hTGlzdBIUCgxkaXNwbGF5X25hbWUYCyABKAkSDAoEc2x1ZxgMIAEoCRIjCht0cmlnZ2VyX2FmdGVyX3BpcGVsaW5lX3NsdWcYDSABKAkiGwoKU2NoZW1hTGlzdBINCgVuYW1lcxgBIAMoCSJZChxVcGRhdGVUcmFuc2Zvcm1hdGlvblJlc3BvbnNlEjkKDnRyYW5zZm9ybWF0aW9uGAEgASgLMiEudHJhbnNmb3JtYXRpb24udjEuVHJhbnNmb3JtYXRpb24iKQobRGVsZXRlVHJhbnNmb3JtYXRpb25SZXF1ZXN0EgoKAmlkGAEgASgJIh4KHERlbGV0ZVRyYW5zZm9ybWF0aW9uUmVzcG9uc2UiKgocVHJpZ2dlclRyYW5zZm9ybWF0aW9uUmVxdWVzdBIKCgJpZBgBIAEoCSJSCh1UcmlnZ2VyVHJhbnNmb3JtYXRpb25SZXNwb25zZRIxCgNydW4YASABKAsyJC50cmFuc2Zvcm1hdGlvbi52MS5UcmFuc2Zvcm1hdGlvblJ1biI4Ch9HZXRUcmFuc2Zvcm1hdGlvbkNvbmZpZ3NSZXF1ZXN0EhUKDWN1c3RvbWVyX3NsdWcYASABKAkiaAogR2V0VHJhbnNmb3JtYXRpb25Db25maWdzUmVzcG9uc2USRAoPdHJhbnNmb3JtYXRpb25zGAEgAygLMisudHJhbnNmb3JtYXRpb24udjEuVHJhbnNmb3JtYXRpb25Db25maWdJdGVtIsICChhUcmFuc2Zvcm1hdGlvbkNvbmZpZ0l0ZW0SCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIQCghyZXBvX3VybBgDIAEoCRIQCghyZXBvX3JlZhgEIAEoCRIXCg9naXRfY3JlZGVudGlhbHMYBSABKAkSEAoIc2NoZWR1bGUYBiABKAkSIQoZdHJpZ2dlcl9hZnRlcl9waXBlbGluZV9pZBgHIAEoCRIUCgxkYnRfc2VsZWN0b3IYCCABKAkSDwoHZW5hYmxlZBgJIAEoCBITCgt0cmlnZ2VyX25vdxgKIAEoCBIWCg5wZW5kaW5nX3J1bl9pZBgLIAEoCRITCgtsYXN0X3J1bl9hdBgMIAEoCRIjCht0cmlnZ2VyX2FmdGVyX3BpcGVsaW5lX3NsdWcYDSABKAkSDAoEc2x1ZxgOIAEoCSKfAgoeUmVwb3J0VHJhbnNmb3JtYXRpb25SdW5SZXF1ZXN0EhkKEXRyYW5zZm9ybWF0aW9uX2lkGAEgASgJEg4KBnN0YXR1cxgCIAEoCRISCgpzdGFydGVkX2F0GAMgASgJEhQKDGNvbXBsZXRlZF9hdBgEIAEoCRISCgpjb21taXRfc2hhGAUgASgJEhQKDG1vZGVsc190b3RhbBgGIAEoBRIVCg1tb2RlbHNfZmFpbGVkGAcgASgFEhMKC3Rlc3RzX3RvdGFsGAggASgFEhQKDHRlc3RzX2ZhaWxlZBgJIAEoBRIVCg1tb2RlbF9yZXN1bHRzGAogASgJEhUKDWVycm9yX21lc3NhZ2UYCyABKAkSDgoGcnVuX2lkGAwgASgJIiEKH1JlcG9ydFRyYW5zZm9ybWF0aW9uUnVuUmVzcG9uc2Uy/QcKFVRyYW5zZm9ybWF0aW9uU2VydmljZRJ5ChRDcmVhdGVUcmFuc2Zvcm1hdGlvbhIuLnRyYW5zZm9ybWF0aW9uLnYxLkNyZWF0ZVRyYW5zZm9ybWF0aW9uUmVxdWVzdBovLnRyYW5zZm9ybWF0aW9uLnYxLkNyZWF0ZVRyYW5zZm9ybWF0aW9uUmVzcG9uc2UiABJ2ChNMaXN0VHJhbnNmb3JtYXRpb25zEi0udHJhbnNmb3JtYXRpb24udjEuTGlzdFRyYW5zZm9ybWF0aW9uc1JlcXVlc3QaLi50cmFuc2Zvcm1hdGlvbi52MS5MaXN0VHJhbnNmb3JtYXRpb25zUmVzcG9uc2UiABJwChFHZXRUcmFuc2Zvcm1hdGlvbhIrLnRyYW5zZm9ybWF0aW9uLnYxLkdldFRyYW5zZm9ybWF0aW9uUmVxdWVzdBosLnRyYW5zZm9ybWF0aW9uLnYxLkdldFRyYW5zZm9ybWF0aW9uUmVzcG9uc2UiABJ5ChRVcGRhdGVUcmFuc2Zvcm1hdGlvbhIuLnRyYW5zZm9ybWF0aW9uLnYxLlVwZGF0ZVRyYW5zZm9ybWF0aW9uUmVxdWVzdBovLnRyYW5zZm9ybWF0aW9uLnYxLlVwZGF0ZVRyYW5zZm9ybWF0aW9uUmVzcG9uc2UiABJ5ChREZWxldGVUcmFuc2Zvcm1hdGlvbhIuLnRyYW5zZm9ybWF0aW9uLnYxLkRlbGV0ZVRyYW5zZm9ybWF0aW9uUmVxdWVzdBovLnRyYW5zZm9ybWF0aW9uLnYxLkRlbGV0ZVRyYW5zZm9ybWF0aW9uUmVzcG9uc2UiABJ8ChVUcmlnZ2VyVHJhbnNmb3JtYXRpb24SLy50cmFuc2Zvcm1hdGlvbi52MS5UcmlnZ2VyVHJhbnNmb3JtYXRpb25SZXF1ZXN0GjAudHJhbnNmb3JtYXRpb24udjEuVHJpZ2dlclRyYW5zZm9ybWF0aW9uUmVzcG9uc2UiABKFAQoYR2V0VHJhbnNmb3JtYXRpb25Db25maWdzEjIudHJhbnNmb3JtYXRpb24udjEuR2V0VHJhbnNmb3JtYXRpb25Db25maWdzUmVxdWVzdBozLnRyYW5zZm9ybWF0aW9uLnYxLkdldFRyYW5zZm9ybWF0aW9uQ29uZmlnc1Jlc3BvbnNlIgASggEKF1JlcG9ydFRyYW5zZm9ybWF0aW9uUnVuEjEudHJhbnNmb3JtYXRpb24udjEuUmVwb3J0VHJhbnNmb3JtYXRpb25SdW5SZXF1ZXN0GjIudHJhbnNmb3JtYXRpb24udjEuUmVwb3J0VHJhbnNmb3JtYXRpb25SdW5SZXNwb25zZSIAQkxaSmdpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by90cmFuc2Zvcm1hdGlvbi92MTt0cmFuc2Zvcm1hdGlvbnYxYgZwcm90bzM");
 
 /**
  * Transformation represents a git-backed dbt project execution config.
@@ -33,7 +33,8 @@ export type Transformation = Message<"transformation.v1.Transformation"> & {
   customerSlug: string;
 
   /**
-   * Human-readable name.
+   * The display name, the same as display_name. Kept for clients that know
+   * neither display_name nor slug; read display_name.
    *
    * @generated from field: string name = 3;
    */
@@ -124,6 +125,34 @@ export type Transformation = Message<"transformation.v1.Transformation"> & {
    * @generated from field: repeated string schemas = 14;
    */
   schemas: string[];
+
+  /**
+   * What the Console shows and renames. Mutable, unique per workspace.
+   *
+   * @generated from field: string display_name = 15;
+   */
+  displayName: string;
+
+  /**
+   * The transformation's name: a lowercase DNS label
+   * (^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$), unique per workspace and fixed at
+   * create. It is the file's path in the workspace's transformations
+   * repository (transformations/<slug>.yaml) and what workflow files name the
+   * transformation by. A different slug is a different transformation:
+   * rename is delete and create. id stays the server's identifier of this one
+   * transformation.
+   *
+   * @generated from field: string slug = 16;
+   */
+  slug: string;
+
+  /**
+   * The slug of the pipeline trigger_after_pipeline_id names (Pipeline.slug),
+   * or empty.
+   *
+   * @generated from field: string trigger_after_pipeline_slug = 17;
+   */
+  triggerAfterPipelineSlug: string;
 };
 
 /**
@@ -239,6 +268,9 @@ export const TransformationRunSchema: GenMessage<TransformationRun> = /*@__PURE_
  */
 export type CreateTransformationRequest = Message<"transformation.v1.CreateTransformationRequest"> & {
   /**
+   * The display name, when display_name is empty: what clients that know
+   * neither display_name nor slug send.
+   *
    * @generated from field: string name = 1;
    */
   name: string;
@@ -285,6 +317,34 @@ export type CreateTransformationRequest = Message<"transformation.v1.CreateTrans
    * @generated from field: repeated string schemas = 8;
    */
   schemas: string[];
+
+  /**
+   * What the Console shows (see Transformation.display_name). Empty: name,
+   * and when both are empty, the slug.
+   *
+   * @generated from field: string display_name = 9;
+   */
+  displayName: string;
+
+  /**
+   * The transformation's permanent name (see Transformation.slug). Empty:
+   * derived from the display name (letters without their accents, everything
+   * else that is not a letter or a digit as "-", cut to 63), with "-2", "-3"
+   * and so on when taken. Given, it must be a valid, free slug:
+   * INVALID_ARGUMENT or ALREADY_EXISTS otherwise.
+   *
+   * @generated from field: string slug = 10;
+   */
+  slug: string;
+
+  /**
+   * The pipeline to run after, by its slug (Pipeline.slug), in place of
+   * trigger_after_pipeline_id. Given with it, both must name the same
+   * pipeline (INVALID_ARGUMENT otherwise).
+   *
+   * @generated from field: string trigger_after_pipeline_slug = 11;
+   */
+  triggerAfterPipelineSlug: string;
 };
 
 /**
@@ -346,9 +406,18 @@ export const ListTransformationsResponseSchema: GenMessage<ListTransformationsRe
  */
 export type GetTransformationRequest = Message<"transformation.v1.GetTransformationRequest"> & {
   /**
+   * Exactly one of id and slug.
+   *
    * @generated from field: string id = 1;
    */
   id: string;
+
+  /**
+   * The transformation's slug (Transformation.slug): import by name.
+   *
+   * @generated from field: string slug = 2;
+   */
+  slug: string;
 };
 
 /**
@@ -390,6 +459,9 @@ export type UpdateTransformationRequest = Message<"transformation.v1.UpdateTrans
   id: string;
 
   /**
+   * The display name, for clients that know no display_name: ignored when
+   * display_name is set, and empty keeps the current one.
+   *
    * @generated from field: string name = 2;
    */
   name: string;
@@ -438,6 +510,31 @@ export type UpdateTransformationRequest = Message<"transformation.v1.UpdateTrans
    * @generated from field: transformation.v1.SchemaList schemas = 10;
    */
   schemas?: SchemaList | undefined;
+
+  /**
+   * The new display name; empty keeps the current one (or takes name).
+   *
+   * @generated from field: string display_name = 11;
+   */
+  displayName: string;
+
+  /**
+   * Optional: the slug the caller expects the transformation to have. The
+   * slug cannot change, so any other value is refused (INVALID_ARGUMENT) and
+   * nothing is saved; empty is not checked.
+   *
+   * @generated from field: string slug = 12;
+   */
+  slug: string;
+
+  /**
+   * The pipeline to run after, by its slug, in place of
+   * trigger_after_pipeline_id (see CreateTransformationRequest). Both empty:
+   * no trigger.
+   *
+   * @generated from field: string trigger_after_pipeline_slug = 13;
+   */
+  triggerAfterPipelineSlug: string;
 };
 
 /**
@@ -594,6 +691,8 @@ export type TransformationConfigItem = Message<"transformation.v1.Transformation
   id: string;
 
   /**
+   * The display name (Transformation.display_name).
+   *
    * @generated from field: string name = 2;
    */
   name: string;
@@ -666,6 +765,13 @@ export type TransformationConfigItem = Message<"transformation.v1.Transformation
    * @generated from field: string trigger_after_pipeline_slug = 13;
    */
   triggerAfterPipelineSlug: string;
+
+  /**
+   * The transformation's slug (Transformation.slug).
+   *
+   * @generated from field: string slug = 14;
+   */
+  slug: string;
 };
 
 /**
@@ -816,7 +922,8 @@ export const TransformationService: GenService<{
     output: typeof ListTransformationsResponseSchema;
   },
   /**
-   * GetTransformation returns a single transformation with its recent runs.
+   * GetTransformation returns a single transformation, by id or by slug,
+   * with its recent runs.
    *
    * @generated from rpc transformation.v1.TransformationService.GetTransformation
    */

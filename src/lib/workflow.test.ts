@@ -182,6 +182,7 @@ describe('runs', () => {
 describe('violationTarget', () => {
     test('maps proto field paths onto the form', () => {
         expect(violationTarget('name')).toEqual({ field: 'name' })
+        expect(violationTarget('slug')).toEqual({ field: 'slug' })
         expect(violationTarget('schedule')).toEqual({ field: 'schedule' })
         expect(violationTarget('steps')).toEqual({ field: 'steps' })
         expect(violationTarget('steps[3].ref_id')).toEqual({ step: 3 })

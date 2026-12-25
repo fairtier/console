@@ -475,8 +475,9 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 })
                 const existing = api.workflows.find((w) => w.id === body.id)
                 const wf: Json = {
-                    ...(existing ?? { id: `33333333-0000-4000-8000-${String(api.workflows.length + 1).padStart(12, '0')}`, enabled: true }),
+                    ...(existing ?? { id: `33333333-0000-4000-8000-${String(api.workflows.length + 1).padStart(12, '0')}`, enabled: true, slug: String(body.slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-')) }),
                     name,
+                    displayName: name,
                     description: body.description ?? '',
                     schedule: body.schedule ?? '',
                     // Optional on create: absent means enabled.

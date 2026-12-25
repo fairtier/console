@@ -240,7 +240,9 @@ async function setWorkflowEnabled(w: Workflow, enabled: boolean): Promise<Workfl
   }
   const resp = await workflowClient.updateWorkflow({
     id: w.id,
-    name: w.name,
+    name: w.displayName || w.name,
+    displayName: w.displayName || w.name,
+    slug: w.slug,
     description: w.description,
     schedule: w.schedule,
     enabled,
@@ -402,7 +404,7 @@ function onSaved(w: Workflow) {
               <Icon name="workflow" :size="17" />
             </div>
             <div style="min-width:0;">
-              <div style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ w.name }}</div>
+              <div style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ w.displayName || w.name }}</div>
               <div
                 v-if="w.steps.length"
                 data-testid="workflow-chain"

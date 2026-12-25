@@ -227,17 +227,17 @@ export function mergeRuns<T extends { id: string }>(shown: readonly T[], fresh: 
 
 // --- Server validation -------------------------------------------------------
 
-export type FormField = 'name' | 'description' | 'schedule' | 'steps'
+export type FormField = 'name' | 'slug' | 'description' | 'schedule' | 'steps'
 
 /**
  * Where a server FieldViolation goes on the form. The server names fields in
- * proto terms: `name`, `description`, `schedule`, `steps`, and
+ * proto terms: `name`, `slug`, `description`, `schedule`, `steps`, and
  * `steps[<i>].ref_id` / `steps[<i>].kind` for one step.
  */
 export function violationTarget(field: string): { field: FormField } | { step: number } | null {
     const m = /^steps\[(\d+)\]/.exec(field)
     if (m) return { step: Number(m[1]) }
-    if (field === 'name' || field === 'description' || field === 'schedule' || field === 'steps') {
+    if (field === 'name' || field === 'slug' || field === 'description' || field === 'schedule' || field === 'steps') {
         return { field }
     }
     return null
