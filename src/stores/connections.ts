@@ -40,12 +40,30 @@ export const useConnectionsStore = defineStore('connections', () => {
     }
   }
 
-  /** Redeems a Google consent grant into a workspace connection. */
-  async function createFromGoogleGrant(grantId: string, name = ''): Promise<Connection> {
+  /**
+   * Redeems a Google consent grant into a workspace connection. Both names
+   * are optional: the display name defaults to the account's email, the slug
+   * (the name pipeline files use, fixed once created) derives from it. `name`
+   * carries the display name for a workspace plane that predates display_name.
+   */
+  async function createFromGoogleGrant(grantId: string, names: ConnectionNames = {}): Promise<Connection> {
+    const displayName = names.displayName?.trim() ?? ''
     const resp = await connectionClient.createConnection({
-      name,
+      name: displayName,
+      displayName,
+      slug: names.slug?.trim() ?? '',
       source: { case: 'googleGrantId', value: grantId },
     })
+    await load(true)
+    return resp.connection!
+  }
+
+  /**
+   * Renames a connection. Only the display name changes; the slug is sent as
+   * a precondition, so a stale form cannot rename another one.
+   */
+  async function rename(c: Connection, displayName: string): Promise<Connection> {
+    const resp = await connectionClient.updateConnection({ id: c.id, displayName: displayName.trim(), slug: c.slug })
     await load(true)
     return resp.connection!
   }
@@ -59,5 +77,15 @@ export const useConnectionsStore = defineStore('connections', () => {
     return connections.value.filter((c) => c.type === 'google')
   }
 
-  return { connections, loading, availability, load, createFromGoogleGrant, remove, googleConnections }
+  return { connections, loading, availability, load, createFromGoogleGrant, rename, remove, googleConnections }
 })
+
+export interface ConnectionNames {
+  displayName?: string
+  slug?: string
+}
+
+/** What a person sees: the display name, else (an older plane) the name. */
+export function connectionLabel(c: Pick<Connection, 'displayName' | 'name'>): string {
+  return c.displayName || c.name
+}

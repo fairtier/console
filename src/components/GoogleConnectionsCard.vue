@@ -2,7 +2,9 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ConnectError, Code } from '@connectrpc/connect'
-import { useConnectionsStore } from '../stores/connections'
+import { useConnectionsStore, connectionLabel } from '../stores/connections'
+import { deriveResourceName, isValidResourceName } from '../lib/pipelineName'
+import type { Connection } from '../api'
 import { connectGoogle, OAuthUnavailableError, OAuthClientNotConfiguredError } from '../api/googleOAuth'
 import { errorMessage } from '../api/errors'
 import Icon from './ui/Icon.vue'
@@ -32,6 +34,28 @@ const needsApp = ref(false)
 
 const googleConnections = computed(() => store.connections.filter((c) => c.type === 'google'))
 
+// The names a new connection gets, both optional: the display name defaults
+// to the account's email, and the name pipeline files use (`connection:
+// <slug>`, fixed once created) derives from the display name, as the server
+// derives it. The server stays the judge and adds -2 … when it is taken.
+const newDisplayName = ref('')
+const newSlug = ref('')
+const slugTouched = ref(false)
+const slugError = ref('')
+function onDisplayNameInput(value: string) {
+  newDisplayName.value = value
+  if (!slugTouched.value) newSlug.value = deriveResourceName(value)
+}
+function onSlugInput(value: string) {
+  newSlug.value = value.trim().toLowerCase()
+  slugTouched.value = newSlug.value !== ''
+  slugError.value = ''
+}
+const slugInvalid = computed(() => !!newSlug.value && !isValidResourceName(newSlug.value))
+
+// An older workspace plane has no slug: show what it has.
+const hasSlugs = computed(() => googleConnections.value.some((c) => !!c.slug))
+
 async function loadStatus() {
   try {
     await store.load(true)
@@ -44,9 +68,10 @@ async function loadStatus() {
 }
 
 async function connect() {
-  if (busy.value) return
+  if (busy.value || slugInvalid.value) return
   busy.value = true
   needsApp.value = false
+  slugError.value = ''
   try {
     // Popup must open inside the click gesture; connectGoogle handles that.
     //
@@ -55,10 +80,22 @@ async function connect() {
     // came to connect Sheets is a permission they have every reason to
     // refuse. A Drive pipeline widens it from the wizard, on the same account.
     const grant = await connectGoogle()
-    await store.createFromGoogleGrant(grant.grant_id)
+    await store.createFromGoogleGrant(grant.grant_id, {
+      displayName: newDisplayName.value,
+      // Sent only when typed: a derived preview is the server's to derive
+      // (and to make free).
+      slug: slugTouched.value ? newSlug.value : '',
+    })
+    newDisplayName.value = ''
+    newSlug.value = ''
+    slugTouched.value = false
     toast.success(t('connections.toast.connected', { email: grant.email }))
   } catch (err) {
-    if (err instanceof OAuthClientNotConfiguredError) {
+    if (err instanceof ConnectError && err.code === Code.AlreadyExists && slugTouched.value) {
+      // The server does not say which name clashed: either one, or a typed
+      // name in files on a reconnect (which keeps the connection's own).
+      slugError.value = t('connections.names.slugTaken')
+    } else if (err instanceof OAuthClientNotConfiguredError) {
       needsApp.value = true
     } else if (err instanceof OAuthUnavailableError) {
       toast.error(t('connections.toast.flowUnavailable'))
@@ -94,6 +131,40 @@ async function remove(id: string, name: string) {
   }
 }
 
+// Renaming changes the display name only; the slug stays.
+const renamingId = ref('')
+const renameValue = ref('')
+function startRename(c: Connection) {
+  renamingId.value = c.id
+  renameValue.value = connectionLabel(c)
+}
+function cancelRename() {
+  renamingId.value = ''
+  renameValue.value = ''
+}
+async function saveRename(c: Connection) {
+  const value = renameValue.value.trim()
+  if (busy.value || !value) return
+  if (value === connectionLabel(c)) {
+    cancelRename()
+    return
+  }
+  busy.value = true
+  try {
+    await store.rename(c, value)
+    cancelRename()
+    toast.success(t('connections.toast.renamed'))
+  } catch (err) {
+    if (err instanceof ConnectError && err.code === Code.AlreadyExists) {
+      toast.error(t('connections.toast.nameTaken'))
+    } else {
+      toast.error(errorMessage(err, t('connections.toast.renameFailed')))
+    }
+  } finally {
+    busy.value = false
+  }
+}
+
 function formatTime(rfc3339: string): string {
   if (!rfc3339) return ''
   const d = new Date(rfc3339)
@@ -118,13 +189,41 @@ onMounted(loadStatus)
       </div>
       <button
         @click="connect"
-        :disabled="busy"
+        :disabled="busy || slugInvalid"
         style="display:flex; align-items:center; gap:7px; height:36px; padding:0 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface-2); color:var(--ink); font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; flex:none;"
       >
         <Spinner v-if="busy" :size="13" />
         <Icon v-else name="plus" :size="14" />
         {{ t('connections.google.connect') }}
       </button>
+    </div>
+
+    <!-- The new connection's names, both optional. -->
+    <div style="margin-top:14px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <label style="display:block;">
+        <span style="display:block; font-size:12px; font-weight:600; color:var(--ink-2); margin-bottom:5px;">{{ t('connections.names.displayName') }}</span>
+        <input
+          :value="newDisplayName"
+          data-testid="connection-display-name"
+          :placeholder="t('connections.names.displayNamePlaceholder')"
+          style="height:34px; width:100%; box-sizing:border-box; padding:0 10px; border:1px solid var(--line); border-radius:9px; background:var(--surface-2); color:var(--ink); font-family:inherit; font-size:13px;"
+          @input="onDisplayNameInput(($event.target as HTMLInputElement).value)"
+        />
+      </label>
+      <label style="display:block;">
+        <span style="display:block; font-size:12px; font-weight:600; color:var(--ink-2); margin-bottom:5px;">{{ t('connections.names.slug') }}</span>
+        <input
+          :value="newSlug"
+          data-testid="connection-slug"
+          :placeholder="t('connections.names.slugPlaceholder')"
+          style="height:34px; width:100%; box-sizing:border-box; padding:0 10px; border:1px solid var(--line); border-radius:9px; background:var(--surface-2); color:var(--ink); font-family:var(--mono, monospace); font-size:12.5px;"
+          :style="slugInvalid || slugError ? 'border-color:var(--err)' : ''"
+          @input="onSlugInput(($event.target as HTMLInputElement).value)"
+        />
+      </label>
+    </div>
+    <div style="margin-top:6px; font-size:11.5px; line-height:1.5;" :style="slugInvalid || slugError ? 'color:var(--err)' : 'color:var(--ink-3)'">
+      {{ slugError || (slugInvalid ? t('connections.names.slugInvalid') : t('connections.names.slugHint')) }}
     </div>
 
     <!-- Connecting needs the workspace's own Google app; it lives one card down. -->
@@ -144,13 +243,39 @@ onMounted(loadStatus)
         style="display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2); padding:10px 13px;"
       >
         <div style="min-width:0; flex:1;">
-          <div style="font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ c.name }}</div>
+          <div v-if="renamingId === c.id" style="display:flex; gap:6px; align-items:center;">
+            <input
+              v-model="renameValue"
+              data-testid="connection-rename"
+              :aria-label="t('connections.names.displayName')"
+              style="height:30px; flex:1; min-width:0; padding:0 9px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font-family:inherit; font-size:13px;"
+              @keyup.enter="saveRename(c)"
+              @keyup.escape="cancelRename"
+            />
+            <button
+              :disabled="busy || !renameValue.trim()"
+              style="height:30px; padding:0 10px; border:none; border-radius:8px; background:var(--accent); color:var(--accent-ink); font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;"
+              @click="saveRename(c)"
+            >{{ t('common.save') }}</button>
+            <button
+              style="height:30px; padding:0 10px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--ink-2); font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;"
+              @click="cancelRename"
+            >{{ t('common.cancel') }}</button>
+          </div>
+          <div v-else style="font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ connectionLabel(c) }}</div>
           <div style="margin-top:2px; font-size:12px; color:var(--ink-3);">
-            <span v-if="c.email && c.email !== c.name">{{ c.email }} · </span>{{ t('connections.google.since', { date: formatTime(c.createdAt) }) }}
+            <span v-if="c.slug" :title="t('connections.names.slugInFiles')" data-testid="connection-slug-shown"><code>connection: {{ c.slug }}</code> · </span>
+            <span v-if="c.email && c.email !== connectionLabel(c)">{{ c.email }} · </span>{{ t('connections.google.since', { date: formatTime(c.createdAt) }) }}
           </div>
         </div>
         <button
-          @click="remove(c.id, c.name)"
+          v-if="hasSlugs && renamingId !== c.id"
+          :disabled="busy"
+          style="height:32px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--ink-2); font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer; flex:none;"
+          @click="startRename(c)"
+        >{{ t('connections.names.rename') }}</button>
+        <button
+          @click="remove(c.id, connectionLabel(c))"
           :disabled="busy"
           style="height:32px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--err); font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer; flex:none;"
         >{{ t('connections.google.disconnect') }}</button>
