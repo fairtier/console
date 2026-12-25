@@ -7,6 +7,12 @@ export interface ConfirmOptions {
     confirmLabel: string
     /** When true, the confirm button is styled destructively (default true). */
     danger?: boolean
+    /**
+     * When true, the dialog only informs: no Cancel button, and the one
+     * button (confirmLabel) resolves false like a dismissal, since there is
+     * nothing to go ahead with.
+     */
+    notice?: boolean
 }
 
 interface PendingConfirm extends ConfirmOptions {

@@ -16,6 +16,8 @@ import ExplainPanel from '../ExplainPanel.vue'
 import StepKindBadge from './StepKindBadge.vue'
 import StepProgress from './StepProgress.vue'
 import RunSteps from './RunSteps.vue'
+import DriftNotice from '../DriftNotice.vue'
+import { definitionPath, hasDrift } from '../../lib/drift'
 import { useToast } from '../../composables/useToast'
 import { useExplain } from '../../composables/useExplain'
 import { failedStep, firstLine, formatDuration, formatRelative, isActiveStatus, mergeRuns } from '../../lib/workflow'
@@ -164,6 +166,16 @@ const btn = 'display:inline-flex; align-items:center; gap:7px; height:34px; padd
 
 <template>
   <div data-testid="workflow-detail" style="padding:16px 20px 18px; border-top:1px dashed var(--line-2); background:var(--inset);">
+    <!-- A workflow's file lives in the transformations repository. -->
+    <DriftNotice
+      v-if="hasDrift(workflow)"
+      :item="workflow"
+      kind="workflow"
+      :path="definitionPath('workflow', workflow.slug) || workflow.displayName || workflow.name"
+      variant="notice"
+      :history-to="workflow.slug ? { name: 'transformations', query: { file: definitionPath('workflow', workflow.slug) } } : undefined"
+      style="margin-bottom:14px;"
+    />
     <!-- Steps + actions -->
     <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px;">
       <div style="min-width:0; flex:1;">

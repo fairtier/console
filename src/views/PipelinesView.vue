@@ -18,12 +18,17 @@ import { parseConfigObject } from '../lib/pipelineConfig'
 import { runWarningText } from '../lib/runWarnings'
 import { sourceFor } from '../lib/pipelineSources'
 import ExplainPanel from '../components/ExplainPanel.vue'
+import DriftNotice from '../components/DriftNotice.vue'
+import { definitionPath, hasDependants, hasDrift, type Dependants } from '../lib/drift'
+import { loadDependants, useInUse } from '../composables/useDependants'
+import { Code, ConnectError } from '@connectrpc/connect'
 
 const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const toast = useToast()
 const { confirm } = useConfirm()
+const inUse = useInUse()
 
 const pipelines = ref<Pipeline[]>([])
 const loading = ref(false)
@@ -37,6 +42,13 @@ const openMenuId = ref<string | null>(null)
 const expandedId = ref<string | null>(null)
 const runs = ref<PipelineRun[]>([])
 const runsLoading = ref(false)
+// What still uses the expanded pipeline, read only when its deletion from git
+// is held (deletion_pending), to say what it waits for.
+const expandedDependants = ref<Dependants | null>(null)
+
+function pipelinePath(p: Pipeline): string {
+  return definitionPath('pipeline', p.slug) || p.displayName || p.name
+}
 
 // AI "Explain" on a failed run: the server assembles the context from its
 // own rows by id — only ids leave the browser.
@@ -159,11 +171,17 @@ async function toggleExpand(id: string) {
   expandedId.value = id
   syncQuery(id)
   runs.value = []
+  expandedDependants.value = null
   runsLoading.value = true
   try {
     const resp = await pipelineClient.getPipeline({ id })
     if (expandedId.value !== id) return
     runs.value = resp.recentRuns
+    if (resp.pipeline?.deletionPending) {
+      void loadDependants({ kind: 'pipeline', id }).then((d) => {
+        if (expandedId.value === id) expandedDependants.value = d
+      })
+    }
     // A link to a pipeline in the other list (a deleted one's failed-run
     // notification, a live one's from the Deleted list) shows that list.
     const archived = !!resp.pipeline?.archivedAt
@@ -249,8 +267,23 @@ async function purgePipeline(id: string) {
   }
 }
 
-async function deletePipeline(id: string) {
+async function deletePipeline(p: Pipeline) {
   closeMenus()
+  const id = p.id
+  const name = p.displayName || p.name
+  // The server refuses to delete a pipeline a workflow or a transformation
+  // trigger still names. Say so before asking, naming them, rather than after.
+  const before = await loadDependants({ kind: 'pipeline', id })
+  if (before && hasDependants(before)) {
+    await confirm({
+      title: t('driftUi.inUse.title'),
+      body: inUse.refusal('pipeline', name, before),
+      confirmLabel: t('driftUi.inUse.ok'),
+      danger: false,
+      notice: true,
+    })
+    return
+  }
   const ok = await confirm({
     title: t('pipelinesUi.deleteConfirm.title'),
     body: t('pipelinesUi.deleteConfirm.body'),
@@ -263,6 +296,12 @@ async function deletePipeline(id: string) {
     await loadPipelines()
     toast.success(t('pipelinesUi.toast.deleted'))
   } catch (err) {
+    // Something started using it meanwhile: name what, in the UI's language
+    // (the server's sentence is English and carries no structured detail).
+    if (err instanceof ConnectError && err.code === Code.FailedPrecondition) {
+      toast.error(inUse.refusal('pipeline', name, await loadDependants({ kind: 'pipeline', id })))
+      return
+    }
     toast.error(errorMessage(err, t('pipelinesUi.toast.deleteFailed')))
   }
 }
@@ -350,6 +389,7 @@ async function deletePipeline(id: string) {
             <div style="font-size:11.5px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
               {{ sourceLabel(p.sourceType, p.sourceConfig) }}<template v-if="p.slug"> · <span :title="`pipelines/${p.slug}.yaml`" style="font-family:'JetBrains Mono',monospace;">{{ p.slug }}</span></template>
             </div>
+            <DriftNotice v-if="hasDrift(p)" :item="p" kind="pipeline" :path="pipelinePath(p)" variant="badge" style="margin-top:4px;" />
           </div>
         </div>
 
@@ -422,7 +462,7 @@ async function deletePipeline(id: string) {
               </button>
               <div style="height:1px; background:var(--line-2); margin:4px 6px;"></div>
               <button
-                @click="deletePipeline(p.id)"
+                @click="deletePipeline(p)"
                 style="display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border:none; border-radius:8px; background:transparent; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600; color:var(--err); text-align:left;"
               >
                 <Icon name="trash" :size="15" />{{ t('pipelinesUi.menu.delete') }}
@@ -435,6 +475,16 @@ async function deletePipeline(id: string) {
 
       <!-- Expanded: recent runs (full error lives in run.errorMessage) -->
       <div v-if="expandedId === p.id" data-testid="pipeline-runs" :data-pipeline-id="p.id" style="padding:0 20px 16px; border-top:1px dashed var(--line-2); background:var(--inset);">
+        <DriftNotice
+          v-if="hasDrift(p)"
+          :item="p"
+          kind="pipeline"
+          :path="pipelinePath(p)"
+          variant="notice"
+          :history-to="p.archivedAt ? undefined : { name: 'pipeline-new', query: { id: p.id } }"
+          :dependants="expandedDependants"
+          style="padding-top:14px;"
+        />
         <div v-if="runsLoading" style="display:flex; justify-content:center; padding:20px 0;">
           <Spinner :size="18" />
         </div>

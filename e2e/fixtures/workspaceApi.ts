@@ -157,6 +157,41 @@ function initialWorkflows(): Json[] {
     ]
 }
 
+// --- Drift from git (FakeOptions.drift) -------------------------------------
+
+/** The blob of a git edit the workspace refused (refused_blob_sha). */
+export const REFUSED_BLOB = '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b'
+
+/**
+ * With `drift`, items say how they and their files disagree: the orders
+ * pipeline and the stg_orders transformation had a git edit refused, the
+ * customers pipeline's file is gone but two workflows still run it, and the
+ * adhoc_backfill workflow's file went missing with others (the guard holds it).
+ */
+const DRIFT: Record<string, Json> = {
+    [String(PIPELINES[0]!.id)]: { refusedBlobSha: REFUSED_BLOB },
+    [String(PIPELINES[1]!.id)]: { deletionPending: true },
+    [String(TRANSFORMATIONS[0]!.id)]: { refusedBlobSha: REFUSED_BLOB },
+    [BACKFILL]: { deletionPending: true },
+}
+
+/** Files of the "transformations" repo served with `drift`. */
+const DRIFT_FILES: Record<string, string> = {
+    'transformations/stg_orders.yaml': 'name: stg_orders\nschedule: not a cron\n',
+    'workflows/adhoc_backfill.yaml': 'name: adhoc_backfill\n',
+}
+
+/** A pipeline nothing uses (FakeOptions.deleteRace). */
+export const SCRATCH_PIPELINE: Json = {
+    id: '11111111-0000-4000-8000-000000000004',
+    name: 'scratch',
+    sourceType: 'rest_api',
+    sourceConfig: '{}',
+    datasetName: 'raw_scratch',
+    schedule: '',
+    enabled: true,
+}
+
 /** A finished run of nightly_orders; `fail` stops it at stg_orders. */
 function nightlyRun(id: string, startedMin: number, fail: boolean, trigger = 'schedule'): Json {
     const at = (m: number) => ago(startedMin - m)
@@ -332,6 +367,14 @@ export interface FakeOptions {
     changeStatus?: Json[] | 'unimplemented'
     /** PutFile answers only once this settles (default: at once). */
     putFileGate?: Promise<void>
+    /** Serve the drift-from-git fields (see DRIFT) and the files they name. */
+    drift?: boolean
+    /**
+     * List SCRATCH_PIPELINE too, and have its DeletePipeline lose a race: a
+     * workflow starts running it just before, and the server refuses the
+     * delete as workspace-api does (FailedPrecondition, an English sentence).
+     */
+    deleteRace?: boolean
 }
 
 /** The commit PutFile reports, as a Gitea that returns one does. */
@@ -346,6 +389,11 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
         calls: [],
         bodies: {},
     }
+
+    // Every item as served: with `drift`, the fields DRIFT gives it, and a
+    // slug (the name) so the notices can name its file.
+    const served = (x: Json): Json => (opts.drift ? { slug: x.name, ...x, ...DRIFT[String(x.id)] } : x)
+    const livePipelines = () => [...PIPELINES, ...(opts.deleteRace ? [SCRATCH_PIPELINE] : [])].map(served)
 
     await page.addInitScript(() => {
         localStorage.setItem('ft_access_token', 'e2e-token')
@@ -394,24 +442,34 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
 
         switch (rpc) {
             case 'PipelineService/ListPipelines':
-                return ok(route, { pipelines: body.archived ? (api.calls.includes('PipelineService/PurgePipeline') ? [] : [ARCHIVED_PIPELINE]) : PIPELINES })
+                return ok(route, { pipelines: body.archived ? (api.calls.includes('PipelineService/PurgePipeline') ? [] : [ARCHIVED_PIPELINE]) : livePipelines() })
             case 'PipelineService/PurgePipeline':
                 return ok(route, {})
             case 'TransformationService/ListTransformations':
-                return ok(route, { transformations: TRANSFORMATIONS })
+                return ok(route, { transformations: TRANSFORMATIONS.map(served) })
+            case 'PipelineService/DeletePipeline': {
+                if (opts.deleteRace && body.id === SCRATCH_PIPELINE.id) {
+                    const late = 'late_loader'
+                    if (!api.workflows.some((w) => w.name === late)) {
+                        api.workflows.push({ id: '33333333-0000-4000-8000-0000000000aa', name: late, slug: 'late-loader', schedule: '', enabled: true, steps: [step('pipeline', SCRATCH_PIPELINE, 0)] })
+                    }
+                    return fail(route, 'failed_precondition', `used by workflow ${late}; remove it there first`)
+                }
+                return ok(route, {})
+            }
             case 'NotificationService/ListNotifications': {
                 const notifications = opts.notifications ?? []
                 return ok(route, { notifications, unreadCount: notifications.filter((n) => !n.read).length })
             }
             case 'PipelineService/GetPipeline': {
-                const pipeline = [...PIPELINES, OLD_REST_PIPELINE, ARCHIVED_PIPELINE].find((p) => p.id === body.id)
+                const pipeline = [...livePipelines(), OLD_REST_PIPELINE, ARCHIVED_PIPELINE].find((p) => p.id === body.id)
                 if (!pipeline) return fail(route, 'not_found', 'pipeline not found')
                 return ok(route, { pipeline, recentRuns: PIPELINE_RUNS[String(pipeline.id)] ?? [] })
             }
             case 'PipelineService/CreatePipeline':
                 return ok(route, { pipeline: { id: '11111111-0000-4000-8000-0000000000ff', ...body } })
             case 'TransformationService/GetTransformation': {
-                const transformation = TRANSFORMATIONS.find((x) => x.id === body.id)
+                const transformation = TRANSFORMATIONS.map(served).find((x) => x.id === body.id)
                 if (!transformation) return fail(route, 'not_found', 'transformation not found')
                 return ok(route, { transformation, recentRuns: [] })
             }
@@ -423,11 +481,16 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 return ok(route, { transformation: { ...rest, schemas: schemas?.names ?? [] } })
             }
             case 'BoxRepoService/ListFiles': {
-                const files = body.repo === 'rill' ? Object.keys(opts.rillFiles ?? {}).map((path) => ({ path, sha: `sha-${path}` })) : []
+                const repoFiles = repoFilesOf(String(body.repo))
+                const files = Object.keys(repoFiles).map((path) => ({ path, sha: `sha-${path}` }))
                 return ok(route, { files })
             }
+            case 'BoxRepoService/ListFileHistory': {
+                if (repoFilesOf(String(body.repo))[String(body.path)] === undefined) return ok(route, { commits: [] })
+                return ok(route, { commits: [{ sha: 'c0ffee0123456789c0ffee0123456789c0ffee01', message: 'Edit in git', authorName: 'Someone', date: ago(30) }] })
+            }
             case 'BoxRepoService/GetFile': {
-                const content = body.repo === 'rill' ? opts.rillFiles?.[String(body.path)] : undefined
+                const content = repoFilesOf(String(body.repo))[String(body.path)]
                 if (content === undefined) return fail(route, 'not_found', 'file not found')
                 return ok(route, { content, sha: `sha-${String(body.path)}` })
             }
@@ -446,7 +509,7 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 return ok(route, { status: { available: false } })
 
             case 'WorkflowService/ListWorkflows':
-                return ok(route, { workflows: api.workflows })
+                return ok(route, { workflows: api.workflows.map(served) })
 
             case 'WorkflowService/ListWorkflowRuns': {
                 const all = api.runs[String(body.workflowId)] ?? []
@@ -575,4 +638,10 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
     })
 
     return api
+
+    function repoFilesOf(repo: string): Record<string, string> {
+        if (repo === 'rill') return opts.rillFiles ?? {}
+        if (repo === 'transformations' && opts.drift) return DRIFT_FILES
+        return {}
+    }
 }

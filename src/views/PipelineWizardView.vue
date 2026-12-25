@@ -15,6 +15,9 @@ import CredentialsCard from '../components/pipeline/CredentialsCard.vue'
 import SourceCard from '../components/pipeline/SourceCard.vue'
 import TestConnectionCard from '../components/pipeline/TestConnectionCard.vue'
 import VersionHistory from '../components/pipeline/VersionHistory.vue'
+import DriftNotice from '../components/DriftNotice.vue'
+import { definitionPath, hasDrift, type Dependants, type DriftLike } from '../lib/drift'
+import { loadDependants } from '../composables/useDependants'
 import { useToast } from '../composables/useToast'
 import { useCronText } from '../composables/useCronText'
 import { useGoogleConnect } from '../composables/useGoogleConnect'
@@ -376,12 +379,22 @@ function applySourceConfig(sourceType: string, sourceConfig: string) {
 }
 
 // --- Edit mode: prefill from getPipeline, jump straight to Configure ---
+// How the pipeline and its file in git disagree (a refused git edit, a held
+// deletion): said above the form, since saving here is one way out of both.
+const editDrift = ref<(DriftLike & { path: string }) | null>(null)
+const editDependants = ref<Dependants | null>(null)
+
 async function loadForEdit() {
   loadingEdit.value = true
   try {
     const resp = await pipelineClient.getPipeline({ id: editId.value })
     const p = resp.pipeline
     if (!p) return
+    editDrift.value = hasDrift(p)
+      ? { refusedBlobSha: p.refusedBlobSha, deletionPending: p.deletionPending, path: definitionPath('pipeline', p.slug) || p.displayName || p.name }
+      : null
+    editDependants.value = null
+    if (p.deletionPending) void loadDependants({ kind: 'pipeline', id: p.id }).then((d) => (editDependants.value = d))
     form.name = p.displayName || p.name
     form.slug = p.slug
     form.datasetName = p.datasetName
@@ -463,6 +476,15 @@ function goBack() {
 
     <div v-if="isEdit" style="margin-bottom:18px;">
       <h1 style="margin:0; font-size:20px; font-weight:700; letter-spacing:-.01em;">{{ t('pipelinesUi.wizard.editTitle') }}</h1>
+      <DriftNotice
+        v-if="editDrift"
+        :item="editDrift"
+        kind="pipeline"
+        :path="editDrift.path"
+        variant="notice"
+        :dependants="editDependants"
+        style="margin-top:12px;"
+      />
     </div>
 
     <!-- Stepper. Editing is a single form, not a walk through the wizard —
