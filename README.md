@@ -211,6 +211,35 @@ says "Saved." The logic lives in
 [`src/composables/useRillFileStatus.ts`](./src/composables/useRillFileStatus.ts);
 the transformations editor, which shares `BoxRepoEditor`, does not use it.
 
+## Definitions and their files in git
+
+Pipelines, transformations and workflows each have a definition file in the
+workspace's git repositories (`pipelines/<name>.yaml`,
+`transformations/<name>.yaml`, `workflows/<name>.yaml`), and workspace-api
+says when the two disagree. Each list marks such an item, and its detail
+(the expanded row, and the pipeline's edit page) says what happened and what
+to do next ([`src/components/DriftNotice.vue`](./src/components/DriftNotice.vue)):
+
+- **A git edit was refused** (`refused_blob_sha`): the last change to the file
+  could not be applied, so the item keeps the configuration shown. The notice
+  shows the refused blob's short sha and links to the file's history: the
+  pipeline's edit page (with its version history) or, for transformations and
+  workflows, `/transformations?file=<path>`, which opens the dbt files panel on
+  that file with its commits. The sha is a blob's, not a commit's, so the link
+  is to the file's history rather than to one commit.
+- **File removed in git; deletion held** (`deletion_pending`): when something
+  still uses the pipeline or transformation, the notice names it; otherwise it
+  is the mass-deletion guard (several definition files went missing at once).
+
+Deleting a pipeline or a transformation that a workflow step or a
+transformation trigger still names is refused by workspace-api. The Console
+checks the same references first, from the workflow and transformation lists
+([`src/lib/drift.ts`](./src/lib/drift.ts)), and says what uses it instead of
+opening the delete dialog. When the delete still loses a race, the
+`FailedPrecondition` is read again the same way and shown translated (any
+other `FailedPrecondition` keeps the server's message): the
+server's message is an English sentence with no structured detail.
+
 ## AI agents (MCP)
 
 The **AI agents** page (`/agents`) connects a person's own agent — Claude

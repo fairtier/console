@@ -20,6 +20,8 @@ import Spinner from '../components/ui/Spinner.vue'
 import Toggle from '../components/ui/Toggle.vue'
 import WorkflowEditor from '../components/workflow/WorkflowEditor.vue'
 import WorkflowDetail from '../components/workflow/WorkflowDetail.vue'
+import DriftNotice from '../components/DriftNotice.vue'
+import { definitionPath, hasDrift } from '../lib/drift'
 import { useToast } from '../composables/useToast'
 import { useConfirm } from '../composables/useConfirm'
 import { useCronText } from '../composables/useCronText'
@@ -416,6 +418,7 @@ function onSaved(w: Workflow) {
               <div v-else style="display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--warn-ink);">
                 <Icon name="danger" :size="12" />{{ t('workflowsUi.noSteps') }}
               </div>
+              <DriftNotice v-if="hasDrift(w)" :item="w" kind="workflow" :path="definitionPath('workflow', w.slug) || w.displayName || w.name" variant="badge" style="margin-top:4px;" />
             </div>
           </div>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { ConnectError, Code } from '@connectrpc/connect'
@@ -20,12 +20,16 @@ import { useCronText } from '../composables/useCronText'
 import { useExplain } from '../composables/useExplain'
 import { deriveResourceName, isValidResourceName } from '../lib/pipelineName'
 import ExplainPanel from '../components/ExplainPanel.vue'
+import DriftNotice from '../components/DriftNotice.vue'
+import { definitionPath, hasDependants, hasDrift, type Dependants } from '../lib/drift'
+import { loadDependants, useInUse } from '../composables/useDependants'
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 const { confirm } = useConfirm()
+const inUse = useInUse()
 
 // The hosted dbt project files editor. Lazy so the CodeMirror bundle only loads
 // when a user expands the Files panel. Points at the box `transformations` repo
@@ -33,6 +37,16 @@ const { confirm } = useConfirm()
 // state on non-VM / hosted-disabled workspaces.
 const BoxRepoEditor = defineAsyncComponent(() => import('../components/BoxRepoEditor.vue'))
 const filesOpen = ref(false)
+// ?file=<path> opens the files panel on that file with its history: the
+// "git edit refused" notices of transformations and workflows link here.
+const requestedFile = computed(() => (typeof route.query.file === 'string' ? route.query.file : ''))
+const filesPanelEl = ref<HTMLElement | null>(null)
+watch(requestedFile, async (path) => {
+  if (!path) return
+  filesOpen.value = true
+  await nextTick()
+  filesPanelEl.value?.scrollIntoView({ block: 'start' })
+}, { immediate: true })
 // Defensive: the panel is unmounted while the form is open (v-if !formOpen) and
 // remounts with a fresh loadFiles(), so this reload() is a no-op today — but it
 // keeps the tree fresh if that gating ever changes.
@@ -62,6 +76,13 @@ const menuPos = ref<{ top: number; left: number }>({ top: 0, left: 0 })
 const expandedId = ref<string | null>(null)
 const runs = ref<TransformationRun[]>([])
 const runsLoading = ref(false)
+// What still uses the expanded transformation, read only when its deletion
+// from git is held (deletion_pending), to say what it waits for.
+const expandedDependants = ref<Dependants | null>(null)
+
+function transformationPath(tr: Transformation): string {
+  return definitionPath('transformation', tr.slug) || tr.displayName || tr.name
+}
 
 // --- Create/edit form -------------------------------------------------------
 const formOpen = ref(false)
@@ -353,10 +374,16 @@ async function toggleRuns(id: string) {
   expandedId.value = id
   syncQuery(id)
   runs.value = []
+  expandedDependants.value = null
   runsLoading.value = true
   try {
     const resp = await transformationClient.getTransformation({ id })
     runs.value = resp.recentRuns
+    if (resp.transformation?.deletionPending) {
+      void loadDependants({ kind: 'transformation', id }).then((d) => {
+        if (expandedId.value === id) expandedDependants.value = d
+      })
+    }
   } catch (err) {
     toast.error(errorMessage(err, t('transformationsUi.toast.loadRunsFailed')))
   } finally {
@@ -634,8 +661,23 @@ async function submitForm() {
   }
 }
 
-async function deleteTransformation(id: string) {
+async function deleteTransformation(tr: Transformation) {
   closeMenus()
+  const id = tr.id
+  const name = tr.displayName || tr.name
+  // The server refuses to delete a transformation a workflow still runs. Say
+  // so before asking, naming the workflows, rather than after.
+  const before = await loadDependants({ kind: 'transformation', id })
+  if (before && hasDependants(before)) {
+    await confirm({
+      title: t('driftUi.inUse.title'),
+      body: inUse.refusal('transformation', name, before),
+      confirmLabel: t('driftUi.inUse.ok'),
+      danger: false,
+      notice: true,
+    })
+    return
+  }
   const ok = await confirm({
     title: t('transformationsUi.deleteConfirm.title'),
     body: t('transformationsUi.deleteConfirm.body'),
@@ -648,6 +690,13 @@ async function deleteTransformation(id: string) {
     await loadTransformations()
     toast.success(t('transformationsUi.toast.deleted'))
   } catch (err) {
+    // A workflow started using it meanwhile: name it, in the UI's language
+    // (the server's sentence is English and carries no structured detail).
+    if (err instanceof ConnectError && err.code === Code.FailedPrecondition) {
+      const text = inUse.refusedDelete('transformation', name, await loadDependants({ kind: 'transformation', id }), err.rawMessage)
+      toast.error(text ?? errorMessage(err, t('transformationsUi.toast.deleteFailed')))
+      return
+    }
     toast.error(errorMessage(err, t('transformationsUi.toast.deleteFailed')))
   }
 }
@@ -1021,7 +1070,9 @@ async function copyFile(f: DraftFile) {
          all hosted transformations). Collapsed by default. -->
     <div
       v-if="!loading && !formOpen"
-      style="background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; margin-bottom:22px;"
+      ref="filesPanelEl"
+      data-testid="transformation-files"
+      style="background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; margin-bottom:22px; scroll-margin-top:16px;"
     >
       <button
         @click="filesOpen = !filesOpen"
@@ -1040,6 +1091,7 @@ async function copyFile(f: DraftFile) {
         <BoxRepoEditor
           ref="repoEditorRef"
           repo="transformations"
+          :open-path="requestedFile"
           t-prefix="transformationsUi.editor"
           :new-file-roots="['models/', 'macros/', 'seeds/', 'tests/']"
           new-file-placeholder="models/marts/revenue.sql"
@@ -1099,6 +1151,7 @@ async function copyFile(f: DraftFile) {
             <div style="min-width:0;">
               <div style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ tr.displayName || tr.name }}</div>
               <div style="font-size:11.5px; color:var(--ink-3); font-family:'JetBrains Mono',monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><template v-if="tr.slug"><span :title="`transformations/${tr.slug}.yaml`">{{ tr.slug }}</span> · </template>{{ tr.repoRef || 'main' }}<template v-if="tr.dbtSelector"> · {{ tr.dbtSelector }}</template></div>
+              <DriftNotice v-if="hasDrift(tr)" :item="tr" kind="transformation" :path="transformationPath(tr)" variant="badge" style="margin-top:4px;" />
             </div>
           </div>
 
@@ -1170,7 +1223,7 @@ async function copyFile(f: DraftFile) {
                 </button>
                 <div style="height:1px; background:var(--line-2); margin:4px 6px;"></div>
                 <button
-                  @click="deleteTransformation(tr.id)"
+                  @click="deleteTransformation(tr)"
                   style="display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border:none; border-radius:8px; background:transparent; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600; color:var(--err); text-align:left;"
                 >
                   <Icon name="trash" :size="15" />{{ t('transformationsUi.menu.delete') }}
@@ -1182,6 +1235,16 @@ async function copyFile(f: DraftFile) {
 
         <!-- Expanded: recent runs -->
         <div v-if="expandedId === tr.id" data-testid="transformation-runs" :data-transformation-id="tr.id" style="padding:0 20px 16px; border-top:1px dashed var(--line-2); background:var(--inset);">
+          <DriftNotice
+            v-if="hasDrift(tr)"
+            :item="tr"
+            kind="transformation"
+            :path="transformationPath(tr)"
+            variant="notice"
+            :history-to="tr.slug ? { name: 'transformations', query: { file: definitionPath('transformation', tr.slug) } } : undefined"
+            :dependants="expandedDependants"
+            style="padding-top:14px;"
+          />
           <div v-if="runsLoading" style="display:flex; justify-content:center; padding:20px 0;">
             <Spinner :size="18" />
           </div>

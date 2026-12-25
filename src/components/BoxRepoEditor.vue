@@ -50,6 +50,10 @@ const props = defineProps<{
   // answered instead of the "saved" toast. Only the Rill host passes it; the
   // strip's copy lives under `${tPrefix}.status`.
   changeStatus?: ChangeStatusClient
+  // A file to open once the tree is loaded, with its version history shown —
+  // a deep link from a "git edit refused" notice lands on the file and the
+  // commits that touched it. Changing it while mounted opens the new file.
+  openPath?: string
 }>()
 
 const emit = defineEmits<{
@@ -573,8 +577,21 @@ watch(activePath, () => {
 // the marks for the new file.
 watch([rillStatus, activePath], () => nextTick(markProblemLines))
 
-onMounted(() => {
-  void loadFiles()
+// Opens props.openPath with its history, once the tree is there. A path not
+// in the tree (removed meanwhile) is left alone: openFile would only toast.
+async function openRequested() {
+  const path = props.openPath
+  if (!path || viewState.value !== 'ready' || !files.value.some((f) => f.path === path)) return
+  await openFile(path)
+  if (activePath.value !== path) return
+  if (historyOpen.value) void loadHistory()
+  else toggleHistory()
+}
+watch(() => props.openPath, () => void openRequested())
+
+onMounted(async () => {
+  await loadFiles()
+  await openRequested()
 })
 onBeforeUnmount(() => {
   view?.destroy()

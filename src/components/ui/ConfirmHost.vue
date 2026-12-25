@@ -36,6 +36,7 @@ const { open, current, resolveWith } = useConfirm()
                 </div>
                 <div class="mt-[22px] flex justify-end gap-2.5">
                     <button
+                        v-if="!current.notice"
                         type="button"
                         class="h-10 rounded-[10px] border bg-transparent px-4 text-[13.5px] font-semibold text-ink-2 hover:border-ink-3"
                         style="border-color: var(--line)"
@@ -47,7 +48,7 @@ const { open, current, resolveWith } = useConfirm()
                         type="button"
                         class="h-10 rounded-[10px] border-none px-[18px] text-[13.5px] font-bold text-white hover:brightness-105"
                         :style="{ background: current.danger ? 'var(--err)' : 'var(--accent)' }"
-                        @click="resolveWith(true)"
+                        @click="resolveWith(!current.notice)"
                     >
                         {{ current.confirmLabel }}
                     </button>
