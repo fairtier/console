@@ -22,6 +22,12 @@
 //
 // A workspace administrator (ListAccessTokens can_administer) also gets the
 // list of everyone's tokens, with revoke (WorkspaceTokens).
+//
+// The API section mints workspace:manage tokens, which the workspace API
+// accepts and /mcp refuses: for scripts, CI and infrastructure as code. Its
+// secret is kept apart from the guides' one, so an API token is never filled
+// into an MCP client's setup. An administrator can make it the workspace's
+// (CreateWorkspaceAccessToken), so that it keeps working after they leave.
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Code, ConnectError } from '@connectrpc/connect'
@@ -44,6 +50,7 @@ import {
   CLAUDE_CONNECTORS_URL,
   CLIENTS,
   apiKeyValue,
+  apiSnippet,
   bearerValue,
   capabilitiesByScope,
   claudeSignIn,
@@ -57,6 +64,7 @@ import {
   sortTokens,
   tokenState,
   type ClientId,
+  type CreateTokenRequest,
 } from '../lib/agents'
 import { formatRelative } from '../lib/workflow'
 
@@ -119,13 +127,29 @@ const header = computed(() => bearerValue(secret.value))
 
 // Here rather than in AgentTokenStep, so a guide switched away from while the
 // request is in flight cannot lose the secret (see AgentTokenStep).
-async function createToken(req: { name: string; scopes: string[]; expiresInDays: number }) {
-  const resp = await accessTokenClient.createAccessToken(req)
-  secret.value = resp.secret
+async function createToken(req: CreateTokenRequest) {
+  secret.value = await mint(req)
+}
+
+// --- API access ----------------------------------------------------------------------
+const apiSecret = ref('')
+const apiCurl = computed(() => apiSnippet(workspaceApiBase(), apiSecret.value))
+async function createApiToken(req: CreateTokenRequest) {
+  apiSecret.value = await mint(req)
+}
+
+// mint creates the token and returns its secret. A person's own token joins
+// their list; a workspace-owned one appears only in the administrator's.
+async function mint(req: CreateTokenRequest): Promise<string> {
+  const body = { name: req.name, scopes: req.scopes, expiresInDays: req.expiresInDays }
+  const resp = req.workspaceOwned
+    ? await accessTokenClient.createWorkspaceAccessToken(body)
+    : await accessTokenClient.createAccessToken(body)
   const tok = resp.token
-  if (tok) tokens.value = [tok, ...tokens.value.filter((x) => x.id !== tok.id)]
+  if (tok && !req.workspaceOwned) tokens.value = [tok, ...tokens.value.filter((x) => x.id !== tok.id)]
   now.value = Date.now()
   workspaceListKey.value++
+  return resp.secret
 }
 
 // --- Revoke -----------------------------------------------------------------------------
@@ -334,6 +358,34 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
         </div>
       </section>
 
+      <!-- API access: workspace:manage tokens -->
+      <section
+        data-testid="agents-api"
+        class="mb-[18px] rounded-2xl p-[22px]"
+        style="background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow)"
+      >
+        <h2 class="m-0 mb-1 text-[16px] font-bold">{{ t('agentsUi.api.title') }}</h2>
+        <div class="mb-4 text-[13px] leading-[1.5]" style="color: var(--ink-2)">{{ t('agentsUi.api.intro') }}</div>
+        <ol class="m-0 flex list-none flex-col gap-5 p-0">
+          <GuideStep :n="1" :title="t('agentsUi.step.token')">
+            <AgentTokenStep
+              :secret="apiSecret"
+              :default-name="t('agentsUi.api.defaultName')"
+              :create="createApiToken"
+              :accesses="['manage']"
+              :workspace-ownable="canAdminister"
+              @dismiss="apiSecret = ''"
+            />
+          </GuideStep>
+          <GuideStep :n="2" :title="t('agentsUi.api.try')">
+            <div data-testid="agents-api-snippet">
+              <CodeSnippet :code="apiCurl" filename="terminal" />
+            </div>
+            <div class="mt-2 text-[12.5px] leading-[1.5]" style="color: var(--ink-3)">{{ t('agentsUi.api.refused') }}</div>
+          </GuideStep>
+        </ol>
+      </section>
+
       <!-- Tokens -->
       <section
         class="mb-[18px] overflow-hidden rounded-2xl"
@@ -392,7 +444,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
               v-for="s in tok.scopes"
               :key="s"
               class="rounded-full px-[9px] py-[2px] text-[11.5px] font-bold"
-              :style="s === 'workspace:write'
+              :style="s === 'workspace:write' || s === 'workspace:manage'
                 ? { background: 'var(--clay-soft)', color: 'var(--clay-soft-ink)' }
                 : { background: 'var(--info-soft)', color: 'var(--info-ink)' }"
               :title="s"

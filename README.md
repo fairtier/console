@@ -239,6 +239,17 @@ owner left the workspace shows as revoked with the reason *Owner removed* and
 the owner as *Former member*; the server stops such tokens itself, the list
 only shows why. Revoked tokens in a person's own list name the reason too.
 
+**API access** (workspace-api 0.52.0 and later) is a separate section of the
+same page: a token with the scope `workspace:manage`, for scripts, CI and
+IaC calling the ConnectRPC API directly, with a `curl` example. `/mcp`
+refuses such a token and the API refuses read and write tokens, so the agent
+guides never show it; what it may not call (tokens, catalog users, setting a
+push mirror or the OAuth client, the assistant) is in workspace-api's
+`docs/mcp.md`. An administrator can make it **the workspace's** rather than
+their own (`CreateWorkspaceAccessToken`, 0.53.0): it acts as itself, survives
+its creator leaving, is not in their own list, and shows in *All tokens in
+this workspace* as owned by *The workspace*, created by its creator.
+
 ## Server routes
 
 [`server.ts`](./server.ts) is a minimal Bun.serve handler:

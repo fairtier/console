@@ -6,7 +6,8 @@ The web console of a FairTier data workspace: pipelines, transformations,
 workflows, SQL, catalog, dashboards, and AI agents (setup guides for Claude,
 Claude Code and other MCP clients against workspace-api's `/mcp`, with
 claude.ai's OAuth sign-in when the bootstrap document advertises
-`capabilities.mcp_oauth`, plus the access tokens the other paths use). It is served next to the workspace it manages and
+`capabilities.mcp_oauth`, plus the access tokens the other paths use, and
+`workspace:manage` tokens for scripts calling the API). It is served next to the workspace it manages and
 talks only to that workspace's own API — accounts, billing and provisioning
 belong to whoever hosts the workspace, not to this app.
 

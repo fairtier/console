@@ -21,6 +21,13 @@ export default {
       step: {
         token: 'Create an access token',
       },
+      api: {
+        title: 'API access',
+        intro: 'Scripts, CI jobs and infrastructure-as-code tools call the workspace API with a token of their own. It can do what you can do in the console, so keep it in a secret store.',
+        defaultName: 'CI',
+        try: 'Try it',
+        refused: 'The token is refused by the AI agents endpoint, and it cannot create tokens, add catalog users, set a push mirror or replace the Google app.',
+      },
       tokenStep: {
         create: 'Create token',
         reuse: 'or put one you already have in place of {placeholder}',
@@ -88,10 +95,12 @@ export default {
       },
       admin: {
         title: 'All tokens in this workspace',
-        intro: "As a workspace admin you see everyone's access tokens and can revoke any of them. A token stops working within a minute of its owner being removed or disabled in the workspace.",
+        intro: "As a workspace admin you see everyone's access tokens and can revoke any of them. A person's token stops working within a minute of its owner being removed or disabled in the workspace; a token the workspace owns keeps working until it expires or is revoked.",
         empty: 'Nobody in this workspace has an access token.',
         owner: 'Owner',
         formerMember: 'Former member',
+        workspaceOwner: 'The workspace',
+        createdBy: 'Created by {name}',
         confirmRevoke: {
           title: "Revoke someone's access token",
           body: 'Agents using the token "{name}" of {owner} lose access on their next request. This cannot be undone.',
@@ -108,6 +117,10 @@ export default {
         accessReadHint: 'Look at tables, query, read runs, files and notifications. Cannot change anything.',
         accessOperate: 'Read and operate',
         accessOperateHint: 'Also trigger runs, create and change workflows, and commit to the dbt and Rill repositories. No deleting.',
+        accessManage: 'Manage through the API',
+        accessManageHint: 'Everything you can do in the console, deleting included, through the workspace API. Not for agents: MCP refuses it. Cannot create tokens, add users or set up a push mirror.',
+        workspaceOwned: 'Owned by the workspace',
+        workspaceOwnedHint: 'For CI and infrastructure as code: keeps working after you leave, acts as itself rather than as you, and only administrators can see and revoke it.',
         expiry: 'Expires after',
         days: '{n} days',
         create: 'Create token',
@@ -192,6 +205,13 @@ export default {
       step: {
         token: 'Vytvořte přístupový token',
       },
+      api: {
+        title: 'Přístup přes API',
+        intro: 'Skripty, CI a nástroje pro infrastrukturu jako kód volají API pracovního prostoru vlastním tokenem. Může to, co vy v konzoli, takže ho uložte mezi tajné údaje.',
+        defaultName: 'CI',
+        try: 'Vyzkoušejte',
+        refused: 'Endpoint pro AI agenty token odmítne a token nemůže vytvářet tokeny, přidávat uživatele katalogu, nastavit push mirror ani vyměnit aplikaci Google.',
+      },
       tokenStep: {
         create: 'Vytvořit token',
         reuse: 'nebo místo {placeholder} vložte token, který už máte',
@@ -259,10 +279,12 @@ export default {
       },
       admin: {
         title: 'Všechny tokeny v tomto pracovním prostoru',
-        intro: 'Jako správce pracovního prostoru vidíte přístupové tokeny všech a kterýkoli z nich můžete zrušit. Token přestane fungovat do minuty od chvíle, kdy jeho vlastníka z pracovního prostoru odeberete nebo zablokujete.',
+        intro: 'Jako správce pracovního prostoru vidíte přístupové tokeny všech a kterýkoli z nich můžete zrušit. Token osoby přestane fungovat do minuty od chvíle, kdy jeho vlastníka z pracovního prostoru odeberete nebo zablokujete; token, který patří pracovnímu prostoru, funguje dál, dokud nevyprší nebo ho nezrušíte.',
         empty: 'Nikdo v tomto pracovním prostoru nemá přístupový token.',
         owner: 'Vlastník',
         formerMember: 'Bývalý člen',
+        workspaceOwner: 'Pracovní prostor',
+        createdBy: 'Vytvořil(a) {name}',
         confirmRevoke: {
           title: 'Zrušit cizí přístupový token',
           body: 'Agenti používající token „{name}“ ({owner}) ztratí přístup při dalším požadavku. Nelze vrátit.',
@@ -279,6 +301,10 @@ export default {
         accessReadHint: 'Prohlížet tabulky, dotazovat se, číst běhy, soubory a notifikace. Nic nezmění.',
         accessOperate: 'Čtení a ovládání',
         accessOperateHint: 'Navíc spouštět běhy, vytvářet a měnit workflowy a commitovat do dbt a Rill repozitářů. Nic nemaže.',
+        accessManage: 'Správa přes API',
+        accessManageHint: 'Vše, co můžete v konzoli, včetně mazání, přes API pracovního prostoru. Ne pro agenty: MCP ho odmítne. Nemůže vytvářet tokeny, přidávat uživatele ani nastavit push mirror.',
+        workspaceOwned: 'Patří pracovnímu prostoru',
+        workspaceOwnedHint: 'Pro CI a infrastrukturu jako kód: funguje i po vašem odchodu, nejedná za vás a vidí a ruší ho jen správci.',
         expiry: 'Platnost',
         days: '{n} dní',
         create: 'Vytvořit token',

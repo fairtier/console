@@ -125,7 +125,7 @@ test('create: validation, the secret once, guides filled, gone on reload; revoke
     await page.goto('/agents')
 
     await page.getByRole('button', { name: 'Claude Code' }).click()
-    await page.getByRole('button', { name: 'Create token' }).click()
+    await page.getByTestId('agents-connect').getByRole('button', { name: 'Create token' }).click()
     const form = page.getByTestId('agents-create')
     // Named after the client it is created for.
     await expect(form.getByLabel('Name')).toHaveValue('Claude Code')
@@ -224,7 +224,7 @@ test('switching guides while a token is being created keeps its secret', async (
     await page.goto('/agents')
 
     await page.getByRole('button', { name: 'Claude Code' }).click()
-    await page.getByRole('button', { name: 'Create token' }).click()
+    await page.getByTestId('agents-connect').getByRole('button', { name: 'Create token' }).click()
     await page.getByTestId('agents-create').getByRole('button', { name: 'Create token' }).click()
     await page.getByRole('button', { name: 'Claude Desktop & claude.ai' }).click()
     release()
@@ -280,8 +280,52 @@ test("an admin's own new token shows in the workspace list too", async ({ page }
     const rows = page.getByTestId('agents-workspace-tokens').getByTestId('agents-workspace-token-row')
     await expect(rows).toHaveCount(5)
     await page.getByRole('button', { name: 'Claude Code' }).click()
-    await page.getByRole('button', { name: 'Create token' }).click()
+    await page.getByTestId('agents-connect').getByRole('button', { name: 'Create token' }).click()
     await page.getByTestId('agents-create').getByRole('button', { name: 'Create token' }).click()
     await expect(page.getByTestId('agents-secret')).toBeVisible()
     await expect(rows).toHaveCount(6)
+})
+
+test('API access: a manage token, kept apart from the agent guides', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { mcp: true })
+    await page.goto('/agents')
+
+    const section = page.getByTestId('agents-api')
+    await section.getByRole('button', { name: 'Create token' }).click()
+    const form = section.getByTestId('agents-create')
+    await expect(form).toContainText('Manage through the API')
+    await expect(form).not.toContainText('Read only')
+    // A member cannot make it the workspace's.
+    await expect(form.getByTestId('agents-workspace-owned')).toHaveCount(0)
+    await form.getByLabel('Name').fill('github actions')
+    await form.getByRole('button', { name: 'Create token' }).click()
+
+    await expect(section.getByTestId('agents-secret-value')).toHaveText(NEW_SECRET)
+    await expect(section.getByTestId('agents-api-snippet')).toContainText(`Authorization: Bearer ${NEW_SECRET}`)
+    expect(api.bodies['AccessTokenService/CreateAccessToken']!.at(-1)).toEqual({ name: 'github actions', scopes: ['workspace:manage'], expiresInDays: 90 })
+    // The agent guides keep the placeholder: /mcp refuses a manage token.
+    await expect(page.getByTestId('agents-api-key')).toHaveText('<your-access-token>')
+    await expect(page.getByTestId('agents-token-row').first()).toContainText('github actions')
+    await shot(page, 'agents-api')
+})
+
+test("API access: an administrator can make the token the workspace's", async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { mcp: true, admin: true })
+    await page.goto('/agents')
+
+    const section = page.getByTestId('agents-api')
+    await section.getByRole('button', { name: 'Create token' }).click()
+    const form = section.getByTestId('agents-create')
+    await form.getByLabel('Name').fill('terraform')
+    await form.getByTestId('agents-workspace-owned').click()
+    await form.getByRole('button', { name: 'Create token' }).click()
+
+    await expect(section.getByTestId('agents-secret-value')).toHaveText(NEW_SECRET)
+    expect(api.bodies['AccessTokenService/CreateWorkspaceAccessToken']!.at(-1)).toEqual({ name: 'terraform', scopes: ['workspace:manage'], expiresInDays: 90 })
+    expect(api.calls).not.toContain('AccessTokenService/CreateAccessToken')
+    // Not the creator's own: it shows in the workspace list, as the workspace's.
+    await expect(page.getByTestId('agents-token-row').filter({ hasText: 'terraform' })).toHaveCount(0)
+    const row = page.getByTestId('agents-workspace-token-row').filter({ hasText: 'terraform' })
+    await expect(row).toContainText('The workspace')
+    await expect(row.getByTestId('agents-workspace-token-creator')).toContainText('Created by Me')
 })
