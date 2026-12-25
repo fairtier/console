@@ -69,6 +69,9 @@ const loading = ref(true)
 const unavailable = ref(false)
 const tokens = ref<AccessToken[]>([])
 const canAdminister = ref(false)
+// Bumped after the person's own create or revoke, so the administrator's
+// workspace-wide list (a separate request) shows it too.
+const workspaceListKey = ref(0)
 const now = ref(Date.now())
 const sorted = computed(() => sortTokens(tokens.value, now.value))
 
@@ -122,6 +125,7 @@ async function createToken(req: { name: string; scopes: string[]; expiresInDays:
   const tok = resp.token
   if (tok) tokens.value = [tok, ...tokens.value.filter((x) => x.id !== tok.id)]
   now.value = Date.now()
+  workspaceListKey.value++
 }
 
 // --- Revoke -----------------------------------------------------------------------------
@@ -139,6 +143,7 @@ async function revoke(tok: AccessToken) {
     await accessTokenClient.revokeAccessToken({ id: tok.id })
     toast.success(t('agentsUi.toast.revoked'))
     await loadTokens()
+    workspaceListKey.value++
   } catch (err) {
     toast.error(errorMessage(err, t('agentsUi.toast.revokeFailed')))
   } finally {
@@ -439,7 +444,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
         </div>
       </section>
 
-      <WorkspaceTokens v-if="canAdminister" @revoked="loadTokens()" />
+      <WorkspaceTokens v-if="canAdminister" :key="workspaceListKey" @revoked="loadTokens()" />
     </template>
 
     <!-- What the agent can do + prompts + safety (also shown when disabled: it is what the operator would be turning on) -->

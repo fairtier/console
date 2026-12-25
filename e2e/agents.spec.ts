@@ -273,3 +273,15 @@ test("an admin sees everyone's tokens, why one stopped working, and revokes anot
     await page.getByRole('button', { name: 'Revoke token' }).click()
     await expect(page.getByTestId('agents-token-row').filter({ hasText: 'laptop claude code' })).toContainText('Revoked by an admin')
 })
+
+test("an admin's own new token shows in the workspace list too", async ({ page }) => {
+    await fakeWorkspaceApi(page, { mcp: true, admin: true })
+    await page.goto('/agents')
+    const rows = page.getByTestId('agents-workspace-tokens').getByTestId('agents-workspace-token-row')
+    await expect(rows).toHaveCount(5)
+    await page.getByRole('button', { name: 'Claude Code' }).click()
+    await page.getByRole('button', { name: 'Create token' }).click()
+    await page.getByTestId('agents-create').getByRole('button', { name: 'Create token' }).click()
+    await expect(page.getByTestId('agents-secret')).toBeVisible()
+    await expect(rows).toHaveCount(6)
+})

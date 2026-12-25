@@ -88,7 +88,7 @@ export default {
       },
       admin: {
         title: 'All tokens in this workspace',
-        intro: "As a workspace admin you see everyone's access tokens and can revoke any of them. A token stops working as soon as its owner is removed or disabled in the workspace.",
+        intro: "As a workspace admin you see everyone's access tokens and can revoke any of them. A token stops working within a minute of its owner being removed or disabled in the workspace.",
         empty: 'Nobody in this workspace has an access token.',
         owner: 'Owner',
         formerMember: 'Former member',
@@ -259,13 +259,13 @@ export default {
       },
       admin: {
         title: 'Všechny tokeny v tomto pracovním prostoru',
-        intro: 'Jako správce pracovního prostoru vidíte přístupové tokeny všech a kterýkoli z nich můžete zrušit. Token přestane fungovat, jakmile jeho vlastníka z pracovního prostoru odeberete nebo zablokujete.',
+        intro: 'Jako správce pracovního prostoru vidíte přístupové tokeny všech a kterýkoli z nich můžete zrušit. Token přestane fungovat do minuty od chvíle, kdy jeho vlastníka z pracovního prostoru odeberete nebo zablokujete.',
         empty: 'Nikdo v tomto pracovním prostoru nemá přístupový token.',
         owner: 'Vlastník',
         formerMember: 'Bývalý člen',
         confirmRevoke: {
           title: 'Zrušit cizí přístupový token',
-          body: 'Agenti používající „{name}“ ({owner}) ztratí přístup při dalším požadavku. Nelze vrátit.',
+          body: 'Agenti používající token „{name}“ ({owner}) ztratí přístup při dalším požadavku. Nelze vrátit.',
           confirm: 'Zrušit token',
         },
         loadFailed: 'Přístupové tokeny pracovního prostoru se nepodařilo načíst.',
