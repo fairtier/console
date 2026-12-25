@@ -1,17 +1,24 @@
 // Where a pipeline, transformation or workflow and its definition file in the
 // workspace's git repository disagree (workspace-api 0.57: refused_blob_sha,
-// deletion_pending), and what still uses a pipeline or a transformation.
+// deletion_pending; 0.58: deletion_refused), and what still uses a pipeline
+// or a transformation.
 //
 // The server refuses to delete something a workflow step or a transformation
 // trigger still names, and holds a deletion from git for the same reason. It
-// says so in an English sentence and no structured detail, so the Console
-// works the dependants out itself from the lists it can read: before the
-// delete dialog, after a refusal, and to explain a held deletion.
+// names the dependants itself (workspace-api 0.58: ListPipelineDependants /
+// ListTransformationDependants, and an InUse detail on the refusal); the
+// Console only words them.
 
 /** The read fields that describe drift from the file, as the stubs carry them. */
 export interface DriftLike {
     refusedBlobSha: string
     deletionPending: boolean
+    /**
+     * Why a pending deletion waits (workspace-api 0.58, pipelines and
+     * transformations): true, for its dependants; false or absent, the
+     * mass-deletion guard holds it.
+     */
+    deletionRefused?: boolean
 }
 
 export type DefinitionKind = 'pipeline' | 'transformation' | 'workflow'
@@ -22,20 +29,11 @@ export interface UseTarget {
     id: string
 }
 
-/** The parts of a workflow the lookup reads. */
-export interface WorkflowRefs {
-    name: string
-    displayName: string
+/** One dependant as the stubs carry it (pipeline.v1.Dependant). */
+export interface DependantLike {
+    kind: string
     slug: string
-    steps: { kind: string; refId: string }[]
-}
-
-/** The parts of a transformation the lookup reads. */
-export interface TransformationRefs {
-    name: string
     displayName: string
-    slug: string
-    triggerAfterPipelineId: string
 }
 
 /** What still uses a target, by the name a user sees. Empty lists: nothing. */
@@ -48,30 +46,16 @@ export function hasDependants(d: Dependants): boolean {
     return d.workflows.length + d.transformations.length > 0
 }
 
-function shownName(x: { name: string; displayName: string; slug: string }): string {
-    return x.displayName || x.name || x.slug
-}
-
 /**
- * dependantsOf lists the workflows with a step that runs the target and, for a
- * pipeline, the transformations set to run after it — the same references the
- * server checks before a delete. Sorted and de-duplicated, so a workflow that
- * runs the target twice is named once.
+ * dependantsFrom sorts the server's dependants into the two lists the UI
+ * words, by the name a user sees (display name, else slug), in the server's
+ * order (sorted, each once). A kind this Console has no words for is left
+ * out rather than misnamed: if only such dependants remain, the delete goes
+ * to the server, whose refusal then gets the unnamed in-use sentence.
  */
-export function dependantsOf(
-    target: UseTarget,
-    workflows: readonly WorkflowRefs[],
-    transformations: readonly TransformationRefs[],
-): Dependants {
-    const wf = workflows
-        .filter((w) => w.steps.some((s) => s.kind === target.kind && s.refId === target.id))
-        .map(shownName)
-    const tr =
-        target.kind === 'pipeline'
-            ? transformations.filter((t) => t.triggerAfterPipelineId === target.id).map(shownName)
-            : []
-    const uniq = (xs: string[]) => [...new Set(xs)].sort((a, b) => a.localeCompare(b))
-    return { workflows: uniq(wf), transformations: uniq(tr) }
+export function dependantsFrom(deps: readonly DependantLike[]): Dependants {
+    const named = (kind: string) => deps.filter((d) => d.kind === kind).map((d) => d.displayName || d.slug)
+    return { workflows: named('workflow'), transformations: named('transformation') }
 }
 
 /** The definition file's path in its repository, as workspace-api renders it. */

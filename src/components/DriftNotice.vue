@@ -19,8 +19,8 @@ const props = defineProps<{
   variant: 'badge' | 'notice'
   // Where the refused file and the commits that touched it can be seen.
   historyTo?: RouteLocationRaw
-  // What still uses it (pipelines and transformations): a held deletion with
-  // dependants waits for them; without, it is the mass-deletion guard.
+  // What still uses it (pipelines and transformations), named when the
+  // deletion waits for them (item.deletionRefused).
   dependants?: Dependants | null
 }>()
 
@@ -30,14 +30,19 @@ const inUse = useInUse()
 const refusedSha = computed(() => shortSha(props.item.refusedBlobSha))
 
 const pendingBody = computed(() => {
+  // The server says why the deletion waits (deletion_refused): held by the
+  // mass-deletion guard, even if something also uses it, or refused for its
+  // dependants, which are then named once they are known.
+  if (props.kind === 'workflow' || !props.item.deletionRefused) {
+    return t('driftUi.pending.held', { path: props.path })
+  }
   const d = props.dependants
-  // Not known yet (or the lookup failed): the guard's text would tell the user
-  // to delete something the server may refuse, so say nothing until it is.
-  if (props.kind !== 'workflow' && !d) return ''
-  if (props.kind !== 'workflow' && d && hasDependants(d)) {
+  if (d && hasDependants(d)) {
     return t(`driftUi.pending.inUse.${props.kind}`, { path: props.path, dependants: inUse.names(d) })
   }
-  return t('driftUi.pending.held', { path: props.path })
+  // Not known yet, the lookup failed, or the references are already gone and
+  // the next sync deletes it: the title says enough.
+  return ''
 })
 </script>
 

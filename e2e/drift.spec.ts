@@ -43,6 +43,14 @@ test('a refused git edit and a held deletion are marked on pipelines and explain
     )
 })
 
+test('a held deletion of a pipeline that is also in use says it is held, not what to remove', async ({ page }) => {
+    await fakeWorkspaceApi(page, { drift: true, driftHeld: true })
+    await page.goto(`/pipelines?pipeline=${CUSTOMERS}`)
+    const pending = page.getByTestId('drift-pending')
+    await expect(pending).toContainText('pipelines/customers.yaml went missing from git together with other definition files, so the deletion is held as a safeguard.')
+    await expect(pending).not.toContainText('still used by')
+})
+
 test('a pipeline still in use is refused before the delete dialog, naming what uses it', async ({ page }) => {
     const api = await fakeWorkspaceApi(page)
     await page.goto('/pipelines')
@@ -72,8 +80,24 @@ test('a delete that loses a race is explained in Czech, naming the new dependant
     await page.getByRole('button', { name: 'Smazat', exact: true }).click()
     await page.getByRole('button', { name: 'Smazat pipeline' }).click()
     await expect.poll(() => api.calls).toContain('PipelineService/DeletePipeline')
-    // The server's sentence is English; the toast is not.
+    // The server's sentence is English; the toast is not, and names the
+    // dependant from the refusal's InUse detail.
     await expect(page.getByText('Pipeline scratch zatím smazat nejde: závisí na něm workflow late_loader. Nejdřív ho odtamtud odeberte.')).toBeVisible()
+    await expect(page.getByText('used by workflow')).toHaveCount(0)
+})
+
+test('against a workspace-api without the dependants, the delete goes to the server and its refusal is still worded', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { deleteRace: true, legacyDependants: true })
+    await page.goto('/pipelines')
+
+    // This server cannot say what uses scratch beforehand: the dialog opens,
+    // and its refusal, which carries no detail, gets the unnamed sentence.
+    await page.getByTestId('pipeline-menu').nth(3).click()
+    await page.getByRole('button', { name: 'Delete', exact: true }).click()
+    await page.getByRole('button', { name: 'Delete pipeline' }).click()
+    await expect.poll(() => api.calls).toContain('PipelineService/DeletePipeline')
+    expect(api.calls).toContain('PipelineService/ListPipelineDependants')
+    await expect(page.getByText("The pipeline scratch can't be deleted yet: a workflow or a transformation still depends on it. Remove it there first.")).toBeVisible()
     await expect(page.getByText('used by workflow')).toHaveCount(0)
 })
 

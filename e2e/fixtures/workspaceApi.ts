@@ -170,7 +170,7 @@ export const REFUSED_BLOB = '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b'
  */
 const DRIFT: Record<string, Json> = {
     [String(PIPELINES[0]!.id)]: { refusedBlobSha: REFUSED_BLOB },
-    [String(PIPELINES[1]!.id)]: { deletionPending: true },
+    [String(PIPELINES[1]!.id)]: { deletionPending: true, deletionRefused: true },
     [String(TRANSFORMATIONS[0]!.id)]: { refusedBlobSha: REFUSED_BLOB },
     [BACKFILL]: { deletionPending: true },
 }
@@ -272,14 +272,54 @@ function ok(route: Route, body: Json) {
     return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(body) })
 }
 
-/** A Connect error; `violations` become a pipeline.v1.ValidationErrors detail. */
-function fail(route: Route, code: string, message: string, violations: { field: string; description: string }[] = []) {
+/**
+ * A Connect error; `violations` become a pipeline.v1.ValidationErrors detail,
+ * `inUse` a pipeline.v1.InUse detail.
+ */
+function fail(
+    route: Route,
+    code: string,
+    message: string,
+    violations: { field: string; description: string }[] = [],
+    inUse: Dependant[] = [],
+) {
     const status = { invalid_argument: 400, not_found: 404, already_exists: 409, failed_precondition: 400, permission_denied: 403, unimplemented: 501 }[code] ?? 500
     const body: Json = { code, message }
-    if (violations.length) {
-        body.details = [{ type: 'pipeline.v1.ValidationErrors', value: encodeViolations(violations) }]
-    }
+    const details: Json[] = []
+    if (violations.length) details.push({ type: 'pipeline.v1.ValidationErrors', value: encodeViolations(violations) })
+    if (inUse.length) details.push({ type: 'pipeline.v1.InUse', value: encodeInUse(inUse) })
+    if (details.length) body.details = details
     return route.fulfill({ status, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(body) })
+}
+
+/** pipeline.v1.Dependant, as the JSON wire carries it. */
+interface Dependant {
+    kind: string
+    id: string
+    slug: string
+    displayName: string
+}
+
+/**
+ * What still names a pipeline or a transformation, worked out from the
+ * fake's own lists the way workspace-api's query does: workflows with a step
+ * that runs it, and (a pipeline) transformations triggered after it; sorted
+ * by kind, then slug.
+ */
+function dependantsOf(kind: 'pipeline' | 'transformation', id: unknown, workflows: Json[]): Dependant[] {
+    const wf = workflows
+        .filter((w) => ((w.steps as Json[] | undefined) ?? []).some((s) => s.kind === kind && s.refId === id))
+        .map((w) => ({ kind: 'workflow', id: String(w.id), slug: String(w.slug ?? w.name), displayName: String(w.displayName ?? w.name) }))
+    const tr =
+        kind === 'pipeline'
+            ? TRANSFORMATIONS.filter((t) => t.triggerAfterPipelineId === id).map((t) => ({
+                  kind: 'transformation',
+                  id: String(t.id),
+                  slug: String(t.slug ?? t.name),
+                  displayName: String(t.displayName ?? t.name),
+              }))
+            : []
+    return [...tr, ...wf.sort((a, b) => a.slug.localeCompare(b.slug))]
 }
 
 // Hand-rolled protobuf for one tiny message, so the fixture needs no generated
@@ -305,6 +345,30 @@ function encodeViolations(vs: { field: string; description: string }[]): string 
         bytes.push(0x0a, ...varint(inner.length), ...inner)
     }
     // Connect's JSON error details are unpadded base64.
+    return Buffer.from(bytes).toString('base64').replace(/=+$/, '')
+}
+
+// InUse{ repeated Dependant dependants = 1 } and Dependant{ string kind = 1;
+// string id = 2; string slug = 3; string display_name = 4 }.
+function encodeInUse(ds: Dependant[]): string {
+    const varint = (n: number) => {
+        const out: number[] = []
+        while (n > 0x7f) {
+            out.push((n & 0x7f) | 0x80)
+            n >>>= 7
+        }
+        out.push(n)
+        return out
+    }
+    const str = (tag: number, s: string) => {
+        const b = [...Buffer.from(s, 'utf8')]
+        return [tag, ...varint(b.length), ...b]
+    }
+    const bytes: number[] = []
+    for (const d of ds) {
+        const inner = [...str(0x0a, d.kind), ...str(0x12, d.id), ...str(0x1a, d.slug), ...str(0x22, d.displayName)]
+        bytes.push(0x0a, ...varint(inner.length), ...inner)
+    }
     return Buffer.from(bytes).toString('base64').replace(/=+$/, '')
 }
 
@@ -372,9 +436,20 @@ export interface FakeOptions {
     /**
      * List SCRATCH_PIPELINE too, and have its DeletePipeline lose a race: a
      * workflow starts running it just before, and the server refuses the
-     * delete as workspace-api does (FailedPrecondition, an English sentence).
+     * delete as workspace-api does (FailedPrecondition, an English sentence
+     * and an InUse detail naming the workflow).
      */
     deleteRace?: boolean
+    /**
+     * Answer as a workspace-api from before 0.58: no List*Dependants RPCs
+     * (Unimplemented), and a refused delete carries no InUse detail.
+     */
+    legacyDependants?: boolean
+    /**
+     * With `drift`: the held pipeline is held by the mass-deletion guard
+     * (deletion_refused false), though workflows still use it.
+     */
+    driftHeld?: boolean
 }
 
 /** The commit PutFile reports, as a Gitea that returns one does. */
@@ -392,7 +467,11 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
 
     // Every item as served: with `drift`, the fields DRIFT gives it, and a
     // slug (the name) so the notices can name its file.
-    const served = (x: Json): Json => (opts.drift ? { slug: x.name, ...x, ...DRIFT[String(x.id)] } : x)
+    const served = (x: Json): Json => {
+        if (!opts.drift) return x
+        const drift = DRIFT[String(x.id)]
+        return { slug: x.name, ...x, ...drift, ...(opts.driftHeld && drift?.deletionRefused ? { deletionRefused: false } : {}) }
+    }
     const livePipelines = () => [...PIPELINES, ...(opts.deleteRace ? [SCRATCH_PIPELINE] : [])].map(served)
 
     await page.addInitScript(() => {
@@ -453,10 +532,16 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                     if (!api.workflows.some((w) => w.name === late)) {
                         api.workflows.push({ id: '33333333-0000-4000-8000-0000000000aa', name: late, slug: 'late-loader', schedule: '', enabled: true, steps: [step('pipeline', SCRATCH_PIPELINE, 0)] })
                     }
-                    return fail(route, 'failed_precondition', `used by workflow ${late}; remove it there first`)
+                    return fail(route, 'failed_precondition', `used by workflow ${late}; remove it there first`, [], opts.legacyDependants ? [] : dependantsOf('pipeline', body.id, api.workflows))
                 }
                 return ok(route, {})
             }
+            case 'PipelineService/ListPipelineDependants':
+                if (opts.legacyDependants) break
+                return ok(route, { dependants: dependantsOf('pipeline', body.id, api.workflows) })
+            case 'TransformationService/ListTransformationDependants':
+                if (opts.legacyDependants) break
+                return ok(route, { dependants: dependantsOf('transformation', body.id, api.workflows) })
             case 'NotificationService/ListNotifications': {
                 const notifications = opts.notifications ?? []
                 return ok(route, { notifications, unreadCount: notifications.filter((n) => !n.read).length })
