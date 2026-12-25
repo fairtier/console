@@ -148,11 +148,14 @@ own project — a self-hoster's browser errors are nobody else's to collect.
 
 A report carries the error, the page URL, the browser's user agent, locale and
 time zone, and the last navigation, request and console entries. It carries no
-cookies, request or response bodies, user identity or IP address, and credentials in
+cookies, request or response bodies, user identity, IP address, local variable
+values or context lines, and credentials in
 query strings (the sign-in `code` included) are masked. The SDK's own defaults
 collect more than that, so `dataCollection` in `src/lib/sentry.ts` sets every
-category explicitly and [`e2e/error-tracking.spec.ts`](./e2e/error-tracking.spec.ts)
-checks a real report; keep both when upgrading it.
+category explicitly, `satisfies ExhaustiveDataCollection` fails `type-check`
+when an SDK upgrade adds a category nobody decided on, and
+[`e2e/error-tracking.spec.ts`](./e2e/error-tracking.spec.ts) checks a real
+report; keep all three when upgrading it.
 
 ### Smoke-testing a deployment
 
@@ -273,9 +276,11 @@ pinned in the [Makefile](./Makefile) (`make proto`, drift-checked in CI). See
 
 Released images (amd64 and arm64) are published to `ghcr.io/fairtier/console` (semver tags, from
 [release.yml](./.github/workflows/release.yml)). The
-[`Dockerfile`](./Dockerfile) is a multi-stage `oven/bun:slim` build; the
+[`Dockerfile`](./Dockerfile) is a multi-stage `oven/bun:<minor>-slim` build; the
 container serves plain HTTP on `:3000` and expects TLS termination in front of
-it. Configure entirely via the `FT_*` variables above.
+it. The Bun minor is pinned twice, in the Dockerfile's two `FROM`s and in every
+workflow's `setup-bun` `bun-version`; move them together in one PR (Dependabot
+proposes only the `FROM`s) so CI tests the Bun the image ships. Configure entirely via the `FT_*` variables above.
 
 ## Directory layout
 

@@ -1,5 +1,5 @@
 # Stage 1: Build. On the build platform: dist/ is the same on every one.
-FROM --platform=$BUILDPLATFORM oven/bun:1.4-slim AS builder
+FROM --platform=$BUILDPLATFORM oven/bun:1.5-slim AS builder
 WORKDIR /app
 
 COPY package.json bun.lock ./
@@ -11,7 +11,7 @@ ENV NODE_ENV=production
 RUN bun --env-file="" run build
 
 # Stage 2: Runtime
-FROM oven/bun:1.4-slim
+FROM oven/bun:1.5-slim
 WORKDIR /app
 
 # Only copy what we need: the built assets and the server script
