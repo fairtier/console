@@ -43,6 +43,20 @@ test('a refused git edit and a held deletion are marked on pipelines and explain
     )
 })
 
+test('a pipeline whose file names a connection the workspace lacks is marked and explained', async ({ page }) => {
+    await fakeWorkspaceApi(page, { drift: true })
+    await page.goto('/pipelines')
+    await expect(page.getByTestId('needs-connection-badge')).toHaveCount(1)
+    await expect(page.getByTestId('needs-connection-badge')).toHaveText('Needs connection')
+
+    await page.goto(`/pipelines?pipeline=${String(PIPELINES[2]!.id)}`)
+    const notice = page.getByTestId('needs-connection')
+    await expect(notice).toContainText('Needs the connection finance@example.com')
+    await expect(notice).toContainText('Connect the Google account finance@example.com and the pipeline uses it')
+    await notice.getByRole('link', { name: 'Connect in Integrations' }).click()
+    await expect(page).toHaveURL(/\/integrations/)
+})
+
 test('a held deletion of a pipeline that is also in use says it is held, not what to remove', async ({ page }) => {
     await fakeWorkspaceApi(page, { drift: true, driftHeld: true })
     await page.goto(`/pipelines?pipeline=${CUSTOMERS}`)

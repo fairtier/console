@@ -167,12 +167,15 @@ export const REFUSED_BLOB = '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b'
  * pipeline and the stg_orders transformation had a git edit refused, the
  * customers pipeline's file is gone but two workflows still run it, and the
  * adhoc_backfill workflow's file went missing with others (the guard holds it).
+ * The web_events pipeline's file names a connection the workspace does not
+ * have (unresolved_connection).
  */
 const DRIFT: Record<string, Json> = {
     [String(PIPELINES[0]!.id)]: { refusedBlobSha: REFUSED_BLOB },
     [String(PIPELINES[1]!.id)]: { deletionPending: true, deletionRefused: true },
     [String(TRANSFORMATIONS[0]!.id)]: { refusedBlobSha: REFUSED_BLOB },
     [BACKFILL]: { deletionPending: true },
+    [String(PIPELINES[2]!.id)]: { unresolvedConnection: 'finance@example.com' },
 }
 
 /** Files of the "transformations" repo served with `drift`. */

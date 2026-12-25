@@ -8,6 +8,14 @@ export default {
       heading: 'Pipelines',
       subtitle: 'Scheduled jobs that load data into your Iceberg tables.',
       new: 'New pipeline',
+      // Pipeline.unresolved_connection: the file names a connection this
+      // workspace does not have.
+      needsConnection: {
+        badge: 'Needs connection',
+        title: 'Needs the connection {name}',
+        body: "This pipeline's file names the connection {name}, which this workspace does not have. Until it does, the pipeline runs with the credentials stored with it. Connect the Google account {name} and the pipeline uses it, with no change to the file.",
+        link: 'Connect in Integrations',
+      },
       cols: {
         pipeline: 'Pipeline',
         dataset: 'Dataset',
@@ -348,6 +356,12 @@ export default {
       heading: 'Pipelines',
       subtitle: 'Naplánované úlohy, které načítají data do vašich Iceberg tabulek.',
       new: 'Nový pipeline',
+      needsConnection: {
+        badge: 'Chybí připojení',
+        title: 'Chybí připojení {name}',
+        body: 'Soubor této pipeline odkazuje na připojení {name}, které tento workspace nemá. Do té doby pipeline běží s přihlašovacími údaji, které jsou u ní uložené. Připojte Google účet {name} a pipeline ho začne používat, aniž by se soubor musel měnit.',
+        link: 'Připojit v Integracích',
+      },
       cols: {
         pipeline: 'Pipeline',
         dataset: 'Dataset',
