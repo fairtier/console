@@ -4,6 +4,9 @@
 // The parent shows this only when ListAccessTokens answered can_administer;
 // the server refuses everyone else anyway.
 //
+// A token the workspace owns (owner_kind WORKSPACE) is shown as the
+// workspace's, with who created it; it does not end when they leave.
+//
 // A token whose owner has left the workspace comes back revoked with reason
 // "owner removed" and no owner name: the server checks every owner against
 // the workspace's identity provider while listing.
@@ -11,7 +14,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { accessTokenClient } from '../../api'
 import { errorMessage } from '../../api/errors'
-import type { AccessToken } from '../../api/gen/access_token_pb.js'
+import { AccessTokenOwner, type AccessToken } from '../../api/gen/access_token_pb.js'
 import Icon from '../ui/Icon.vue'
 import Spinner from '../ui/Spinner.vue'
 import { useConfirm } from '../../composables/useConfirm'
@@ -43,7 +46,11 @@ async function load() {
 }
 onMounted(load)
 
+function workspaceOwned(tok: AccessToken): boolean {
+  return tok.ownerKind === AccessTokenOwner.WORKSPACE
+}
 function ownerLabel(tok: AccessToken): string {
+  if (workspaceOwned(tok)) return t('agentsUi.admin.workspaceOwner')
   return tok.ownerName || t('agentsUi.admin.formerMember')
 }
 
@@ -129,8 +136,15 @@ const COLS = '1.6fr 1.3fr 1fr 0.9fr 1fr 76px'
         <div class="truncate font-mono text-[11.5px]" style="color: var(--ink-3)">{{ tok.prefix }}…</div>
       </div>
       <div class="min-w-0">
-        <div class="truncate text-[12.5px]" :style="{ color: tok.ownerName ? 'var(--ink)' : 'var(--ink-3)' }" :title="tok.owner">
+        <div
+          class="truncate text-[12.5px]"
+          :style="{ color: tok.ownerName || workspaceOwned(tok) ? 'var(--ink)' : 'var(--ink-3)' }"
+          :title="tok.owner"
+        >
           {{ ownerLabel(tok) }}
+        </div>
+        <div v-if="workspaceOwned(tok)" data-testid="agents-workspace-token-creator" class="truncate text-[11.5px]" style="color: var(--ink-3)">
+          {{ t('agentsUi.admin.createdBy', { name: tok.ownerName || t('agentsUi.admin.formerMember') }) }}
         </div>
         <span
           v-if="rowState(tok) === 'revoked'"

@@ -3,11 +3,16 @@
 // Three states: a button (with a word about reusing an existing token), the
 // create form, and the freshly created secret, shown once.
 //
+// `accesses` picks the access choices it offers (read and operate for an
+// agent's guide, manage for the API section), and `workspaceOwnable` lets a
+// workspace administrator make the token the workspace's rather than their
+// own (it then outlives them; workspace-api CreateWorkspaceAccessToken).
+//
 // The page makes the create call (`create`), not this component: each guide
 // mounts its own instance, and a person who switches guides while the request
 // is in flight unmounts this one. An event emitted after that is dropped, and
 // the secret with it; the page's own handler still runs.
-import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { errorMessage, fieldViolations } from '../../api/errors'
 import Icon from '../ui/Icon.vue'
@@ -22,27 +27,44 @@ import {
   tokenViolationField,
   validateTokenName,
   type Access,
+  type CreateTokenRequest,
   type ExpiryPreset,
   type TokenField,
 } from '../../lib/agents'
 
-const props = defineProps<{
-  /** The secret on screen, or '' when none is. */
-  secret: string
-  /** What the name field starts with. */
-  defaultName: string
-  /** Creates the token and puts its secret on screen; rejects with the server's error. */
-  create: (req: { name: string; scopes: string[]; expiresInDays: number }) => Promise<void>
-}>()
+const props = withDefaults(
+  defineProps<{
+    /** The secret on screen, or '' when none is. */
+    secret: string
+    /** What the name field starts with. */
+    defaultName: string
+    /** Creates the token and puts its secret on screen; rejects with the server's error. */
+    create: (req: CreateTokenRequest) => Promise<void>
+    /** The access choices offered, the first preselected. */
+    accesses?: readonly Access[]
+    /** Offer "owned by the workspace" (administrators only). */
+    workspaceOwnable?: boolean
+    /** Offer to paste an existing token instead (only where one would work). */
+    reuseHint?: boolean
+  }>(),
+  { accesses: () => ['read', 'operate'] as const, workspaceOwnable: false, reuseHint: true },
+)
 const emit = defineEmits<{
   dismiss: []
 }>()
 
 const { t } = useI18n()
+// Two of these can be open at once (an agent guide and API access).
+const nameId = useId()
 
 const creating = ref(false)
 const submitting = ref(false)
-const form = reactive({ name: '', access: 'read' as Access, days: 90 as ExpiryPreset })
+const form = reactive({ name: '', access: 'read' as Access, days: 90 as ExpiryPreset, workspaceOwned: false })
+const ACCESS_LABEL: Record<Access, { label: string; hint: string }> = {
+  read: { label: 'agentsUi.form.accessRead', hint: 'agentsUi.form.accessReadHint' },
+  operate: { label: 'agentsUi.form.accessOperate', hint: 'agentsUi.form.accessOperateHint' },
+  manage: { label: 'agentsUi.form.accessManage', hint: 'agentsUi.form.accessManageHint' },
+}
 const errors = reactive<Record<TokenField, string>>({ name: '', scopes: '', expiresInDays: '' })
 const formError = ref('')
 const nameInput = ref<HTMLInputElement | null>(null)
@@ -68,8 +90,9 @@ function clearErrors() {
 async function start() {
   clearErrors()
   form.name = props.defaultName
-  form.access = 'read'
+  form.access = props.accesses[0] ?? 'read'
   form.days = 90
+  form.workspaceOwned = false
   creating.value = true
   await nextTick()
   nameInput.value?.focus()
@@ -94,6 +117,7 @@ async function submit() {
       name: form.name.trim(),
       scopes: scopesFor(form.access),
       expiresInDays: form.days,
+      workspaceOwned: props.workspaceOwnable && form.workspaceOwned,
     })
     creating.value = false
   } catch (err) {
@@ -152,11 +176,11 @@ async function submit() {
     novalidate
     @submit.prevent="submit"
   >
-    <label for="agent-token-name" class="mb-[6px] block text-[12.5px] font-semibold" style="color: var(--ink-2)">{{
+    <label :for="nameId" class="mb-[6px] block text-[12.5px] font-semibold" style="color: var(--ink-2)">{{
       t('agentsUi.form.name')
     }}</label>
     <input
-      id="agent-token-name"
+      :id="nameId"
       ref="nameInput"
       v-model="form.name"
       type="text"
@@ -173,17 +197,15 @@ async function submit() {
     <div class="mb-[6px] mt-4 text-[12.5px] font-semibold" style="color: var(--ink-2)">{{ t('agentsUi.form.access') }}</div>
     <div role="radiogroup" :aria-label="t('agentsUi.form.access')" class="grid gap-[10px]" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))">
       <label
-        v-for="opt in (['read', 'operate'] as const)"
+        v-for="opt in accesses"
         :key="opt"
         class="flex cursor-pointer gap-[10px] rounded-[11px] p-[13px]"
         :style="{ background: 'var(--surface)', border: `1.5px solid ${form.access === opt ? 'var(--accent)' : 'var(--line)'}` }"
       >
         <input v-model="form.access" type="radio" name="agent-token-access" :value="opt" class="mt-[3px] flex-none self-start accent-[var(--accent)]" />
         <span>
-          <span class="block text-[13.5px] font-semibold">{{ t(opt === 'read' ? 'agentsUi.form.accessRead' : 'agentsUi.form.accessOperate') }}</span>
-          <span class="mt-[3px] block text-[12.5px] leading-[1.45]" style="color: var(--ink-3)">{{
-            t(opt === 'read' ? 'agentsUi.form.accessReadHint' : 'agentsUi.form.accessOperateHint')
-          }}</span>
+          <span class="block text-[13.5px] font-semibold">{{ t(ACCESS_LABEL[opt].label) }}</span>
+          <span class="mt-[3px] block text-[12.5px] leading-[1.45]" style="color: var(--ink-3)">{{ t(ACCESS_LABEL[opt].hint) }}</span>
         </span>
       </label>
     </div>
@@ -194,6 +216,14 @@ async function submit() {
       <Segmented v-model="expiryModel" :options="expiryOptions" />
     </div>
     <div v-if="errors.expiresInDays" class="mt-1 text-[12px]" style="color: var(--err)">{{ errors.expiresInDays }}</div>
+
+    <label v-if="workspaceOwnable" data-testid="agents-workspace-owned" class="mt-4 flex cursor-pointer gap-[10px]">
+      <input v-model="form.workspaceOwned" type="checkbox" class="mt-[3px] flex-none self-start accent-[var(--accent)]" />
+      <span>
+        <span class="block text-[13px] font-semibold">{{ t('agentsUi.form.workspaceOwned') }}</span>
+        <span class="mt-[3px] block text-[12.5px] leading-[1.45]" style="color: var(--ink-3)">{{ t('agentsUi.form.workspaceOwnedHint') }}</span>
+      </span>
+    </label>
 
     <p v-if="formError" class="mb-0 mt-3 text-[13px]" style="color: var(--err)">{{ formError }}</p>
 
@@ -230,6 +260,6 @@ async function submit() {
       <Icon name="plus" :size="15" />
       {{ t('agentsUi.tokenStep.create') }}
     </button>
-    <span class="text-[12.5px]" style="color: var(--ink-3)">{{ t('agentsUi.tokenStep.reuse', { placeholder: TOKEN_PLACEHOLDER }) }}</span>
+    <span v-if="reuseHint" class="text-[12.5px]" style="color: var(--ink-3)">{{ t('agentsUi.tokenStep.reuse', { placeholder: TOKEN_PLACEHOLDER }) }}</span>
   </div>
 </template>

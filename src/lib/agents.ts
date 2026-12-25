@@ -5,8 +5,9 @@
 // Framework-free so it can be unit-tested in place; the view only renders.
 //
 // The server side is workspace-api's embedded MCP endpoint (`<api>/mcp`, off
-// unless the box sets MCP_ENABLED=true) and access_token.v1, whose tokens are
-// accepted by /mcp only.
+// unless the box sets MCP_ENABLED=true) and access_token.v1. Read and write
+// tokens are accepted by /mcp only; a manage token by the workspace API only
+// (for scripts, CI and infrastructure as code), never by /mcp.
 
 import { RevokeReason } from '../api/gen/access_token_pb.js'
 
@@ -18,6 +19,7 @@ export const MCP_SERVER_NAME = 'fairtier'
 
 export const SCOPE_READ = 'workspace:read'
 export const SCOPE_WRITE = 'workspace:write'
+export const SCOPE_MANAGE = 'workspace:manage'
 
 /** Presets offered for a new token's lifetime; the server caps at 365. */
 export const EXPIRY_PRESETS = [30, 90, 365] as const
@@ -132,15 +134,49 @@ export function defaultTokenName(client: ClientId): string {
 
 // --- Scopes -----------------------------------------------------------------
 
-/** The two choices the create form offers, rather than raw scope strings. */
-export type Access = 'read' | 'operate'
+/**
+ * The choices the create form offers, rather than raw scope strings: read and
+ * operate for an agent, manage for a machine calling the API.
+ */
+export type Access = 'read' | 'operate' | 'manage'
 
 /**
  * Scopes to request for a choice. The server stores write as read+write
  * anyway; asking for both makes the request say what it means.
  */
 export function scopesFor(access: Access): string[] {
-    return access === 'operate' ? [SCOPE_READ, SCOPE_WRITE] : [SCOPE_READ]
+    switch (access) {
+        case 'operate':
+            return [SCOPE_READ, SCOPE_WRITE]
+        case 'manage':
+            return [SCOPE_MANAGE]
+        case 'read':
+            return [SCOPE_READ]
+    }
+}
+
+/** What the create form asks the page to mint. */
+export interface CreateTokenRequest {
+    name: string
+    scopes: string[]
+    expiresInDays: number
+    /** The workspace owns the token rather than the person creating it. */
+    workspaceOwned: boolean
+}
+
+/**
+ * A first call against the workspace API with a manage token, to check it
+ * works: list the pipelines. `token` is the secret while it is on screen,
+ * otherwise empty.
+ */
+export function apiSnippet(apiBase: string, token: string): string {
+    const base = apiBase.trim().replace(/\/+$/, '')
+    return [
+        `curl -sS ${base}/pipeline.v1.PipelineService/ListPipelines \\`,
+        `  -H "Content-Type: application/json" \\`,
+        `  -H "Authorization: ${bearerValue(token)}" \\`,
+        `  -d '{}'`,
+    ].join('\n')
 }
 
 /** Whether a token can use the write tools (write implies read). */

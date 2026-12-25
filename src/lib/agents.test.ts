@@ -18,6 +18,7 @@ import {
     revokeReasonKey,
     scopeLabel,
     scopesFor,
+    apiSnippet,
     sortTokens,
     tokenState,
     tokenViolationField,
@@ -124,6 +125,7 @@ describe('scopes', () => {
     test('read only asks for read; operate asks for both', () => {
         expect(scopesFor('read')).toEqual(['workspace:read'])
         expect(scopesFor('operate')).toEqual(['workspace:read', 'workspace:write'])
+        expect(scopesFor('manage')).toEqual(['workspace:manage'])
     })
     test('write is what makes a token able to operate', () => {
         expect(canOperate(['workspace:read'])).toBe(false)
@@ -218,5 +220,14 @@ describe('revokeReasonKey', () => {
     test('a revocation without a reason (older workspace-api) is the owner\'s', () => {
         expect(revokeReasonKey({ ...gone, revokedReason: RevokeReason.UNSPECIFIED })).toBe('owner')
         expect(revokeReasonKey(gone)).toBe('owner')
+    })
+})
+
+describe('apiSnippet', () => {
+    test('lists the pipelines with the token, or the placeholder', () => {
+        const snippet = apiSnippet('https://api.example.test/', 'ftw_abc')
+        expect(snippet).toContain('https://api.example.test/pipeline.v1.PipelineService/ListPipelines')
+        expect(snippet).toContain('Authorization: Bearer ftw_abc')
+        expect(apiSnippet('https://api.example.test', '')).toContain(`Bearer ${TOKEN_PLACEHOLDER}`)
     })
 })

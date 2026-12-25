@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file access_token.proto.
  */
 export const file_access_token: GenFile = /*@__PURE__*/
-  fileDesc("ChJhY2Nlc3NfdG9rZW4ucHJvdG8SD2FjY2Vzc190b2tlbi52MSJRChhDcmVhdGVBY2Nlc3NUb2tlblJlcXVlc3QSDAoEbmFtZRgBIAEoCRIOCgZzY29wZXMYAiADKAkSFwoPZXhwaXJlc19pbl9kYXlzGAMgASgFIlgKGUNyZWF0ZUFjY2Vzc1Rva2VuUmVzcG9uc2USKwoFdG9rZW4YASABKAsyHC5hY2Nlc3NfdG9rZW4udjEuQWNjZXNzVG9rZW4SDgoGc2VjcmV0GAIgASgJIhkKF0xpc3RBY2Nlc3NUb2tlbnNSZXF1ZXN0ImAKGExpc3RBY2Nlc3NUb2tlbnNSZXNwb25zZRIsCgZ0b2tlbnMYASADKAsyHC5hY2Nlc3NfdG9rZW4udjEuQWNjZXNzVG9rZW4SFgoOY2FuX2FkbWluaXN0ZXIYAiABKAgiJgoYUmV2b2tlQWNjZXNzVG9rZW5SZXF1ZXN0EgoKAmlkGAEgASgJIhsKGVJldm9rZUFjY2Vzc1Rva2VuUmVzcG9uc2UiIgogTGlzdFdvcmtzcGFjZUFjY2Vzc1Rva2Vuc1JlcXVlc3QiUQohTGlzdFdvcmtzcGFjZUFjY2Vzc1Rva2Vuc1Jlc3BvbnNlEiwKBnRva2VucxgBIAMoCzIcLmFjY2Vzc190b2tlbi52MS5BY2Nlc3NUb2tlbiIvCiFSZXZva2VXb3Jrc3BhY2VBY2Nlc3NUb2tlblJlcXVlc3QSCgoCaWQYASABKAkiJAoiUmV2b2tlV29ya3NwYWNlQWNjZXNzVG9rZW5SZXNwb25zZSLzAQoLQWNjZXNzVG9rZW4SCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZwcmVmaXgYAyABKAkSDgoGc2NvcGVzGAQgAygJEhIKCmNyZWF0ZWRfYXQYBSABKAkSEgoKZXhwaXJlc19hdBgGIAEoCRIUCgxsYXN0X3VzZWRfYXQYByABKAkSEgoKcmV2b2tlZF9hdBgIIAEoCRI1Cg5yZXZva2VkX3JlYXNvbhgJIAEoDjIdLmFjY2Vzc190b2tlbi52MS5SZXZva2VSZWFzb24SDQoFb3duZXIYCiABKAkSEgoKb3duZXJfbmFtZRgLIAEoCSqAAQoMUmV2b2tlUmVhc29uEh0KGVJFVk9LRV9SRUFTT05fVU5TUEVDSUZJRUQQABIXChNSRVZPS0VfUkVBU09OX09XTkVSEAESFwoTUkVWT0tFX1JFQVNPTl9BRE1JThACEh8KG1JFVk9LRV9SRUFTT05fT1dORVJfUkVNT1ZFRBADMuwEChJBY2Nlc3NUb2tlblNlcnZpY2USbAoRQ3JlYXRlQWNjZXNzVG9rZW4SKS5hY2Nlc3NfdG9rZW4udjEuQ3JlYXRlQWNjZXNzVG9rZW5SZXF1ZXN0GiouYWNjZXNzX3Rva2VuLnYxLkNyZWF0ZUFjY2Vzc1Rva2VuUmVzcG9uc2UiABJpChBMaXN0QWNjZXNzVG9rZW5zEiguYWNjZXNzX3Rva2VuLnYxLkxpc3RBY2Nlc3NUb2tlbnNSZXF1ZXN0GikuYWNjZXNzX3Rva2VuLnYxLkxpc3RBY2Nlc3NUb2tlbnNSZXNwb25zZSIAEmwKEVJldm9rZUFjY2Vzc1Rva2VuEikuYWNjZXNzX3Rva2VuLnYxLlJldm9rZUFjY2Vzc1Rva2VuUmVxdWVzdBoqLmFjY2Vzc190b2tlbi52MS5SZXZva2VBY2Nlc3NUb2tlblJlc3BvbnNlIgAShAEKGUxpc3RXb3Jrc3BhY2VBY2Nlc3NUb2tlbnMSMS5hY2Nlc3NfdG9rZW4udjEuTGlzdFdvcmtzcGFjZUFjY2Vzc1Rva2Vuc1JlcXVlc3QaMi5hY2Nlc3NfdG9rZW4udjEuTGlzdFdvcmtzcGFjZUFjY2Vzc1Rva2Vuc1Jlc3BvbnNlIgAShwEKGlJldm9rZVdvcmtzcGFjZUFjY2Vzc1Rva2VuEjIuYWNjZXNzX3Rva2VuLnYxLlJldm9rZVdvcmtzcGFjZUFjY2Vzc1Rva2VuUmVxdWVzdBozLmFjY2Vzc190b2tlbi52MS5SZXZva2VXb3Jrc3BhY2VBY2Nlc3NUb2tlblJlc3BvbnNlIgBCR1pFZ2l0aHViLmNvbS9mYWlydGllci93b3Jrc3BhY2UtYXBpL3Byb3RvL2FjY2Vzc190b2tlbi92MTthY2Nlc3N0b2tlbnYxYgZwcm90bzM");
+  fileDesc("ChJhY2Nlc3NfdG9rZW4ucHJvdG8SD2FjY2Vzc190b2tlbi52MSJRChhDcmVhdGVBY2Nlc3NUb2tlblJlcXVlc3QSDAoEbmFtZRgBIAEoCRIOCgZzY29wZXMYAiADKAkSFwoPZXhwaXJlc19pbl9kYXlzGAMgASgFIlgKGUNyZWF0ZUFjY2Vzc1Rva2VuUmVzcG9uc2USKwoFdG9rZW4YASABKAsyHC5hY2Nlc3NfdG9rZW4udjEuQWNjZXNzVG9rZW4SDgoGc2VjcmV0GAIgASgJIhkKF0xpc3RBY2Nlc3NUb2tlbnNSZXF1ZXN0ImAKGExpc3RBY2Nlc3NUb2tlbnNSZXNwb25zZRIsCgZ0b2tlbnMYASADKAsyHC5hY2Nlc3NfdG9rZW4udjEuQWNjZXNzVG9rZW4SFgoOY2FuX2FkbWluaXN0ZXIYAiABKAgiJgoYUmV2b2tlQWNjZXNzVG9rZW5SZXF1ZXN0EgoKAmlkGAEgASgJIhsKGVJldm9rZUFjY2Vzc1Rva2VuUmVzcG9uc2UiIgogTGlzdFdvcmtzcGFjZUFjY2Vzc1Rva2Vuc1JlcXVlc3QiUQohTGlzdFdvcmtzcGFjZUFjY2Vzc1Rva2Vuc1Jlc3BvbnNlEiwKBnRva2VucxgBIAMoCzIcLmFjY2Vzc190b2tlbi52MS5BY2Nlc3NUb2tlbiIvCiFSZXZva2VXb3Jrc3BhY2VBY2Nlc3NUb2tlblJlcXVlc3QSCgoCaWQYASABKAkiJAoiUmV2b2tlV29ya3NwYWNlQWNjZXNzVG9rZW5SZXNwb25zZSJaCiFDcmVhdGVXb3Jrc3BhY2VBY2Nlc3NUb2tlblJlcXVlc3QSDAoEbmFtZRgBIAEoCRIOCgZzY29wZXMYAiADKAkSFwoPZXhwaXJlc19pbl9kYXlzGAMgASgFImEKIkNyZWF0ZVdvcmtzcGFjZUFjY2Vzc1Rva2VuUmVzcG9uc2USKwoFdG9rZW4YASABKAsyHC5hY2Nlc3NfdG9rZW4udjEuQWNjZXNzVG9rZW4SDgoGc2VjcmV0GAIgASgJIqoCCgtBY2Nlc3NUb2tlbhIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg4KBnByZWZpeBgDIAEoCRIOCgZzY29wZXMYBCADKAkSEgoKY3JlYXRlZF9hdBgFIAEoCRISCgpleHBpcmVzX2F0GAYgASgJEhQKDGxhc3RfdXNlZF9hdBgHIAEoCRISCgpyZXZva2VkX2F0GAggASgJEjUKDnJldm9rZWRfcmVhc29uGAkgASgOMh0uYWNjZXNzX3Rva2VuLnYxLlJldm9rZVJlYXNvbhINCgVvd25lchgKIAEoCRISCgpvd25lcl9uYW1lGAsgASgJEjUKCm93bmVyX2tpbmQYDCABKA4yIS5hY2Nlc3NfdG9rZW4udjEuQWNjZXNzVG9rZW5Pd25lcip3ChBBY2Nlc3NUb2tlbk93bmVyEiIKHkFDQ0VTU19UT0tFTl9PV05FUl9VTlNQRUNJRklFRBAAEh0KGUFDQ0VTU19UT0tFTl9PV05FUl9QRVJTT04QARIgChxBQ0NFU1NfVE9LRU5fT1dORVJfV09SS1NQQUNFEAIqgAEKDFJldm9rZVJlYXNvbhIdChlSRVZPS0VfUkVBU09OX1VOU1BFQ0lGSUVEEAASFwoTUkVWT0tFX1JFQVNPTl9PV05FUhABEhcKE1JFVk9LRV9SRUFTT05fQURNSU4QAhIfChtSRVZPS0VfUkVBU09OX09XTkVSX1JFTU9WRUQQAzL2BQoSQWNjZXNzVG9rZW5TZXJ2aWNlEmwKEUNyZWF0ZUFjY2Vzc1Rva2VuEikuYWNjZXNzX3Rva2VuLnYxLkNyZWF0ZUFjY2Vzc1Rva2VuUmVxdWVzdBoqLmFjY2Vzc190b2tlbi52MS5DcmVhdGVBY2Nlc3NUb2tlblJlc3BvbnNlIgASaQoQTGlzdEFjY2Vzc1Rva2VucxIoLmFjY2Vzc190b2tlbi52MS5MaXN0QWNjZXNzVG9rZW5zUmVxdWVzdBopLmFjY2Vzc190b2tlbi52MS5MaXN0QWNjZXNzVG9rZW5zUmVzcG9uc2UiABJsChFSZXZva2VBY2Nlc3NUb2tlbhIpLmFjY2Vzc190b2tlbi52MS5SZXZva2VBY2Nlc3NUb2tlblJlcXVlc3QaKi5hY2Nlc3NfdG9rZW4udjEuUmV2b2tlQWNjZXNzVG9rZW5SZXNwb25zZSIAEoQBChlMaXN0V29ya3NwYWNlQWNjZXNzVG9rZW5zEjEuYWNjZXNzX3Rva2VuLnYxLkxpc3RXb3Jrc3BhY2VBY2Nlc3NUb2tlbnNSZXF1ZXN0GjIuYWNjZXNzX3Rva2VuLnYxLkxpc3RXb3Jrc3BhY2VBY2Nlc3NUb2tlbnNSZXNwb25zZSIAEocBChpSZXZva2VXb3Jrc3BhY2VBY2Nlc3NUb2tlbhIyLmFjY2Vzc190b2tlbi52MS5SZXZva2VXb3Jrc3BhY2VBY2Nlc3NUb2tlblJlcXVlc3QaMy5hY2Nlc3NfdG9rZW4udjEuUmV2b2tlV29ya3NwYWNlQWNjZXNzVG9rZW5SZXNwb25zZSIAEocBChpDcmVhdGVXb3Jrc3BhY2VBY2Nlc3NUb2tlbhIyLmFjY2Vzc190b2tlbi52MS5DcmVhdGVXb3Jrc3BhY2VBY2Nlc3NUb2tlblJlcXVlc3QaMy5hY2Nlc3NfdG9rZW4udjEuQ3JlYXRlV29ya3NwYWNlQWNjZXNzVG9rZW5SZXNwb25zZSIAQkdaRWdpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by9hY2Nlc3NfdG9rZW4vdjE7YWNjZXNzdG9rZW52MWIGcHJvdG8z");
 
 /**
  * @generated from message access_token.v1.CreateAccessTokenRequest
@@ -25,8 +25,10 @@ export type CreateAccessTokenRequest = Message<"access_token.v1.CreateAccessToke
   name: string;
 
   /**
-   * Scopes to grant: "workspace:read" and/or "workspace:write". Required (at
-   * least one). "workspace:write" implies "workspace:read".
+   * Scopes to grant: "workspace:read" and/or "workspace:write" (for /mcp), or
+   * "workspace:manage" alone (for this API). Required (at least one).
+   * "workspace:write" implies "workspace:read"; "workspace:manage" cannot be
+   * combined with either.
    *
    * @generated from field: repeated string scopes = 2;
    */
@@ -209,6 +211,66 @@ export const RevokeWorkspaceAccessTokenResponseSchema: GenMessage<RevokeWorkspac
   messageDesc(file_access_token, 9);
 
 /**
+ * @generated from message access_token.v1.CreateWorkspaceAccessTokenRequest
+ */
+export type CreateWorkspaceAccessTokenRequest = Message<"access_token.v1.CreateWorkspaceAccessTokenRequest"> & {
+  /**
+   * What it is for ("github actions deploy"). Required, at most 100
+   * characters.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * As CreateAccessTokenRequest.scopes.
+   *
+   * @generated from field: repeated string scopes = 2;
+   */
+  scopes: string[];
+
+  /**
+   * Lifetime in days. 0 means the default (90); the maximum is 365.
+   *
+   * @generated from field: int32 expires_in_days = 3;
+   */
+  expiresInDays: number;
+};
+
+/**
+ * Describes the message access_token.v1.CreateWorkspaceAccessTokenRequest.
+ * Use `create(CreateWorkspaceAccessTokenRequestSchema)` to create a new message.
+ */
+export const CreateWorkspaceAccessTokenRequestSchema: GenMessage<CreateWorkspaceAccessTokenRequest> = /*@__PURE__*/
+  messageDesc(file_access_token, 10);
+
+/**
+ * @generated from message access_token.v1.CreateWorkspaceAccessTokenResponse
+ */
+export type CreateWorkspaceAccessTokenResponse = Message<"access_token.v1.CreateWorkspaceAccessTokenResponse"> & {
+  /**
+   * The stored token's metadata, owner_kind ACCESS_TOKEN_OWNER_WORKSPACE.
+   *
+   * @generated from field: access_token.v1.AccessToken token = 1;
+   */
+  token?: AccessToken | undefined;
+
+  /**
+   * The plaintext bearer secret, shown once, as in CreateAccessTokenResponse.
+   *
+   * @generated from field: string secret = 2;
+   */
+  secret: string;
+};
+
+/**
+ * Describes the message access_token.v1.CreateWorkspaceAccessTokenResponse.
+ * Use `create(CreateWorkspaceAccessTokenResponseSchema)` to create a new message.
+ */
+export const CreateWorkspaceAccessTokenResponseSchema: GenMessage<CreateWorkspaceAccessTokenResponse> = /*@__PURE__*/
+  messageDesc(file_access_token, 11);
+
+/**
  * AccessToken is a token's metadata. It never carries the secret.
  *
  * @generated from message access_token.v1.AccessToken
@@ -269,7 +331,8 @@ export type AccessToken = Message<"access_token.v1.AccessToken"> & {
   revokedReason: RevokeReason;
 
   /**
-   * Who minted the token, as their sign-in subject. Filled in by
+   * Who minted the token, as their sign-in subject: its owner for a person's
+   * token, only its creator for a workspace-owned one. Filled in by
    * ListWorkspaceAccessTokens only.
    *
    * @generated from field: string owner = 10;
@@ -277,13 +340,20 @@ export type AccessToken = Message<"access_token.v1.AccessToken"> & {
   owner: string;
 
   /**
-   * The owner's display name, else email, else user name, from the
+   * That person's display name, else email, else user name, from the
    * workspace's identity provider. Filled in by ListWorkspaceAccessTokens
-   * only, and empty when the owner is no longer a member.
+   * only, and empty when they are no longer a member.
    *
    * @generated from field: string owner_name = 11;
    */
   ownerName: string;
+
+  /**
+   * Who the token belongs to. Always set.
+   *
+   * @generated from field: access_token.v1.AccessTokenOwner owner_kind = 12;
+   */
+  ownerKind: AccessTokenOwner;
 };
 
 /**
@@ -291,7 +361,41 @@ export type AccessToken = Message<"access_token.v1.AccessToken"> & {
  * Use `create(AccessTokenSchema)` to create a new message.
  */
 export const AccessTokenSchema: GenMessage<AccessToken> = /*@__PURE__*/
-  messageDesc(file_access_token, 10);
+  messageDesc(file_access_token, 12);
+
+/**
+ * AccessTokenOwner says who a token belongs to.
+ *
+ * @generated from enum access_token.v1.AccessTokenOwner
+ */
+export enum AccessTokenOwner {
+  /**
+   * Not reported (a server older than owner kinds): a person's token.
+   *
+   * @generated from enum value: ACCESS_TOKEN_OWNER_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The person who created it; it acts as them and ends when they leave.
+   *
+   * @generated from enum value: ACCESS_TOKEN_OWNER_PERSON = 1;
+   */
+  PERSON = 1,
+
+  /**
+   * The workspace; it acts as itself and outlives its creator.
+   *
+   * @generated from enum value: ACCESS_TOKEN_OWNER_WORKSPACE = 2;
+   */
+  WORKSPACE = 2,
+}
+
+/**
+ * Describes the enum access_token.v1.AccessTokenOwner.
+ */
+export const AccessTokenOwnerSchema: GenEnum<AccessTokenOwner> = /*@__PURE__*/
+  enumDesc(file_access_token, 0);
 
 /**
  * RevokeReason says why a token was revoked.
@@ -332,30 +436,47 @@ export enum RevokeReason {
  * Describes the enum access_token.v1.RevokeReason.
  */
 export const RevokeReasonSchema: GenEnum<RevokeReason> = /*@__PURE__*/
-  enumDesc(file_access_token, 0);
+  enumDesc(file_access_token, 1);
 
 /**
  * AccessTokenService manages workspace access tokens: long-lived, revocable
- * bearer credentials a person mints for a non-interactive client of their own
- * (today: an MCP client such as a coding agent connecting to /mcp).
+ * bearer credentials a person mints for a non-interactive client of their own.
  *
- * A token acts as the person who minted it, within the scopes it carries. It
- * is accepted ONLY by the /mcp endpoint — never by this API's ConnectRPC
- * services, this one included. Every RPC here therefore requires an ordinary
- * interactive sign-in token, so a leaked access token can neither mint a
- * successor nor revoke the owner's other tokens.
+ * A token acts as the person who minted it, within the scopes it carries, and
+ * its scopes decide where it is accepted:
+ *
+ *   - "workspace:read" and "workspace:write" are for an agent, and only the
+ *     /mcp endpoint accepts them.
+ *   - "workspace:manage" is for a machine (a script, a CI job, an IaC run),
+ *     and only this API's ConnectRPC services accept it, as the bearer
+ *     ("Authorization: Bearer ftw_..."). It includes deleting. /mcp refuses
+ *     it.
+ *
+ * A manage token is still refused by every RPC of this service, by
+ * LakekeeperUserService, by BoxRepoService.SetPushMirror, by
+ * OAuthClientService.SetOAuthClient and by the assist services, with
+ * PERMISSION_DENIED. Every RPC here therefore requires an ordinary interactive
+ * sign-in token, so a leaked access token can neither mint a successor nor
+ * revoke the owner's other tokens.
  *
  * All RPCs are tenant-scoped from the caller's sign-in token; there is no slug
  * parameter. List and Revoke see only the caller's own tokens; the
  * ListWorkspaceAccessTokens and RevokeWorkspaceAccessToken pair sees every
  * token of the workspace and is for its administrators only.
  *
- * A token works only while its owner is an active member of the workspace:
- * every use asks the workspace's own identity provider (its Casdoor), which
- * may answer from a cache of up to about 30 seconds. A person removed,
- * disabled or deleted there loses every token at once; their tokens are then
- * marked revoked with REVOKE_REASON_OWNER_REMOVED when the workspace next
- * sees them (at their next use or the next administrator listing).
+ * A person's token works only while its owner is an active member of the
+ * workspace: every use asks the workspace's own identity provider (its
+ * Casdoor), which may answer from a cache of up to about 30 seconds. A person
+ * removed, disabled or deleted there loses every token at once; their tokens
+ * are then marked revoked with REVOKE_REASON_OWNER_REMOVED when the workspace
+ * next sees them (at their next use or the next administrator listing).
+ *
+ * A workspace-owned token (CreateWorkspaceAccessToken, ACCESS_TOKEN_OWNER_
+ * WORKSPACE) belongs to no person: it is for a CI job or an IaC run that must
+ * keep working after whoever set it up leaves. Only a workspace administrator
+ * creates one, only administrators see and revoke it, and it acts as its own
+ * principal ("ftw-token:" + its id), never as its creator. Removing its
+ * creator does not end it; expiry or an administrator's revocation does.
  *
  * @generated from service access_token.v1.AccessTokenService
  */
@@ -420,6 +541,21 @@ export const AccessTokenService: GenService<{
     methodKind: "unary";
     input: typeof RevokeWorkspaceAccessTokenRequestSchema;
     output: typeof RevokeWorkspaceAccessTokenResponseSchema;
+  },
+  /**
+   * CreateWorkspaceAccessToken mints a token the workspace owns rather than
+   * the caller, for a workspace administrator; anyone else gets
+   * PERMISSION_DENIED. Same scopes, lifetime and once-only secret as
+   * CreateAccessToken. The token is listed by ListWorkspaceAccessTokens only,
+   * never by its creator's ListAccessTokens, and RevokeAccessToken cannot
+   * revoke it.
+   *
+   * @generated from rpc access_token.v1.AccessTokenService.CreateWorkspaceAccessToken
+   */
+  createWorkspaceAccessToken: {
+    methodKind: "unary";
+    input: typeof CreateWorkspaceAccessTokenRequestSchema;
+    output: typeof CreateWorkspaceAccessTokenResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_access_token, 0);

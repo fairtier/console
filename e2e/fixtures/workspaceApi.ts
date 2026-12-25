@@ -525,6 +525,23 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 return ok(route, { token, secret: NEW_SECRET })
             }
 
+            case 'AccessTokenService/CreateWorkspaceAccessToken': {
+                if (!opts.admin) return fail(route, 'permission_denied', "only a workspace administrator can manage other people's access tokens")
+                const token: Json = {
+                    id: `tok-w${api.others.length + 1}`,
+                    name: String(body.name ?? '').trim(),
+                    prefix: NEW_SECRET.slice(0, 12),
+                    scopes: (body.scopes as string[] | undefined) ?? [],
+                    createdAt: new Date().toISOString(),
+                    expiresAt: inDays(Number(body.expiresInDays) || 90),
+                    ownerKind: 'ACCESS_TOKEN_OWNER_WORKSPACE',
+                    owner: 'u-me',
+                    ownerName: 'Me',
+                }
+                api.others.unshift(token)
+                return ok(route, { token, secret: NEW_SECRET })
+            }
+
             case 'AccessTokenService/RevokeAccessToken': {
                 const tok = api.tokens.find((x) => x.id === body.id)
                 if (!tok) return fail(route, 'not_found', 'access token not found')
