@@ -2,15 +2,15 @@
 // @generated from file access_token.proto (package access_token.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file access_token.proto.
  */
 export const file_access_token: GenFile = /*@__PURE__*/
-  fileDesc("ChJhY2Nlc3NfdG9rZW4ucHJvdG8SD2FjY2Vzc190b2tlbi52MSJRChhDcmVhdGVBY2Nlc3NUb2tlblJlcXVlc3QSDAoEbmFtZRgBIAEoCRIOCgZzY29wZXMYAiADKAkSFwoPZXhwaXJlc19pbl9kYXlzGAMgASgFIlgKGUNyZWF0ZUFjY2Vzc1Rva2VuUmVzcG9uc2USKwoFdG9rZW4YASABKAsyHC5hY2Nlc3NfdG9rZW4udjEuQWNjZXNzVG9rZW4SDgoGc2VjcmV0GAIgASgJIhkKF0xpc3RBY2Nlc3NUb2tlbnNSZXF1ZXN0IkgKGExpc3RBY2Nlc3NUb2tlbnNSZXNwb25zZRIsCgZ0b2tlbnMYASADKAsyHC5hY2Nlc3NfdG9rZW4udjEuQWNjZXNzVG9rZW4iJgoYUmV2b2tlQWNjZXNzVG9rZW5SZXF1ZXN0EgoKAmlkGAEgASgJIhsKGVJldm9rZUFjY2Vzc1Rva2VuUmVzcG9uc2UimQEKC0FjY2Vzc1Rva2VuEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDgoGcHJlZml4GAMgASgJEg4KBnNjb3BlcxgEIAMoCRISCgpjcmVhdGVkX2F0GAUgASgJEhIKCmV4cGlyZXNfYXQYBiABKAkSFAoMbGFzdF91c2VkX2F0GAcgASgJEhIKCnJldm9rZWRfYXQYCCABKAky2wIKEkFjY2Vzc1Rva2VuU2VydmljZRJsChFDcmVhdGVBY2Nlc3NUb2tlbhIpLmFjY2Vzc190b2tlbi52MS5DcmVhdGVBY2Nlc3NUb2tlblJlcXVlc3QaKi5hY2Nlc3NfdG9rZW4udjEuQ3JlYXRlQWNjZXNzVG9rZW5SZXNwb25zZSIAEmkKEExpc3RBY2Nlc3NUb2tlbnMSKC5hY2Nlc3NfdG9rZW4udjEuTGlzdEFjY2Vzc1Rva2Vuc1JlcXVlc3QaKS5hY2Nlc3NfdG9rZW4udjEuTGlzdEFjY2Vzc1Rva2Vuc1Jlc3BvbnNlIgASbAoRUmV2b2tlQWNjZXNzVG9rZW4SKS5hY2Nlc3NfdG9rZW4udjEuUmV2b2tlQWNjZXNzVG9rZW5SZXF1ZXN0GiouYWNjZXNzX3Rva2VuLnYxLlJldm9rZUFjY2Vzc1Rva2VuUmVzcG9uc2UiAEJHWkVnaXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vYWNjZXNzX3Rva2VuL3YxO2FjY2Vzc3Rva2VudjFiBnByb3RvMw");
+  fileDesc("ChJhY2Nlc3NfdG9rZW4ucHJvdG8SD2FjY2Vzc190b2tlbi52MSJRChhDcmVhdGVBY2Nlc3NUb2tlblJlcXVlc3QSDAoEbmFtZRgBIAEoCRIOCgZzY29wZXMYAiADKAkSFwoPZXhwaXJlc19pbl9kYXlzGAMgASgFIlgKGUNyZWF0ZUFjY2Vzc1Rva2VuUmVzcG9uc2USKwoFdG9rZW4YASABKAsyHC5hY2Nlc3NfdG9rZW4udjEuQWNjZXNzVG9rZW4SDgoGc2VjcmV0GAIgASgJIhkKF0xpc3RBY2Nlc3NUb2tlbnNSZXF1ZXN0ImAKGExpc3RBY2Nlc3NUb2tlbnNSZXNwb25zZRIsCgZ0b2tlbnMYASADKAsyHC5hY2Nlc3NfdG9rZW4udjEuQWNjZXNzVG9rZW4SFgoOY2FuX2FkbWluaXN0ZXIYAiABKAgiJgoYUmV2b2tlQWNjZXNzVG9rZW5SZXF1ZXN0EgoKAmlkGAEgASgJIhsKGVJldm9rZUFjY2Vzc1Rva2VuUmVzcG9uc2UiIgogTGlzdFdvcmtzcGFjZUFjY2Vzc1Rva2Vuc1JlcXVlc3QiUQohTGlzdFdvcmtzcGFjZUFjY2Vzc1Rva2Vuc1Jlc3BvbnNlEiwKBnRva2VucxgBIAMoCzIcLmFjY2Vzc190b2tlbi52MS5BY2Nlc3NUb2tlbiIvCiFSZXZva2VXb3Jrc3BhY2VBY2Nlc3NUb2tlblJlcXVlc3QSCgoCaWQYASABKAkiJAoiUmV2b2tlV29ya3NwYWNlQWNjZXNzVG9rZW5SZXNwb25zZSLzAQoLQWNjZXNzVG9rZW4SCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZwcmVmaXgYAyABKAkSDgoGc2NvcGVzGAQgAygJEhIKCmNyZWF0ZWRfYXQYBSABKAkSEgoKZXhwaXJlc19hdBgGIAEoCRIUCgxsYXN0X3VzZWRfYXQYByABKAkSEgoKcmV2b2tlZF9hdBgIIAEoCRI1Cg5yZXZva2VkX3JlYXNvbhgJIAEoDjIdLmFjY2Vzc190b2tlbi52MS5SZXZva2VSZWFzb24SDQoFb3duZXIYCiABKAkSEgoKb3duZXJfbmFtZRgLIAEoCSqAAQoMUmV2b2tlUmVhc29uEh0KGVJFVk9LRV9SRUFTT05fVU5TUEVDSUZJRUQQABIXChNSRVZPS0VfUkVBU09OX09XTkVSEAESFwoTUkVWT0tFX1JFQVNPTl9BRE1JThACEh8KG1JFVk9LRV9SRUFTT05fT1dORVJfUkVNT1ZFRBADMuwEChJBY2Nlc3NUb2tlblNlcnZpY2USbAoRQ3JlYXRlQWNjZXNzVG9rZW4SKS5hY2Nlc3NfdG9rZW4udjEuQ3JlYXRlQWNjZXNzVG9rZW5SZXF1ZXN0GiouYWNjZXNzX3Rva2VuLnYxLkNyZWF0ZUFjY2Vzc1Rva2VuUmVzcG9uc2UiABJpChBMaXN0QWNjZXNzVG9rZW5zEiguYWNjZXNzX3Rva2VuLnYxLkxpc3RBY2Nlc3NUb2tlbnNSZXF1ZXN0GikuYWNjZXNzX3Rva2VuLnYxLkxpc3RBY2Nlc3NUb2tlbnNSZXNwb25zZSIAEmwKEVJldm9rZUFjY2Vzc1Rva2VuEikuYWNjZXNzX3Rva2VuLnYxLlJldm9rZUFjY2Vzc1Rva2VuUmVxdWVzdBoqLmFjY2Vzc190b2tlbi52MS5SZXZva2VBY2Nlc3NUb2tlblJlc3BvbnNlIgAShAEKGUxpc3RXb3Jrc3BhY2VBY2Nlc3NUb2tlbnMSMS5hY2Nlc3NfdG9rZW4udjEuTGlzdFdvcmtzcGFjZUFjY2Vzc1Rva2Vuc1JlcXVlc3QaMi5hY2Nlc3NfdG9rZW4udjEuTGlzdFdvcmtzcGFjZUFjY2Vzc1Rva2Vuc1Jlc3BvbnNlIgAShwEKGlJldm9rZVdvcmtzcGFjZUFjY2Vzc1Rva2VuEjIuYWNjZXNzX3Rva2VuLnYxLlJldm9rZVdvcmtzcGFjZUFjY2Vzc1Rva2VuUmVxdWVzdBozLmFjY2Vzc190b2tlbi52MS5SZXZva2VXb3Jrc3BhY2VBY2Nlc3NUb2tlblJlc3BvbnNlIgBCR1pFZ2l0aHViLmNvbS9mYWlydGllci93b3Jrc3BhY2UtYXBpL3Byb3RvL2FjY2Vzc190b2tlbi92MTthY2Nlc3N0b2tlbnYxYgZwcm90bzM");
 
 /**
  * @generated from message access_token.v1.CreateAccessTokenRequest
@@ -95,6 +95,16 @@ export type ListAccessTokensResponse = Message<"access_token.v1.ListAccessTokens
    * @generated from field: repeated access_token.v1.AccessToken tokens = 1;
    */
   tokens: AccessToken[];
+
+  /**
+   * Whether the caller is a workspace administrator, i.e. may call
+   * ListWorkspaceAccessTokens and RevokeWorkspaceAccessToken. An
+   * administrator is a person whom the workspace's Casdoor marks as an
+   * administrator of the workspace's organization (isAdmin).
+   *
+   * @generated from field: bool can_administer = 2;
+   */
+  canAdminister: boolean;
 };
 
 /**
@@ -135,6 +145,68 @@ export type RevokeAccessTokenResponse = Message<"access_token.v1.RevokeAccessTok
  */
 export const RevokeAccessTokenResponseSchema: GenMessage<RevokeAccessTokenResponse> = /*@__PURE__*/
   messageDesc(file_access_token, 5);
+
+/**
+ * @generated from message access_token.v1.ListWorkspaceAccessTokensRequest
+ */
+export type ListWorkspaceAccessTokensRequest = Message<"access_token.v1.ListWorkspaceAccessTokensRequest"> & {
+};
+
+/**
+ * Describes the message access_token.v1.ListWorkspaceAccessTokensRequest.
+ * Use `create(ListWorkspaceAccessTokensRequestSchema)` to create a new message.
+ */
+export const ListWorkspaceAccessTokensRequestSchema: GenMessage<ListWorkspaceAccessTokensRequest> = /*@__PURE__*/
+  messageDesc(file_access_token, 6);
+
+/**
+ * @generated from message access_token.v1.ListWorkspaceAccessTokensResponse
+ */
+export type ListWorkspaceAccessTokensResponse = Message<"access_token.v1.ListWorkspaceAccessTokensResponse"> & {
+  /**
+   * @generated from field: repeated access_token.v1.AccessToken tokens = 1;
+   */
+  tokens: AccessToken[];
+};
+
+/**
+ * Describes the message access_token.v1.ListWorkspaceAccessTokensResponse.
+ * Use `create(ListWorkspaceAccessTokensResponseSchema)` to create a new message.
+ */
+export const ListWorkspaceAccessTokensResponseSchema: GenMessage<ListWorkspaceAccessTokensResponse> = /*@__PURE__*/
+  messageDesc(file_access_token, 7);
+
+/**
+ * @generated from message access_token.v1.RevokeWorkspaceAccessTokenRequest
+ */
+export type RevokeWorkspaceAccessTokenRequest = Message<"access_token.v1.RevokeWorkspaceAccessTokenRequest"> & {
+  /**
+   * The token's id (AccessToken.id), not its secret.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message access_token.v1.RevokeWorkspaceAccessTokenRequest.
+ * Use `create(RevokeWorkspaceAccessTokenRequestSchema)` to create a new message.
+ */
+export const RevokeWorkspaceAccessTokenRequestSchema: GenMessage<RevokeWorkspaceAccessTokenRequest> = /*@__PURE__*/
+  messageDesc(file_access_token, 8);
+
+/**
+ * @generated from message access_token.v1.RevokeWorkspaceAccessTokenResponse
+ */
+export type RevokeWorkspaceAccessTokenResponse = Message<"access_token.v1.RevokeWorkspaceAccessTokenResponse"> & {
+};
+
+/**
+ * Describes the message access_token.v1.RevokeWorkspaceAccessTokenResponse.
+ * Use `create(RevokeWorkspaceAccessTokenResponseSchema)` to create a new message.
+ */
+export const RevokeWorkspaceAccessTokenResponseSchema: GenMessage<RevokeWorkspaceAccessTokenResponse> = /*@__PURE__*/
+  messageDesc(file_access_token, 9);
 
 /**
  * AccessToken is a token's metadata. It never carries the secret.
@@ -188,6 +260,30 @@ export type AccessToken = Message<"access_token.v1.AccessToken"> & {
    * @generated from field: string revoked_at = 8;
    */
   revokedAt: string;
+
+  /**
+   * Set together with revoked_at.
+   *
+   * @generated from field: access_token.v1.RevokeReason revoked_reason = 9;
+   */
+  revokedReason: RevokeReason;
+
+  /**
+   * Who minted the token, as their sign-in subject. Filled in by
+   * ListWorkspaceAccessTokens only.
+   *
+   * @generated from field: string owner = 10;
+   */
+  owner: string;
+
+  /**
+   * The owner's display name, else email, else user name, from the
+   * workspace's identity provider. Filled in by ListWorkspaceAccessTokens
+   * only, and empty when the owner is no longer a member.
+   *
+   * @generated from field: string owner_name = 11;
+   */
+  ownerName: string;
 };
 
 /**
@@ -195,7 +291,48 @@ export type AccessToken = Message<"access_token.v1.AccessToken"> & {
  * Use `create(AccessTokenSchema)` to create a new message.
  */
 export const AccessTokenSchema: GenMessage<AccessToken> = /*@__PURE__*/
-  messageDesc(file_access_token, 6);
+  messageDesc(file_access_token, 10);
+
+/**
+ * RevokeReason says why a token was revoked.
+ *
+ * @generated from enum access_token.v1.RevokeReason
+ */
+export enum RevokeReason {
+  /**
+   * Not revoked.
+   *
+   * @generated from enum value: REVOKE_REASON_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Its owner revoked it.
+   *
+   * @generated from enum value: REVOKE_REASON_OWNER = 1;
+   */
+  OWNER = 1,
+
+  /**
+   * A workspace administrator revoked it.
+   *
+   * @generated from enum value: REVOKE_REASON_ADMIN = 2;
+   */
+  ADMIN = 2,
+
+  /**
+   * Its owner is no longer an active member of the workspace.
+   *
+   * @generated from enum value: REVOKE_REASON_OWNER_REMOVED = 3;
+   */
+  OWNER_REMOVED = 3,
+}
+
+/**
+ * Describes the enum access_token.v1.RevokeReason.
+ */
+export const RevokeReasonSchema: GenEnum<RevokeReason> = /*@__PURE__*/
+  enumDesc(file_access_token, 0);
 
 /**
  * AccessTokenService manages workspace access tokens: long-lived, revocable
@@ -209,7 +346,16 @@ export const AccessTokenSchema: GenMessage<AccessToken> = /*@__PURE__*/
  * successor nor revoke the owner's other tokens.
  *
  * All RPCs are tenant-scoped from the caller's sign-in token; there is no slug
- * parameter. List and Revoke see only the caller's own tokens.
+ * parameter. List and Revoke see only the caller's own tokens; the
+ * ListWorkspaceAccessTokens and RevokeWorkspaceAccessToken pair sees every
+ * token of the workspace and is for its administrators only.
+ *
+ * A token works only while its owner is an active member of the workspace:
+ * every use asks the workspace's own identity provider (its Casdoor), which
+ * may answer from a cache of up to about 30 seconds. A person removed,
+ * disabled or deleted there loses every token at once; their tokens are then
+ * marked revoked with REVOKE_REASON_OWNER_REMOVED when the workspace next
+ * sees them (at their next use or the next administrator listing).
  *
  * @generated from service access_token.v1.AccessTokenService
  */
@@ -248,6 +394,32 @@ export const AccessTokenService: GenService<{
     methodKind: "unary";
     input: typeof RevokeAccessTokenRequestSchema;
     output: typeof RevokeAccessTokenResponseSchema;
+  },
+  /**
+   * ListWorkspaceAccessTokens returns every token of the workspace, whoever
+   * owns it, newest first, with its owner — for a workspace administrator
+   * (ListAccessTokensResponse.can_administer). Anyone else gets
+   * PERMISSION_DENIED. Never returns a secret or a hash.
+   *
+   * @generated from rpc access_token.v1.AccessTokenService.ListWorkspaceAccessTokens
+   */
+  listWorkspaceAccessTokens: {
+    methodKind: "unary";
+    input: typeof ListWorkspaceAccessTokensRequestSchema;
+    output: typeof ListWorkspaceAccessTokensResponseSchema;
+  },
+  /**
+   * RevokeWorkspaceAccessToken revokes any token of the workspace, for a
+   * workspace administrator; anyone else gets PERMISSION_DENIED. Takes effect
+   * on the token's next use. Revoking an already-revoked token succeeds and
+   * keeps the first revocation's time and reason.
+   *
+   * @generated from rpc access_token.v1.AccessTokenService.RevokeWorkspaceAccessToken
+   */
+  revokeWorkspaceAccessToken: {
+    methodKind: "unary";
+    input: typeof RevokeWorkspaceAccessTokenRequestSchema;
+    output: typeof RevokeWorkspaceAccessTokenResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_access_token, 0);

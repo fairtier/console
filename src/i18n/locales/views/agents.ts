@@ -78,8 +78,26 @@ export default {
         neverUsed: 'Never',
         revoke: 'Revoke',
         revoked: 'Revoked',
+        revokedBy: {
+          owner: 'Revoked',
+          admin: 'Revoked by an admin',
+          ownerRemoved: 'Owner removed',
+        },
         expired: 'Expired',
         expiresIn: 'in {n} day | in {n} days',
+      },
+      admin: {
+        title: 'All tokens in this workspace',
+        intro: "As a workspace admin you see everyone's access tokens and can revoke any of them. A token stops working as soon as its owner is removed or disabled in the workspace.",
+        empty: 'Nobody in this workspace has an access token.',
+        owner: 'Owner',
+        formerMember: 'Former member',
+        confirmRevoke: {
+          title: "Revoke someone's access token",
+          body: 'Agents using the token "{name}" of {owner} lose access on their next request. This cannot be undone.',
+          confirm: 'Revoke token',
+        },
+        loadFailed: "Could not load the workspace's access tokens.",
       },
       form: {
         name: 'Name',
@@ -231,8 +249,26 @@ export default {
         neverUsed: 'Nikdy',
         revoke: 'Zrušit',
         revoked: 'Zrušen',
+        revokedBy: {
+          owner: 'Zrušen',
+          admin: 'Zrušil správce',
+          ownerRemoved: 'Vlastník odebrán',
+        },
         expired: 'Vypršel',
         expiresIn: 'za {n} den | za {n} dny | za {n} dní',
+      },
+      admin: {
+        title: 'Všechny tokeny v tomto pracovním prostoru',
+        intro: 'Jako správce pracovního prostoru vidíte přístupové tokeny všech a kterýkoli z nich můžete zrušit. Token přestane fungovat, jakmile jeho vlastníka z pracovního prostoru odeberete nebo zablokujete.',
+        empty: 'Nikdo v tomto pracovním prostoru nemá přístupový token.',
+        owner: 'Vlastník',
+        formerMember: 'Bývalý člen',
+        confirmRevoke: {
+          title: 'Zrušit cizí přístupový token',
+          body: 'Agenti používající „{name}“ ({owner}) ztratí přístup při dalším požadavku. Nelze vrátit.',
+          confirm: 'Zrušit token',
+        },
+        loadFailed: 'Přístupové tokeny pracovního prostoru se nepodařilo načíst.',
       },
       form: {
         name: 'Název',

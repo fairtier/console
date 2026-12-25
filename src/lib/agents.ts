@@ -8,6 +8,8 @@
 // unless the box sets MCP_ENABLED=true) and access_token.v1, whose tokens are
 // accepted by /mcp only.
 
+import { RevokeReason } from '../api/gen/access_token_pb.js'
+
 /** What the snippets show until a freshly created token is on screen. */
 export const TOKEN_PLACEHOLDER = '<your-access-token>'
 
@@ -182,6 +184,25 @@ export function daysLeft(expiresAt: string, now: number = Date.now()): number {
     const exp = Date.parse(expiresAt)
     if (Number.isNaN(exp) || exp <= now) return 0
     return Math.ceil((exp - now) / DAY_MS)
+}
+
+/**
+ * Why a revoked token was revoked, as the key of its label. `null` when it is
+ * not revoked. A revocation the server reports without a reason (an older
+ * workspace-api) was the owner's: until reasons existed only the owner could.
+ */
+export type RevokeReasonKey = 'owner' | 'admin' | 'ownerRemoved'
+
+export function revokeReasonKey(t: TokenTimes & { revokedReason?: RevokeReason }): RevokeReasonKey | null {
+    if (!t.revokedAt) return null
+    switch (t.revokedReason) {
+        case RevokeReason.ADMIN:
+            return 'admin'
+        case RevokeReason.OWNER_REMOVED:
+            return 'ownerRemoved'
+        default:
+            return 'owner'
+    }
 }
 
 /** Usable tokens first (newest first, as the server sends them), then the rest. */

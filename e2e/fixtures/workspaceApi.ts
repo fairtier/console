@@ -186,6 +186,14 @@ function initialRuns(): Record<string, Json[]> {
 
 const inDays = (d: number) => new Date(now + d * 86_400_000).toISOString()
 
+/** Other people's tokens, as ListWorkspaceAccessTokens adds them. */
+function othersTokens(): Json[] {
+    return [
+        { id: 'tok-b1', name: "bob's notebook", prefix: 'ftw_b0b0b0b0', scopes: ['workspace:read'], createdAt: ago(60 * 24 * 3), expiresAt: inDays(87), lastUsedAt: ago(30), owner: 'u-bob', ownerName: 'Bob Builder' },
+        { id: 'tok-c1', name: 'carol ci', prefix: 'ftw_ca401ca4', scopes: ['workspace:read', 'workspace:write'], createdAt: ago(60 * 24 * 40), expiresAt: inDays(50), revokedAt: ago(60), revokedReason: 'REVOKE_REASON_OWNER_REMOVED', owner: 'u-carol' },
+    ]
+}
+
 function initialTokens(): Json[] {
     return [
         { id: 'tok-1', name: 'laptop claude code', prefix: 'ftw_1a2b3c4d', scopes: ['workspace:read'], createdAt: ago(60 * 24 * 20), expiresAt: inDays(70), lastUsedAt: ago(180) },
@@ -212,7 +220,7 @@ function ok(route: Route, body: Json) {
 
 /** A Connect error; `violations` become a pipeline.v1.ValidationErrors detail. */
 function fail(route: Route, code: string, message: string, violations: { field: string; description: string }[] = []) {
-    const status = { invalid_argument: 400, not_found: 404, already_exists: 409, failed_precondition: 400, unimplemented: 501 }[code] ?? 500
+    const status = { invalid_argument: 400, not_found: 404, already_exists: 409, failed_precondition: 400, permission_denied: 403, unimplemented: 501 }[code] ?? 500
     const body: Json = { code, message }
     if (violations.length) {
         body.details = [{ type: 'pipeline.v1.ValidationErrors', value: encodeViolations(violations) }]
@@ -252,6 +260,8 @@ export interface FakeApi {
     workflows: Json[]
     /** access_token.v1 tokens; only served when `mcp` is on. */
     tokens: Json[]
+    /** Other people's tokens, served to an administrator only. */
+    others: Json[]
     runs: Record<string, Json[]>
     /** Every RPC the page made, as "Service/Method". */
     calls: string[]
@@ -275,6 +285,12 @@ export interface FakeOptions {
     bootstrapMcp?: 'advertise' | 'omit'
     /** The mcp_url to advertise (default `${API}/mcp`). */
     mcpUrl?: string
+    /**
+     * The caller is a workspace administrator: ListAccessTokens answers
+     * can_administer, and the workspace-wide token RPCs serve the caller's
+     * tokens plus `othersTokens()`. Off, those RPCs answer PermissionDenied.
+     */
+    admin?: boolean
     /**
      * Advertise OAuth sign-in to /mcp (capabilities.mcp_oauth) with these
      * clients in mcp_oauth_clients. Unset: mcp_oauth false, no list.
@@ -307,6 +323,7 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
         workflows: opts.empty ? [] : initialWorkflows(),
         runs: opts.empty ? {} : initialRuns(),
         tokens: opts.mcp ? initialTokens() : [],
+        others: opts.mcp && opts.admin ? othersTokens() : [],
         calls: [],
         bodies: {},
     }
@@ -474,7 +491,22 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 return ok(route, {})
 
             case 'AccessTokenService/ListAccessTokens':
-                return ok(route, { tokens: api.tokens })
+                return ok(route, { tokens: api.tokens, canAdminister: !!opts.admin })
+
+            case 'AccessTokenService/ListWorkspaceAccessTokens':
+                if (!opts.admin) return fail(route, 'permission_denied', "only a workspace administrator can manage other people's access tokens")
+                return ok(route, { tokens: [...api.tokens.map((t) => ({ ...t, owner: 'u-me', ownerName: 'Me' })), ...api.others] })
+
+            case 'AccessTokenService/RevokeWorkspaceAccessToken': {
+                if (!opts.admin) return fail(route, 'permission_denied', "only a workspace administrator can manage other people's access tokens")
+                const tok = [...api.tokens, ...api.others].find((x) => x.id === body.id)
+                if (!tok) return fail(route, 'not_found', 'access token not found')
+                if (!tok.revokedAt) {
+                    tok.revokedAt = new Date().toISOString()
+                    tok.revokedReason = 'REVOKE_REASON_ADMIN'
+                }
+                return ok(route, {})
+            }
 
             case 'AccessTokenService/CreateAccessToken': {
                 const name = String(body.name ?? '').trim()
