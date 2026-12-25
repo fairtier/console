@@ -201,7 +201,7 @@ test('a switch flipped on a workflow changed meanwhile is refused, says so, and 
     await toggle.click()
     // Sent against the version it listed; refused, rolled back, explained.
     await expect.poll(() => api.bodies['WorkflowService/SetWorkflowEnabled']?.at(-1)).toEqual({ id: NIGHTLY, expectedVersion: '5' })
-    await expect(page.getByText('This was changed since you opened it, so nothing was saved.')).toBeVisible()
+    await expect(page.getByText('This was changed since it was loaded, so nothing was saved.')).toBeVisible()
     await expect(toggle).toHaveAttribute('aria-checked', 'true')
     // The list was read again: the next try is made against the new version.
     await expect.poll(() => api.bodies['WorkflowService/ListWorkflows']?.length ?? 0).toBeGreaterThan(1)

@@ -272,7 +272,7 @@ async function purgePipeline(p: Pipeline) {
     toast.success(t('pipelinesUi.toast.purged'))
   } catch (err) {
     // Changed meanwhile: show it as it is now, to decide again.
-    if (versionConflict(err)) void loadPipelines(true)
+    if (versionConflict(err)) loadPipelines(true).catch(() => {})
     toast.error(errorMessage(err, t('pipelinesUi.toast.purgeFailed')))
   }
 }
@@ -306,7 +306,7 @@ async function deletePipeline(p: Pipeline) {
     await loadPipelines()
     toast.success(t('pipelinesUi.toast.deleted'))
   } catch (err) {
-    if (versionConflict(err)) void loadPipelines(true)
+    if (versionConflict(err)) loadPipelines(true).catch(() => {})
     // Something started using it meanwhile: name what, in the UI's language
     // (the refusal's InUse detail names them; its sentence is English).
     if (err instanceof ConnectError && err.code === Code.FailedPrecondition) {

@@ -388,6 +388,21 @@ const editDependants = ref<Dependants | null>(null)
 // (another tab, MCP, a git push) is refused instead of overwriting it.
 const editVersion = ref('')
 
+// The form's own upload or delete changed the pipeline: take its files list
+// and version as they are now, or the save would be refused as stale (and,
+// unchecked, would write the old files list back). Nothing else is reread,
+// so what was typed stays.
+async function onFilesWritten() {
+  try {
+    const p = (await pipelineClient.getPipeline({ id: editId.value })).pipeline
+    if (!p) return
+    editVersion.value = p.version
+    if (p.sourceType === source.value.id) applySourceConfig(p.sourceType, p.sourceConfig)
+  } catch {
+    // The save stays against the version read; a conflict says so then.
+  }
+}
+
 async function loadForEdit() {
   loadingEdit.value = true
   try {
@@ -523,6 +538,7 @@ function goBack() {
           :pipeline-id="editId"
           @select-source="selectSource"
           @slug-input="onSlugInput"
+          @files-written="onFilesWritten"
         />
 
         <!-- Credentials. file_upload needs none: the platform uses the

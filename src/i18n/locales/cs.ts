@@ -16,7 +16,7 @@ export default {
         edit: 'Upravit',
         comingSoon: 'Již brzy',
         backendToFollow: 'Backend bude doplněn',
-        versionConflict: 'Mezitím to někdo změnil, a tak se nic neuložilo. Zkontrolujte aktuální stav a zkuste to znovu.',
+        versionConflict: 'Mezitím to někdo změnil, a tak se nic neuložilo. Načtěte to znovu, podívejte se na změnu a proveďte tu svou znovu.',
     },
     status: {
         active: 'Aktivní',

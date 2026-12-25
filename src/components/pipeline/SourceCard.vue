@@ -28,7 +28,7 @@ const props = defineProps<{
 // one applies its defaults, and only the owner of the form can say what a
 // *choice* means as against a value that merely changed (an edit prefill, an
 // AI draft).
-const emit = defineEmits<{ selectSource: [string]; slugInput: [string] }>()
+const emit = defineEmits<{ selectSource: [string]; slugInput: [string]; filesWritten: [] }>()
 
 const advancedJson = defineModel<boolean>('advancedJson', { required: true })
 
@@ -165,7 +165,7 @@ const configNotice = computed(() => {
             <!-- file_upload: files are dropped after creation (create) or
                  managed right here (edit) — no JSON, no credentials -->
             <div v-else-if="source.fileDrop" class="col-span-full">
-                <FileDropManager v-if="isEdit" :pipeline-id="pipelineId" />
+                <FileDropManager v-if="isEdit" :pipeline-id="pipelineId" @written="emit('filesWritten')" />
                 <div
                     v-else
                     class="flex items-start gap-[11px] rounded-[14px] border px-4 py-[14px]"

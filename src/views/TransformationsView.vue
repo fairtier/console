@@ -87,6 +87,8 @@ function transformationPath(tr: Transformation): string {
 // --- Create/edit form -------------------------------------------------------
 const formOpen = ref(false)
 const editingId = ref<string | null>(null)
+// The version the edit form was opened on: its save is made against it.
+const editingVersion = ref('')
 const saving = ref(false)
 const form = reactive({
   name: '',
@@ -422,7 +424,7 @@ async function toggleEnabled(tr: Transformation) {
     await loadTransformations()
   } catch (err) {
     // Changed meanwhile: show it as it is now, to decide again.
-    if (versionConflict(err)) void loadTransformations(true)
+    if (versionConflict(err)) loadTransformations(true).catch(() => {})
     toast.error(errorMessage(err, t('transformationsUi.toast.updateFailed')))
   }
 }
@@ -463,6 +465,7 @@ function startCreate() {
 function startEdit(tr: Transformation) {
   closeMenus()
   editingId.value = tr.id
+  editingVersion.value = tr.version
   form.name = tr.displayName || tr.name
   form.slug = tr.slug
   slugTouched.value = false
@@ -573,6 +576,9 @@ async function commitModelFile(path: string, message: string, creating: boolean)
 
 async function submitForm() {
   if (saving.value) return
+  // Set once this save committed the model file: a refusal after it is a
+  // partial save, and says so.
+  let modelSavedThisSubmit = false
   if (scheduleError.value) return
   if (inlineMode.value && (!modelSlug.value || !modelSql.value.trim())) return
   modelError.value = ''
@@ -585,12 +591,11 @@ async function submitForm() {
       if (inlineMode.value && modelSql.value !== modelLoadedContent) {
         const ok = await commitModelFile(modelPath.value, 'Update model (Console)', false)
         if (!ok) return
+        modelSavedThisSubmit = true
       }
       await transformationClient.updateTransformation({
         id: editingId.value,
-        // The version the form was opened on (empty if it is gone from the
-        // list: then the save is unchecked, as before).
-        expectedVersion: existing?.version ?? '',
+        expectedVersion: editingVersion.value,
         // A rename changes the display name only; name is the same label for
         // an API that predates display_name, and the slug is a precondition.
         name: form.name,
@@ -659,6 +664,8 @@ async function submitForm() {
       toast.error(
         t('transformationsUi.toast.fileSavedCreateFailed') + (reason ? ` (${reason})` : ''),
       )
+    } else if (modelSavedThisSubmit && versionConflict(err)) {
+      toast.error(t('transformationsUi.toast.fileSavedUpdateConflict'))
     } else {
       toast.error(errorMessage(err, t('transformationsUi.toast.saveFailed')))
     }
@@ -696,7 +703,7 @@ async function deleteTransformation(tr: Transformation) {
     await loadTransformations()
     toast.success(t('transformationsUi.toast.deleted'))
   } catch (err) {
-    if (versionConflict(err)) void loadTransformations(true)
+    if (versionConflict(err)) loadTransformations(true).catch(() => {})
     // A workflow started using it meanwhile: name it, in the UI's language
     // (the refusal's InUse detail names them; its sentence is English).
     if (err instanceof ConnectError && err.code === Code.FailedPrecondition) {

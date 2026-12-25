@@ -6,7 +6,7 @@ import { useConnectionsStore, connectionLabel } from '../stores/connections'
 import { deriveResourceName, isValidResourceName } from '../lib/pipelineName'
 import type { Connection } from '../api'
 import { connectGoogle, OAuthUnavailableError, OAuthClientNotConfiguredError } from '../api/googleOAuth'
-import { errorMessage } from '../api/errors'
+import { errorMessage, versionConflict } from '../api/errors'
 import Icon from './ui/Icon.vue'
 import Spinner from './ui/Spinner.vue'
 import { useToast } from '../composables/useToast'
@@ -134,8 +134,12 @@ async function remove(c: Connection, name: string) {
 // Renaming changes the display name only; the slug stays.
 const renamingId = ref('')
 const renameValue = ref('')
+// The version the rename started from: a rename made meanwhile is not
+// overwritten by one typed over the old name.
+const renameVersion = ref('')
 function startRename(c: Connection) {
   renamingId.value = c.id
+  renameVersion.value = c.version
   renameValue.value = connectionLabel(c)
 }
 function cancelRename() {
@@ -151,10 +155,12 @@ async function saveRename(c: Connection) {
   }
   busy.value = true
   try {
-    await store.rename(c, value)
+    await store.rename({ ...c, version: renameVersion.value }, value)
     cancelRename()
     toast.success(t('connections.toast.renamed'))
   } catch (err) {
+    // Renamed meanwhile: close the field, so the name it has now shows.
+    if (versionConflict(err)) cancelRename()
     if (err instanceof ConnectError && err.code === Code.AlreadyExists) {
       toast.error(t('connections.toast.nameTaken'))
     } else {

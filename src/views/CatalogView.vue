@@ -60,8 +60,11 @@ const whRenamingId = ref('')
 const whRenameValue = ref('')
 const whRenaming = ref(false)
 const canRenameWarehouses = computed(() => warehouses.value.some((w) => !!w.slug))
+// The version the rename started from (see GoogleConnectionsCard).
+const whRenameVersion = ref('')
 function startWhRename(w: Warehouse) {
     whRenamingId.value = w.id
+    whRenameVersion.value = w.version
     whRenameValue.value = warehouseLabel(w)
 }
 function cancelWhRename() {
@@ -77,7 +80,7 @@ async function saveWhRename(w: Warehouse) {
     }
     whRenaming.value = true
     try {
-        await warehouseClient.updateWarehouse({ id: w.id, displayName: value, slug: warehouseSlug(w), expectedVersion: w.version })
+        await warehouseClient.updateWarehouse({ id: w.id, displayName: value, slug: warehouseSlug(w), expectedVersion: whRenameVersion.value })
         const resp = await warehouseClient.listWarehouses({})
         warehouses.value = resp.warehouses ?? []
         cancelWhRename()

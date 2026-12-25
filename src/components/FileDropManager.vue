@@ -14,7 +14,9 @@ import Icon from './ui/Icon.vue'
 import Spinner from './ui/Spinner.vue'
 
 const props = defineProps<{ pipelineId: string }>()
-const emit = defineEmits<{ (e: 'changed', count: number): void }>()
+// written: an upload or a delete changed the pipeline (its files list, and
+// with it its version).
+const emit = defineEmits<{ (e: 'changed', count: number): void; (e: 'written'): void }>()
 
 const { t } = useI18n()
 const toast = useToast()
@@ -40,16 +42,19 @@ async function refresh() {
 onMounted(refresh)
 
 async function uploadAll(list: FileList | File[]) {
+  let wrote = false
   for (const file of Array.from(list)) {
     uploading.value = [...uploading.value, file.name]
     try {
       await uploadPipelineFile(props.pipelineId, file)
+      wrote = true
     } catch (err) {
       toast.error(errorMessage(err, t('pipelinesUi.fileDrop.uploadFailed', { file: file.name })))
     } finally {
       uploading.value = uploading.value.filter((n) => n !== file.name)
     }
   }
+  if (wrote) emit('written')
   await refresh()
 }
 
@@ -67,6 +72,7 @@ function onDrop(e: DragEvent) {
 async function removeFile(name: string) {
   try {
     await pipelineClient.deleteUploadedFile({ pipelineId: props.pipelineId, file: name })
+    emit('written')
     await refresh()
   } catch (err) {
     toast.error(errorMessage(err, t('pipelinesUi.fileDrop.deleteFailed')))
