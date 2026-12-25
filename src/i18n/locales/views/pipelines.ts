@@ -71,7 +71,7 @@ export default {
       },
       deleteConfirm: {
         title: 'Delete pipeline?',
-        body: 'The pipeline stops running and its file leaves the repository. It stays under Deleted with its run history, and putting its file back in the repository restores it.',
+        body: 'The pipeline stops running, its file leaves the repository, it is removed from every workflow, and it no longer triggers transformations. It stays under Deleted with its run history. Putting its file back in the repository restores it, but you have to add it to workflows and transformation triggers again.',
         confirm: 'Delete pipeline',
       },
       purgeConfirm: {
@@ -409,7 +409,7 @@ export default {
       },
       deleteConfirm: {
         title: 'Smazat pipeline?',
-        body: 'Pipeline přestane běžet a jeho soubor zmizí z repozitáře. Zůstane mezi smazanými i s historií běhů a vrácením souboru do repozitáře ho obnovíte.',
+        body: 'Pipeline přestane běžet, jeho soubor zmizí z repozitáře, vypadne ze všech workflows a už nebude spouštět navázané transformace. Zůstane mezi smazanými i s historií běhů. Když jeho soubor vrátíte do repozitáře, pipeline se obnoví, ale do workflows a ke spouštění transformací ho musíte přidat znovu.',
         confirm: 'Smazat pipeline',
       },
       purgeConfirm: {

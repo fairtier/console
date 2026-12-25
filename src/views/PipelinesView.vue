@@ -58,13 +58,17 @@ const menuPos = ref<{ top: number; left: number }>({ top: 0, left: 0 })
 
 // silent skips the full-section loading state — used by the demo card's
 // background poll so a refresh every few seconds doesn't flash the list.
+// Only the latest request lands: switching lists while one is in flight
+// must not show the other list's answer.
+let listSeq = 0
 async function loadPipelines(silent = false) {
+  const seq = ++listSeq
   if (!silent) loading.value = true
   try {
     const resp = await pipelineClient.listPipelines({ archived: showArchived.value })
-    pipelines.value = resp.pipelines
+    if (seq === listSeq) pipelines.value = resp.pipelines
   } finally {
-    if (!silent) loading.value = false
+    if (seq === listSeq) loading.value = false
   }
 }
 
@@ -158,11 +162,21 @@ async function toggleExpand(id: string) {
   runsLoading.value = true
   try {
     const resp = await pipelineClient.getPipeline({ id })
+    if (expandedId.value !== id) return
     runs.value = resp.recentRuns
+    // A link to a pipeline in the other list (a deleted one's failed-run
+    // notification, a live one's from the Deleted list) shows that list.
+    const archived = !!resp.pipeline?.archivedAt
+    if (archived !== showArchived.value) {
+      showArchived.value = archived
+      void loadPipelines()
+    }
   } catch (err) {
-    toast.error(errorMessage(err, t('pipelinesUi.toast.loadRunsFailed')))
+    if (expandedId.value === id) toast.error(errorMessage(err, t('pipelinesUi.toast.loadRunsFailed')))
   } finally {
-    runsLoading.value = false
+    // A superseded request (another row opened meanwhile) leaves the
+    // spinner to the one that is still loading.
+    if (expandedId.value === id) runsLoading.value = false
   }
 }
 
@@ -344,12 +358,12 @@ async function deletePipeline(id: string) {
 
         <!-- Schedule -->
         <div
-          :title="scheduleTooltip(p.schedule)"
+          :title="p.archivedAt ? undefined : scheduleTooltip(p.schedule)"
           style="font-size:13px; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
-        >{{ humanizeSchedule(p.schedule) }}</div>
+        >{{ p.archivedAt ? '—' : humanizeSchedule(p.schedule) }}</div>
 
         <!-- State (enabled, or when it was deleted) -->
-        <div v-if="p.archivedAt" :title="p.archivedAt" data-testid="pipeline-archived-at">
+        <div v-if="p.archivedAt" :title="new Date(p.archivedAt).toLocaleString()" data-testid="pipeline-archived-at">
           <StatusChip status="off" :label="t('pipelinesUi.state.deleted')" />
           <div style="font-size:11.5px; color:var(--ink-3); margin-top:3px;">{{ formatRelative(p.archivedAt) }}</div>
         </div>
@@ -373,6 +387,7 @@ async function deletePipeline(id: string) {
         <!-- Row menu -->
         <div style="position:relative; display:flex; justify-content:flex-end;" @click.stop>
           <button
+            data-testid="pipeline-menu"
             @click="toggleMenu(p.id, $event)"
             style="width:30px; height:30px; border:none; background:transparent; border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-3);"
           >

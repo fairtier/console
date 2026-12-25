@@ -137,11 +137,28 @@ test('deleted pipelines are listed apart, keep their runs, and only purge from t
     await expect(page.getByTestId('pipeline-runs')).toContainText('4242')
 
     // Its menu offers no run or edit, only the permanent delete.
-    await page.getByText('Old orders').locator('xpath=ancestor::div[contains(@style,"grid-template-columns")][1]').locator('button').last().click()
+    await page.getByTestId('pipeline-menu').click()
+    await expect(page.getByTestId('pipeline-purge')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Run now' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Edit' })).toHaveCount(0)
     await page.getByTestId('pipeline-purge').click()
     await page.getByRole('button', { name: 'Delete permanently' }).last().click()
     await expect.poll(() => api.calls).toContain('PipelineService/PurgePipeline')
     expect(api.bodies['PipelineService/PurgePipeline']!.at(-1)).toMatchObject({ id: ARCHIVED_PIPELINE.id })
+    await expect(page.getByText('Pipeline deleted permanently')).toBeVisible()
+    await expect(page.getByTestId('pipelines-archived-empty')).toBeVisible()
+
+    // Back to the live ones.
+    await page.getByRole('button', { name: 'Active', exact: true }).click()
+    await expect(page.getByText('orders', { exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'New pipeline' })).toBeVisible()
+})
+
+test('a link to a deleted pipeline opens it in the Deleted list', async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto(`/pipelines?pipeline=${String(ARCHIVED_PIPELINE.id)}`)
+    await expect(page.getByText('Old orders')).toBeVisible()
+    await expect(page.getByTestId('pipeline-runs')).toContainText('4242')
+    await expect(page.getByRole('button', { name: 'Deleted', exact: true })).toBeVisible()
+    await expect(page.getByText('orders', { exact: true })).toHaveCount(0)
 })

@@ -59,10 +59,6 @@ export const PIPELINE_RUNS: Record<string, Json[]> = {
     ],
 }
 
-/**
- * A rest_api pipeline still in the pre-RESTAPIConfig flat format. Served by
- * GetPipeline only — it is not in the list, so no list assertion moves.
- */
 /** A deleted pipeline: archived, listed apart, still readable by id. */
 export const ARCHIVED_PIPELINE: Json = {
     id: '11111111-0000-4000-8000-0000000000a1',
@@ -79,6 +75,10 @@ export const ARCHIVED_PIPELINE: Json = {
     archivedAt: ago(3600),
 }
 
+/**
+ * A rest_api pipeline still in the pre-RESTAPIConfig flat format. Served by
+ * GetPipeline only — it is not in the list, so no list assertion moves.
+ */
 export const OLD_REST_PIPELINE: Json = {
     id: '11111111-0000-4000-8000-000000000009',
     name: 'legacy-posts',
@@ -394,7 +394,7 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
 
         switch (rpc) {
             case 'PipelineService/ListPipelines':
-                return ok(route, { pipelines: body.archived ? [ARCHIVED_PIPELINE] : PIPELINES })
+                return ok(route, { pipelines: body.archived ? (api.calls.includes('PipelineService/PurgePipeline') ? [] : [ARCHIVED_PIPELINE]) : PIPELINES })
             case 'PipelineService/PurgePipeline':
                 return ok(route, {})
             case 'TransformationService/ListTransformations':
