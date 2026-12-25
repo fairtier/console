@@ -92,6 +92,8 @@ async function connect() {
     toast.success(t('connections.toast.connected', { email: grant.email }))
   } catch (err) {
     if (err instanceof ConnectError && err.code === Code.AlreadyExists && slugTouched.value) {
+      // The server does not say which name clashed: either one, or a typed
+      // name in files on a reconnect (which keeps the connection's own).
       slugError.value = t('connections.names.slugTaken')
     } else if (err instanceof OAuthClientNotConfiguredError) {
       needsApp.value = true
@@ -187,7 +189,7 @@ onMounted(loadStatus)
       </div>
       <button
         @click="connect"
-        :disabled="busy"
+        :disabled="busy || slugInvalid"
         style="display:flex; align-items:center; gap:7px; height:36px; padding:0 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface-2); color:var(--ink); font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; flex:none;"
       >
         <Spinner v-if="busy" :size="13" />

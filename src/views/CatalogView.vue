@@ -307,7 +307,7 @@ async function createWarehouse() {
         resetWhStorage()
         toast.success(t('catalog.warehouses.created'))
     } catch (err) {
-        if (err instanceof ConnectError && err.code === Code.AlreadyExists) {
+        if (err instanceof ConnectError && err.code === Code.AlreadyExists && whNameTouched.value) {
             whNameError.value = t('catalog.warehouses.nameTaken')
             return
         }

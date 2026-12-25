@@ -761,7 +761,8 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 const wh = api.warehouses.find((w) => w.id === body.id)
                 if (!wh) return fail(route, 'not_found', 'warehouse not found')
                 if (body.slug && body.slug !== wh.slug) return fail(route, 'invalid_argument', 'the slug of a warehouse cannot be changed')
-                wh.displayName = String(body.displayName ?? '').trim() || wh.slug
+                // Empty keeps the current one, as workspace-api does.
+                wh.displayName = String(body.displayName ?? '').trim() || wh.displayName
                 return ok(route, { warehouse: wh })
             }
 
