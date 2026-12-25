@@ -178,7 +178,7 @@ export default {
       },
       deleteConfirm: {
         title: 'Delete transformation?',
-        body: 'This removes the transformation and its run history. The git repository itself is not touched.',
+        body: "This removes the transformation and its run history, and its definition file leaves the repository. The dbt models are not touched. A transformation that a workflow still uses can't be deleted: remove it there first.",
         confirm: 'Delete',
       },
     },
@@ -360,7 +360,7 @@ export default {
       },
       deleteConfirm: {
         title: 'Smazat transformaci?',
-        body: 'Odstraní transformaci a historii jejích běhů. Samotný git repozitář zůstane nedotčen.',
+        body: 'Odstraní transformaci a historii jejích běhů a její definiční soubor zmizí z repozitáře. Modelů dbt se to nedotkne. Transformaci, kterou ještě používá nějaké workflow, smazat nejde: nejdřív ji odtamtud odeberte.',
         confirm: 'Smazat',
       },
     },
