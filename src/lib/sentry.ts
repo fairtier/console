@@ -13,9 +13,6 @@
 
 import type { App } from 'vue'
 import * as Sentry from '@sentry/vue'
-// @sentry/vue does not re-export it; @sentry/core is declared beside it at
-// the same version so that this is the type the SDK in use checks against.
-import type { ExhaustiveDataCollection } from '@sentry/core'
 import { runtimeConfig } from '../config/runtime'
 
 /**
@@ -58,7 +55,7 @@ const errorReportDataCollection = {
     queues: false,
     stackFrameVariables: false,
     frameContextLines: 0,
-} satisfies ExhaustiveDataCollection
+} satisfies Sentry.ExhaustiveDataCollection
 
 /**
  * Installs the error handler on a Vue app. Call before `mount()` — Sentry

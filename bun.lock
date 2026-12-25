@@ -16,7 +16,6 @@
         "@connectrpc/connect": "^2.4.1",
         "@connectrpc/connect-web": "^2.4.1",
         "@lezer/highlight": "^1.2.5",
-        "@sentry/core": "^11.29.0",
         "@sentry/vue": "^11.29.0",
         "@tailwindcss/vite": "^4.3.5",
         "pinia": "^4.1.0",
