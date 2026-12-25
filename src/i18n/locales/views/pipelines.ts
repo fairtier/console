@@ -8,6 +8,14 @@ export default {
       heading: 'Pipelines',
       subtitle: 'Scheduled jobs that load data into your Iceberg tables.',
       new: 'New pipeline',
+      // Pipeline.unresolved_connection: the file names a connection this
+      // workspace does not have.
+      needsConnection: {
+        badge: 'Needs connection',
+        title: 'Needs the connection {name}',
+        body: "This pipeline's file names the connection {name}, which this workspace does not have. Until it does, the pipeline runs with the credentials stored with it. Connect a Google account named {name} (a connection is named after its account's email) and the pipeline uses it, with no change to the file; a duckdb source needs the connection to have Drive access. Entering credentials in the pipeline's editor ends the wait too.",
+        link: 'Connect in Integrations',
+      },
       cols: {
         pipeline: 'Pipeline',
         dataset: 'Dataset',
@@ -348,6 +356,12 @@ export default {
       heading: 'Pipelines',
       subtitle: 'Naplánované úlohy, které načítají data do vašich Iceberg tabulek.',
       new: 'Nový pipeline',
+      needsConnection: {
+        badge: 'Chybí připojení',
+        title: 'Chybí připojení {name}',
+        body: 'Soubor této pipeline odkazuje na připojení {name}, které tento workspace nemá. Dokud ho mít nebude, pipeline běží s přihlašovacími údaji, které jsou u ní uložené. Připojte účet Google s názvem {name} (připojení se jmenuje podle e-mailu účtu) a pipeline ho začne používat, aniž by se soubor musel měnit; zdroj duckdb potřebuje připojení s přístupem k Disku Google. Čekání ukončí i zadání přihlašovacích údajů v editoru pipeline.',
+        link: 'Připojit v Integracích',
+      },
       cols: {
         pipeline: 'Pipeline',
         dataset: 'Dataset',

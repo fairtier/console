@@ -162,6 +162,13 @@ function openFromQuery() {
 }
 watch(() => route.query.pipeline, openFromQuery)
 
+// A live pipeline waiting for a connection its file names. An archived one
+// keeps the name of a connection deleted under it, but it does not run, so
+// there is nothing to tell.
+function needsConnection(p: { unresolvedConnection: string; archivedAt: string }): boolean {
+  return !!p.unresolvedConnection && !p.archivedAt
+}
+
 async function toggleExpand(id: string) {
   if (expandedId.value === id) {
     expandedId.value = null
@@ -390,7 +397,15 @@ async function deletePipeline(p: Pipeline) {
             <div style="font-size:11.5px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
               {{ sourceLabel(p.sourceType, p.sourceConfig) }}<template v-if="p.slug"> · <span :title="`pipelines/${p.slug}.yaml`" style="font-family:'JetBrains Mono',monospace;">{{ p.slug }}</span></template>
             </div>
-            <DriftNotice v-if="hasDrift(p)" :item="p" kind="pipeline" :path="pipelinePath(p)" variant="badge" style="margin-top:4px;" />
+            <div v-if="hasDrift(p) || needsConnection(p)" style="display:flex; flex-wrap:wrap; gap:5px; margin-top:4px;">
+            <DriftNotice v-if="hasDrift(p)" :item="p" kind="pipeline" :path="pipelinePath(p)" variant="badge" />
+            <span
+              v-if="needsConnection(p)"
+              data-testid="needs-connection-badge"
+              :title="t('pipelinesUi.needsConnection.title', { name: p.unresolvedConnection })"
+              style="display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:20px; background:var(--warn-soft); color:var(--warn-ink); font-size:11px; font-weight:700; white-space:nowrap;"
+            ><Icon name="danger" :size="11" />{{ t('pipelinesUi.needsConnection.badge') }}</span>
+            </div>
           </div>
         </div>
 
@@ -486,6 +501,23 @@ async function deletePipeline(p: Pipeline) {
           :dependants="expandedDependants"
           style="padding-top:14px;"
         />
+        <div
+          v-if="needsConnection(p)"
+          role="status"
+          data-testid="needs-connection"
+          :style="{ marginTop: hasDrift(p) ? '8px' : '14px' }"
+          style="display:flex; align-items:flex-start; gap:9px; padding:10px 13px; border-radius:10px; background:var(--warn-soft); color:var(--warn-ink); font-size:12.5px; line-height:1.5;"
+        >
+          <Icon name="danger" :size="15" :style="{ flex: 'none', marginTop: '2px' }" />
+          <div style="min-width:0;">
+            <div style="font-weight:700;">{{ t('pipelinesUi.needsConnection.title', { name: p.unresolvedConnection }) }}</div>
+            <div>{{ t('pipelinesUi.needsConnection.body', { name: p.unresolvedConnection }) }}</div>
+            <RouterLink
+              :to="{ name: 'integrations' }"
+              style="display:inline-flex; align-items:center; gap:5px; margin-top:4px; font-weight:700; color:inherit;"
+            >{{ t('pipelinesUi.needsConnection.link') }}</RouterLink>
+          </div>
+        </div>
         <div v-if="runsLoading" style="display:flex; justify-content:center; padding:20px 0;">
           <Spinner :size="18" />
         </div>
