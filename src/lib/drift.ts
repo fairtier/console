@@ -40,22 +40,26 @@ export interface DependantLike {
 export interface Dependants {
     workflows: string[]
     transformations: string[]
+    /** Dependants of a kind this Console has no noun for, by name alone. */
+    others?: string[]
 }
 
 export function hasDependants(d: Dependants): boolean {
-    return d.workflows.length + d.transformations.length > 0
+    return d.workflows.length + d.transformations.length + (d.others?.length ?? 0) > 0
 }
 
 /**
- * dependantsFrom sorts the server's dependants into the two lists the UI
- * words, by the name a user sees (display name, else slug), in the server's
- * order (sorted, each once). A kind this Console has no words for is left
- * out rather than misnamed: if only such dependants remain, the delete goes
- * to the server, whose refusal then gets the unnamed in-use sentence.
+ * dependantsFrom sorts the server's dependants into the lists the UI words,
+ * by the name a user sees (display name, else slug), in the server's order
+ * (sorted, each once). A kind this Console has no noun for yet goes to
+ * `others` and is named without one, as the proto asks: it still blocks the
+ * delete.
  */
 export function dependantsFrom(deps: readonly DependantLike[]): Dependants {
-    const named = (kind: string) => deps.filter((d) => d.kind === kind).map((d) => d.displayName || d.slug)
-    return { workflows: named('workflow'), transformations: named('transformation') }
+    const shown = (d: DependantLike) => d.displayName || d.slug
+    const named = (kind: string) => deps.filter((d) => d.kind === kind).map(shown)
+    const others = deps.filter((d) => d.kind !== 'workflow' && d.kind !== 'transformation').map(shown)
+    return { workflows: named('workflow'), transformations: named('transformation'), ...(others.length ? { others } : {}) }
 }
 
 /** The definition file's path in its repository, as workspace-api renders it. */
@@ -90,6 +94,9 @@ export function dependantsText(d: Dependants, t: Translate, locale: string): str
     }
     if (d.transformations.length) {
         parts.push(t('driftUi.uses.transformations', { names: list(d.transformations) }, d.transformations.length))
+    }
+    if (d.others?.length) {
+        parts.push(list(d.others))
     }
     return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(parts)
 }

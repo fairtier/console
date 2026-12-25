@@ -394,7 +394,7 @@ async function loadForEdit() {
       ? { refusedBlobSha: p.refusedBlobSha, deletionPending: p.deletionPending, deletionRefused: p.deletionRefused, path: definitionPath('pipeline', p.slug) || p.displayName || p.name }
       : null
     editDependants.value = null
-    if (p.deletionPending) void loadDependants({ kind: 'pipeline', id: p.id }).then((d) => (editDependants.value = d))
+    if (p.deletionPending && p.deletionRefused) void loadDependants({ kind: 'pipeline', id: p.id }).then((d) => (editDependants.value = d))
     form.name = p.displayName || p.name
     form.slug = p.slug
     form.datasetName = p.datasetName

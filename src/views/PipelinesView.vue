@@ -177,7 +177,7 @@ async function toggleExpand(id: string) {
     const resp = await pipelineClient.getPipeline({ id })
     if (expandedId.value !== id) return
     runs.value = resp.recentRuns
-    if (resp.pipeline?.deletionPending) {
+    if (resp.pipeline?.deletionPending && resp.pipeline.deletionRefused) {
       void loadDependants({ kind: 'pipeline', id }).then((d) => {
         if (expandedId.value === id) expandedDependants.value = d
       })

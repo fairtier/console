@@ -27,8 +27,11 @@ describe('dependantsFrom', () => {
         expect(hasDependants(dependantsFrom([]))).toBe(false)
     })
 
-    test('a kind this Console has no words for is left out, not misnamed', () => {
-        expect(dependantsFrom([dep('dashboard', 'sales'), dep('workflow', 'nightly')])).toEqual({ workflows: ['nightly'], transformations: [] })
+    test('a kind this Console has no noun for still blocks, named without one', () => {
+        const d = dependantsFrom([dep('dashboard', 'sales', 'Sales board'), dep('workflow', 'nightly')])
+        expect(d).toEqual({ workflows: ['nightly'], transformations: [], others: ['Sales board'] })
+        expect(hasDependants(dependantsFrom([dep('dashboard', 'sales')]))).toBe(true)
+        expect(dependantsText(d, translator('en'), 'en')).toBe('workflow nightly and Sales board')
     })
 })
 

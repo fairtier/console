@@ -379,7 +379,7 @@ async function toggleRuns(id: string) {
   try {
     const resp = await transformationClient.getTransformation({ id })
     runs.value = resp.recentRuns
-    if (resp.transformation?.deletionPending) {
+    if (resp.transformation?.deletionPending && resp.transformation.deletionRefused) {
       void loadDependants({ kind: 'transformation', id }).then((d) => {
         if (expandedId.value === id) expandedDependants.value = d
       })
