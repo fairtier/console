@@ -256,7 +256,7 @@ export default {
       },
       tokens: {
         title: 'Přístupové tokeny',
-        intro: 'Každý token jedná za vás v rámci svého přístupu: tokeny pro čtení a ovládání fungují pro agenty, tokeny pro správu pro API. Když ho zrušíte, co ho používá, ztratí přístup při dalším požadavku.',
+        intro: 'Každý token jedná za vás v rámci svého přístupu: tokeny pro čtení a ovládání fungují pro agenty, tokeny pro správu pro API. Když ho zrušíte, cokoli, co ho používá, ztratí přístup při dalším požadavku.',
         empty: 'Zatím žádné přístupové tokeny. Vytvořte si jeden v krocích výše.',
         loading: 'Načítám přístupové tokeny…',
         cols: {
