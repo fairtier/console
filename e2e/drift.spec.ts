@@ -8,7 +8,7 @@
  */
 
 import { test, expect } from '@playwright/test'
-import { PIPELINES, fakeWorkspaceApi } from './fixtures/workspaceApi'
+import { ARCHIVED_PIPELINE, PIPELINES, fakeWorkspaceApi } from './fixtures/workspaceApi'
 
 test.use({ viewport: { width: 1360, height: 1400 } })
 
@@ -46,15 +46,27 @@ test('a refused git edit and a held deletion are marked on pipelines and explain
 test('a pipeline whose file names a connection the workspace lacks is marked and explained', async ({ page }) => {
     await fakeWorkspaceApi(page, { drift: true })
     await page.goto('/pipelines')
-    await expect(page.getByTestId('needs-connection-badge')).toHaveCount(1)
-    await expect(page.getByTestId('needs-connection-badge')).toHaveText('Needs connection')
+    // orders also had an edit refused: both badges, side by side.
+    await expect(page.getByTestId('needs-connection-badge')).toHaveCount(2)
+    await expect(page.getByTestId('needs-connection-badge').first()).toHaveText('Needs connection')
+    const refusedBox = await page.getByTestId('drift-badge-refused').boundingBox()
+    const needsBox = await page.getByTestId('needs-connection-badge').first().boundingBox()
+    expect(refusedBox && needsBox && (needsBox.x >= refusedBox.x + refusedBox.width + 4 || needsBox.y >= refusedBox.y + refusedBox.height)).toBe(true)
 
     await page.goto(`/pipelines?pipeline=${String(PIPELINES[2]!.id)}`)
     const notice = page.getByTestId('needs-connection')
     await expect(notice).toContainText('Needs the connection finance@example.com')
-    await expect(notice).toContainText('Connect the Google account finance@example.com and the pipeline uses it')
+    await expect(notice).toContainText('Connect a Google account named finance@example.com')
     await notice.getByRole('link', { name: 'Connect in Integrations' }).click()
     await expect(page).toHaveURL(/\/integrations/)
+})
+
+test('a deleted pipeline that kept a connection name is not marked as waiting', async ({ page }) => {
+    await fakeWorkspaceApi(page, { drift: true })
+    await page.goto(`/pipelines?pipeline=${String(ARCHIVED_PIPELINE.id)}`)
+    await expect(page.getByText('Old orders').first()).toBeVisible()
+    await expect(page.getByTestId('needs-connection-badge')).toHaveCount(0)
+    await expect(page.getByTestId('needs-connection')).toHaveCount(0)
 })
 
 test('a held deletion of a pipeline that is also in use says it is held, not what to remove', async ({ page }) => {

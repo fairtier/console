@@ -13,7 +13,7 @@ export default {
       needsConnection: {
         badge: 'Needs connection',
         title: 'Needs the connection {name}',
-        body: "This pipeline's file names the connection {name}, which this workspace does not have. Until it does, the pipeline runs with the credentials stored with it. Connect the Google account {name} and the pipeline uses it, with no change to the file.",
+        body: "This pipeline's file names the connection {name}, which this workspace does not have. Until it does, the pipeline runs with the credentials stored with it. Connect a Google account named {name} (a connection is named after its account's email) and the pipeline uses it, with no change to the file; a duckdb source needs the connection to have Drive access. Entering credentials in the pipeline's editor ends the wait too.",
         link: 'Connect in Integrations',
       },
       cols: {
@@ -359,7 +359,7 @@ export default {
       needsConnection: {
         badge: 'Chybí připojení',
         title: 'Chybí připojení {name}',
-        body: 'Soubor této pipeline odkazuje na připojení {name}, které tento workspace nemá. Do té doby pipeline běží s přihlašovacími údaji, které jsou u ní uložené. Připojte Google účet {name} a pipeline ho začne používat, aniž by se soubor musel měnit.',
+        body: 'Soubor této pipeline odkazuje na připojení {name}, které tento workspace nemá. Dokud ho mít nebude, pipeline běží s přihlašovacími údaji, které jsou u ní uložené. Připojte účet Google s názvem {name} (připojení se jmenuje podle e-mailu účtu) a pipeline ho začne používat, aniž by se soubor musel měnit; zdroj duckdb potřebuje připojení s přístupem k Disku Google. Čekání ukončí i zadání přihlašovacích údajů v editoru pipeline.',
         link: 'Připojit v Integracích',
       },
       cols: {
