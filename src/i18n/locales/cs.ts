@@ -206,6 +206,10 @@ export default {
         empty: 'Zatím žádné pipeline. Vytvořte první a začněte načítat data.',
         name: 'Název',
         namePlaceholder: 'github-issues',
+        slug: 'Název v souborech',
+        slugPlaceholder: 'vytvoří se z názvu',
+        slugHint: 'Pipeline se uloží jako {path}. Malá písmena, číslice a pomlčky; později ho nelze změnit. Prázdné pole dá volný název odvozený z názvu.',
+        slugFixed: 'Uloženo jako {path}. Tento název je pevný; pipeline přejmenujete výše.',
         sourceType: 'Typ zdroje',
         sourceTypes: {
             rest_api: 'REST API',
@@ -265,6 +269,8 @@ export default {
         },
         validation: {
             nameRequired: 'Název pipeline je povinný.',
+            slugTaken: 'Tento název nebo název v souborech už má jiná pipeline. Změňte jeden z nich, nebo toto pole vymažte a dostanete volný název v souborech.',
+            slugInvalid: 'Název v souborech smí obsahovat jen malá písmena, číslice a pomlčky (1 až 63) a musí začínat i končit písmenem nebo číslicí.',
             sourceTypeRequired: 'Typ zdroje je povinný.',
             datasetRequired: 'Název datasetu je povinný.',
             invalidJson: 'Neplatný JSON.',

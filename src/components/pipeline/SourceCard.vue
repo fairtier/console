@@ -28,7 +28,7 @@ const props = defineProps<{
 // one applies its defaults, and only the owner of the form can say what a
 // *choice* means as against a value that merely changed (an edit prefill, an
 // AI draft).
-const emit = defineEmits<{ selectSource: [string] }>()
+const emit = defineEmits<{ selectSource: [string]; slugInput: [string] }>()
 
 const advancedJson = defineModel<boolean>('advancedJson', { required: true })
 
@@ -113,6 +113,27 @@ const configNotice = computed(() => {
                     class="h-10 w-full rounded-[10px] border px-[13px] font-sans text-sm outline-none"
                     style="background: var(--surface-2); border-color: var(--line); color: var(--ink)"
                 />
+            </div>
+
+            <div class="col-span-full">
+                <label class="mb-1.5 block text-[12.5px] font-semibold" style="color: var(--ink-2)">
+                    {{ t('pipelines.slug') }}
+                </label>
+                <input
+                    :value="form.slug"
+                    :disabled="isEdit"
+                    :placeholder="t('pipelines.slugPlaceholder')"
+                    data-testid="pipeline-slug"
+                    spellcheck="false"
+                    autocapitalize="off"
+                    class="h-10 w-full rounded-[10px] border px-[13px] font-mono text-sm outline-none disabled:opacity-70"
+                    style="background: var(--surface-2); border-color: var(--line); color: var(--ink)"
+                    @input="emit('slugInput', ($event.target as HTMLInputElement).value)"
+                />
+                <p v-if="fieldErrors.slug" class="mt-1.5 text-xs" style="color: var(--err)">{{ fieldErrors.slug }}</p>
+                <p v-else class="mt-1.5 text-xs" style="color: var(--ink-3)">
+                    {{ isEdit ? t('pipelines.slugFixed', { path: `pipelines/${form.slug}.yaml` }) : t('pipelines.slugHint', { path: `pipelines/${form.slug || '…'}.yaml` }) }}
+                </p>
             </div>
 
             <div class="col-span-full">

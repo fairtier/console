@@ -284,8 +284,10 @@ async function deletePipeline(id: string) {
             :style="{ background: sourceMeta(p.sourceType).bg, color: sourceMeta(p.sourceType).fg }"
           >{{ sourceMeta(p.sourceType).abbr }}</div>
           <div style="min-width:0;">
-            <div style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ p.name }}</div>
-            <div style="font-size:11.5px; color:var(--ink-3);">{{ sourceLabel(p.sourceType, p.sourceConfig) }}</div>
+            <div style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ p.displayName || p.name }}</div>
+            <div style="font-size:11.5px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              {{ sourceLabel(p.sourceType, p.sourceConfig) }}<template v-if="p.slug"> · <span :title="`pipelines/${p.slug}.yaml`" style="font-family:'JetBrains Mono',monospace;">{{ p.slug }}</span></template>
+            </div>
           </div>
         </div>
 

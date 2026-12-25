@@ -312,6 +312,8 @@ export function formFieldFor(path: string): string {
             return 'rangeNames'
         case 'dataset_name':
             return 'datasetName'
+        case 'slug':
+            return 'slug'
         case 'connection_string':
         case 'access_key_id':
         case 'secret_access_key':

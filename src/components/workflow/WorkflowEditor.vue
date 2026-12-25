@@ -101,7 +101,7 @@ const pickerOptions = computed<SelectOption<string>[]>(() => {
     return { value: key, label: taken ? `${name} — ${t('workflowsUi.form.alreadyUsed')}` : name, disabled: taken, group }
   }
   return [
-    ...props.pipelines.map((p) => opt('pipeline', p.id, p.name, t('workflowsUi.form.groupPipelines'))),
+    ...props.pipelines.map((p) => opt('pipeline', p.id, p.displayName || p.name, t('workflowsUi.form.groupPipelines'))),
     ...props.transformations.map((x) => opt('transformation', x.id, x.name, t('workflowsUi.form.groupTransformations'))),
   ]
 })

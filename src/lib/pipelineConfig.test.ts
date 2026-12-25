@@ -13,6 +13,7 @@ import { emptyRestForm, type PipelineForm } from './pipelineSources'
 function blankForm(over: Partial<PipelineForm> = {}): PipelineForm {
     return {
         name: '',
+        slug: '',
         sourceKey: 'rest_api',
         rest: emptyRestForm(),
         secretValues: {},

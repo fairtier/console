@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, reactive, onMounted } from 'vue'
+import { ref, computed, reactive, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { Code, ConnectError } from '@connectrpc/connect'
 import { pipelineClient } from '../api'
 import { errorMessage, fieldViolations } from '../api/errors'
 import Icon from '../components/ui/Icon.vue'
@@ -18,6 +19,7 @@ import { useToast } from '../composables/useToast'
 import { useCronText } from '../composables/useCronText'
 import { useGoogleConnect } from '../composables/useGoogleConnect'
 import { useWorkspaceStore } from '../stores/workspace'
+import { derivePipelineName, isValidPipelineName } from '../lib/pipelineName'
 import {
     buildCredentials,
     buildSourceConfig,
@@ -67,6 +69,7 @@ const isEdit = computed(() => editId.value !== '')
 // --- Configure step (the real, functional path) ---
 const form = reactive<PipelineForm>({
   name: '',
+  slug: '',
   // The picker's variant key, not the proto source_type — see PipelineForm.
   sourceKey: 'rest_api',
   // rest_api guided form, a view over a dlt RESTAPIConfig
@@ -214,9 +217,32 @@ function selectSource(key: string) {
 const cronText = useCronText()
 const scheduleError = computed(() => cronText.error(form.schedule))
 
+// The name in files follows the display name while creating (a typed name,
+// an AI draft) until the user types one of their own; emptying the field
+// hands it back. Fixed once the pipeline exists. Kept here, not in the card,
+// because the draft fills the name while the card is not mounted.
+const slugTouched = ref(false)
+watch(
+  () => form.name,
+  (name) => {
+    if (!isEdit.value && !slugTouched.value) form.slug = derivePipelineName(name)
+  },
+  { immediate: true },
+)
+function onSlugInput(value: string) {
+  // Emptied: proposed again from the next change of the name, so the
+  // field does not refill under a backspace.
+  form.slug = value.trim().toLowerCase()
+  slugTouched.value = form.slug !== ''
+}
+
 function validate(): boolean {
   const errors: string[] = []
   if (!form.name.trim()) errors.push(t('pipelines.validation.nameRequired'))
+  if (!isEdit.value && form.slug && !isValidPipelineName(form.slug)) {
+    errors.push(t('pipelines.validation.slugInvalid'))
+    fieldErrors.slug = t('pipelines.validation.slugInvalid')
+  }
   if (!form.sourceKey) errors.push(t('pipelines.validation.sourceTypeRequired'))
   if (!form.datasetName.trim()) errors.push(t('pipelines.validation.datasetRequired'))
   if ((advancedJson.value || !source.value.guided) && !isValidJson(form.sourceConfigRaw)) {
@@ -273,7 +299,12 @@ async function submit() {
     if (isEdit.value) {
       await pipelineClient.updatePipeline({
         id: editId.value,
+        // A rename changes the display name only. `name` is the same label
+        // for an API that predates display_name; the slug is a precondition
+        // (the pipeline's own), never a change.
         name: form.name.trim(),
+        displayName: form.name.trim(),
+        slug: form.slug,
         // The proto type, never the picker's key: 'duckdb/mysql' is a Console
         // word for `source_type: "duckdb"`.
         sourceType: source.value.id,
@@ -295,6 +326,10 @@ async function submit() {
     } else {
       const resp = await pipelineClient.createPipeline({
         name: form.name.trim(),
+        displayName: form.name.trim(),
+        // Only a name the user typed. A proposed one is the server's to
+        // derive, which also makes it free (-2, -3 …) when it is taken.
+        slug: slugTouched.value ? form.slug : '',
         sourceType: source.value.id,
         sourceConfig,
         sourceCredentials,
@@ -314,6 +349,9 @@ async function submit() {
     }
     router.push({ name: 'pipelines' })
   } catch (err) {
+    if (slugTouched.value && err instanceof ConnectError && err.code === Code.AlreadyExists) {
+      fieldErrors.slug = t('pipelines.validation.slugTaken')
+    }
     for (const v of fieldViolations(err)) {
       const key = formFieldFor(v.field)
       if (key && !fieldErrors[key]) fieldErrors[key] = v.description
@@ -344,7 +382,8 @@ async function loadForEdit() {
     const resp = await pipelineClient.getPipeline({ id: editId.value })
     const p = resp.pipeline
     if (!p) return
-    form.name = p.name
+    form.name = p.displayName || p.name
+    form.slug = p.slug
     form.datasetName = p.datasetName
     form.schedule = p.schedule
     form.writeDisposition = p.writeDisposition || 'append'
@@ -456,6 +495,7 @@ function goBack() {
           :is-edit="isEdit"
           :pipeline-id="editId"
           @select-source="selectSource"
+          @slug-input="onSlugInput"
         />
 
         <!-- Credentials. file_upload needs none: the platform uses the
