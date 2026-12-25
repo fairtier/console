@@ -356,7 +356,7 @@ export default {
         triggerFailed: 'Běh se nepodařilo spustit',
         loadRunsFailed: 'Běhy se nepodařilo načíst',
         fileSavedCreateFailed: 'Soubor modelu se do repozitáře uložil, ale vytvoření transformace selhalo — opravte problém a zkuste to znovu.',
-        fileSavedUpdateConflict: 'Soubor modelu se do repozitáře uložil, ale transformaci mezitím někdo změnil, a tak se její nastavení neuložilo. Otevřete ji znovu, podívejte se na změnu a proveďte tu svou znovu.',
+        fileSavedUpdateConflict: 'Soubor modelu se do repozitáře uložil, ale transformaci mezitím někdo změnil, a tak se její nastavení neuložilo. Otevřete ji znovu, podívejte se na změnu a svou změnu udělejte ještě jednou.',
         fileWriteFailed: 'Soubor modelu se nepodařilo uložit',
         modelLoadFailed: 'Soubor modelu se nepodařilo načíst — upravujete pouze konfiguraci.',
       },

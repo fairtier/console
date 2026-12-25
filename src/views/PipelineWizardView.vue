@@ -388,11 +388,27 @@ const editDependants = ref<Dependants | null>(null)
 // (another tab, MCP, a git push) is refused instead of overwriting it.
 const editVersion = ref('')
 
-// The form's own upload or delete changed the pipeline: take its files list
-// and version as they are now, or the save would be refused as stale (and,
-// unchecked, would write the old files list back). Nothing else is reread,
-// so what was typed stays.
-async function onFilesWritten() {
+// The form's own upload or delete moves the pipeline's version and its
+// files list. Before each, the version is read: still the one the form was
+// filled from means nobody else changed it, so after the write the form
+// takes the new version and files list (else its save would be refused by
+// its own upload, and the old files list written back). Moved already means
+// someone else changed it: the form keeps its version, and its save is
+// refused, as it should be. Nothing typed is reread. Only the upload itself
+// is a window: a change landing during it is taken in with it.
+let filesWriteOwn = false
+async function beforeFilesWrite() {
+  filesWriteOwn = false
+  try {
+    const p = (await pipelineClient.getPipeline({ id: editId.value })).pipeline
+    filesWriteOwn = !!p && p.version === editVersion.value
+  } catch {
+    // Unknown: keep the version, a save may then be refused.
+  }
+}
+async function afterFilesWrite() {
+  if (!filesWriteOwn) return
+  filesWriteOwn = false
   try {
     const p = (await pipelineClient.getPipeline({ id: editId.value })).pipeline
     if (!p) return
@@ -538,7 +554,8 @@ function goBack() {
           :pipeline-id="editId"
           @select-source="selectSource"
           @slug-input="onSlugInput"
-          @files-written="onFilesWritten"
+          :before-files-write="beforeFilesWrite"
+          :after-files-write="afterFilesWrite"
         />
 
         <!-- Credentials. file_upload needs none: the platform uses the

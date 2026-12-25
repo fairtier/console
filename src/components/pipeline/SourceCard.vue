@@ -22,13 +22,16 @@ const props = defineProps<{
     isEdit: boolean
     /** The pipeline being edited, for the file drop. Empty while creating. */
     pipelineId: string
+    /** Passed to the file drop (FileDropManager's beforeWrite / afterWrite). */
+    beforeFilesWrite?: () => Promise<void>
+    afterFilesWrite?: () => Promise<void>
 }>()
 
 // Choosing a source is an event, not a two-way binding on the form: selecting
 // one applies its defaults, and only the owner of the form can say what a
 // *choice* means as against a value that merely changed (an edit prefill, an
 // AI draft).
-const emit = defineEmits<{ selectSource: [string]; slugInput: [string]; filesWritten: [] }>()
+const emit = defineEmits<{ selectSource: [string]; slugInput: [string] }>()
 
 const advancedJson = defineModel<boolean>('advancedJson', { required: true })
 
@@ -165,7 +168,7 @@ const configNotice = computed(() => {
             <!-- file_upload: files are dropped after creation (create) or
                  managed right here (edit) — no JSON, no credentials -->
             <div v-else-if="source.fileDrop" class="col-span-full">
-                <FileDropManager v-if="isEdit" :pipeline-id="pipelineId" @written="emit('filesWritten')" />
+                <FileDropManager v-if="isEdit" :pipeline-id="pipelineId" :before-write="beforeFilesWrite" :after-write="afterFilesWrite" />
                 <div
                     v-else
                     class="flex items-start gap-[11px] rounded-[14px] border px-4 py-[14px]"

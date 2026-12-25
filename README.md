@@ -251,13 +251,15 @@ with a `VersionConflict` detail; `errorMessage`
 (`common.versionConflict`). A one-click action from a list (the enabled
 switch, delete, purge, an inline rename) then reloads the list, so the next
 try is made against what it shows. A form (the pipeline wizard, the
-transformation and workflow editors, an inline rename, a restore from the
-version history) keeps what was typed and stays on the version it opened:
+transformation and workflow editors, a restore from the version history)
+keeps what was typed and stays on the version it opened:
 saving it again is refused until it is opened again, so a stale form never
-overwrites the newer change. An inline rename closes on a conflict, so the
-name it has now shows. The wizard's own file uploads and deletes move the
-pipeline's version; it rereads that version and the files list after each,
-so its save is not refused for them. A workspace-api older than 0.62 ignores the field.
+overwrites the newer change. An inline rename sends the version it started
+from and closes on a conflict, so the name it has now shows. The wizard's
+own file uploads and deletes move the pipeline's version: before each it
+reads the version, and only if nobody else moved it does it take the new
+version and files list afterwards, so its save is not refused for its own
+upload but still is for someone else's change. A workspace-api older than 0.62 ignores the field.
 
 ## AI agents (MCP)
 
