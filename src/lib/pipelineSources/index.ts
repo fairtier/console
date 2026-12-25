@@ -60,7 +60,10 @@ export const SOURCES: PipelineSource[] = [
         'pipelines.sourceTypes.sql_database',
         { abbr: 'SQL', bg: 'var(--info-soft)', fg: 'var(--info-ink)' },
         {
-            config: '{\n  "tables": ["orders", "customers"]\n}',
+            // backend: how the worker reads rows. A new pipeline gets
+            // "pyarrow" on the server anyway (workspace-api 0.48.0); showing
+            // it keeps the example equal to what is saved.
+            config: '{\n  "backend": "pyarrow",\n  "tables": ["orders", "customers"]\n}',
             // PostgreSQL only — the worker image installs no other driver,
             // and the save refuses any other dialect. Which is why MySQL and
             // SQL Server sit beside it in the picker as duckdb variants: the

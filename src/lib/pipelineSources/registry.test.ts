@@ -123,6 +123,7 @@ describe('the registry', () => {
         }
         // Each unguided type names a key only it has.
         expect(sourceFor('sql_database').configPlaceholder).toContain('tables')
+        expect(JSON.parse(sourceFor('sql_database').configPlaceholder).backend).toBe('pyarrow')
         expect(sourceFor('sql_database').credentialsPlaceholder).toContain('connection_string')
         expect(sourceFor('filesystem').configPlaceholder).toContain('bucket_url')
         expect(sourceFor('filesystem').credentialsPlaceholder).toContain('access_key_id')
