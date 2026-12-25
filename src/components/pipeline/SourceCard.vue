@@ -7,7 +7,6 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { guidedConfigText, guidedFieldsFromText, parseConfigObject } from '../../lib/pipelineConfig'
-import { derivePipelineName } from '../../lib/pipelineName'
 import type { PipelineForm, PipelineSource } from '../../lib/pipelineSources'
 import FileDropManager from '../FileDropManager.vue'
 import Icon from '../ui/Icon.vue'
@@ -29,25 +28,11 @@ const props = defineProps<{
 // one applies its defaults, and only the owner of the form can say what a
 // *choice* means as against a value that merely changed (an edit prefill, an
 // AI draft).
-const emit = defineEmits<{ selectSource: [string] }>()
+const emit = defineEmits<{ selectSource: [string]; slugInput: [string] }>()
 
 const advancedJson = defineModel<boolean>('advancedJson', { required: true })
 
 const { t } = useI18n()
-
-// The name in files follows the display name while creating, until the user
-// types one of their own; it is fixed once the pipeline exists.
-const slugTouched = ref(false)
-watch(
-    () => props.form.name,
-    (name) => {
-        if (!props.isEdit && !slugTouched.value) props.form.slug = derivePipelineName(name)
-    },
-)
-function onSlugInput(e: Event) {
-    slugTouched.value = true
-    props.form.slug = (e.target as HTMLInputElement).value.trim().toLowerCase()
-}
 
 // By variant key, not by proto type: 'duckdb/mysql' and 'duckdb/gdrive' are
 // one source_type and two entirely different forms.
@@ -143,7 +128,7 @@ const configNotice = computed(() => {
                     autocapitalize="off"
                     class="h-10 w-full rounded-[10px] border px-[13px] font-mono text-sm outline-none disabled:opacity-70"
                     style="background: var(--surface-2); border-color: var(--line); color: var(--ink)"
-                    @input="onSlugInput"
+                    @input="emit('slugInput', ($event.target as HTMLInputElement).value)"
                 />
                 <p v-if="fieldErrors.slug" class="mt-1.5 text-xs" style="color: var(--err)">{{ fieldErrors.slug }}</p>
                 <p v-else class="mt-1.5 text-xs" style="color: var(--ink-3)">

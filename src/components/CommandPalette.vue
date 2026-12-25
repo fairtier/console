@@ -66,10 +66,10 @@ async function loadPipelines() {
         const resp = await pipelineClient.listPipelines({})
         pipelineCommands.value = resp.pipelines.map((p) => ({
             id: `pipeline:${p.id}`,
-            label: p.name,
+            label: p.displayName || p.name,
             hint: t('palette.hint.pipeline'),
             icon: 'pipelines' as IconName,
-            keywords: `${p.name} ${p.sourceType} ${p.datasetName} pipeline`,
+            keywords: `${p.displayName || p.name} ${p.slug} ${p.sourceType} ${p.datasetName} pipeline`,
             run: () => router.push({ name: 'pipeline-new', query: { id: p.id } }),
         }))
     } catch {

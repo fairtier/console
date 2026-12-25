@@ -38,7 +38,7 @@ const appsOnCount = computed(() => appFlags.value.filter(Boolean).length)
 const recentRuns = computed(() =>
     pipelines.value.slice(0, 5).map(p => ({
         id: p.id,
-        name: p.name,
+        name: p.displayName || p.name,
         dataset: p.datasetName,
         enabled: p.enabled,
     })),

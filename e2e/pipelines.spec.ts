@@ -56,9 +56,12 @@ test('a guided rest_api pipeline saves a $secret reference and sends the value a
         sourceConfig: string
         sourceCredentials: string
         displayName: string
-        slug: string
+        slug?: string
     }
-    expect([body.displayName, body.slug]).toEqual(['Orders API (účty)', 'orders-api-ucty'])
+    // A proposed name is left to the server, which also makes it free.
+    // (An empty string is the proto default, so it is not on the wire.)
+    expect(body.displayName).toBe('Orders API (účty)')
+    expect(body.slug ?? '').toBe('')
     expect(JSON.parse(body.sourceConfig)).toEqual({
         client: {
             base_url: 'https://api.example.com/v1/',

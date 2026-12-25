@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, reactive, onMounted } from 'vue'
+import { ref, computed, reactive, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { Code, ConnectError } from '@connectrpc/connect'
 import { pipelineClient } from '../api'
 import { errorMessage, fieldViolations } from '../api/errors'
 import Icon from '../components/ui/Icon.vue'
@@ -18,7 +19,7 @@ import { useToast } from '../composables/useToast'
 import { useCronText } from '../composables/useCronText'
 import { useGoogleConnect } from '../composables/useGoogleConnect'
 import { useWorkspaceStore } from '../stores/workspace'
-import { isValidPipelineName } from '../lib/pipelineName'
+import { derivePipelineName, isValidPipelineName } from '../lib/pipelineName'
 import {
     buildCredentials,
     buildSourceConfig,
@@ -216,6 +217,24 @@ function selectSource(key: string) {
 const cronText = useCronText()
 const scheduleError = computed(() => cronText.error(form.schedule))
 
+// The name in files follows the display name while creating (a typed name,
+// an AI draft) until the user types one of their own; emptying the field
+// hands it back. Fixed once the pipeline exists. Kept here, not in the card,
+// because the draft fills the name while the card is not mounted.
+const slugTouched = ref(false)
+watch(
+  () => form.name,
+  (name) => {
+    if (!isEdit.value && !slugTouched.value) form.slug = derivePipelineName(name)
+  },
+  { immediate: true },
+)
+function onSlugInput(value: string) {
+  const typed = value.trim().toLowerCase()
+  slugTouched.value = typed !== ''
+  form.slug = typed || derivePipelineName(form.name)
+}
+
 function validate(): boolean {
   const errors: string[] = []
   if (!form.name.trim()) errors.push(t('pipelines.validation.nameRequired'))
@@ -307,8 +326,9 @@ async function submit() {
       const resp = await pipelineClient.createPipeline({
         name: form.name.trim(),
         displayName: form.name.trim(),
-        // Empty: the server derives one from the display name.
-        slug: form.slug,
+        // Only a name the user typed. A proposed one is the server's to
+        // derive, which also makes it free (-2, -3 …) when it is taken.
+        slug: slugTouched.value ? form.slug : '',
         sourceType: source.value.id,
         sourceConfig,
         sourceCredentials,
@@ -328,6 +348,9 @@ async function submit() {
     }
     router.push({ name: 'pipelines' })
   } catch (err) {
+    if (slugTouched.value && err instanceof ConnectError && err.code === Code.AlreadyExists) {
+      fieldErrors.slug = t('pipelines.validation.slugTaken')
+    }
     for (const v of fieldViolations(err)) {
       const key = formFieldFor(v.field)
       if (key && !fieldErrors[key]) fieldErrors[key] = v.description
@@ -471,6 +494,7 @@ function goBack() {
           :is-edit="isEdit"
           :pipeline-id="editId"
           @select-source="selectSource"
+          @slug-input="onSlugInput"
         />
 
         <!-- Credentials. file_upload needs none: the platform uses the

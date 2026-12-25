@@ -50,7 +50,7 @@ const transformations = ref<Transformation[]>([])
 const pipelines = ref<Pipeline[]>([])
 const triggerAfterOptions = computed(() => [
   { value: '', label: t('transformationsUi.form.triggerAfterNone') },
-  ...pipelines.value.map((p) => ({ value: p.id, label: p.name })),
+  ...pipelines.value.map((p) => ({ value: p.id, label: p.displayName || p.name })),
 ])
 const loading = ref(false)
 const openMenuId = ref<string | null>(null)
