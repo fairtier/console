@@ -379,8 +379,27 @@ function encodeInUse(ds: Dependant[]): string {
 
 // --- The fake -----------------------------------------------------------------
 
+// --- Warehouses and connections -------------------------------------------
+
+/** Warehouses as a current workspace-api serves them: `name` repeats the slug. */
+function initialWarehouses(): Json[] {
+    return [
+        { id: 'wh-default', name: 'default', slug: 'default', displayName: 'default' },
+        { id: 'wh-sales', name: 'sales', slug: 'sales', displayName: 'Sales team' },
+    ]
+}
+
+/** Google connections: `name` repeats the display name for older clients. */
+function initialConnections(): Json[] {
+    return [
+        { id: 'conn-1', type: 'google', name: 'Finance', displayName: 'Finance', slug: 'finance-example-com', email: 'finance@example.com', status: 'active', createdAt: ago(5000), scopes: [] },
+    ]
+}
+
 export interface FakeApi {
     workflows: Json[]
+    warehouses: Json[]
+    connections: Json[]
     /** access_token.v1 tokens; only served when `mcp` is on. */
     tokens: Json[]
     /** Other people's tokens, served to an administrator only. */
@@ -463,6 +482,8 @@ export const PUT_COMMIT = 'e2e-commit'
 export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Promise<FakeApi> {
     const api: FakeApi = {
         workflows: opts.empty ? [] : initialWorkflows(),
+        warehouses: initialWarehouses(),
+        connections: initialConnections(),
         runs: opts.empty ? {} : initialRuns(),
         tokens: opts.mcp ? initialTokens() : [],
         others: opts.mcp && opts.admin ? othersTokens() : [],
@@ -715,6 +736,47 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 }
                 api.others.unshift(token)
                 return ok(route, { token, secret: NEW_SECRET })
+            }
+
+            case 'WarehouseService/ListWarehouses':
+                return ok(route, { warehouses: api.warehouses })
+
+            case 'WarehouseService/CreateWarehouse': {
+                // As workspace-api: the slug given (`name` for older
+                // clients), else derived from the display name and made free.
+                const display = String(body.displayName ?? '').trim()
+                let slug = String(body.slug || body.name || '')
+                if (slug && api.warehouses.some((w) => w.slug === slug)) return fail(route, 'already_exists', `warehouse "${slug}" already exists`)
+                if (!slug) {
+                    const base = display.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'warehouse'
+                    slug = base
+                    for (let n = 2; api.warehouses.some((w) => w.slug === slug); n++) slug = `${base}-${n}`
+                }
+                const wh: Json = { id: `wh-${slug}`, name: slug, slug, displayName: display || slug }
+                api.warehouses.push(wh)
+                return ok(route, { warehouse: wh })
+            }
+
+            case 'WarehouseService/UpdateWarehouse': {
+                const wh = api.warehouses.find((w) => w.id === body.id)
+                if (!wh) return fail(route, 'not_found', 'warehouse not found')
+                if (body.slug && body.slug !== wh.slug) return fail(route, 'invalid_argument', 'the slug of a warehouse cannot be changed')
+                wh.displayName = String(body.displayName ?? '').trim() || wh.slug
+                return ok(route, { warehouse: wh })
+            }
+
+            case 'ConnectionService/ListConnections':
+                return ok(route, { connections: api.connections })
+
+            case 'ConnectionService/UpdateConnection': {
+                const c = api.connections.find((x) => x.id === body.id)
+                if (!c) return fail(route, 'not_found', 'connection not found')
+                if (body.slug && body.slug !== c.slug) return fail(route, 'invalid_argument', 'the slug of a connection cannot be changed')
+                const display = String(body.displayName ?? '').trim()
+                if (api.connections.some((x) => x !== c && x.displayName === display)) return fail(route, 'already_exists', 'a connection with this name already exists')
+                c.displayName = display
+                c.name = display
+                return ok(route, { connection: c })
             }
 
             case 'AccessTokenService/RevokeAccessToken': {

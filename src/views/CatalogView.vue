@@ -14,6 +14,8 @@ import Select from '../components/ui/Select.vue'
 import SecretField from '../components/ui/SecretField.vue'
 import CodeSnippet from '../components/ui/CodeSnippet.vue'
 import Spinner from '../components/ui/Spinner.vue'
+import { ConnectError, Code } from '@connectrpc/connect'
+import { deriveResourceName, isValidResourceName } from '../lib/pipelineName'
 
 const { t } = useI18n()
 const customerStore = useWorkspaceStore()
@@ -24,8 +26,68 @@ const loadError = ref(false)
 const warehouses = ref<Warehouse[]>([])
 
 const whCreating = ref(false)
+// A warehouse has a display name (the label) and a name (the API's slug):
+// the name the catalog and every query engine attach it under, fixed once
+// created. The name derives from the display name until typed, as the
+// server derives it; the server stays the judge and adds -2 … when taken.
+const whDisplayName = ref('')
 const whName = ref('')
+const whNameTouched = ref(false)
+const whNameError = ref('')
 const creating = ref(false)
+function onWhDisplayNameInput(value: string) {
+    whDisplayName.value = value
+    if (!whNameTouched.value) whName.value = deriveResourceName(value)
+}
+function onWhNameInput(value: string) {
+    whName.value = value.trim().toLowerCase()
+    whNameTouched.value = whName.value !== ''
+    whNameError.value = ''
+}
+const whNameInvalid = computed(() => !!whName.value && !isValidResourceName(whName.value))
+const whCanCreate = computed(() => (!!whDisplayName.value.trim() || !!whName.value) && !whNameInvalid.value)
+
+/** What a person sees: the display name, else (an older plane) the name. */
+function warehouseLabel(w: Warehouse): string {
+    return w.displayName || w.slug || w.name
+}
+function warehouseSlug(w: Warehouse): string {
+    return w.slug || w.name
+}
+
+// Renaming changes the display name only.
+const whRenamingId = ref('')
+const whRenameValue = ref('')
+const whRenaming = ref(false)
+const canRenameWarehouses = computed(() => warehouses.value.some((w) => !!w.slug))
+function startWhRename(w: Warehouse) {
+    whRenamingId.value = w.id
+    whRenameValue.value = warehouseLabel(w)
+}
+function cancelWhRename() {
+    whRenamingId.value = ''
+    whRenameValue.value = ''
+}
+async function saveWhRename(w: Warehouse) {
+    const value = whRenameValue.value.trim()
+    if (whRenaming.value || !value) return
+    if (value === warehouseLabel(w)) {
+        cancelWhRename()
+        return
+    }
+    whRenaming.value = true
+    try {
+        await warehouseClient.updateWarehouse({ id: w.id, displayName: value, slug: warehouseSlug(w) })
+        const resp = await warehouseClient.listWarehouses({})
+        warehouses.value = resp.warehouses ?? []
+        cancelWhRename()
+        toast.success(t('catalog.warehouses.renamed'))
+    } catch (err) {
+        toast.error(errorMessage(err, t('catalog.warehouses.renameError')))
+    } finally {
+        whRenaming.value = false
+    }
+}
 
 // --- B6: optional per-warehouse custom storage. When the advanced section is
 // left collapsed, the warehouse inherits the workspace's effective storage.
@@ -211,29 +273,44 @@ function tabStyle(tab: Tab) {
 function toggleWhCreate() {
     whCreating.value = !whCreating.value
     if (!whCreating.value) {
-        whName.value = ''
+        resetWhNames()
         resetWhStorage()
     }
 }
 
+function resetWhNames() {
+    whDisplayName.value = ''
+    whName.value = ''
+    whNameTouched.value = false
+    whNameError.value = ''
+}
+
 async function createWarehouse() {
-    const name = whName.value.trim()
-    if (!name || creating.value || !whStorageValid.value) return
+    if (!whCanCreate.value || creating.value || !whStorageValid.value) return
+    // Only a name the user typed; a proposed one is the server's to derive,
+    // which also makes it free (-2 …). `name` is the slug on this message,
+    // so it carries the same value.
+    const slug = whNameTouched.value ? whName.value : ''
     creating.value = true
     try {
         await warehouseClient.createWarehouse({
-            name,
-            keyPrefix: name,
+            name: slug,
+            slug,
+            displayName: whDisplayName.value.trim(),
             // Omit s3 to inherit the workspace's effective storage.
             ...(whAdvanced.value ? { s3: buildWhS3() } : {}),
         })
-        const resp = await warehouseClient.listWarehouses({})
-        warehouses.value = resp.warehouses ?? []
-        whName.value = ''
+        const list = await warehouseClient.listWarehouses({})
+        warehouses.value = list.warehouses ?? []
+        resetWhNames()
         whCreating.value = false
         resetWhStorage()
         toast.success(t('catalog.warehouses.created'))
     } catch (err) {
+        if (err instanceof ConnectError && err.code === Code.AlreadyExists) {
+            whNameError.value = t('catalog.warehouses.nameTaken')
+            return
+        }
         toast.error(errorMessage(err, t('catalog.warehouses.createError')))
     } finally {
         creating.value = false
@@ -305,15 +382,29 @@ onMounted(async () => {
                         class="mx-[18px] mb-[14px] rounded-xl border p-[14px]"
                         style="background:var(--surface-2); border-color:var(--line)"
                     >
-                        <label class="mb-1.5 block text-[12px] font-semibold text-ink-2">{{ t('catalog.warehouses.nameLabel') }}</label>
+                        <label class="mb-1.5 block text-[12px] font-semibold text-ink-2">{{ t('catalog.warehouses.displayNameLabel') }}</label>
                         <input
-                            v-model="whName"
-                            :placeholder="t('catalog.warehouses.namePlaceholder')"
-                            class="h-[38px] w-full rounded-[9px] border px-3 font-mono text-[13px] text-ink outline-none focus:border-accent"
+                            :value="whDisplayName"
+                            data-testid="warehouse-display-name"
+                            :placeholder="t('catalog.warehouses.displayNamePlaceholder')"
+                            class="h-[38px] w-full rounded-[9px] border px-3 text-[13px] text-ink outline-none focus:border-accent"
                             style="background:var(--surface); border-color:var(--line)"
+                            @input="onWhDisplayNameInput(($event.target as HTMLInputElement).value)"
                             @keyup.enter="createWarehouse"
                         />
-                        <div class="mt-[7px] text-[11.5px] text-ink-3">{{ t('catalog.warehouses.nameHelp') }}</div>
+                        <label class="mb-1.5 mt-3 block text-[12px] font-semibold text-ink-2">{{ t('catalog.warehouses.nameLabel') }}</label>
+                        <input
+                            :value="whName"
+                            data-testid="warehouse-slug"
+                            :placeholder="t('catalog.warehouses.namePlaceholder')"
+                            class="h-[38px] w-full rounded-[9px] border px-3 font-mono text-[13px] text-ink outline-none focus:border-accent"
+                            :style="{ background: 'var(--surface)', borderColor: whNameInvalid || whNameError ? 'var(--err)' : 'var(--line)' }"
+                            @input="onWhNameInput(($event.target as HTMLInputElement).value)"
+                            @keyup.enter="createWarehouse"
+                        />
+                        <div class="mt-[7px] text-[11.5px]" :class="whNameInvalid || whNameError ? 'text-err' : 'text-ink-3'">
+                            {{ whNameError || (whNameInvalid ? t('catalog.warehouses.nameInvalid') : t('catalog.warehouses.nameHelp')) }}
+                        </div>
 
                         <!-- B6: advanced per-warehouse custom storage -->
                         <button
@@ -370,7 +461,7 @@ onMounted(async () => {
                                 type="button"
                                 class="flex h-[34px] items-center gap-1.5 rounded-[9px] border-none px-[13px] text-[12.5px] font-semibold hover:brightness-105 disabled:opacity-60"
                                 style="background:var(--accent); color:var(--accent-ink)"
-                                :disabled="creating || !whName.trim() || !whStorageValid"
+                                :disabled="creating || !whCanCreate || !whStorageValid"
                                 @click="createWarehouse"
                             >
                                 <Spinner v-if="creating" :size="13" />
@@ -401,9 +492,47 @@ onMounted(async () => {
                         style="border-color:var(--line-2)"
                     >
                         <Icon name="database" :size="16" class="text-ink-3" />
-                        <div class="flex-1 font-mono text-[13px] font-medium">{{ w.name }}</div>
+                        <div v-if="whRenamingId === w.id" class="flex flex-1 items-center gap-1.5">
+                            <input
+                                v-model="whRenameValue"
+                                data-testid="warehouse-rename"
+                                :aria-label="t('catalog.warehouses.displayNameLabel')"
+                                class="h-[30px] min-w-0 flex-1 rounded-lg border px-2 text-[13px] text-ink outline-none focus:border-accent"
+                                style="background:var(--surface); border-color:var(--line)"
+                                @keyup.enter="saveWhRename(w)"
+                                @keyup.escape="cancelWhRename"
+                            />
+                            <button
+                                type="button"
+                                class="h-[30px] rounded-lg border-none px-2.5 text-[12px] font-semibold disabled:opacity-60"
+                                style="background:var(--accent); color:var(--accent-ink)"
+                                :disabled="whRenaming || !whRenameValue.trim()"
+                                @click="saveWhRename(w)"
+                            >{{ t('common.save') }}</button>
+                            <button
+                                type="button"
+                                class="h-[30px] rounded-lg border bg-transparent px-2.5 text-[12px] font-semibold text-ink-2"
+                                style="border-color:var(--line)"
+                                @click="cancelWhRename"
+                            >{{ t('common.cancel') }}</button>
+                        </div>
+                        <div v-else class="min-w-0 flex-1">
+                            <div class="truncate text-[13px] font-medium">{{ warehouseLabel(w) }}</div>
+                            <div
+                                v-if="warehouseLabel(w) !== warehouseSlug(w)"
+                                class="truncate font-mono text-[11.5px] text-ink-3"
+                                :title="t('catalog.warehouses.nameFixed')"
+                            >{{ warehouseSlug(w) }}</div>
+                        </div>
+                        <button
+                            v-if="canRenameWarehouses && whRenamingId !== w.id"
+                            type="button"
+                            class="h-[28px] rounded-lg border bg-transparent px-2.5 text-[12px] font-semibold text-ink-2 hover:border-accent hover:text-accent"
+                            style="border-color:var(--line)"
+                            @click="startWhRename(w)"
+                        >{{ t('catalog.warehouses.rename') }}</button>
                         <span
-                            v-if="w.name === 'default'"
+                            v-if="warehouseSlug(w) === 'default'"
                             class="rounded-full px-2 py-[2px] text-[11px] font-bold"
                             style="background:var(--accent-soft); color:var(--accent-soft-ink)"
                         >default</span>

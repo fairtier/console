@@ -34,6 +34,7 @@ import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DETACH, type GoogleConnect } from '../../composables/useGoogleConnect'
 import { secretNamesFor } from '../../lib/pipelineConfig'
+import { connectionLabel } from '../../stores/connections'
 import type { PipelineForm, PipelineSource } from '../../lib/pipelineSources'
 import Icon from '../ui/Icon.vue'
 import Select from '../ui/Select.vue'
@@ -100,7 +101,8 @@ const credentialOptions = computed(() => {
         opts.push({ value: '', label: t('connections.picker.keepExisting') })
     }
     for (const c of props.google.connectionOptions.value) {
-        const name = c.email && c.email !== c.name ? `${c.name} (${c.email})` : c.name
+        const label = connectionLabel(c)
+        const name = c.email && c.email !== label ? `${label} (${c.email})` : label
         // An account we KNOW does not carry this source's access is labelled,
         // not hidden: it is still choosable (reconnecting widens it in place),
         // and hiding the account the customer is looking for would be worse

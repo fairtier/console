@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file connection.proto.
  */
 export const file_connection: GenFile = /*@__PURE__*/
-  fileDesc("ChBjb25uZWN0aW9uLnByb3RvEg1jb25uZWN0aW9uLnYxIncKCkNvbm5lY3Rpb24SCgoCaWQYASABKAkSDAoEdHlwZRgCIAEoCRIMCgRuYW1lGAMgASgJEg4KBnN0YXR1cxgEIAEoCRINCgVlbWFpbBgFIAEoCRISCgpjcmVhdGVkX2F0GAYgASgJEg4KBnNjb3BlcxgHIAMoCSIYChZMaXN0Q29ubmVjdGlvbnNSZXF1ZXN0IkkKF0xpc3RDb25uZWN0aW9uc1Jlc3BvbnNlEi4KC2Nvbm5lY3Rpb25zGAEgAygLMhkuY29ubmVjdGlvbi52MS5Db25uZWN0aW9uIkwKF0NyZWF0ZUNvbm5lY3Rpb25SZXF1ZXN0EgwKBG5hbWUYASABKAkSGQoPZ29vZ2xlX2dyYW50X2lkGAIgASgJSABCCAoGc291cmNlIkkKGENyZWF0ZUNvbm5lY3Rpb25SZXNwb25zZRItCgpjb25uZWN0aW9uGAEgASgLMhkuY29ubmVjdGlvbi52MS5Db25uZWN0aW9uIiUKF0RlbGV0ZUNvbm5lY3Rpb25SZXF1ZXN0EgoKAmlkGAEgASgJIhoKGERlbGV0ZUNvbm5lY3Rpb25SZXNwb25zZTLFAgoRQ29ubmVjdGlvblNlcnZpY2USYgoPTGlzdENvbm5lY3Rpb25zEiUuY29ubmVjdGlvbi52MS5MaXN0Q29ubmVjdGlvbnNSZXF1ZXN0GiYuY29ubmVjdGlvbi52MS5MaXN0Q29ubmVjdGlvbnNSZXNwb25zZSIAEmUKEENyZWF0ZUNvbm5lY3Rpb24SJi5jb25uZWN0aW9uLnYxLkNyZWF0ZUNvbm5lY3Rpb25SZXF1ZXN0GicuY29ubmVjdGlvbi52MS5DcmVhdGVDb25uZWN0aW9uUmVzcG9uc2UiABJlChBEZWxldGVDb25uZWN0aW9uEiYuY29ubmVjdGlvbi52MS5EZWxldGVDb25uZWN0aW9uUmVxdWVzdBonLmNvbm5lY3Rpb24udjEuRGVsZXRlQ29ubmVjdGlvblJlc3BvbnNlIgBCRFpCZ2l0aHViLmNvbS9mYWlydGllci93b3Jrc3BhY2UtYXBpL3Byb3RvL2Nvbm5lY3Rpb24vdjE7Y29ubmVjdGlvbnYxYgZwcm90bzM");
+  fileDesc("ChBjb25uZWN0aW9uLnByb3RvEg1jb25uZWN0aW9uLnYxIpsBCgpDb25uZWN0aW9uEgoKAmlkGAEgASgJEgwKBHR5cGUYAiABKAkSDAoEbmFtZRgDIAEoCRIOCgZzdGF0dXMYBCABKAkSDQoFZW1haWwYBSABKAkSEgoKY3JlYXRlZF9hdBgGIAEoCRIOCgZzY29wZXMYByADKAkSFAoMZGlzcGxheV9uYW1lGAggASgJEgwKBHNsdWcYCSABKAkiGAoWTGlzdENvbm5lY3Rpb25zUmVxdWVzdCJJChdMaXN0Q29ubmVjdGlvbnNSZXNwb25zZRIuCgtjb25uZWN0aW9ucxgBIAMoCzIZLmNvbm5lY3Rpb24udjEuQ29ubmVjdGlvbiIwChRHZXRDb25uZWN0aW9uUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJIkYKFUdldENvbm5lY3Rpb25SZXNwb25zZRItCgpjb25uZWN0aW9uGAEgASgLMhkuY29ubmVjdGlvbi52MS5Db25uZWN0aW9uInAKF0NyZWF0ZUNvbm5lY3Rpb25SZXF1ZXN0EgwKBG5hbWUYASABKAkSGQoPZ29vZ2xlX2dyYW50X2lkGAIgASgJSAASFAoMZGlzcGxheV9uYW1lGAMgASgJEgwKBHNsdWcYBCABKAlCCAoGc291cmNlIkkKGENyZWF0ZUNvbm5lY3Rpb25SZXNwb25zZRItCgpjb25uZWN0aW9uGAEgASgLMhkuY29ubmVjdGlvbi52MS5Db25uZWN0aW9uIkkKF1VwZGF0ZUNvbm5lY3Rpb25SZXF1ZXN0EgoKAmlkGAEgASgJEhQKDGRpc3BsYXlfbmFtZRgCIAEoCRIMCgRzbHVnGAMgASgJIkkKGFVwZGF0ZUNvbm5lY3Rpb25SZXNwb25zZRItCgpjb25uZWN0aW9uGAEgASgLMhkuY29ubmVjdGlvbi52MS5Db25uZWN0aW9uIiUKF0RlbGV0ZUNvbm5lY3Rpb25SZXF1ZXN0EgoKAmlkGAEgASgJIhoKGERlbGV0ZUNvbm5lY3Rpb25SZXNwb25zZTKKBAoRQ29ubmVjdGlvblNlcnZpY2USYgoPTGlzdENvbm5lY3Rpb25zEiUuY29ubmVjdGlvbi52MS5MaXN0Q29ubmVjdGlvbnNSZXF1ZXN0GiYuY29ubmVjdGlvbi52MS5MaXN0Q29ubmVjdGlvbnNSZXNwb25zZSIAElwKDUdldENvbm5lY3Rpb24SIy5jb25uZWN0aW9uLnYxLkdldENvbm5lY3Rpb25SZXF1ZXN0GiQuY29ubmVjdGlvbi52MS5HZXRDb25uZWN0aW9uUmVzcG9uc2UiABJlChBDcmVhdGVDb25uZWN0aW9uEiYuY29ubmVjdGlvbi52MS5DcmVhdGVDb25uZWN0aW9uUmVxdWVzdBonLmNvbm5lY3Rpb24udjEuQ3JlYXRlQ29ubmVjdGlvblJlc3BvbnNlIgASZQoQVXBkYXRlQ29ubmVjdGlvbhImLmNvbm5lY3Rpb24udjEuVXBkYXRlQ29ubmVjdGlvblJlcXVlc3QaJy5jb25uZWN0aW9uLnYxLlVwZGF0ZUNvbm5lY3Rpb25SZXNwb25zZSIAEmUKEERlbGV0ZUNvbm5lY3Rpb24SJi5jb25uZWN0aW9uLnYxLkRlbGV0ZUNvbm5lY3Rpb25SZXF1ZXN0GicuY29ubmVjdGlvbi52MS5EZWxldGVDb25uZWN0aW9uUmVzcG9uc2UiAEJEWkJnaXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vY29ubmVjdGlvbi92MTtjb25uZWN0aW9udjFiBnByb3RvMw");
 
 /**
  * Connection is the wire shape of one workspace connection. No credential
@@ -32,7 +32,8 @@ export type Connection = Message<"connection.v1.Connection"> & {
   type: string;
 
   /**
-   * Display name; defaults to the granting account's email.
+   * The display name, the same as display_name. Kept for clients that know
+   * neither display_name nor slug; read display_name.
    *
    * @generated from field: string name = 3;
    */
@@ -69,6 +70,25 @@ export type Connection = Message<"connection.v1.Connection"> & {
    * @generated from field: repeated string scopes = 7;
    */
   scopes: string[];
+
+  /**
+   * What the Console shows and renames. Mutable, unique per workspace;
+   * defaults to the granting account's email.
+   *
+   * @generated from field: string display_name = 8;
+   */
+  displayName: string;
+
+  /**
+   * The connection's name: a lowercase DNS label
+   * (^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$), unique per workspace and fixed at
+   * create. A pipeline's file names its connection by it (connection: <slug>).
+   * A different slug is a different connection: rename is delete and create,
+   * and id stays the server's identifier of this one connection.
+   *
+   * @generated from field: string slug = 9;
+   */
+  slug: string;
 };
 
 /**
@@ -109,11 +129,55 @@ export const ListConnectionsResponseSchema: GenMessage<ListConnectionsResponse> 
   messageDesc(file_connection, 2);
 
 /**
+ * @generated from message connection.v1.GetConnectionRequest
+ */
+export type GetConnectionRequest = Message<"connection.v1.GetConnectionRequest"> & {
+  /**
+   * Exactly one of id and slug.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * The connection's slug (Connection.slug).
+   *
+   * @generated from field: string slug = 2;
+   */
+  slug: string;
+};
+
+/**
+ * Describes the message connection.v1.GetConnectionRequest.
+ * Use `create(GetConnectionRequestSchema)` to create a new message.
+ */
+export const GetConnectionRequestSchema: GenMessage<GetConnectionRequest> = /*@__PURE__*/
+  messageDesc(file_connection, 3);
+
+/**
+ * @generated from message connection.v1.GetConnectionResponse
+ */
+export type GetConnectionResponse = Message<"connection.v1.GetConnectionResponse"> & {
+  /**
+   * @generated from field: connection.v1.Connection connection = 1;
+   */
+  connection?: Connection | undefined;
+};
+
+/**
+ * Describes the message connection.v1.GetConnectionResponse.
+ * Use `create(GetConnectionResponseSchema)` to create a new message.
+ */
+export const GetConnectionResponseSchema: GenMessage<GetConnectionResponse> = /*@__PURE__*/
+  messageDesc(file_connection, 4);
+
+/**
  * @generated from message connection.v1.CreateConnectionRequest
  */
 export type CreateConnectionRequest = Message<"connection.v1.CreateConnectionRequest"> & {
   /**
-   * Optional display name; defaults to the granting account's email.
+   * The display name, when display_name is empty: what clients that know
+   * neither display_name nor slug send.
    *
    * @generated from field: string name = 1;
    */
@@ -133,6 +197,25 @@ export type CreateConnectionRequest = Message<"connection.v1.CreateConnectionReq
     value: string;
     case: "googleGrantId";
   } | { case: undefined; value?: undefined };
+
+  /**
+   * What the Console shows (see Connection.display_name). Empty: name, and
+   * when both are empty, the granting account's email.
+   *
+   * @generated from field: string display_name = 3;
+   */
+  displayName: string;
+
+  /**
+   * The connection's permanent name (see Connection.slug). Empty: derived
+   * from the display name (letters without their accents, everything else
+   * that is not a letter or a digit as "-", cut to 63), with "-2", "-3" and
+   * so on when taken. Given, it must be a valid, free slug: INVALID_ARGUMENT
+   * or ALREADY_EXISTS otherwise.
+   *
+   * @generated from field: string slug = 4;
+   */
+  slug: string;
 };
 
 /**
@@ -140,7 +223,7 @@ export type CreateConnectionRequest = Message<"connection.v1.CreateConnectionReq
  * Use `create(CreateConnectionRequestSchema)` to create a new message.
  */
 export const CreateConnectionRequestSchema: GenMessage<CreateConnectionRequest> = /*@__PURE__*/
-  messageDesc(file_connection, 3);
+  messageDesc(file_connection, 5);
 
 /**
  * @generated from message connection.v1.CreateConnectionResponse
@@ -157,7 +240,57 @@ export type CreateConnectionResponse = Message<"connection.v1.CreateConnectionRe
  * Use `create(CreateConnectionResponseSchema)` to create a new message.
  */
 export const CreateConnectionResponseSchema: GenMessage<CreateConnectionResponse> = /*@__PURE__*/
-  messageDesc(file_connection, 4);
+  messageDesc(file_connection, 6);
+
+/**
+ * @generated from message connection.v1.UpdateConnectionRequest
+ */
+export type UpdateConnectionRequest = Message<"connection.v1.UpdateConnectionRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * The new display name; empty keeps the current one.
+   *
+   * @generated from field: string display_name = 2;
+   */
+  displayName: string;
+
+  /**
+   * Optional: the slug the caller expects the connection to have. The slug
+   * cannot change, so any other value is refused (INVALID_ARGUMENT) and
+   * nothing is saved; empty is not checked.
+   *
+   * @generated from field: string slug = 3;
+   */
+  slug: string;
+};
+
+/**
+ * Describes the message connection.v1.UpdateConnectionRequest.
+ * Use `create(UpdateConnectionRequestSchema)` to create a new message.
+ */
+export const UpdateConnectionRequestSchema: GenMessage<UpdateConnectionRequest> = /*@__PURE__*/
+  messageDesc(file_connection, 7);
+
+/**
+ * @generated from message connection.v1.UpdateConnectionResponse
+ */
+export type UpdateConnectionResponse = Message<"connection.v1.UpdateConnectionResponse"> & {
+  /**
+   * @generated from field: connection.v1.Connection connection = 1;
+   */
+  connection?: Connection | undefined;
+};
+
+/**
+ * Describes the message connection.v1.UpdateConnectionResponse.
+ * Use `create(UpdateConnectionResponseSchema)` to create a new message.
+ */
+export const UpdateConnectionResponseSchema: GenMessage<UpdateConnectionResponse> = /*@__PURE__*/
+  messageDesc(file_connection, 8);
 
 /**
  * @generated from message connection.v1.DeleteConnectionRequest
@@ -174,7 +307,7 @@ export type DeleteConnectionRequest = Message<"connection.v1.DeleteConnectionReq
  * Use `create(DeleteConnectionRequestSchema)` to create a new message.
  */
 export const DeleteConnectionRequestSchema: GenMessage<DeleteConnectionRequest> = /*@__PURE__*/
-  messageDesc(file_connection, 5);
+  messageDesc(file_connection, 9);
 
 /**
  * @generated from message connection.v1.DeleteConnectionResponse
@@ -187,7 +320,7 @@ export type DeleteConnectionResponse = Message<"connection.v1.DeleteConnectionRe
  * Use `create(DeleteConnectionResponseSchema)` to create a new message.
  */
 export const DeleteConnectionResponseSchema: GenMessage<DeleteConnectionResponse> = /*@__PURE__*/
-  messageDesc(file_connection, 6);
+  messageDesc(file_connection, 10);
 
 /**
  * ConnectionService manages workspace-level Connections: one authorization to
@@ -215,6 +348,17 @@ export const ConnectionService: GenService<{
     output: typeof ListConnectionsResponseSchema;
   },
   /**
+   * GetConnection returns one connection, by id or by slug (import by name).
+   * NOT_FOUND when the workspace has none.
+   *
+   * @generated from rpc connection.v1.ConnectionService.GetConnection
+   */
+  getConnection: {
+    methodKind: "unary";
+    input: typeof GetConnectionRequestSchema;
+    output: typeof GetConnectionResponseSchema;
+  },
+  /**
    * CreateConnection creates a connection from a provider-specific source.
    * For Google, the source is a grant_id from the "Sign in with Google"
    * popup — one-time use, minted by /oauth/google/callback.
@@ -224,7 +368,9 @@ export const ConnectionService: GenService<{
    * documented fix for an expired or app-rotated grant, so it must not be the
    * one thing the API refuses. Identity is the granting account, not the
    * display name. ALREADY_EXISTS is therefore reserved for a genuine clash —
-   * an explicit name already taken by a different account.
+   * an explicit slug or display name already taken by a different account. A
+   * reconnect keeps the connection's slug and display name, whatever the
+   * request asks for.
    *
    * @generated from rpc connection.v1.ConnectionService.CreateConnection
    */
@@ -232,6 +378,19 @@ export const ConnectionService: GenService<{
     methodKind: "unary";
     input: typeof CreateConnectionRequestSchema;
     output: typeof CreateConnectionResponseSchema;
+  },
+  /**
+   * UpdateConnection changes a connection's display name. The slug cannot
+   * change: a request whose slug is set and differs is refused
+   * (INVALID_ARGUMENT) and nothing is saved. Pipelines keep using the
+   * connection, and their files keep naming it by its slug.
+   *
+   * @generated from rpc connection.v1.ConnectionService.UpdateConnection
+   */
+  updateConnection: {
+    methodKind: "unary";
+    input: typeof UpdateConnectionRequestSchema;
+    output: typeof UpdateConnectionResponseSchema;
   },
   /**
    * DeleteConnection removes a connection. Refused with FailedPrecondition

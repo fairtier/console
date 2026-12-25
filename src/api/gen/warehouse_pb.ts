@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file warehouse.proto.
  */
 export const file_warehouse: GenFile = /*@__PURE__*/
-  fileDesc("Cg93YXJlaG91c2UucHJvdG8SDHdhcmVob3VzZS52MSIXChVMaXN0V2FyZWhvdXNlc1JlcXVlc3QiRQoWTGlzdFdhcmVob3VzZXNSZXNwb25zZRIrCgp3YXJlaG91c2VzGAEgAygLMhcud2FyZWhvdXNlLnYxLldhcmVob3VzZSJeChZDcmVhdGVXYXJlaG91c2VSZXF1ZXN0EgwKBG5hbWUYASABKAkSEgoKa2V5X3ByZWZpeBgCIAEoCRIiCgJzMxgDIAEoCzIWLndhcmVob3VzZS52MS5TM0NvbmZpZyKTBAoIUzNDb25maWcSDgoGYnVja2V0GAEgASgJEhIKCmtleV9wcmVmaXgYAiABKAkSEAoIZW5kcG9pbnQYAyABKAkSDgoGcmVnaW9uGAQgASgJEhUKDWFjY2Vzc19rZXlfaWQYBSABKAkSGQoRc2VjcmV0X2FjY2Vzc19rZXkYBiABKAkSHgoRcGF0aF9zdHlsZV9hY2Nlc3MYByABKAhIAIgBARIYCgtzdHNfZW5hYmxlZBgIIAEoCEgBiAEBEiMKFnJlbW90ZV9zaWduaW5nX2VuYWJsZWQYCSABKAhIAogBARIcChRjbG91ZGZsYXJlX2FwaV90b2tlbhgKIAEoCRIdChVjbG91ZGZsYXJlX2FjY291bnRfaWQYCyABKAkSSgoaY3JlZGVudGlhbF9kZWxlZ2F0aW9uX21vZGUYDCABKA4yJi53YXJlaG91c2UudjEuQ3JlZGVudGlhbERlbGVnYXRpb25Nb2RlEjcKEHN0b3JhZ2VfcHJvdmlkZXIYDSABKA4yHS53YXJlaG91c2UudjEuU3RvcmFnZVByb3ZpZGVyEhcKD2Fzc3VtZV9yb2xlX2FybhgOIAEoCRIUCgxzdG9yYWdlX21vZGUYDyABKAlCFAoSX3BhdGhfc3R5bGVfYWNjZXNzQg4KDF9zdHNfZW5hYmxlZEIZChdfcmVtb3RlX3NpZ25pbmdfZW5hYmxlZCJFChdDcmVhdGVXYXJlaG91c2VSZXNwb25zZRIqCgl3YXJlaG91c2UYASABKAsyFy53YXJlaG91c2UudjEuV2FyZWhvdXNlIiUKCVdhcmVob3VzZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJKsEBChhDcmVkZW50aWFsRGVsZWdhdGlvbk1vZGUSKgomQ1JFREVOVElBTF9ERUxFR0FUSU9OX01PREVfVU5TUEVDSUZJRUQQABIlCiFDUkVERU5USUFMX0RFTEVHQVRJT05fTU9ERV9WRU5ERUQQARItCilDUkVERU5USUFMX0RFTEVHQVRJT05fTU9ERV9SRU1PVEVfU0lHTklORxACEiMKH0NSRURFTlRJQUxfREVMRUdBVElPTl9NT0RFX05PTkUQAyqRAQoPU3RvcmFnZVByb3ZpZGVyEiAKHFNUT1JBR0VfUFJPVklERVJfVU5TUEVDSUZJRUQQABIYChRTVE9SQUdFX1BST1ZJREVSX0FXUxABEiIKHlNUT1JBR0VfUFJPVklERVJfQ0xPVURGTEFSRV9SMhACEh4KGlNUT1JBR0VfUFJPVklERVJfUzNfQ09NUEFUEAMy0wEKEFdhcmVob3VzZVNlcnZpY2USXQoOTGlzdFdhcmVob3VzZXMSIy53YXJlaG91c2UudjEuTGlzdFdhcmVob3VzZXNSZXF1ZXN0GiQud2FyZWhvdXNlLnYxLkxpc3RXYXJlaG91c2VzUmVzcG9uc2UiABJgCg9DcmVhdGVXYXJlaG91c2USJC53YXJlaG91c2UudjEuQ3JlYXRlV2FyZWhvdXNlUmVxdWVzdBolLndhcmVob3VzZS52MS5DcmVhdGVXYXJlaG91c2VSZXNwb25zZSIAQkJaQGdpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by93YXJlaG91c2UvdjE7d2FyZWhvdXNldjFiBnByb3RvMw");
+  fileDesc("Cg93YXJlaG91c2UucHJvdG8SDHdhcmVob3VzZS52MSIXChVMaXN0V2FyZWhvdXNlc1JlcXVlc3QiRQoWTGlzdFdhcmVob3VzZXNSZXNwb25zZRIrCgp3YXJlaG91c2VzGAEgAygLMhcud2FyZWhvdXNlLnYxLldhcmVob3VzZSKCAQoWQ3JlYXRlV2FyZWhvdXNlUmVxdWVzdBIMCgRuYW1lGAEgASgJEhIKCmtleV9wcmVmaXgYAiABKAkSIgoCczMYAyABKAsyFi53YXJlaG91c2UudjEuUzNDb25maWcSDAoEc2x1ZxgEIAEoCRIUCgxkaXNwbGF5X25hbWUYBSABKAkiLwoTR2V0V2FyZWhvdXNlUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJIkIKFEdldFdhcmVob3VzZVJlc3BvbnNlEioKCXdhcmVob3VzZRgBIAEoCzIXLndhcmVob3VzZS52MS5XYXJlaG91c2UiSAoWVXBkYXRlV2FyZWhvdXNlUmVxdWVzdBIKCgJpZBgBIAEoCRIUCgxkaXNwbGF5X25hbWUYAiABKAkSDAoEc2x1ZxgDIAEoCSJFChdVcGRhdGVXYXJlaG91c2VSZXNwb25zZRIqCgl3YXJlaG91c2UYASABKAsyFy53YXJlaG91c2UudjEuV2FyZWhvdXNlIpMECghTM0NvbmZpZxIOCgZidWNrZXQYASABKAkSEgoKa2V5X3ByZWZpeBgCIAEoCRIQCghlbmRwb2ludBgDIAEoCRIOCgZyZWdpb24YBCABKAkSFQoNYWNjZXNzX2tleV9pZBgFIAEoCRIZChFzZWNyZXRfYWNjZXNzX2tleRgGIAEoCRIeChFwYXRoX3N0eWxlX2FjY2VzcxgHIAEoCEgAiAEBEhgKC3N0c19lbmFibGVkGAggASgISAGIAQESIwoWcmVtb3RlX3NpZ25pbmdfZW5hYmxlZBgJIAEoCEgCiAEBEhwKFGNsb3VkZmxhcmVfYXBpX3Rva2VuGAogASgJEh0KFWNsb3VkZmxhcmVfYWNjb3VudF9pZBgLIAEoCRJKChpjcmVkZW50aWFsX2RlbGVnYXRpb25fbW9kZRgMIAEoDjImLndhcmVob3VzZS52MS5DcmVkZW50aWFsRGVsZWdhdGlvbk1vZGUSNwoQc3RvcmFnZV9wcm92aWRlchgNIAEoDjIdLndhcmVob3VzZS52MS5TdG9yYWdlUHJvdmlkZXISFwoPYXNzdW1lX3JvbGVfYXJuGA4gASgJEhQKDHN0b3JhZ2VfbW9kZRgPIAEoCUIUChJfcGF0aF9zdHlsZV9hY2Nlc3NCDgoMX3N0c19lbmFibGVkQhkKF19yZW1vdGVfc2lnbmluZ19lbmFibGVkIkUKF0NyZWF0ZVdhcmVob3VzZVJlc3BvbnNlEioKCXdhcmVob3VzZRgBIAEoCzIXLndhcmVob3VzZS52MS5XYXJlaG91c2UiSQoJV2FyZWhvdXNlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEc2x1ZxgDIAEoCRIUCgxkaXNwbGF5X25hbWUYBCABKAkqwQEKGENyZWRlbnRpYWxEZWxlZ2F0aW9uTW9kZRIqCiZDUkVERU5USUFMX0RFTEVHQVRJT05fTU9ERV9VTlNQRUNJRklFRBAAEiUKIUNSRURFTlRJQUxfREVMRUdBVElPTl9NT0RFX1ZFTkRFRBABEi0KKUNSRURFTlRJQUxfREVMRUdBVElPTl9NT0RFX1JFTU9URV9TSUdOSU5HEAISIwofQ1JFREVOVElBTF9ERUxFR0FUSU9OX01PREVfTk9ORRADKpEBCg9TdG9yYWdlUHJvdmlkZXISIAocU1RPUkFHRV9QUk9WSURFUl9VTlNQRUNJRklFRBAAEhgKFFNUT1JBR0VfUFJPVklERVJfQVdTEAESIgoeU1RPUkFHRV9QUk9WSURFUl9DTE9VREZMQVJFX1IyEAISHgoaU1RPUkFHRV9QUk9WSURFUl9TM19DT01QQVQQAzKOAwoQV2FyZWhvdXNlU2VydmljZRJdCg5MaXN0V2FyZWhvdXNlcxIjLndhcmVob3VzZS52MS5MaXN0V2FyZWhvdXNlc1JlcXVlc3QaJC53YXJlaG91c2UudjEuTGlzdFdhcmVob3VzZXNSZXNwb25zZSIAEmAKD0NyZWF0ZVdhcmVob3VzZRIkLndhcmVob3VzZS52MS5DcmVhdGVXYXJlaG91c2VSZXF1ZXN0GiUud2FyZWhvdXNlLnYxLkNyZWF0ZVdhcmVob3VzZVJlc3BvbnNlIgASVwoMR2V0V2FyZWhvdXNlEiEud2FyZWhvdXNlLnYxLkdldFdhcmVob3VzZVJlcXVlc3QaIi53YXJlaG91c2UudjEuR2V0V2FyZWhvdXNlUmVzcG9uc2UiABJgCg9VcGRhdGVXYXJlaG91c2USJC53YXJlaG91c2UudjEuVXBkYXRlV2FyZWhvdXNlUmVxdWVzdBolLndhcmVob3VzZS52MS5VcGRhdGVXYXJlaG91c2VSZXNwb25zZSIAQkJaQGdpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by93YXJlaG91c2UvdjE7d2FyZWhvdXNldjFiBnByb3RvMw");
 
 /**
  * @generated from message warehouse.v1.ListWarehousesRequest
@@ -47,7 +47,7 @@ export const ListWarehousesResponseSchema: GenMessage<ListWarehousesResponse> = 
  */
 export type CreateWarehouseRequest = Message<"warehouse.v1.CreateWarehouseRequest"> & {
   /**
-   * Warehouse name. Must be unique within the tenant's catalog.
+   * The slug, when slug is empty: what clients that know no slug send.
    *
    * @generated from field: string name = 1;
    */
@@ -55,7 +55,7 @@ export type CreateWarehouseRequest = Message<"warehouse.v1.CreateWarehouseReques
 
   /**
    * Key prefix to isolate this warehouse's data within the bucket.
-   * Defaults to the warehouse name if omitted.
+   * Defaults to the warehouse's slug if omitted.
    *
    * @generated from field: string key_prefix = 2;
    */
@@ -68,6 +68,24 @@ export type CreateWarehouseRequest = Message<"warehouse.v1.CreateWarehouseReques
    * @generated from field: warehouse.v1.S3Config s3 = 3;
    */
   s3?: S3Config | undefined;
+
+  /**
+   * The warehouse's permanent name (see Warehouse.slug). Empty: name, and
+   * when both are empty, derived from the display name (letters without
+   * their accents, everything else that is not a letter or a digit as "-",
+   * cut to 63), with "-2", "-3" and so on when taken. Given, it must be a
+   * valid, free slug: INVALID_ARGUMENT or ALREADY_EXISTS otherwise.
+   *
+   * @generated from field: string slug = 4;
+   */
+  slug: string;
+
+  /**
+   * What the Console shows (see Warehouse.display_name). Empty: the slug.
+   *
+   * @generated from field: string display_name = 5;
+   */
+  displayName: string;
 };
 
 /**
@@ -76,6 +94,99 @@ export type CreateWarehouseRequest = Message<"warehouse.v1.CreateWarehouseReques
  */
 export const CreateWarehouseRequestSchema: GenMessage<CreateWarehouseRequest> = /*@__PURE__*/
   messageDesc(file_warehouse, 2);
+
+/**
+ * @generated from message warehouse.v1.GetWarehouseRequest
+ */
+export type GetWarehouseRequest = Message<"warehouse.v1.GetWarehouseRequest"> & {
+  /**
+   * Exactly one of id and slug.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * The warehouse's slug (Warehouse.slug).
+   *
+   * @generated from field: string slug = 2;
+   */
+  slug: string;
+};
+
+/**
+ * Describes the message warehouse.v1.GetWarehouseRequest.
+ * Use `create(GetWarehouseRequestSchema)` to create a new message.
+ */
+export const GetWarehouseRequestSchema: GenMessage<GetWarehouseRequest> = /*@__PURE__*/
+  messageDesc(file_warehouse, 3);
+
+/**
+ * @generated from message warehouse.v1.GetWarehouseResponse
+ */
+export type GetWarehouseResponse = Message<"warehouse.v1.GetWarehouseResponse"> & {
+  /**
+   * @generated from field: warehouse.v1.Warehouse warehouse = 1;
+   */
+  warehouse?: Warehouse | undefined;
+};
+
+/**
+ * Describes the message warehouse.v1.GetWarehouseResponse.
+ * Use `create(GetWarehouseResponseSchema)` to create a new message.
+ */
+export const GetWarehouseResponseSchema: GenMessage<GetWarehouseResponse> = /*@__PURE__*/
+  messageDesc(file_warehouse, 4);
+
+/**
+ * @generated from message warehouse.v1.UpdateWarehouseRequest
+ */
+export type UpdateWarehouseRequest = Message<"warehouse.v1.UpdateWarehouseRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * The new display name; empty keeps the current one.
+   *
+   * @generated from field: string display_name = 2;
+   */
+  displayName: string;
+
+  /**
+   * Optional: the slug the caller expects the warehouse to have. The slug
+   * cannot change, so any other value is refused (INVALID_ARGUMENT) and
+   * nothing is saved; empty is not checked.
+   *
+   * @generated from field: string slug = 3;
+   */
+  slug: string;
+};
+
+/**
+ * Describes the message warehouse.v1.UpdateWarehouseRequest.
+ * Use `create(UpdateWarehouseRequestSchema)` to create a new message.
+ */
+export const UpdateWarehouseRequestSchema: GenMessage<UpdateWarehouseRequest> = /*@__PURE__*/
+  messageDesc(file_warehouse, 5);
+
+/**
+ * @generated from message warehouse.v1.UpdateWarehouseResponse
+ */
+export type UpdateWarehouseResponse = Message<"warehouse.v1.UpdateWarehouseResponse"> & {
+  /**
+   * @generated from field: warehouse.v1.Warehouse warehouse = 1;
+   */
+  warehouse?: Warehouse | undefined;
+};
+
+/**
+ * Describes the message warehouse.v1.UpdateWarehouseResponse.
+ * Use `create(UpdateWarehouseResponseSchema)` to create a new message.
+ */
+export const UpdateWarehouseResponseSchema: GenMessage<UpdateWarehouseResponse> = /*@__PURE__*/
+  messageDesc(file_warehouse, 6);
 
 /**
  * S3Config mirrors provisioning.v1.S3Config field-for-field (same numbers and
@@ -199,7 +310,7 @@ export type S3Config = Message<"warehouse.v1.S3Config"> & {
  * Use `create(S3ConfigSchema)` to create a new message.
  */
 export const S3ConfigSchema: GenMessage<S3Config> = /*@__PURE__*/
-  messageDesc(file_warehouse, 3);
+  messageDesc(file_warehouse, 7);
 
 /**
  * @generated from message warehouse.v1.CreateWarehouseResponse
@@ -218,7 +329,7 @@ export type CreateWarehouseResponse = Message<"warehouse.v1.CreateWarehouseRespo
  * Use `create(CreateWarehouseResponseSchema)` to create a new message.
  */
 export const CreateWarehouseResponseSchema: GenMessage<CreateWarehouseResponse> = /*@__PURE__*/
-  messageDesc(file_warehouse, 4);
+  messageDesc(file_warehouse, 8);
 
 /**
  * Warehouse represents an Iceberg warehouse in Lakekeeper.
@@ -234,11 +345,28 @@ export type Warehouse = Message<"warehouse.v1.Warehouse"> & {
   id: string;
 
   /**
-   * Warehouse name.
+   * The slug, the same as slug. Kept for clients that know no slug.
    *
    * @generated from field: string name = 2;
    */
   name: string;
+
+  /**
+   * The warehouse's name in the catalog: a lowercase DNS label
+   * (^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$), unique per workspace and fixed at
+   * create. It is the catalog name a query engine attaches the warehouse
+   * under. A different slug is a different warehouse.
+   *
+   * @generated from field: string slug = 3;
+   */
+  slug: string;
+
+  /**
+   * What the Console shows and renames. Mutable; the slug until one is set.
+   *
+   * @generated from field: string display_name = 4;
+   */
+  displayName: string;
 };
 
 /**
@@ -246,7 +374,7 @@ export type Warehouse = Message<"warehouse.v1.Warehouse"> & {
  * Use `create(WarehouseSchema)` to create a new message.
  */
 export const WarehouseSchema: GenMessage<Warehouse> = /*@__PURE__*/
-  messageDesc(file_warehouse, 5);
+  messageDesc(file_warehouse, 9);
 
 /**
  * CredentialDelegationMode mirrors provisioning.v1.CredentialDelegationMode.
@@ -350,6 +478,29 @@ export const WarehouseService: GenService<{
     methodKind: "unary";
     input: typeof CreateWarehouseRequestSchema;
     output: typeof CreateWarehouseResponseSchema;
+  },
+  /**
+   * GetWarehouse returns one warehouse, by id or by slug (import by name).
+   * NOT_FOUND when the catalog has none.
+   *
+   * @generated from rpc warehouse.v1.WarehouseService.GetWarehouse
+   */
+  getWarehouse: {
+    methodKind: "unary";
+    input: typeof GetWarehouseRequestSchema;
+    output: typeof GetWarehouseResponseSchema;
+  },
+  /**
+   * UpdateWarehouse changes a warehouse's display name. The slug cannot
+   * change: a request whose slug is set and differs is refused
+   * (INVALID_ARGUMENT) and nothing is saved.
+   *
+   * @generated from rpc warehouse.v1.WarehouseService.UpdateWarehouse
+   */
+  updateWarehouse: {
+    methodKind: "unary";
+    input: typeof UpdateWarehouseRequestSchema;
+    output: typeof UpdateWarehouseResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_warehouse, 0);
