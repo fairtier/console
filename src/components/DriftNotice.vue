@@ -31,6 +31,9 @@ const refusedSha = computed(() => shortSha(props.item.refusedBlobSha))
 
 const pendingBody = computed(() => {
   const d = props.dependants
+  // Not known yet (or the lookup failed): the guard's text would tell the user
+  // to delete something the server may refuse, so say nothing until it is.
+  if (props.kind !== 'workflow' && !d) return ''
   if (props.kind !== 'workflow' && d && hasDependants(d)) {
     return t(`driftUi.pending.inUse.${props.kind}`, { path: props.path, dependants: inUse.names(d) })
   }
@@ -83,7 +86,7 @@ const pendingBody = computed(() => {
       <Icon name="trash" :size="15" :style="{ flex: 'none', marginTop: '2px' }" />
       <div style="min-width:0;">
         <div style="font-weight:700;">{{ t('driftUi.pending.title') }}</div>
-        <div>{{ pendingBody }}</div>
+        <div v-if="pendingBody">{{ pendingBody }}</div>
       </div>
     </div>
   </div>

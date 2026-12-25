@@ -42,5 +42,17 @@ export function useInUse() {
         return t(`driftUi.inUse.unknown.${kind}`, { name })
     }
 
-    return { names, refusal }
+    /**
+     * The text for a delete the server refused with FailedPrecondition: the
+     * in-use sentence when the re-read finds dependants or the server's
+     * message is its in-use one ("used by …"), otherwise null (some other
+     * precondition: show the server's own message).
+     */
+    function refusedDelete(kind: UseTarget['kind'], name: string, d: Dependants | null, raw: string): string | null {
+        if (d && hasDependants(d)) return refusal(kind, name, d)
+        if (raw.startsWith('used by ')) return refusal(kind, name, null)
+        return null
+    }
+
+    return { names, refusal, refusedDelete }
 }

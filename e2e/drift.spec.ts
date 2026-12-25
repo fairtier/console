@@ -39,7 +39,7 @@ test('a refused git edit and a held deletion are marked on pipelines and explain
     const pending = page.getByTestId('drift-pending')
     await expect(pending).toContainText('File removed in git; deletion held')
     await expect(pending).toContainText(
-        'pipelines/customers.yaml is gone from git, but the pipeline is kept because workflows adhoc_backfill and nightly_orders still depend on it.',
+        'pipelines/customers.yaml is gone from git, but the pipeline is kept because it is still used by workflows adhoc_backfill and nightly_orders.',
     )
 })
 
@@ -51,12 +51,14 @@ test('a pipeline still in use is refused before the delete dialog, naming what u
     await page.getByRole('button', { name: 'Delete', exact: true }).click()
     const dialog = page.getByRole('heading', { name: 'Still in use' }).locator('xpath=ancestor::div[contains(@class,"max-w-")]')
     await expect(dialog).toContainText(
-        "The pipeline orders can't be deleted yet: workflow nightly_orders and transformation stg_orders still depend on it. Remove it there first.",
+        "The pipeline orders can't be deleted yet: it is still used by workflow nightly_orders and transformation stg_orders. Remove it there first.",
     )
     // Nothing to go ahead with: one button, and no delete is sent.
     await expect(dialog.getByRole('button', { name: 'Cancel' })).toHaveCount(0)
     await dialog.getByRole('button', { name: 'OK' }).click()
     await expect(page.getByRole('heading', { name: 'Still in use' })).toHaveCount(0)
+    // A delete sent after the notice would be asynchronous: give it time.
+    await page.waitForTimeout(500)
     expect(api.calls).not.toContain('PipelineService/DeletePipeline')
 })
 
@@ -94,8 +96,9 @@ test('a transformation: refused edit links to its file and history; in use, the 
     // marts runs in two workflows.
     await page.getByTestId('transformation-menu').nth(1).click()
     await page.getByRole('button', { name: 'Delete', exact: true }).click()
-    await expect(page.getByText("The transformation marts can't be deleted yet: workflows hourly_events and nightly_orders still depend on it.")).toBeVisible()
+    await expect(page.getByText("The transformation marts can't be deleted yet: it is still used by workflows hourly_events and nightly_orders.")).toBeVisible()
     await page.getByRole('button', { name: 'OK' }).click()
+    await page.waitForTimeout(500)
     expect(api.calls).not.toContain('TransformationService/DeleteTransformation')
 })
 

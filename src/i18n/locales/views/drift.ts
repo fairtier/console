@@ -20,8 +20,8 @@ export default {
       pending: {
         title: 'File removed in git; deletion held',
         inUse: {
-          pipeline: '{path} is gone from git, but the pipeline is kept because {dependants} still depend on it. Remove it there and the deletion goes through on the next sync, or restore the file to keep it.',
-          transformation: '{path} is gone from git, but the transformation is kept because {dependants} still depend on it. Remove it there and the deletion goes through on the next sync, or restore the file to keep it.',
+          pipeline: '{path} is gone from git, but the pipeline is kept because it is still used by {dependants}. Remove it there and the deletion goes through on the next sync, or restore the file to keep it.',
+          transformation: '{path} is gone from git, but the transformation is kept because it is still used by {dependants}. Remove it there and the deletion goes through on the next sync, or restore the file to keep it.',
         },
         held: '{path} went missing from git together with other definition files, so the deletion is held as a safeguard. Restore the files to keep them, or delete it here to confirm the deletion.',
       },
@@ -31,8 +31,8 @@ export default {
       },
       inUse: {
         title: 'Still in use',
-        pipeline: "The pipeline {name} can't be deleted yet: {dependants} still depend on it. Remove it there first.",
-        transformation: "The transformation {name} can't be deleted yet: {dependants} still depend on it. Remove it there first.",
+        pipeline: "The pipeline {name} can't be deleted yet: it is still used by {dependants}. Remove it there first.",
+        transformation: "The transformation {name} can't be deleted yet: it is still used by {dependants}. Remove it there first.",
         unknown: {
           pipeline: "The pipeline {name} can't be deleted yet: a workflow or a transformation still depends on it. Remove it there first.",
           transformation: "The transformation {name} can't be deleted yet: a workflow still depends on it. Remove it there first.",

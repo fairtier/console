@@ -299,7 +299,8 @@ async function deletePipeline(p: Pipeline) {
     // Something started using it meanwhile: name what, in the UI's language
     // (the server's sentence is English and carries no structured detail).
     if (err instanceof ConnectError && err.code === Code.FailedPrecondition) {
-      toast.error(inUse.refusal('pipeline', name, await loadDependants({ kind: 'pipeline', id })))
+      const text = inUse.refusedDelete('pipeline', name, await loadDependants({ kind: 'pipeline', id }), err.rawMessage)
+      toast.error(text ?? errorMessage(err, t('pipelinesUi.toast.deleteFailed')))
       return
     }
     toast.error(errorMessage(err, t('pipelinesUi.toast.deleteFailed')))

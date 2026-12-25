@@ -236,7 +236,8 @@ transformation trigger still names is refused by workspace-api. The Console
 checks the same references first, from the workflow and transformation lists
 ([`src/lib/drift.ts`](./src/lib/drift.ts)), and says what uses it instead of
 opening the delete dialog. When the delete still loses a race, the
-`FailedPrecondition` is read again the same way and shown translated: the
+`FailedPrecondition` is read again the same way and shown translated (any
+other `FailedPrecondition` keeps the server's message): the
 server's message is an English sentence with no structured detail.
 
 ## AI agents (MCP)

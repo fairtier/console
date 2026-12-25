@@ -693,7 +693,8 @@ async function deleteTransformation(tr: Transformation) {
     // A workflow started using it meanwhile: name it, in the UI's language
     // (the server's sentence is English and carries no structured detail).
     if (err instanceof ConnectError && err.code === Code.FailedPrecondition) {
-      toast.error(inUse.refusal('transformation', name, await loadDependants({ kind: 'transformation', id })))
+      const text = inUse.refusedDelete('transformation', name, await loadDependants({ kind: 'transformation', id }), err.rawMessage)
+      toast.error(text ?? errorMessage(err, t('transformationsUi.toast.deleteFailed')))
       return
     }
     toast.error(errorMessage(err, t('transformationsUi.toast.deleteFailed')))
