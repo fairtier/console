@@ -1,17 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { createI18n } from 'vue-i18n'
 import drift from '../i18n/locales/views/drift'
-import { definitionPath, dependantsOf, dependantsText, hasDependants, hasDrift, shortSha } from './drift'
+import { definitionPath, dependantsFrom, dependantsText, hasDependants, hasDrift, shortSha } from './drift'
 
-const P1 = 'p-1'
-const T1 = 't-1'
-const wf = (name: string, steps: [string, string][], displayName = '') => ({
-    name,
-    displayName,
-    slug: name,
-    steps: steps.map(([kind, refId]) => ({ kind, refId })),
-})
-const tr = (name: string, triggerAfterPipelineId: string) => ({ name, displayName: '', slug: name, triggerAfterPipelineId })
+const dep = (kind: string, slug: string, displayName = '') => ({ kind, slug, displayName })
 
 function translator(locale: 'en' | 'cs') {
     const i18n = createI18n({
@@ -24,34 +16,22 @@ function translator(locale: 'en' | 'cs') {
         n === undefined ? i18n.global.t(k, p ?? {}) : i18n.global.t(k, p ?? {}, n)
 }
 
-describe('dependantsOf', () => {
-    test('names the workflows that run a pipeline and the transformations triggered after it', () => {
-        const d = dependantsOf(
-            { kind: 'pipeline', id: P1 },
-            [wf('nightly', [['pipeline', P1], ['transformation', T1]]), wf('other', [['pipeline', 'p-2']])],
-            [tr('marts', P1), tr('stg', '')],
-        )
-        expect(d).toEqual({ workflows: ['nightly'], transformations: ['marts'] })
+describe('dependantsFrom', () => {
+    test('splits the server\'s dependants by kind, in its order, by the name a user sees', () => {
+        const d = dependantsFrom([dep('transformation', 'marts', 'Sales marts'), dep('workflow', 'adhoc'), dep('workflow', 'nightly', 'Nightly')])
+        expect(d).toEqual({ workflows: ['adhoc', 'Nightly'], transformations: ['Sales marts'] })
         expect(hasDependants(d)).toBe(true)
     })
 
-    test('a step of the other kind with the same id is not a reference', () => {
-        const d = dependantsOf({ kind: 'transformation', id: P1 }, [wf('nightly', [['pipeline', P1]])], [])
-        expect(hasDependants(d)).toBe(false)
+    test('none is no dependants', () => {
+        expect(hasDependants(dependantsFrom([]))).toBe(false)
     })
 
-    test('a transformation has no trigger dependants, only workflows', () => {
-        const d = dependantsOf({ kind: 'transformation', id: T1 }, [wf('nightly', [['transformation', T1]])], [tr('x', T1)])
-        expect(d).toEqual({ workflows: ['nightly'], transformations: [] })
-    })
-
-    test('a workflow running the target twice is named once, by its display name, sorted', () => {
-        const d = dependantsOf(
-            { kind: 'pipeline', id: P1 },
-            [wf('zeta', [['pipeline', P1], ['pipeline', P1]], 'Zeta'), wf('alpha', [['pipeline', P1]], 'Alpha')],
-            [],
-        )
-        expect(d.workflows).toEqual(['Alpha', 'Zeta'])
+    test('a kind this Console has no noun for still blocks, named without one', () => {
+        const d = dependantsFrom([dep('dashboard', 'sales', 'Sales board'), dep('workflow', 'nightly')])
+        expect(d).toEqual({ workflows: ['nightly'], transformations: [], others: ['Sales board'] })
+        expect(hasDependants(dependantsFrom([dep('dashboard', 'sales')]))).toBe(true)
+        expect(dependantsText(d, translator('en'), 'en')).toBe('workflow nightly and Sales board')
     })
 })
 

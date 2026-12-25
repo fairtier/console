@@ -379,7 +379,7 @@ async function toggleRuns(id: string) {
   try {
     const resp = await transformationClient.getTransformation({ id })
     runs.value = resp.recentRuns
-    if (resp.transformation?.deletionPending) {
+    if (resp.transformation?.deletionPending && resp.transformation.deletionRefused) {
       void loadDependants({ kind: 'transformation', id }).then((d) => {
         if (expandedId.value === id) expandedDependants.value = d
       })
@@ -691,9 +691,9 @@ async function deleteTransformation(tr: Transformation) {
     toast.success(t('transformationsUi.toast.deleted'))
   } catch (err) {
     // A workflow started using it meanwhile: name it, in the UI's language
-    // (the server's sentence is English and carries no structured detail).
+    // (the refusal's InUse detail names them; its sentence is English).
     if (err instanceof ConnectError && err.code === Code.FailedPrecondition) {
-      const text = inUse.refusedDelete('transformation', name, await loadDependants({ kind: 'transformation', id }), err.rawMessage)
+      const text = inUse.refusedDelete('transformation', name, err)
       toast.error(text ?? errorMessage(err, t('transformationsUi.toast.deleteFailed')))
       return
     }
