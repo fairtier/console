@@ -208,7 +208,7 @@ export default {
         namePlaceholder: 'github-issues',
         slug: 'Název v souborech',
         slugPlaceholder: 'vytvoří se z názvu',
-        slugHint: 'Pipeline se uloží jako {path} (s -2, -3 …, pokud je název obsazený). Malá písmena, číslice a pomlčky; později ho nelze změnit.',
+        slugHint: 'Pipeline se uloží jako {path}. Malá písmena, číslice a pomlčky; později ho nelze změnit. Prázdné pole dá volný název odvozený z názvu.',
         slugFixed: 'Uloženo jako {path}. Tento název je pevný; pipeline přejmenujete výše.',
         sourceType: 'Typ zdroje',
         sourceTypes: {
@@ -269,7 +269,7 @@ export default {
         },
         validation: {
             nameRequired: 'Název pipeline je povinný.',
-            slugTaken: 'Tento název v souborech už má jiná pipeline. Zvolte jiný, nebo pole vymažte a dostanete volný.',
+            slugTaken: 'Tento název nebo název v souborech už má jiná pipeline. Změňte jeden z nich, nebo toto pole vymažte a dostanete volný název v souborech.',
             slugInvalid: 'Název v souborech smí obsahovat jen malá písmena, číslice a pomlčky (1 až 63) a musí začínat i končit písmenem nebo číslicí.',
             sourceTypeRequired: 'Typ zdroje je povinný.',
             datasetRequired: 'Název datasetu je povinný.',

@@ -211,7 +211,7 @@ export default {
         namePlaceholder: 'github-issues',
         slug: 'Name in files',
         slugPlaceholder: 'made from the name',
-        slugHint: 'The pipeline is saved as {path} (with -2, -3 … if that name is taken). Lowercase letters, digits and dashes; it cannot be changed later.',
+        slugHint: 'The pipeline is saved as {path}. Lowercase letters, digits and dashes; it cannot be changed later. Leave it empty for a free one made from the name.',
         slugFixed: 'Saved as {path}. This name is fixed; rename the pipeline above.',
         sourceType: 'Source Type',
         sourceTypes: {
@@ -277,7 +277,7 @@ export default {
         },
         validation: {
             nameRequired: 'Pipeline name is required.',
-            slugTaken: 'Another pipeline already has this name in files. Choose another, or clear the field to get a free one.',
+            slugTaken: 'Another pipeline already has this name or this name in files. Change one of them, or clear this field to get a free name in files.',
             slugInvalid: 'The name in files may use only lowercase letters, digits and dashes (1 to 63), starting and ending with a letter or digit.',
             sourceTypeRequired: 'Source type is required.',
             datasetRequired: 'Dataset name is required.',

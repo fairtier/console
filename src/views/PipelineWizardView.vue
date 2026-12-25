@@ -230,9 +230,10 @@ watch(
   { immediate: true },
 )
 function onSlugInput(value: string) {
-  const typed = value.trim().toLowerCase()
-  slugTouched.value = typed !== ''
-  form.slug = typed || derivePipelineName(form.name)
+  // Emptied: proposed again from the next change of the name, so the
+  // field does not refill under a backspace.
+  form.slug = value.trim().toLowerCase()
+  slugTouched.value = form.slug !== ''
 }
 
 function validate(): boolean {
