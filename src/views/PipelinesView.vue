@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
 import { pipelineClient } from '../api'
@@ -8,6 +8,7 @@ import type { Pipeline, PipelineRun } from '../api/gen/pipeline_pb.js'
 import Icon from '../components/ui/Icon.vue'
 import StatusChip from '../components/ui/StatusChip.vue'
 import Spinner from '../components/ui/Spinner.vue'
+import Segmented from '../components/ui/Segmented.vue'
 import DemoProjectCard from '../components/DemoProjectCard.vue'
 import { useToast } from '../composables/useToast'
 import { useConfirm } from '../composables/useConfirm'
@@ -26,6 +27,9 @@ const { confirm } = useConfirm()
 
 const pipelines = ref<Pipeline[]>([])
 const loading = ref(false)
+// Deleted pipelines are archived, not removed: their run history stays and
+// they can be listed apart, read, and purged for good by an administrator.
+const showArchived = ref(false)
 const openMenuId = ref<string | null>(null)
 
 // Expanded pipeline's run history. Runs are loaded lazily on expand from
@@ -57,7 +61,7 @@ const menuPos = ref<{ top: number; left: number }>({ top: 0, left: 0 })
 async function loadPipelines(silent = false) {
   if (!silent) loading.value = true
   try {
-    const resp = await pipelineClient.listPipelines({})
+    const resp = await pipelineClient.listPipelines({ archived: showArchived.value })
     pipelines.value = resp.pipelines
   } finally {
     if (!silent) loading.value = false
@@ -197,6 +201,40 @@ function editPipeline(id: string) {
   router.push({ name: 'pipeline-new', query: { id } })
 }
 
+type ListShown = 'live' | 'archived'
+const listOptions = computed<{ value: ListShown; label: string }[]>(() => [
+  { value: 'live', label: t('pipelinesUi.filter.live') },
+  { value: 'archived', label: t('pipelinesUi.filter.archived') },
+])
+const listShown = computed<ListShown>({
+  get: () => (showArchived.value ? 'archived' : 'live'),
+  set: (v) => {
+    if ((v === 'archived') === showArchived.value) return
+    showArchived.value = v === 'archived'
+    expandedId.value = null
+    syncQuery(null)
+    void loadPipelines()
+  },
+})
+
+async function purgePipeline(id: string) {
+  closeMenus()
+  const ok = await confirm({
+    title: t('pipelinesUi.purgeConfirm.title'),
+    body: t('pipelinesUi.purgeConfirm.body'),
+    confirmLabel: t('pipelinesUi.purgeConfirm.confirm'),
+    danger: true,
+  })
+  if (!ok) return
+  try {
+    await pipelineClient.purgePipeline({ id })
+    await loadPipelines()
+    toast.success(t('pipelinesUi.toast.purged'))
+  } catch (err) {
+    toast.error(errorMessage(err, t('pipelinesUi.toast.purgeFailed')))
+  }
+}
+
 async function deletePipeline(id: string) {
   closeMenus()
   const ok = await confirm({
@@ -223,22 +261,32 @@ async function deletePipeline(id: string) {
         <h1 style="margin:0 0 5px; font-size:25px; font-weight:700; letter-spacing:-.02em;">{{ t('pipelinesUi.heading') }}</h1>
         <div style="font-size:13.5px; color:var(--ink-2);">{{ t('pipelinesUi.subtitle') }}</div>
       </div>
+      <div style="display:flex; align-items:center; gap:12px; flex:none;">
+      <Segmented v-model="listShown" :options="listOptions" data-testid="pipelines-filter" />
       <button
-        v-if="!loading && pipelines.length > 0"
+        v-if="!loading && pipelines.length > 0 && !showArchived"
         @click="router.push({ name: 'pipeline-new' })"
         style="display:flex; align-items:center; gap:8px; height:40px; padding:0 16px; border:none; border-radius:11px; background:var(--accent); color:var(--accent-ink); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; box-shadow:var(--shadow); flex:none;"
       >
         <Icon name="plus" :size="16" />{{ t('pipelinesUi.new') }}
       </button>
+      </div>
     </div>
 
     <!-- Starter demo (Load when empty / Remove when loaded) -->
-    <DemoProjectCard v-if="!loading" :workspace-empty="pipelines.length === 0" @changed="() => loadPipelines(true)" />
+    <DemoProjectCard v-if="!loading && !showArchived" :workspace-empty="pipelines.length === 0" @changed="() => loadPipelines(true)" />
 
     <!-- Loading -->
     <div v-if="loading" style="display:flex; align-items:center; justify-content:center; padding:60px 0;">
       <Spinner />
     </div>
+
+    <!-- No archived pipelines -->
+    <div
+      v-else-if="pipelines.length === 0 && showArchived"
+      data-testid="pipelines-archived-empty"
+      style="background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:36px 34px; text-align:center; font-size:13.5px; color:var(--ink-2);"
+    >{{ t('pipelinesUi.archived.empty') }}</div>
 
     <!-- Empty state -->
     <div
@@ -300,8 +348,12 @@ async function deletePipeline(id: string) {
           style="font-size:13px; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
         >{{ humanizeSchedule(p.schedule) }}</div>
 
-        <!-- State (enabled) -->
-        <div>
+        <!-- State (enabled, or when it was deleted) -->
+        <div v-if="p.archivedAt" :title="p.archivedAt" data-testid="pipeline-archived-at">
+          <StatusChip status="off" :label="t('pipelinesUi.state.deleted')" />
+          <div style="font-size:11.5px; color:var(--ink-3); margin-top:3px;">{{ formatRelative(p.archivedAt) }}</div>
+        </div>
+        <div v-else>
           <StatusChip
             :status="p.enabled ? 'active' : 'off'"
             :label="p.enabled ? t('pipelinesUi.state.on') : t('pipelinesUi.state.paused')"
@@ -333,6 +385,15 @@ async function deletePipeline(id: string) {
               @click.stop
             >
               <button
+                v-if="p.archivedAt"
+                data-testid="pipeline-purge"
+                @click="purgePipeline(p.id)"
+                style="display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border:none; border-radius:8px; background:transparent; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600; color:var(--err); text-align:left;"
+              >
+                <Icon name="trash" :size="15" />{{ t('pipelinesUi.menu.purge') }}
+              </button>
+              <template v-else>
+              <button
                 @click="runNow(p.id)"
                 style="display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border:none; border-radius:8px; background:transparent; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600; color:var(--ink); text-align:left;"
               >
@@ -351,6 +412,7 @@ async function deletePipeline(id: string) {
               >
                 <Icon name="trash" :size="15" />{{ t('pipelinesUi.menu.delete') }}
               </button>
+              </template>
             </div>
           </Teleport>
         </div>

@@ -32,6 +32,9 @@ export const PIPELINES: Json[] = [
  * not know (a newer worker), which must show the box's own message.
  */
 export const PIPELINE_RUNS: Record<string, Json[]> = {
+    '11111111-0000-4000-8000-0000000000a1': [
+        { id: 'prun-old', pipelineId: '11111111-0000-4000-8000-0000000000a1', status: 'success', startedAt: ago(90000), completedAt: ago(89990), rowsLoaded: '4242', warnings: [] },
+    ],
     '11111111-0000-4000-8000-000000000001': [
         {
             id: 'prun-2',
@@ -60,6 +63,22 @@ export const PIPELINE_RUNS: Record<string, Json[]> = {
  * A rest_api pipeline still in the pre-RESTAPIConfig flat format. Served by
  * GetPipeline only — it is not in the list, so no list assertion moves.
  */
+/** A deleted pipeline: archived, listed apart, still readable by id. */
+export const ARCHIVED_PIPELINE: Json = {
+    id: '11111111-0000-4000-8000-0000000000a1',
+    name: 'Old orders',
+    displayName: 'Old orders',
+    slug: 'old-orders',
+    sourceType: 'rest_api',
+    sourceConfig: '{}',
+    datasetName: 'raw_orders',
+    schedule: '0 6 * * *',
+    enabled: true,
+    lastRunStatus: 'success',
+    lastRunAt: ago(90000),
+    archivedAt: ago(3600),
+}
+
 export const OLD_REST_PIPELINE: Json = {
     id: '11111111-0000-4000-8000-000000000009',
     name: 'legacy-posts',
@@ -375,7 +394,9 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
 
         switch (rpc) {
             case 'PipelineService/ListPipelines':
-                return ok(route, { pipelines: PIPELINES })
+                return ok(route, { pipelines: body.archived ? [ARCHIVED_PIPELINE] : PIPELINES })
+            case 'PipelineService/PurgePipeline':
+                return ok(route, {})
             case 'TransformationService/ListTransformations':
                 return ok(route, { transformations: TRANSFORMATIONS })
             case 'NotificationService/ListNotifications': {
@@ -383,7 +404,7 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 return ok(route, { notifications, unreadCount: notifications.filter((n) => !n.read).length })
             }
             case 'PipelineService/GetPipeline': {
-                const pipeline = [...PIPELINES, OLD_REST_PIPELINE].find((p) => p.id === body.id)
+                const pipeline = [...PIPELINES, OLD_REST_PIPELINE, ARCHIVED_PIPELINE].find((p) => p.id === body.id)
                 if (!pipeline) return fail(route, 'not_found', 'pipeline not found')
                 return ok(route, { pipeline, recentRuns: PIPELINE_RUNS[String(pipeline.id)] ?? [] })
             }
