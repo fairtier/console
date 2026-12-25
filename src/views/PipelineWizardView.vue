@@ -302,6 +302,7 @@ async function submit() {
     if (isEdit.value) {
       await pipelineClient.updatePipeline({
         id: editId.value,
+        expectedVersion: editVersion.value,
         // A rename changes the display name only. `name` is the same label
         // for an API that predates display_name; the slug is a precondition
         // (the pipeline's own), never a change.
@@ -383,6 +384,9 @@ function applySourceConfig(sourceType: string, sourceConfig: string) {
 // deletion): said above the form, since saving here is one way out of both.
 const editDrift = ref<(DriftLike & { path: string }) | null>(null)
 const editDependants = ref<Dependants | null>(null)
+// The version the form was filled from: a save over a change made since
+// (another tab, MCP, a git push) is refused instead of overwriting it.
+const editVersion = ref('')
 
 async function loadForEdit() {
   loadingEdit.value = true
@@ -395,6 +399,7 @@ async function loadForEdit() {
       : null
     editDependants.value = null
     if (p.deletionPending && p.deletionRefused) void loadDependants({ kind: 'pipeline', id: p.id }).then((d) => (editDependants.value = d))
+    editVersion.value = p.version
     form.name = p.displayName || p.name
     form.slug = p.slug
     form.datasetName = p.datasetName
@@ -580,6 +585,7 @@ function goBack() {
       <VersionHistory
         v-if="isEdit && current === STEP_CONFIGURE"
         :pipeline-id="editId"
+        :pipeline-version="editVersion"
         @restored="loadForEdit"
       />
     </template>

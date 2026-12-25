@@ -193,6 +193,23 @@ for (const legacy of [false, true]) {
     })
 }
 
+test('a switch flipped on a workflow changed meanwhile is refused, says so, and works once reloaded', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { workflowChangedMeanwhile: true })
+    await page.goto('/workflows')
+    const row = page.getByTestId('workflow-row').filter({ hasText: 'nightly_orders' })
+    const toggle = row.getByRole('switch')
+    await toggle.click()
+    // Sent against the version it listed; refused, rolled back, explained.
+    await expect.poll(() => api.bodies['WorkflowService/SetWorkflowEnabled']?.at(-1)).toEqual({ id: NIGHTLY, expectedVersion: '5' })
+    await expect(page.getByText('This was changed since you opened it, so nothing was saved.')).toBeVisible()
+    await expect(toggle).toHaveAttribute('aria-checked', 'true')
+    // The list was read again: the next try is made against the new version.
+    await expect.poll(() => api.bodies['WorkflowService/ListWorkflows']?.length ?? 0).toBeGreaterThan(1)
+    await toggle.click()
+    await expect.poll(() => api.bodies['WorkflowService/SetWorkflowEnabled']?.at(-1)).toEqual({ id: NIGHTLY, expectedVersion: '6' })
+    await expect(toggle).toHaveAttribute('aria-checked', 'false')
+})
+
 test('the empty state explains workflows and offers to create one', async ({ page }) => {
     await fakeWorkspaceApi(page, { empty: true })
     await page.goto('/workflows')

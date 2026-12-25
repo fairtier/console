@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file connection.proto.
  */
 export const file_connection: GenFile = /*@__PURE__*/
-  fileDesc("ChBjb25uZWN0aW9uLnByb3RvEg1jb25uZWN0aW9uLnYxIpsBCgpDb25uZWN0aW9uEgoKAmlkGAEgASgJEgwKBHR5cGUYAiABKAkSDAoEbmFtZRgDIAEoCRIOCgZzdGF0dXMYBCABKAkSDQoFZW1haWwYBSABKAkSEgoKY3JlYXRlZF9hdBgGIAEoCRIOCgZzY29wZXMYByADKAkSFAoMZGlzcGxheV9uYW1lGAggASgJEgwKBHNsdWcYCSABKAkiGAoWTGlzdENvbm5lY3Rpb25zUmVxdWVzdCJJChdMaXN0Q29ubmVjdGlvbnNSZXNwb25zZRIuCgtjb25uZWN0aW9ucxgBIAMoCzIZLmNvbm5lY3Rpb24udjEuQ29ubmVjdGlvbiIwChRHZXRDb25uZWN0aW9uUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJIkYKFUdldENvbm5lY3Rpb25SZXNwb25zZRItCgpjb25uZWN0aW9uGAEgASgLMhkuY29ubmVjdGlvbi52MS5Db25uZWN0aW9uInAKF0NyZWF0ZUNvbm5lY3Rpb25SZXF1ZXN0EgwKBG5hbWUYASABKAkSGQoPZ29vZ2xlX2dyYW50X2lkGAIgASgJSAASFAoMZGlzcGxheV9uYW1lGAMgASgJEgwKBHNsdWcYBCABKAlCCAoGc291cmNlIkkKGENyZWF0ZUNvbm5lY3Rpb25SZXNwb25zZRItCgpjb25uZWN0aW9uGAEgASgLMhkuY29ubmVjdGlvbi52MS5Db25uZWN0aW9uIkkKF1VwZGF0ZUNvbm5lY3Rpb25SZXF1ZXN0EgoKAmlkGAEgASgJEhQKDGRpc3BsYXlfbmFtZRgCIAEoCRIMCgRzbHVnGAMgASgJIkkKGFVwZGF0ZUNvbm5lY3Rpb25SZXNwb25zZRItCgpjb25uZWN0aW9uGAEgASgLMhkuY29ubmVjdGlvbi52MS5Db25uZWN0aW9uIiUKF0RlbGV0ZUNvbm5lY3Rpb25SZXF1ZXN0EgoKAmlkGAEgASgJIhoKGERlbGV0ZUNvbm5lY3Rpb25SZXNwb25zZTKKBAoRQ29ubmVjdGlvblNlcnZpY2USYgoPTGlzdENvbm5lY3Rpb25zEiUuY29ubmVjdGlvbi52MS5MaXN0Q29ubmVjdGlvbnNSZXF1ZXN0GiYuY29ubmVjdGlvbi52MS5MaXN0Q29ubmVjdGlvbnNSZXNwb25zZSIAElwKDUdldENvbm5lY3Rpb24SIy5jb25uZWN0aW9uLnYxLkdldENvbm5lY3Rpb25SZXF1ZXN0GiQuY29ubmVjdGlvbi52MS5HZXRDb25uZWN0aW9uUmVzcG9uc2UiABJlChBDcmVhdGVDb25uZWN0aW9uEiYuY29ubmVjdGlvbi52MS5DcmVhdGVDb25uZWN0aW9uUmVxdWVzdBonLmNvbm5lY3Rpb24udjEuQ3JlYXRlQ29ubmVjdGlvblJlc3BvbnNlIgASZQoQVXBkYXRlQ29ubmVjdGlvbhImLmNvbm5lY3Rpb24udjEuVXBkYXRlQ29ubmVjdGlvblJlcXVlc3QaJy5jb25uZWN0aW9uLnYxLlVwZGF0ZUNvbm5lY3Rpb25SZXNwb25zZSIAEmUKEERlbGV0ZUNvbm5lY3Rpb24SJi5jb25uZWN0aW9uLnYxLkRlbGV0ZUNvbm5lY3Rpb25SZXF1ZXN0GicuY29ubmVjdGlvbi52MS5EZWxldGVDb25uZWN0aW9uUmVzcG9uc2UiAEJEWkJnaXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vY29ubmVjdGlvbi92MTtjb25uZWN0aW9udjFiBnByb3RvMw");
+  fileDesc("ChBjb25uZWN0aW9uLnByb3RvEg1jb25uZWN0aW9uLnYxIqwBCgpDb25uZWN0aW9uEgoKAmlkGAEgASgJEgwKBHR5cGUYAiABKAkSDAoEbmFtZRgDIAEoCRIOCgZzdGF0dXMYBCABKAkSDQoFZW1haWwYBSABKAkSEgoKY3JlYXRlZF9hdBgGIAEoCRIOCgZzY29wZXMYByADKAkSFAoMZGlzcGxheV9uYW1lGAggASgJEgwKBHNsdWcYCSABKAkSDwoHdmVyc2lvbhgKIAEoCSIYChZMaXN0Q29ubmVjdGlvbnNSZXF1ZXN0IkkKF0xpc3RDb25uZWN0aW9uc1Jlc3BvbnNlEi4KC2Nvbm5lY3Rpb25zGAEgAygLMhkuY29ubmVjdGlvbi52MS5Db25uZWN0aW9uIjAKFEdldENvbm5lY3Rpb25SZXF1ZXN0EgoKAmlkGAEgASgJEgwKBHNsdWcYAiABKAkiRgoVR2V0Q29ubmVjdGlvblJlc3BvbnNlEi0KCmNvbm5lY3Rpb24YASABKAsyGS5jb25uZWN0aW9uLnYxLkNvbm5lY3Rpb24icAoXQ3JlYXRlQ29ubmVjdGlvblJlcXVlc3QSDAoEbmFtZRgBIAEoCRIZCg9nb29nbGVfZ3JhbnRfaWQYAiABKAlIABIUCgxkaXNwbGF5X25hbWUYAyABKAkSDAoEc2x1ZxgEIAEoCUIICgZzb3VyY2UiSQoYQ3JlYXRlQ29ubmVjdGlvblJlc3BvbnNlEi0KCmNvbm5lY3Rpb24YASABKAsyGS5jb25uZWN0aW9uLnYxLkNvbm5lY3Rpb24iYwoXVXBkYXRlQ29ubmVjdGlvblJlcXVlc3QSCgoCaWQYASABKAkSFAoMZGlzcGxheV9uYW1lGAIgASgJEgwKBHNsdWcYAyABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgEIAEoCSJJChhVcGRhdGVDb25uZWN0aW9uUmVzcG9uc2USLQoKY29ubmVjdGlvbhgBIAEoCzIZLmNvbm5lY3Rpb24udjEuQ29ubmVjdGlvbiI/ChdEZWxldGVDb25uZWN0aW9uUmVxdWVzdBIKCgJpZBgBIAEoCRIYChBleHBlY3RlZF92ZXJzaW9uGAIgASgJIhoKGERlbGV0ZUNvbm5lY3Rpb25SZXNwb25zZTKKBAoRQ29ubmVjdGlvblNlcnZpY2USYgoPTGlzdENvbm5lY3Rpb25zEiUuY29ubmVjdGlvbi52MS5MaXN0Q29ubmVjdGlvbnNSZXF1ZXN0GiYuY29ubmVjdGlvbi52MS5MaXN0Q29ubmVjdGlvbnNSZXNwb25zZSIAElwKDUdldENvbm5lY3Rpb24SIy5jb25uZWN0aW9uLnYxLkdldENvbm5lY3Rpb25SZXF1ZXN0GiQuY29ubmVjdGlvbi52MS5HZXRDb25uZWN0aW9uUmVzcG9uc2UiABJlChBDcmVhdGVDb25uZWN0aW9uEiYuY29ubmVjdGlvbi52MS5DcmVhdGVDb25uZWN0aW9uUmVxdWVzdBonLmNvbm5lY3Rpb24udjEuQ3JlYXRlQ29ubmVjdGlvblJlc3BvbnNlIgASZQoQVXBkYXRlQ29ubmVjdGlvbhImLmNvbm5lY3Rpb24udjEuVXBkYXRlQ29ubmVjdGlvblJlcXVlc3QaJy5jb25uZWN0aW9uLnYxLlVwZGF0ZUNvbm5lY3Rpb25SZXNwb25zZSIAEmUKEERlbGV0ZUNvbm5lY3Rpb24SJi5jb25uZWN0aW9uLnYxLkRlbGV0ZUNvbm5lY3Rpb25SZXF1ZXN0GicuY29ubmVjdGlvbi52MS5EZWxldGVDb25uZWN0aW9uUmVzcG9uc2UiAEJEWkJnaXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vY29ubmVjdGlvbi92MTtjb25uZWN0aW9udjFiBnByb3RvMw");
 
 /**
  * Connection is the wire shape of one workspace connection. No credential
@@ -89,6 +89,16 @@ export type Connection = Message<"connection.v1.Connection"> & {
    * @generated from field: string slug = 9;
    */
   slug: string;
+
+  /**
+   * The connection's version: it changes on every change to the connection, made
+   * through any client (a reconnect included, which replaces its
+   * credentials). Opaque: compare it for equality only, and send
+   * it back as expected_version to update or delete only what was read.
+   *
+   * @generated from field: string version = 10;
+   */
+  version: string;
 };
 
 /**
@@ -266,6 +276,17 @@ export type UpdateConnectionRequest = Message<"connection.v1.UpdateConnectionReq
    * @generated from field: string slug = 3;
    */
   slug: string;
+
+  /**
+   * Optional: the version (Connection.version) this update was made
+   * against. When the connection has changed since, nothing is written and the
+   * call fails with ABORTED and a pipeline.v1.VersionConflict detail carrying
+   * the current version: read it again and redo the change. Empty is not
+   * checked (a client that sends none overwrites whatever is there).
+   *
+   * @generated from field: string expected_version = 4;
+   */
+  expectedVersion: string;
 };
 
 /**
@@ -300,6 +321,17 @@ export type DeleteConnectionRequest = Message<"connection.v1.DeleteConnectionReq
    * @generated from field: string id = 1;
    */
   id: string;
+
+  /**
+   * Optional: the version (Connection.version) this delete was made
+   * against. When the connection has changed since, nothing is written and the
+   * call fails with ABORTED and a pipeline.v1.VersionConflict detail carrying
+   * the current version: read it again and redo the change. Empty is not
+   * checked (a client that sends none overwrites whatever is there).
+   *
+   * @generated from field: string expected_version = 2;
+   */
+  expectedVersion: string;
 };
 
 /**

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { ConnectError, Code } from '@connectrpc/connect'
 import { transformationClient, assistClient, pipelineClient, boxRepoClient } from '../api'
-import { errorMessage } from '../api/errors'
+import { errorMessage, versionConflict } from '../api/errors'
 import type { Transformation, TransformationRun } from '../api/gen/transformation_pb.js'
 import type { FileEntry } from '../api/gen/boxrepo_pb.js'
 import type { DraftFile } from '../api/gen/assist_pb.js'
@@ -407,6 +407,7 @@ async function toggleEnabled(tr: Transformation) {
     // Update requires the full field set; git_credentials "" = keep existing.
     await transformationClient.updateTransformation({
       id: tr.id,
+      expectedVersion: tr.version,
       name: tr.displayName || tr.name,
       displayName: tr.displayName || tr.name,
       slug: tr.slug,
@@ -420,6 +421,8 @@ async function toggleEnabled(tr: Transformation) {
     })
     await loadTransformations()
   } catch (err) {
+    // Changed meanwhile: show it as it is now, to decide again.
+    if (versionConflict(err)) void loadTransformations(true)
     toast.error(errorMessage(err, t('transformationsUi.toast.updateFailed')))
   }
 }
@@ -585,6 +588,9 @@ async function submitForm() {
       }
       await transformationClient.updateTransformation({
         id: editingId.value,
+        // The version the form was opened on (empty if it is gone from the
+        // list: then the save is unchecked, as before).
+        expectedVersion: existing?.version ?? '',
         // A rename changes the display name only; name is the same label for
         // an API that predates display_name, and the slug is a precondition.
         name: form.name,
@@ -686,10 +692,11 @@ async function deleteTransformation(tr: Transformation) {
   })
   if (!ok) return
   try {
-    await transformationClient.deleteTransformation({ id })
+    await transformationClient.deleteTransformation({ id, expectedVersion: tr.version })
     await loadTransformations()
     toast.success(t('transformationsUi.toast.deleted'))
   } catch (err) {
+    if (versionConflict(err)) void loadTransformations(true)
     // A workflow started using it meanwhile: name it, in the UI's language
     // (the refusal's InUse detail names them; its sentence is English).
     if (err instanceof ConnectError && err.code === Code.FailedPrecondition) {

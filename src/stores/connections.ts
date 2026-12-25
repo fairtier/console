@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { ConnectError, Code } from '@connectrpc/connect'
 import { connectionClient } from '../api'
+import { versionConflict } from '../api/errors'
 import type { Connection } from '../api'
 
 // Workspace-level Connections ("connect Google once"): the entity pipelines
@@ -58,18 +59,26 @@ export const useConnectionsStore = defineStore('connections', () => {
     return resp.connection!
   }
 
+  // A write refused because the connection changed meanwhile: list it as it
+  // is now, so the next try is made against that, then fail as before.
+  async function reloadOnConflict(err: unknown): Promise<never> {
+    if (versionConflict(err)) await load(true).catch(() => {})
+    throw err
+  }
+
   /**
    * Renames a connection. Only the display name changes; the slug is sent as
    * a precondition, so a stale form cannot rename another one.
    */
   async function rename(c: Connection, displayName: string): Promise<Connection> {
-    const resp = await connectionClient.updateConnection({ id: c.id, displayName: displayName.trim(), slug: c.slug })
+    const resp = await connectionClient.updateConnection({ id: c.id, displayName: displayName.trim(), slug: c.slug, expectedVersion: c.version }).catch(reloadOnConflict)
     await load(true)
     return resp.connection!
   }
 
-  async function remove(id: string): Promise<void> {
-    await connectionClient.deleteConnection({ id })
+  /** Removes a connection, refused if it changed since c was read. */
+  async function remove(c: Connection): Promise<void> {
+    await connectionClient.deleteConnection({ id: c.id, expectedVersion: c.version }).catch(reloadOnConflict)
     await load(true)
   }
 

@@ -107,7 +107,7 @@ async function connect() {
   }
 }
 
-async function remove(id: string, name: string) {
+async function remove(c: Connection, name: string) {
   const ok = await confirm({
     title: t('connections.removeConfirm.title', { name }),
     body: t('connections.removeConfirm.body'),
@@ -117,7 +117,7 @@ async function remove(id: string, name: string) {
   if (!ok || busy.value) return
   busy.value = true
   try {
-    await store.remove(id)
+    await store.remove(c)
     toast.success(t('connections.toast.removed'))
   } catch (err) {
     // FailedPrecondition = pipelines still reference it; name the fix.
@@ -275,7 +275,7 @@ onMounted(loadStatus)
           @click="startRename(c)"
         >{{ t('connections.names.rename') }}</button>
         <button
-          @click="remove(c.id, connectionLabel(c))"
+          @click="remove(c, connectionLabel(c))"
           :disabled="busy"
           style="height:32px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--err); font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer; flex:none;"
         >{{ t('connections.google.disconnect') }}</button>

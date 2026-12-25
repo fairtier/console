@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useWorkspaceStore } from '../stores/workspace'
 import { runtimeConfig } from '../config/runtime'
 import { warehouseClient } from '../api'
-import { errorMessage } from '../api/errors'
+import { errorMessage, versionConflict } from '../api/errors'
 import type { Warehouse } from '../api/gen/warehouse_pb'
 import type { S3Config } from '../api/gen/warehouse_pb'
 import { StorageProvider, CredentialDelegationMode } from '../api/gen/warehouse_pb'
@@ -77,12 +77,17 @@ async function saveWhRename(w: Warehouse) {
     }
     whRenaming.value = true
     try {
-        await warehouseClient.updateWarehouse({ id: w.id, displayName: value, slug: warehouseSlug(w) })
+        await warehouseClient.updateWarehouse({ id: w.id, displayName: value, slug: warehouseSlug(w), expectedVersion: w.version })
         const resp = await warehouseClient.listWarehouses({})
         warehouses.value = resp.warehouses ?? []
         cancelWhRename()
         toast.success(t('catalog.warehouses.renamed'))
     } catch (err) {
+        // Renamed meanwhile: show the name it has now.
+        if (versionConflict(err)) {
+            void warehouseClient.listWarehouses({}).then((r) => (warehouses.value = r.warehouses ?? []), () => {})
+            cancelWhRename()
+        }
         toast.error(errorMessage(err, t('catalog.warehouses.renameError')))
     } finally {
         whRenaming.value = false

@@ -2,6 +2,7 @@ import { createI18n } from 'vue-i18n'
 import en from './locales/en'
 import cs from './locales/cs'
 import { fresherSharedPrefs } from '../lib/prefs'
+import { explainVersionConflicts } from '../api/errors'
 
 const LOCALE_KEY = 'ft_locale'
 
@@ -64,6 +65,8 @@ export const i18n = createI18n({
         cs: csMessages,
     },
 })
+
+explainVersionConflicts(() => i18n.global.t('common.versionConflict'))
 
 export const availableLocales = [
     { code: 'en', name: 'English', nativeName: 'English' },

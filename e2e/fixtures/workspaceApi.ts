@@ -353,6 +353,25 @@ function encodeViolations(vs: { field: string; description: string }[]): string 
     return Buffer.from(bytes).toString('base64').replace(/=+$/, '')
 }
 
+// VersionConflict{ string current_version = 1; string kind = 2 }.
+function encodeVersionConflict(current: string, kind: string): string {
+    const str = (tag: number, s: string) => {
+        const b = [...Buffer.from(s, 'utf8')]
+        return [tag, b.length, ...b]
+    }
+    return Buffer.from([...str(0x0a, current), ...str(0x12, kind)]).toString('base64').replace(/=+$/, '')
+}
+
+/** A write against an older version, refused as workspace-api does. */
+function failStale(route: Route, current: string, kind: string) {
+    const body = {
+        code: 'aborted',
+        message: `this ${kind} was changed since it was read: read it again and redo the change`,
+        details: [{ type: 'pipeline.v1.VersionConflict', value: encodeVersionConflict(current, kind) }],
+    }
+    return route.fulfill({ status: 409, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(body) })
+}
+
 // InUse{ repeated Dependant dependants = 1 } and Dependant{ string kind = 1;
 // string id = 2; string slug = 3; string display_name = 4 }.
 function encodeInUse(ds: Dependant[]): string {
@@ -474,6 +493,14 @@ export interface FakeOptions {
      * (deletion_refused false), though workflows still use it.
      */
     driftHeld?: boolean
+    /**
+     * Workflows carry a version (workspace-api 0.62+), and a workflow is
+     * changed by someone else just before the Console's first
+     * SetWorkflowEnabled: that write is refused as stale (ABORTED and a
+     * VersionConflict detail with the new version); the next one, made
+     * against what a reload lists, goes through.
+     */
+    workflowChangedMeanwhile?: boolean
 }
 
 /** The commit PutFile reports, as a Gitea that returns one does. */
@@ -490,6 +517,8 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
         calls: [],
         bodies: {},
     }
+    if (opts.workflowChangedMeanwhile) for (const w of api.workflows) w.version = '5'
+    let changedMeanwhile = !!opts.workflowChangedMeanwhile
 
     // Every item as served: with `drift`, the fields DRIFT gives it, and a
     // slug (the name) so the notices can name its file.
@@ -668,7 +697,13 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 if (opts.legacyWorkflows) break
                 const wf = api.workflows.find((w) => w.id === body.id)
                 if (!wf) return fail(route, 'not_found', 'workflow not found')
+                if (changedMeanwhile) {
+                    changedMeanwhile = false
+                    wf.version = '6'
+                }
+                if (body.expectedVersion && body.expectedVersion !== wf.version) return failStale(route, String(wf.version), 'workflow')
                 wf.enabled = !!body.enabled
+                if (wf.version) wf.version = String(Number(wf.version) + 1)
                 return ok(route, { workflow: wf })
             }
 

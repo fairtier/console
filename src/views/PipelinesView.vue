@@ -3,7 +3,7 @@ import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
 import { pipelineClient } from '../api'
-import { errorMessage } from '../api/errors'
+import { errorMessage, versionConflict } from '../api/errors'
 import type { Pipeline, PipelineRun } from '../api/gen/pipeline_pb.js'
 import Icon from '../components/ui/Icon.vue'
 import StatusChip from '../components/ui/StatusChip.vue'
@@ -256,7 +256,8 @@ const listShown = computed<ListShown>({
   },
 })
 
-async function purgePipeline(id: string) {
+async function purgePipeline(p: Pipeline) {
+  const id = p.id
   closeMenus()
   const ok = await confirm({
     title: t('pipelinesUi.purgeConfirm.title'),
@@ -266,10 +267,12 @@ async function purgePipeline(id: string) {
   })
   if (!ok) return
   try {
-    await pipelineClient.purgePipeline({ id })
+    await pipelineClient.purgePipeline({ id, expectedVersion: p.version })
     await loadPipelines()
     toast.success(t('pipelinesUi.toast.purged'))
   } catch (err) {
+    // Changed meanwhile: show it as it is now, to decide again.
+    if (versionConflict(err)) void loadPipelines(true)
     toast.error(errorMessage(err, t('pipelinesUi.toast.purgeFailed')))
   }
 }
@@ -299,10 +302,11 @@ async function deletePipeline(p: Pipeline) {
   })
   if (!ok) return
   try {
-    await pipelineClient.deletePipeline({ id })
+    await pipelineClient.deletePipeline({ id, expectedVersion: p.version })
     await loadPipelines()
     toast.success(t('pipelinesUi.toast.deleted'))
   } catch (err) {
+    if (versionConflict(err)) void loadPipelines(true)
     // Something started using it meanwhile: name what, in the UI's language
     // (the refusal's InUse detail names them; its sentence is English).
     if (err instanceof ConnectError && err.code === Code.FailedPrecondition) {
@@ -458,7 +462,7 @@ async function deletePipeline(p: Pipeline) {
               <button
                 v-if="p.archivedAt"
                 data-testid="pipeline-purge"
-                @click="purgePipeline(p.id)"
+                @click="purgePipeline(p)"
                 style="display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border:none; border-radius:8px; background:transparent; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600; color:var(--err); text-align:left;"
               >
                 <Icon name="trash" :size="15" />{{ t('pipelinesUi.menu.purge') }}

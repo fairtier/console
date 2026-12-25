@@ -240,6 +240,22 @@ opening the delete dialog. When the delete still loses a race, the
 other `FailedPrecondition` keeps the server's message): the
 server's message is an English sentence with no structured detail.
 
+### Saving over someone else's change
+
+Every update and delete of a pipeline, transformation, workflow, connection
+or warehouse sends the `version` the Console read as `expected_version`
+(workspace-api 0.62+). When the item changed since (another tab, an agent
+over MCP, a push to git), workspace-api writes nothing and answers `ABORTED`
+with a `VersionConflict` detail; `errorMessage`
+([`src/api/errors.ts`](./src/api/errors.ts)) says so in the UI's language
+(`common.versionConflict`). A one-click action from a list (the enabled
+switch, delete, purge, an inline rename) then reloads the list, so the next
+try is made against what it shows. A form (the pipeline wizard, the
+transformation and workflow editors, a restore from the version history)
+keeps what was typed and stays on the version it opened: saving it again is
+refused until it is opened again, so a stale form never overwrites the
+newer change. A workspace-api older than 0.62 ignores the field.
+
 ## AI agents (MCP)
 
 The **AI agents** page (`/agents`) connects a person's own agent — Claude
