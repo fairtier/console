@@ -13,7 +13,7 @@
 
 # A tag, or a full 40-character commit sha while a paired workspace-api change is unreleased
 # (fetched by ref, so either works). Move it to the tag at release.
-WORKSPACE_API_VERSION := e0f2542d0dafe28f50e21ddcf44d9462c7755716
+WORKSPACE_API_VERSION := v0.61.0
 WORKSPACE_API_REPO := https://github.com/fairtier/workspace-api
 
 # Local development only: point at an existing workspace-api checkout to
