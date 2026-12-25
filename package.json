@@ -28,10 +28,10 @@
     "@lezer/highlight": "^1.2.5",
     "@sentry/vue": "^11.29.0",
     "@tailwindcss/vite": "^4.3.5",
-    "pinia": "^4.1.0",
+    "pinia": "^4.1.1",
     "sql-formatter": "^15.10.1",
     "tailwindcss": "^4.3.5",
-    "vue": "^3.5.47",
+    "vue": "^3.5.48",
     "vue-i18n": "^11.5.1",
     "vue-router": "^5.7.1"
   },
@@ -39,11 +39,11 @@
     "@playwright/test": "^1.66.0",
     "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12",
-    "@vitejs/plugin-vue": "^6.0.11",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vue/tsconfig": "^0.9.1",
     "typescript": "~6.0.3",
     "vite": "^8.4.4",
-    "vue-tsc": "^3.4.1"
+    "vue-tsc": "^3.4.4"
   },
   "overrides": {
     "postcss": "^8.5.18",
