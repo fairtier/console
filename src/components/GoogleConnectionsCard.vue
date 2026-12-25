@@ -6,7 +6,7 @@ import { useConnectionsStore, connectionLabel } from '../stores/connections'
 import { deriveResourceName, isValidResourceName } from '../lib/pipelineName'
 import type { Connection } from '../api'
 import { connectGoogle, OAuthUnavailableError, OAuthClientNotConfiguredError } from '../api/googleOAuth'
-import { errorMessage } from '../api/errors'
+import { errorMessage, versionConflict } from '../api/errors'
 import Icon from './ui/Icon.vue'
 import Spinner from './ui/Spinner.vue'
 import { useToast } from '../composables/useToast'
@@ -107,7 +107,7 @@ async function connect() {
   }
 }
 
-async function remove(id: string, name: string) {
+async function remove(c: Connection, name: string) {
   const ok = await confirm({
     title: t('connections.removeConfirm.title', { name }),
     body: t('connections.removeConfirm.body'),
@@ -117,7 +117,7 @@ async function remove(id: string, name: string) {
   if (!ok || busy.value) return
   busy.value = true
   try {
-    await store.remove(id)
+    await store.remove(c)
     toast.success(t('connections.toast.removed'))
   } catch (err) {
     // FailedPrecondition = pipelines still reference it; name the fix.
@@ -134,8 +134,12 @@ async function remove(id: string, name: string) {
 // Renaming changes the display name only; the slug stays.
 const renamingId = ref('')
 const renameValue = ref('')
+// The version the rename started from: a rename made meanwhile is not
+// overwritten by one typed over the old name.
+const renameVersion = ref('')
 function startRename(c: Connection) {
   renamingId.value = c.id
+  renameVersion.value = c.version
   renameValue.value = connectionLabel(c)
 }
 function cancelRename() {
@@ -151,10 +155,12 @@ async function saveRename(c: Connection) {
   }
   busy.value = true
   try {
-    await store.rename(c, value)
+    await store.rename({ ...c, version: renameVersion.value }, value)
     cancelRename()
     toast.success(t('connections.toast.renamed'))
   } catch (err) {
+    // Renamed meanwhile: close the field, so the name it has now shows.
+    if (versionConflict(err)) cancelRename()
     if (err instanceof ConnectError && err.code === Code.AlreadyExists) {
       toast.error(t('connections.toast.nameTaken'))
     } else {
@@ -275,7 +281,7 @@ onMounted(loadStatus)
           @click="startRename(c)"
         >{{ t('connections.names.rename') }}</button>
         <button
-          @click="remove(c.id, connectionLabel(c))"
+          @click="remove(c, connectionLabel(c))"
           :disabled="busy"
           style="height:32px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--err); font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer; flex:none;"
         >{{ t('connections.google.disconnect') }}</button>

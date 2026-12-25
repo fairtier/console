@@ -13,7 +13,9 @@ import { useToast } from '../../composables/useToast'
 import Icon from '../ui/Icon.vue'
 import Spinner from '../ui/Spinner.vue'
 
-const props = defineProps<{ pipelineId: string }>()
+// pipelineVersion is the version the editor read: a restore over a change
+// made since is refused rather than silently undoing it.
+const props = defineProps<{ pipelineId: string; pipelineVersion?: string }>()
 const emit = defineEmits<{ (e: 'restored'): void }>()
 
 const { t } = useI18n()
@@ -48,7 +50,7 @@ async function restore(v: PipelineVersion) {
     if (!ok) return
     restoringSha.value = v.sha
     try {
-        await pipelineClient.restorePipelineVersion({ pipelineId: props.pipelineId, sha: v.sha })
+        await pipelineClient.restorePipelineVersion({ pipelineId: props.pipelineId, sha: v.sha, expectedVersion: props.pipelineVersion ?? '' })
         toast.success(t('pipelinesUi.versions.restored'))
         emit('restored')
         await load()

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file pipeline.proto.
  */
 export const file_pipeline: GenFile = /*@__PURE__*/
-  fileDesc("Cg5waXBlbGluZS5wcm90bxILcGlwZWxpbmUudjEizwMKCFBpcGVsaW5lEgoKAmlkGAEgASgJEhUKDWN1c3RvbWVyX3NsdWcYAiABKAkSDAoEbmFtZRgDIAEoCRITCgtzb3VyY2VfdHlwZRgEIAEoCRIVCg1zb3VyY2VfY29uZmlnGAUgASgJEhQKDGRhdGFzZXRfbmFtZRgGIAEoCRIQCghzY2hlZHVsZRgHIAEoCRIZChF3cml0ZV9kaXNwb3NpdGlvbhgIIAEoCRIPCgdlbmFibGVkGAkgASgIEhIKCmNyZWF0ZWRfYXQYCiABKAkSEgoKdXBkYXRlZF9hdBgLIAEoCRIWCg5tZXJnZV9zdHJhdGVneRgMIAEoCRITCgtsYXN0X3J1bl9hdBgNIAEoCRIXCg9sYXN0X3J1bl9zdGF0dXMYDiABKAkSFAoMZGlzcGxheV9uYW1lGA8gASgJEgwKBHNsdWcYECABKAkSEwoLYXJjaGl2ZWRfYXQYESABKAkSGAoQcmVmdXNlZF9ibG9iX3NoYRgSIAEoCRIYChBkZWxldGlvbl9wZW5kaW5nGBMgASgIEhgKEGRlbGV0aW9uX3JlZnVzZWQYFCABKAgSHQoVdW5yZXNvbHZlZF9jb25uZWN0aW9uGBUgASgJItMBCgtQaXBlbGluZVJ1bhIKCgJpZBgBIAEoCRITCgtwaXBlbGluZV9pZBgCIAEoCRIOCgZzdGF0dXMYAyABKAkSEgoKc3RhcnRlZF9hdBgEIAEoCRIUCgxjb21wbGV0ZWRfYXQYBSABKAkSEwoLcm93c19sb2FkZWQYBiABKAMSFQoNZXJyb3JfbWVzc2FnZRgHIAEoCRISCgpjcmVhdGVkX2F0GAggASgJEikKCHdhcm5pbmdzGAkgAygLMhcucGlwZWxpbmUudjEuUnVuV2FybmluZyKPAQoKUnVuV2FybmluZxIMCgRjb2RlGAEgASgJEg8KB21lc3NhZ2UYAiABKAkSMwoGcGFyYW1zGAMgAygLMiMucGlwZWxpbmUudjEuUnVuV2FybmluZy5QYXJhbXNFbnRyeRotCgtQYXJhbXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIjQKDkZpZWxkVmlvbGF0aW9uEg0KBWZpZWxkGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJIkMKEFZhbGlkYXRpb25FcnJvcnMSLwoKdmlvbGF0aW9ucxgBIAMoCzIbLnBpcGVsaW5lLnYxLkZpZWxkVmlvbGF0aW9uIkkKCURlcGVuZGFudBIMCgRraW5kGAEgASgJEgoKAmlkGAIgASgJEgwKBHNsdWcYAyABKAkSFAoMZGlzcGxheV9uYW1lGAQgASgJIjMKBUluVXNlEioKCmRlcGVuZGFudHMYASADKAsyFi5waXBlbGluZS52MS5EZXBlbmRhbnQi7AEKFUNyZWF0ZVBpcGVsaW5lUmVxdWVzdBIMCgRuYW1lGAEgASgJEhMKC3NvdXJjZV90eXBlGAIgASgJEhUKDXNvdXJjZV9jb25maWcYAyABKAkSGgoSc291cmNlX2NyZWRlbnRpYWxzGAQgASgJEhQKDGRhdGFzZXRfbmFtZRgFIAEoCRIQCghzY2hlZHVsZRgGIAEoCRIZChF3cml0ZV9kaXNwb3NpdGlvbhgHIAEoCRIWCg5tZXJnZV9zdHJhdGVneRgIIAEoCRIUCgxkaXNwbGF5X25hbWUYCSABKAkSDAoEc2x1ZxgKIAEoCSJBChZDcmVhdGVQaXBlbGluZVJlc3BvbnNlEicKCHBpcGVsaW5lGAEgASgLMhUucGlwZWxpbmUudjEuUGlwZWxpbmUiKAoUTGlzdFBpcGVsaW5lc1JlcXVlc3QSEAoIYXJjaGl2ZWQYASABKAgiQQoVTGlzdFBpcGVsaW5lc1Jlc3BvbnNlEigKCXBpcGVsaW5lcxgBIAMoCzIVLnBpcGVsaW5lLnYxLlBpcGVsaW5lIi4KEkdldFBpcGVsaW5lUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJIp0BChNHZXRQaXBlbGluZVJlc3BvbnNlEicKCHBpcGVsaW5lGAEgASgLMhUucGlwZWxpbmUudjEuUGlwZWxpbmUSLQoLcmVjZW50X3J1bnMYAiADKAsyGC5waXBlbGluZS52MS5QaXBlbGluZVJ1bhIVCg1jb25uZWN0aW9uX2lkGAMgASgJEhcKD2hhc19jcmVkZW50aWFscxgEIAEoCCKkAgoVVXBkYXRlUGlwZWxpbmVSZXF1ZXN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLc291cmNlX3R5cGUYAyABKAkSFQoNc291cmNlX2NvbmZpZxgEIAEoCRIaChJzb3VyY2VfY3JlZGVudGlhbHMYBSABKAkSFAoMZGF0YXNldF9uYW1lGAYgASgJEhAKCHNjaGVkdWxlGAcgASgJEhkKEXdyaXRlX2Rpc3Bvc2l0aW9uGAggASgJEg8KB2VuYWJsZWQYCSABKAgSFgoObWVyZ2Vfc3RyYXRlZ3kYCiABKAkSGQoRY2xlYXJfY3JlZGVudGlhbHMYCyABKAgSFAoMZGlzcGxheV9uYW1lGAwgASgJEgwKBHNsdWcYDSABKAkiQQoWVXBkYXRlUGlwZWxpbmVSZXNwb25zZRInCghwaXBlbGluZRgBIAEoCzIVLnBpcGVsaW5lLnYxLlBpcGVsaW5lIiMKFURlbGV0ZVBpcGVsaW5lUmVxdWVzdBIKCgJpZBgBIAEoCSIYChZEZWxldGVQaXBlbGluZVJlc3BvbnNlIisKHUxpc3RQaXBlbGluZURlcGVuZGFudHNSZXF1ZXN0EgoKAmlkGAEgASgJIkwKHkxpc3RQaXBlbGluZURlcGVuZGFudHNSZXNwb25zZRIqCgpkZXBlbmRhbnRzGAEgAygLMhYucGlwZWxpbmUudjEuRGVwZW5kYW50IiIKFFB1cmdlUGlwZWxpbmVSZXF1ZXN0EgoKAmlkGAEgASgJIhcKFVB1cmdlUGlwZWxpbmVSZXNwb25zZSIkChZUcmlnZ2VyUGlwZWxpbmVSZXF1ZXN0EgoKAmlkGAEgASgJIkAKF1RyaWdnZXJQaXBlbGluZVJlc3BvbnNlEiUKA3J1bhgBIAEoCzIYLnBpcGVsaW5lLnYxLlBpcGVsaW5lUnVuIjIKG0xpc3RQaXBlbGluZVZlcnNpb25zUmVxdWVzdBITCgtwaXBlbGluZV9pZBgBIAEoCSJoCg9QaXBlbGluZVZlcnNpb24SCwoDc2hhGAEgASgJEg8KB21lc3NhZ2UYAiABKAkSEwoLYXV0aG9yX25hbWUYAyABKAkSFAoMYXV0aG9yX2VtYWlsGAQgASgJEgwKBGRhdGUYBSABKAkiTgocTGlzdFBpcGVsaW5lVmVyc2lvbnNSZXNwb25zZRIuCgh2ZXJzaW9ucxgBIAMoCzIcLnBpcGVsaW5lLnYxLlBpcGVsaW5lVmVyc2lvbiJBCh1SZXN0b3JlUGlwZWxpbmVWZXJzaW9uUmVxdWVzdBITCgtwaXBlbGluZV9pZBgBIAEoCRILCgNzaGEYAiABKAkiSQoeUmVzdG9yZVBpcGVsaW5lVmVyc2lvblJlc3BvbnNlEicKCHBpcGVsaW5lGAEgASgLMhUucGlwZWxpbmUudjEuUGlwZWxpbmUiZAoMVXBsb2FkZWRGaWxlEgwKBG5hbWUYASABKAkSDAoEZmlsZRgCIAEoCRISCgpzaXplX2J5dGVzGAMgASgDEhMKC3VwbG9hZGVkX2F0GAQgASgJEg8KB21pc3NpbmcYBSABKAgiLwoYTGlzdFVwbG9hZGVkRmlsZXNSZXF1ZXN0EhMKC3BpcGVsaW5lX2lkGAEgASgJIkUKGUxpc3RVcGxvYWRlZEZpbGVzUmVzcG9uc2USKAoFZmlsZXMYASADKAsyGS5waXBlbGluZS52MS5VcGxvYWRlZEZpbGUiPgoZRGVsZXRlVXBsb2FkZWRGaWxlUmVxdWVzdBITCgtwaXBlbGluZV9pZBgBIAEoCRIMCgRmaWxlGAIgASgJIhwKGkRlbGV0ZVVwbG9hZGVkRmlsZVJlc3BvbnNlIjIKGUdldFBpcGVsaW5lQ29uZmlnc1JlcXVlc3QSFQoNY3VzdG9tZXJfc2x1ZxgBIAEoCSJQChpHZXRQaXBlbGluZUNvbmZpZ3NSZXNwb25zZRIyCglwaXBlbGluZXMYASADKAsyHy5waXBlbGluZS52MS5QaXBlbGluZUNvbmZpZ0l0ZW0i3QIKElBpcGVsaW5lQ29uZmlnSXRlbRIKCgJpZBgBIAEoCRIVCg1waXBlbGluZV9zbHVnGA8gASgJEhoKEnNvdXJjZV9jcmVkZW50aWFscxgFIAEoCRITCgt0cmlnZ2VyX25vdxgKIAEoCBIWCg5wZW5kaW5nX3J1bl9pZBgLIAEoCRITCgtsYXN0X3J1bl9hdBgMIAEoCRIeChZjcmVkZW50aWFsX2Rlc3RpbmF0aW9uGA4gASgJEhAKCGRsdF9uYW1lGBAgASgJSgQIAhADSgQIAxAESgQIBBAFSgQIBhAHSgQIBxAISgQICBAJSgQICRAKSgQIDRAOUgRuYW1lUgtzb3VyY2VfdHlwZVINc291cmNlX2NvbmZpZ1IMZGF0YXNldF9uYW1lUghzY2hlZHVsZVIRd3JpdGVfZGlzcG9zaXRpb25SB2VuYWJsZWRSDm1lcmdlX3N0cmF0ZWd5IvkBChhSZXBvcnRQaXBlbGluZVJ1blJlcXVlc3QSEwoLcGlwZWxpbmVfaWQYASABKAkSDgoGc3RhdHVzGAIgASgJEhIKCnN0YXJ0ZWRfYXQYAyABKAkSFAoMY29tcGxldGVkX2F0GAQgASgJEhMKC3Jvd3NfbG9hZGVkGAUgASgDEhUKDWVycm9yX21lc3NhZ2UYBiABKAkSDgoGcnVuX2lkGAcgASgJEikKCHdhcm5pbmdzGAggAygLMhcucGlwZWxpbmUudjEuUnVuV2FybmluZxIVCg1waXBlbGluZV9zbHVnGAkgASgJEhAKCGRsdF9uYW1lGAogASgJIhsKGVJlcG9ydFBpcGVsaW5lUnVuUmVzcG9uc2UidAoKU291cmNlVGVzdBIKCgJpZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSDwoHbWVzc2FnZRgDIAEoCRIPCgdkZXRhaWxzGAQgAygJEhIKCmNyZWF0ZWRfYXQYBSABKAkSFAoMY29tcGxldGVkX2F0GAYgASgJInoKG1Rlc3RTb3VyY2VDb25uZWN0aW9uUmVxdWVzdBITCgtzb3VyY2VfdHlwZRgBIAEoCRIVCg1zb3VyY2VfY29uZmlnGAIgASgJEhoKEnNvdXJjZV9jcmVkZW50aWFscxgDIAEoCRITCgtwaXBlbGluZV9pZBgEIAEoCSJFChxUZXN0U291cmNlQ29ubmVjdGlvblJlc3BvbnNlEiUKBHRlc3QYASABKAsyFy5waXBlbGluZS52MS5Tb3VyY2VUZXN0IiIKFEdldFNvdXJjZVRlc3RSZXF1ZXN0EgoKAmlkGAEgASgJIj4KFUdldFNvdXJjZVRlc3RSZXNwb25zZRIlCgR0ZXN0GAEgASgLMhcucGlwZWxpbmUudjEuU291cmNlVGVzdCJnChFQZW5kaW5nU291cmNlVGVzdBIKCgJpZBgBIAEoCRITCgtzb3VyY2VfdHlwZRgCIAEoCRIVCg1zb3VyY2VfY29uZmlnGAMgASgJEhoKEnNvdXJjZV9jcmVkZW50aWFscxgEIAEoCSI1ChxHZXRQZW5kaW5nU291cmNlVGVzdHNSZXF1ZXN0EhUKDWN1c3RvbWVyX3NsdWcYASABKAkiTgodR2V0UGVuZGluZ1NvdXJjZVRlc3RzUmVzcG9uc2USLQoFdGVzdHMYASADKAsyHi5waXBlbGluZS52MS5QZW5kaW5nU291cmNlVGVzdCJXChdSZXBvcnRTb3VyY2VUZXN0UmVxdWVzdBIKCgJpZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSDwoHbWVzc2FnZRgDIAEoCRIPCgdkZXRhaWxzGAQgAygJIhoKGFJlcG9ydFNvdXJjZVRlc3RSZXNwb25zZTKlDgoPUGlwZWxpbmVTZXJ2aWNlElsKDkNyZWF0ZVBpcGVsaW5lEiIucGlwZWxpbmUudjEuQ3JlYXRlUGlwZWxpbmVSZXF1ZXN0GiMucGlwZWxpbmUudjEuQ3JlYXRlUGlwZWxpbmVSZXNwb25zZSIAElgKDUxpc3RQaXBlbGluZXMSIS5waXBlbGluZS52MS5MaXN0UGlwZWxpbmVzUmVxdWVzdBoiLnBpcGVsaW5lLnYxLkxpc3RQaXBlbGluZXNSZXNwb25zZSIAElIKC0dldFBpcGVsaW5lEh8ucGlwZWxpbmUudjEuR2V0UGlwZWxpbmVSZXF1ZXN0GiAucGlwZWxpbmUudjEuR2V0UGlwZWxpbmVSZXNwb25zZSIAElsKDlVwZGF0ZVBpcGVsaW5lEiIucGlwZWxpbmUudjEuVXBkYXRlUGlwZWxpbmVSZXF1ZXN0GiMucGlwZWxpbmUudjEuVXBkYXRlUGlwZWxpbmVSZXNwb25zZSIAElsKDkRlbGV0ZVBpcGVsaW5lEiIucGlwZWxpbmUudjEuRGVsZXRlUGlwZWxpbmVSZXF1ZXN0GiMucGlwZWxpbmUudjEuRGVsZXRlUGlwZWxpbmVSZXNwb25zZSIAEnMKFkxpc3RQaXBlbGluZURlcGVuZGFudHMSKi5waXBlbGluZS52MS5MaXN0UGlwZWxpbmVEZXBlbmRhbnRzUmVxdWVzdBorLnBpcGVsaW5lLnYxLkxpc3RQaXBlbGluZURlcGVuZGFudHNSZXNwb25zZSIAElgKDVB1cmdlUGlwZWxpbmUSIS5waXBlbGluZS52MS5QdXJnZVBpcGVsaW5lUmVxdWVzdBoiLnBpcGVsaW5lLnYxLlB1cmdlUGlwZWxpbmVSZXNwb25zZSIAEl4KD1RyaWdnZXJQaXBlbGluZRIjLnBpcGVsaW5lLnYxLlRyaWdnZXJQaXBlbGluZVJlcXVlc3QaJC5waXBlbGluZS52MS5UcmlnZ2VyUGlwZWxpbmVSZXNwb25zZSIAEm0KFExpc3RQaXBlbGluZVZlcnNpb25zEigucGlwZWxpbmUudjEuTGlzdFBpcGVsaW5lVmVyc2lvbnNSZXF1ZXN0GikucGlwZWxpbmUudjEuTGlzdFBpcGVsaW5lVmVyc2lvbnNSZXNwb25zZSIAEnMKFlJlc3RvcmVQaXBlbGluZVZlcnNpb24SKi5waXBlbGluZS52MS5SZXN0b3JlUGlwZWxpbmVWZXJzaW9uUmVxdWVzdBorLnBpcGVsaW5lLnYxLlJlc3RvcmVQaXBlbGluZVZlcnNpb25SZXNwb25zZSIAEmQKEUxpc3RVcGxvYWRlZEZpbGVzEiUucGlwZWxpbmUudjEuTGlzdFVwbG9hZGVkRmlsZXNSZXF1ZXN0GiYucGlwZWxpbmUudjEuTGlzdFVwbG9hZGVkRmlsZXNSZXNwb25zZSIAEmcKEkRlbGV0ZVVwbG9hZGVkRmlsZRImLnBpcGVsaW5lLnYxLkRlbGV0ZVVwbG9hZGVkRmlsZVJlcXVlc3QaJy5waXBlbGluZS52MS5EZWxldGVVcGxvYWRlZEZpbGVSZXNwb25zZSIAEm0KFFRlc3RTb3VyY2VDb25uZWN0aW9uEigucGlwZWxpbmUudjEuVGVzdFNvdXJjZUNvbm5lY3Rpb25SZXF1ZXN0GikucGlwZWxpbmUudjEuVGVzdFNvdXJjZUNvbm5lY3Rpb25SZXNwb25zZSIAElgKDUdldFNvdXJjZVRlc3QSIS5waXBlbGluZS52MS5HZXRTb3VyY2VUZXN0UmVxdWVzdBoiLnBpcGVsaW5lLnYxLkdldFNvdXJjZVRlc3RSZXNwb25zZSIAEnAKFUdldFBlbmRpbmdTb3VyY2VUZXN0cxIpLnBpcGVsaW5lLnYxLkdldFBlbmRpbmdTb3VyY2VUZXN0c1JlcXVlc3QaKi5waXBlbGluZS52MS5HZXRQZW5kaW5nU291cmNlVGVzdHNSZXNwb25zZSIAEmEKEFJlcG9ydFNvdXJjZVRlc3QSJC5waXBlbGluZS52MS5SZXBvcnRTb3VyY2VUZXN0UmVxdWVzdBolLnBpcGVsaW5lLnYxLlJlcG9ydFNvdXJjZVRlc3RSZXNwb25zZSIAEmcKEkdldFBpcGVsaW5lQ29uZmlncxImLnBpcGVsaW5lLnYxLkdldFBpcGVsaW5lQ29uZmlnc1JlcXVlc3QaJy5waXBlbGluZS52MS5HZXRQaXBlbGluZUNvbmZpZ3NSZXNwb25zZSIAEmQKEVJlcG9ydFBpcGVsaW5lUnVuEiUucGlwZWxpbmUudjEuUmVwb3J0UGlwZWxpbmVSdW5SZXF1ZXN0GiYucGlwZWxpbmUudjEuUmVwb3J0UGlwZWxpbmVSdW5SZXNwb25zZSIAQkBaPmdpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by9waXBlbGluZS92MTtwaXBlbGluZXYxYgZwcm90bzM");
+  fileDesc("Cg5waXBlbGluZS5wcm90bxILcGlwZWxpbmUudjEi4AMKCFBpcGVsaW5lEgoKAmlkGAEgASgJEhUKDWN1c3RvbWVyX3NsdWcYAiABKAkSDAoEbmFtZRgDIAEoCRITCgtzb3VyY2VfdHlwZRgEIAEoCRIVCg1zb3VyY2VfY29uZmlnGAUgASgJEhQKDGRhdGFzZXRfbmFtZRgGIAEoCRIQCghzY2hlZHVsZRgHIAEoCRIZChF3cml0ZV9kaXNwb3NpdGlvbhgIIAEoCRIPCgdlbmFibGVkGAkgASgIEhIKCmNyZWF0ZWRfYXQYCiABKAkSEgoKdXBkYXRlZF9hdBgLIAEoCRIWCg5tZXJnZV9zdHJhdGVneRgMIAEoCRITCgtsYXN0X3J1bl9hdBgNIAEoCRIXCg9sYXN0X3J1bl9zdGF0dXMYDiABKAkSFAoMZGlzcGxheV9uYW1lGA8gASgJEgwKBHNsdWcYECABKAkSEwoLYXJjaGl2ZWRfYXQYESABKAkSGAoQcmVmdXNlZF9ibG9iX3NoYRgSIAEoCRIYChBkZWxldGlvbl9wZW5kaW5nGBMgASgIEhgKEGRlbGV0aW9uX3JlZnVzZWQYFCABKAgSHQoVdW5yZXNvbHZlZF9jb25uZWN0aW9uGBUgASgJEg8KB3ZlcnNpb24YFiABKAki0wEKC1BpcGVsaW5lUnVuEgoKAmlkGAEgASgJEhMKC3BpcGVsaW5lX2lkGAIgASgJEg4KBnN0YXR1cxgDIAEoCRISCgpzdGFydGVkX2F0GAQgASgJEhQKDGNvbXBsZXRlZF9hdBgFIAEoCRITCgtyb3dzX2xvYWRlZBgGIAEoAxIVCg1lcnJvcl9tZXNzYWdlGAcgASgJEhIKCmNyZWF0ZWRfYXQYCCABKAkSKQoId2FybmluZ3MYCSADKAsyFy5waXBlbGluZS52MS5SdW5XYXJuaW5nIo8BCgpSdW5XYXJuaW5nEgwKBGNvZGUYASABKAkSDwoHbWVzc2FnZRgCIAEoCRIzCgZwYXJhbXMYAyADKAsyIy5waXBlbGluZS52MS5SdW5XYXJuaW5nLlBhcmFtc0VudHJ5Gi0KC1BhcmFtc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiNAoORmllbGRWaW9sYXRpb24SDQoFZmllbGQYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkiQwoQVmFsaWRhdGlvbkVycm9ycxIvCgp2aW9sYXRpb25zGAEgAygLMhsucGlwZWxpbmUudjEuRmllbGRWaW9sYXRpb24iSQoJRGVwZW5kYW50EgwKBGtpbmQYASABKAkSCgoCaWQYAiABKAkSDAoEc2x1ZxgDIAEoCRIUCgxkaXNwbGF5X25hbWUYBCABKAkiMwoFSW5Vc2USKgoKZGVwZW5kYW50cxgBIAMoCzIWLnBpcGVsaW5lLnYxLkRlcGVuZGFudCI4Cg9WZXJzaW9uQ29uZmxpY3QSFwoPY3VycmVudF92ZXJzaW9uGAEgASgJEgwKBGtpbmQYAiABKAki7AEKFUNyZWF0ZVBpcGVsaW5lUmVxdWVzdBIMCgRuYW1lGAEgASgJEhMKC3NvdXJjZV90eXBlGAIgASgJEhUKDXNvdXJjZV9jb25maWcYAyABKAkSGgoSc291cmNlX2NyZWRlbnRpYWxzGAQgASgJEhQKDGRhdGFzZXRfbmFtZRgFIAEoCRIQCghzY2hlZHVsZRgGIAEoCRIZChF3cml0ZV9kaXNwb3NpdGlvbhgHIAEoCRIWCg5tZXJnZV9zdHJhdGVneRgIIAEoCRIUCgxkaXNwbGF5X25hbWUYCSABKAkSDAoEc2x1ZxgKIAEoCSJBChZDcmVhdGVQaXBlbGluZVJlc3BvbnNlEicKCHBpcGVsaW5lGAEgASgLMhUucGlwZWxpbmUudjEuUGlwZWxpbmUiKAoUTGlzdFBpcGVsaW5lc1JlcXVlc3QSEAoIYXJjaGl2ZWQYASABKAgiQQoVTGlzdFBpcGVsaW5lc1Jlc3BvbnNlEigKCXBpcGVsaW5lcxgBIAMoCzIVLnBpcGVsaW5lLnYxLlBpcGVsaW5lIi4KEkdldFBpcGVsaW5lUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJIp0BChNHZXRQaXBlbGluZVJlc3BvbnNlEicKCHBpcGVsaW5lGAEgASgLMhUucGlwZWxpbmUudjEuUGlwZWxpbmUSLQoLcmVjZW50X3J1bnMYAiADKAsyGC5waXBlbGluZS52MS5QaXBlbGluZVJ1bhIVCg1jb25uZWN0aW9uX2lkGAMgASgJEhcKD2hhc19jcmVkZW50aWFscxgEIAEoCCK+AgoVVXBkYXRlUGlwZWxpbmVSZXF1ZXN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLc291cmNlX3R5cGUYAyABKAkSFQoNc291cmNlX2NvbmZpZxgEIAEoCRIaChJzb3VyY2VfY3JlZGVudGlhbHMYBSABKAkSFAoMZGF0YXNldF9uYW1lGAYgASgJEhAKCHNjaGVkdWxlGAcgASgJEhkKEXdyaXRlX2Rpc3Bvc2l0aW9uGAggASgJEg8KB2VuYWJsZWQYCSABKAgSFgoObWVyZ2Vfc3RyYXRlZ3kYCiABKAkSGQoRY2xlYXJfY3JlZGVudGlhbHMYCyABKAgSFAoMZGlzcGxheV9uYW1lGAwgASgJEgwKBHNsdWcYDSABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgOIAEoCSJBChZVcGRhdGVQaXBlbGluZVJlc3BvbnNlEicKCHBpcGVsaW5lGAEgASgLMhUucGlwZWxpbmUudjEuUGlwZWxpbmUiPQoVRGVsZXRlUGlwZWxpbmVSZXF1ZXN0EgoKAmlkGAEgASgJEhgKEGV4cGVjdGVkX3ZlcnNpb24YAiABKAkiGAoWRGVsZXRlUGlwZWxpbmVSZXNwb25zZSIrCh1MaXN0UGlwZWxpbmVEZXBlbmRhbnRzUmVxdWVzdBIKCgJpZBgBIAEoCSJMCh5MaXN0UGlwZWxpbmVEZXBlbmRhbnRzUmVzcG9uc2USKgoKZGVwZW5kYW50cxgBIAMoCzIWLnBpcGVsaW5lLnYxLkRlcGVuZGFudCI8ChRQdXJnZVBpcGVsaW5lUmVxdWVzdBIKCgJpZBgBIAEoCRIYChBleHBlY3RlZF92ZXJzaW9uGAIgASgJIhcKFVB1cmdlUGlwZWxpbmVSZXNwb25zZSIkChZUcmlnZ2VyUGlwZWxpbmVSZXF1ZXN0EgoKAmlkGAEgASgJIkAKF1RyaWdnZXJQaXBlbGluZVJlc3BvbnNlEiUKA3J1bhgBIAEoCzIYLnBpcGVsaW5lLnYxLlBpcGVsaW5lUnVuIjIKG0xpc3RQaXBlbGluZVZlcnNpb25zUmVxdWVzdBITCgtwaXBlbGluZV9pZBgBIAEoCSJoCg9QaXBlbGluZVZlcnNpb24SCwoDc2hhGAEgASgJEg8KB21lc3NhZ2UYAiABKAkSEwoLYXV0aG9yX25hbWUYAyABKAkSFAoMYXV0aG9yX2VtYWlsGAQgASgJEgwKBGRhdGUYBSABKAkiTgocTGlzdFBpcGVsaW5lVmVyc2lvbnNSZXNwb25zZRIuCgh2ZXJzaW9ucxgBIAMoCzIcLnBpcGVsaW5lLnYxLlBpcGVsaW5lVmVyc2lvbiJbCh1SZXN0b3JlUGlwZWxpbmVWZXJzaW9uUmVxdWVzdBITCgtwaXBlbGluZV9pZBgBIAEoCRILCgNzaGEYAiABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgDIAEoCSJJCh5SZXN0b3JlUGlwZWxpbmVWZXJzaW9uUmVzcG9uc2USJwoIcGlwZWxpbmUYASABKAsyFS5waXBlbGluZS52MS5QaXBlbGluZSJkCgxVcGxvYWRlZEZpbGUSDAoEbmFtZRgBIAEoCRIMCgRmaWxlGAIgASgJEhIKCnNpemVfYnl0ZXMYAyABKAMSEwoLdXBsb2FkZWRfYXQYBCABKAkSDwoHbWlzc2luZxgFIAEoCCIvChhMaXN0VXBsb2FkZWRGaWxlc1JlcXVlc3QSEwoLcGlwZWxpbmVfaWQYASABKAkiRQoZTGlzdFVwbG9hZGVkRmlsZXNSZXNwb25zZRIoCgVmaWxlcxgBIAMoCzIZLnBpcGVsaW5lLnYxLlVwbG9hZGVkRmlsZSI+ChlEZWxldGVVcGxvYWRlZEZpbGVSZXF1ZXN0EhMKC3BpcGVsaW5lX2lkGAEgASgJEgwKBGZpbGUYAiABKAkiHAoaRGVsZXRlVXBsb2FkZWRGaWxlUmVzcG9uc2UiMgoZR2V0UGlwZWxpbmVDb25maWdzUmVxdWVzdBIVCg1jdXN0b21lcl9zbHVnGAEgASgJIlAKGkdldFBpcGVsaW5lQ29uZmlnc1Jlc3BvbnNlEjIKCXBpcGVsaW5lcxgBIAMoCzIfLnBpcGVsaW5lLnYxLlBpcGVsaW5lQ29uZmlnSXRlbSLdAgoSUGlwZWxpbmVDb25maWdJdGVtEgoKAmlkGAEgASgJEhUKDXBpcGVsaW5lX3NsdWcYDyABKAkSGgoSc291cmNlX2NyZWRlbnRpYWxzGAUgASgJEhMKC3RyaWdnZXJfbm93GAogASgIEhYKDnBlbmRpbmdfcnVuX2lkGAsgASgJEhMKC2xhc3RfcnVuX2F0GAwgASgJEh4KFmNyZWRlbnRpYWxfZGVzdGluYXRpb24YDiABKAkSEAoIZGx0X25hbWUYECABKAlKBAgCEANKBAgDEARKBAgEEAVKBAgGEAdKBAgHEAhKBAgIEAlKBAgJEApKBAgNEA5SBG5hbWVSC3NvdXJjZV90eXBlUg1zb3VyY2VfY29uZmlnUgxkYXRhc2V0X25hbWVSCHNjaGVkdWxlUhF3cml0ZV9kaXNwb3NpdGlvblIHZW5hYmxlZFIObWVyZ2Vfc3RyYXRlZ3ki+QEKGFJlcG9ydFBpcGVsaW5lUnVuUmVxdWVzdBITCgtwaXBlbGluZV9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSEgoKc3RhcnRlZF9hdBgDIAEoCRIUCgxjb21wbGV0ZWRfYXQYBCABKAkSEwoLcm93c19sb2FkZWQYBSABKAMSFQoNZXJyb3JfbWVzc2FnZRgGIAEoCRIOCgZydW5faWQYByABKAkSKQoId2FybmluZ3MYCCADKAsyFy5waXBlbGluZS52MS5SdW5XYXJuaW5nEhUKDXBpcGVsaW5lX3NsdWcYCSABKAkSEAoIZGx0X25hbWUYCiABKAkiGwoZUmVwb3J0UGlwZWxpbmVSdW5SZXNwb25zZSJ0CgpTb3VyY2VUZXN0EgoKAmlkGAEgASgJEg4KBnN0YXR1cxgCIAEoCRIPCgdtZXNzYWdlGAMgASgJEg8KB2RldGFpbHMYBCADKAkSEgoKY3JlYXRlZF9hdBgFIAEoCRIUCgxjb21wbGV0ZWRfYXQYBiABKAkiegobVGVzdFNvdXJjZUNvbm5lY3Rpb25SZXF1ZXN0EhMKC3NvdXJjZV90eXBlGAEgASgJEhUKDXNvdXJjZV9jb25maWcYAiABKAkSGgoSc291cmNlX2NyZWRlbnRpYWxzGAMgASgJEhMKC3BpcGVsaW5lX2lkGAQgASgJIkUKHFRlc3RTb3VyY2VDb25uZWN0aW9uUmVzcG9uc2USJQoEdGVzdBgBIAEoCzIXLnBpcGVsaW5lLnYxLlNvdXJjZVRlc3QiIgoUR2V0U291cmNlVGVzdFJlcXVlc3QSCgoCaWQYASABKAkiPgoVR2V0U291cmNlVGVzdFJlc3BvbnNlEiUKBHRlc3QYASABKAsyFy5waXBlbGluZS52MS5Tb3VyY2VUZXN0ImcKEVBlbmRpbmdTb3VyY2VUZXN0EgoKAmlkGAEgASgJEhMKC3NvdXJjZV90eXBlGAIgASgJEhUKDXNvdXJjZV9jb25maWcYAyABKAkSGgoSc291cmNlX2NyZWRlbnRpYWxzGAQgASgJIjUKHEdldFBlbmRpbmdTb3VyY2VUZXN0c1JlcXVlc3QSFQoNY3VzdG9tZXJfc2x1ZxgBIAEoCSJOCh1HZXRQZW5kaW5nU291cmNlVGVzdHNSZXNwb25zZRItCgV0ZXN0cxgBIAMoCzIeLnBpcGVsaW5lLnYxLlBlbmRpbmdTb3VyY2VUZXN0IlcKF1JlcG9ydFNvdXJjZVRlc3RSZXF1ZXN0EgoKAmlkGAEgASgJEg4KBnN0YXR1cxgCIAEoCRIPCgdtZXNzYWdlGAMgASgJEg8KB2RldGFpbHMYBCADKAkiGgoYUmVwb3J0U291cmNlVGVzdFJlc3BvbnNlMqUOCg9QaXBlbGluZVNlcnZpY2USWwoOQ3JlYXRlUGlwZWxpbmUSIi5waXBlbGluZS52MS5DcmVhdGVQaXBlbGluZVJlcXVlc3QaIy5waXBlbGluZS52MS5DcmVhdGVQaXBlbGluZVJlc3BvbnNlIgASWAoNTGlzdFBpcGVsaW5lcxIhLnBpcGVsaW5lLnYxLkxpc3RQaXBlbGluZXNSZXF1ZXN0GiIucGlwZWxpbmUudjEuTGlzdFBpcGVsaW5lc1Jlc3BvbnNlIgASUgoLR2V0UGlwZWxpbmUSHy5waXBlbGluZS52MS5HZXRQaXBlbGluZVJlcXVlc3QaIC5waXBlbGluZS52MS5HZXRQaXBlbGluZVJlc3BvbnNlIgASWwoOVXBkYXRlUGlwZWxpbmUSIi5waXBlbGluZS52MS5VcGRhdGVQaXBlbGluZVJlcXVlc3QaIy5waXBlbGluZS52MS5VcGRhdGVQaXBlbGluZVJlc3BvbnNlIgASWwoORGVsZXRlUGlwZWxpbmUSIi5waXBlbGluZS52MS5EZWxldGVQaXBlbGluZVJlcXVlc3QaIy5waXBlbGluZS52MS5EZWxldGVQaXBlbGluZVJlc3BvbnNlIgAScwoWTGlzdFBpcGVsaW5lRGVwZW5kYW50cxIqLnBpcGVsaW5lLnYxLkxpc3RQaXBlbGluZURlcGVuZGFudHNSZXF1ZXN0GisucGlwZWxpbmUudjEuTGlzdFBpcGVsaW5lRGVwZW5kYW50c1Jlc3BvbnNlIgASWAoNUHVyZ2VQaXBlbGluZRIhLnBpcGVsaW5lLnYxLlB1cmdlUGlwZWxpbmVSZXF1ZXN0GiIucGlwZWxpbmUudjEuUHVyZ2VQaXBlbGluZVJlc3BvbnNlIgASXgoPVHJpZ2dlclBpcGVsaW5lEiMucGlwZWxpbmUudjEuVHJpZ2dlclBpcGVsaW5lUmVxdWVzdBokLnBpcGVsaW5lLnYxLlRyaWdnZXJQaXBlbGluZVJlc3BvbnNlIgASbQoUTGlzdFBpcGVsaW5lVmVyc2lvbnMSKC5waXBlbGluZS52MS5MaXN0UGlwZWxpbmVWZXJzaW9uc1JlcXVlc3QaKS5waXBlbGluZS52MS5MaXN0UGlwZWxpbmVWZXJzaW9uc1Jlc3BvbnNlIgAScwoWUmVzdG9yZVBpcGVsaW5lVmVyc2lvbhIqLnBpcGVsaW5lLnYxLlJlc3RvcmVQaXBlbGluZVZlcnNpb25SZXF1ZXN0GisucGlwZWxpbmUudjEuUmVzdG9yZVBpcGVsaW5lVmVyc2lvblJlc3BvbnNlIgASZAoRTGlzdFVwbG9hZGVkRmlsZXMSJS5waXBlbGluZS52MS5MaXN0VXBsb2FkZWRGaWxlc1JlcXVlc3QaJi5waXBlbGluZS52MS5MaXN0VXBsb2FkZWRGaWxlc1Jlc3BvbnNlIgASZwoSRGVsZXRlVXBsb2FkZWRGaWxlEiYucGlwZWxpbmUudjEuRGVsZXRlVXBsb2FkZWRGaWxlUmVxdWVzdBonLnBpcGVsaW5lLnYxLkRlbGV0ZVVwbG9hZGVkRmlsZVJlc3BvbnNlIgASbQoUVGVzdFNvdXJjZUNvbm5lY3Rpb24SKC5waXBlbGluZS52MS5UZXN0U291cmNlQ29ubmVjdGlvblJlcXVlc3QaKS5waXBlbGluZS52MS5UZXN0U291cmNlQ29ubmVjdGlvblJlc3BvbnNlIgASWAoNR2V0U291cmNlVGVzdBIhLnBpcGVsaW5lLnYxLkdldFNvdXJjZVRlc3RSZXF1ZXN0GiIucGlwZWxpbmUudjEuR2V0U291cmNlVGVzdFJlc3BvbnNlIgAScAoVR2V0UGVuZGluZ1NvdXJjZVRlc3RzEikucGlwZWxpbmUudjEuR2V0UGVuZGluZ1NvdXJjZVRlc3RzUmVxdWVzdBoqLnBpcGVsaW5lLnYxLkdldFBlbmRpbmdTb3VyY2VUZXN0c1Jlc3BvbnNlIgASYQoQUmVwb3J0U291cmNlVGVzdBIkLnBpcGVsaW5lLnYxLlJlcG9ydFNvdXJjZVRlc3RSZXF1ZXN0GiUucGlwZWxpbmUudjEuUmVwb3J0U291cmNlVGVzdFJlc3BvbnNlIgASZwoSR2V0UGlwZWxpbmVDb25maWdzEiYucGlwZWxpbmUudjEuR2V0UGlwZWxpbmVDb25maWdzUmVxdWVzdBonLnBpcGVsaW5lLnYxLkdldFBpcGVsaW5lQ29uZmlnc1Jlc3BvbnNlIgASZAoRUmVwb3J0UGlwZWxpbmVSdW4SJS5waXBlbGluZS52MS5SZXBvcnRQaXBlbGluZVJ1blJlcXVlc3QaJi5waXBlbGluZS52MS5SZXBvcnRQaXBlbGluZVJ1blJlc3BvbnNlIgBCQFo+Z2l0aHViLmNvbS9mYWlydGllci93b3Jrc3BhY2UtYXBpL3Byb3RvL3BpcGVsaW5lL3YxO3BpcGVsaW5ldjFiBnByb3RvMw");
 
 /**
  * Pipeline represents a data ingestion pipeline definition.
@@ -187,6 +187,19 @@ export type Pipeline = Message<"pipeline.v1.Pipeline"> & {
    * @generated from field: string unresolved_connection = 21;
    */
   unresolvedConnection: string;
+
+  /**
+   * The pipeline's version: it changes on every change to the pipeline, made
+   * through any client, an adopted edit to its files in the
+   * repository (the .credentials.age file included) or the API, credentials
+   * and settings kept only in the workspace's database included; not by a
+   * run, and not by refused_blob_sha or deletion_pending, which describe the
+   * repository rather than the pipeline. Opaque: compare it for equality only, and send
+   * it back as expected_version to update or delete only what was read.
+   *
+   * @generated from field: string version = 22;
+   */
+  version: string;
 };
 
 /**
@@ -430,6 +443,38 @@ export const InUseSchema: GenMessage<InUse> = /*@__PURE__*/
   messageDesc(file_pipeline, 6);
 
 /**
+ * VersionConflict is attached to an ABORTED error's details when an update or
+ * delete names an expected_version the resource is no longer at: someone
+ * else changed it since the caller read it. Nothing was written. The error's
+ * message says the same in English for clients that read no details.
+ *
+ * @generated from message pipeline.v1.VersionConflict
+ */
+export type VersionConflict = Message<"pipeline.v1.VersionConflict"> & {
+  /**
+   * The resource's version now.
+   *
+   * @generated from field: string current_version = 1;
+   */
+  currentVersion: string;
+
+  /**
+   * The resource's kind: "pipeline", "transformation", "workflow",
+   * "connection" or "warehouse".
+   *
+   * @generated from field: string kind = 2;
+   */
+  kind: string;
+};
+
+/**
+ * Describes the message pipeline.v1.VersionConflict.
+ * Use `create(VersionConflictSchema)` to create a new message.
+ */
+export const VersionConflictSchema: GenMessage<VersionConflict> = /*@__PURE__*/
+  messageDesc(file_pipeline, 7);
+
+/**
  * @generated from message pipeline.v1.CreatePipelineRequest
  */
 export type CreatePipelineRequest = Message<"pipeline.v1.CreatePipelineRequest"> & {
@@ -507,7 +552,7 @@ export type CreatePipelineRequest = Message<"pipeline.v1.CreatePipelineRequest">
  * Use `create(CreatePipelineRequestSchema)` to create a new message.
  */
 export const CreatePipelineRequestSchema: GenMessage<CreatePipelineRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 7);
+  messageDesc(file_pipeline, 8);
 
 /**
  * @generated from message pipeline.v1.CreatePipelineResponse
@@ -524,7 +569,7 @@ export type CreatePipelineResponse = Message<"pipeline.v1.CreatePipelineResponse
  * Use `create(CreatePipelineResponseSchema)` to create a new message.
  */
 export const CreatePipelineResponseSchema: GenMessage<CreatePipelineResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 8);
+  messageDesc(file_pipeline, 9);
 
 /**
  * @generated from message pipeline.v1.ListPipelinesRequest
@@ -544,7 +589,7 @@ export type ListPipelinesRequest = Message<"pipeline.v1.ListPipelinesRequest"> &
  * Use `create(ListPipelinesRequestSchema)` to create a new message.
  */
 export const ListPipelinesRequestSchema: GenMessage<ListPipelinesRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 9);
+  messageDesc(file_pipeline, 10);
 
 /**
  * @generated from message pipeline.v1.ListPipelinesResponse
@@ -561,7 +606,7 @@ export type ListPipelinesResponse = Message<"pipeline.v1.ListPipelinesResponse">
  * Use `create(ListPipelinesResponseSchema)` to create a new message.
  */
 export const ListPipelinesResponseSchema: GenMessage<ListPipelinesResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 10);
+  messageDesc(file_pipeline, 11);
 
 /**
  * @generated from message pipeline.v1.GetPipelineRequest
@@ -587,7 +632,7 @@ export type GetPipelineRequest = Message<"pipeline.v1.GetPipelineRequest"> & {
  * Use `create(GetPipelineRequestSchema)` to create a new message.
  */
 export const GetPipelineRequestSchema: GenMessage<GetPipelineRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 11);
+  messageDesc(file_pipeline, 12);
 
 /**
  * @generated from message pipeline.v1.GetPipelineResponse
@@ -629,7 +674,7 @@ export type GetPipelineResponse = Message<"pipeline.v1.GetPipelineResponse"> & {
  * Use `create(GetPipelineResponseSchema)` to create a new message.
  */
 export const GetPipelineResponseSchema: GenMessage<GetPipelineResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 12);
+  messageDesc(file_pipeline, 13);
 
 /**
  * @generated from message pipeline.v1.UpdatePipelineRequest
@@ -720,6 +765,17 @@ export type UpdatePipelineRequest = Message<"pipeline.v1.UpdatePipelineRequest">
    * @generated from field: string slug = 13;
    */
   slug: string;
+
+  /**
+   * Optional: the version (Pipeline.version) this update was made
+   * against. When the pipeline has changed since, nothing is written and the
+   * call fails with ABORTED and a pipeline.v1.VersionConflict detail carrying
+   * the current version: read it again and redo the change. Empty is not
+   * checked (a client that sends none overwrites whatever is there).
+   *
+   * @generated from field: string expected_version = 14;
+   */
+  expectedVersion: string;
 };
 
 /**
@@ -727,7 +783,7 @@ export type UpdatePipelineRequest = Message<"pipeline.v1.UpdatePipelineRequest">
  * Use `create(UpdatePipelineRequestSchema)` to create a new message.
  */
 export const UpdatePipelineRequestSchema: GenMessage<UpdatePipelineRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 13);
+  messageDesc(file_pipeline, 14);
 
 /**
  * @generated from message pipeline.v1.UpdatePipelineResponse
@@ -744,7 +800,7 @@ export type UpdatePipelineResponse = Message<"pipeline.v1.UpdatePipelineResponse
  * Use `create(UpdatePipelineResponseSchema)` to create a new message.
  */
 export const UpdatePipelineResponseSchema: GenMessage<UpdatePipelineResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 14);
+  messageDesc(file_pipeline, 15);
 
 /**
  * @generated from message pipeline.v1.DeletePipelineRequest
@@ -754,6 +810,17 @@ export type DeletePipelineRequest = Message<"pipeline.v1.DeletePipelineRequest">
    * @generated from field: string id = 1;
    */
   id: string;
+
+  /**
+   * Optional: the version (Pipeline.version) this delete was made
+   * against. When the pipeline has changed since, nothing is written and the
+   * call fails with ABORTED and a pipeline.v1.VersionConflict detail carrying
+   * the current version: read it again and redo the change. Empty is not
+   * checked (a client that sends none overwrites whatever is there).
+   *
+   * @generated from field: string expected_version = 2;
+   */
+  expectedVersion: string;
 };
 
 /**
@@ -761,7 +828,7 @@ export type DeletePipelineRequest = Message<"pipeline.v1.DeletePipelineRequest">
  * Use `create(DeletePipelineRequestSchema)` to create a new message.
  */
 export const DeletePipelineRequestSchema: GenMessage<DeletePipelineRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 15);
+  messageDesc(file_pipeline, 16);
 
 /**
  * @generated from message pipeline.v1.DeletePipelineResponse
@@ -774,7 +841,7 @@ export type DeletePipelineResponse = Message<"pipeline.v1.DeletePipelineResponse
  * Use `create(DeletePipelineResponseSchema)` to create a new message.
  */
 export const DeletePipelineResponseSchema: GenMessage<DeletePipelineResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 16);
+  messageDesc(file_pipeline, 17);
 
 /**
  * @generated from message pipeline.v1.ListPipelineDependantsRequest
@@ -791,7 +858,7 @@ export type ListPipelineDependantsRequest = Message<"pipeline.v1.ListPipelineDep
  * Use `create(ListPipelineDependantsRequestSchema)` to create a new message.
  */
 export const ListPipelineDependantsRequestSchema: GenMessage<ListPipelineDependantsRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 17);
+  messageDesc(file_pipeline, 18);
 
 /**
  * @generated from message pipeline.v1.ListPipelineDependantsResponse
@@ -810,7 +877,7 @@ export type ListPipelineDependantsResponse = Message<"pipeline.v1.ListPipelineDe
  * Use `create(ListPipelineDependantsResponseSchema)` to create a new message.
  */
 export const ListPipelineDependantsResponseSchema: GenMessage<ListPipelineDependantsResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 18);
+  messageDesc(file_pipeline, 19);
 
 /**
  * @generated from message pipeline.v1.PurgePipelineRequest
@@ -820,6 +887,17 @@ export type PurgePipelineRequest = Message<"pipeline.v1.PurgePipelineRequest"> &
    * @generated from field: string id = 1;
    */
   id: string;
+
+  /**
+   * Optional: the version (Pipeline.version) this purge was made
+   * against. When the pipeline has changed since, nothing is written and the
+   * call fails with ABORTED and a pipeline.v1.VersionConflict detail carrying
+   * the current version: read it again and redo the change. Empty is not
+   * checked (a client that sends none overwrites whatever is there).
+   *
+   * @generated from field: string expected_version = 2;
+   */
+  expectedVersion: string;
 };
 
 /**
@@ -827,7 +905,7 @@ export type PurgePipelineRequest = Message<"pipeline.v1.PurgePipelineRequest"> &
  * Use `create(PurgePipelineRequestSchema)` to create a new message.
  */
 export const PurgePipelineRequestSchema: GenMessage<PurgePipelineRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 19);
+  messageDesc(file_pipeline, 20);
 
 /**
  * @generated from message pipeline.v1.PurgePipelineResponse
@@ -840,7 +918,7 @@ export type PurgePipelineResponse = Message<"pipeline.v1.PurgePipelineResponse">
  * Use `create(PurgePipelineResponseSchema)` to create a new message.
  */
 export const PurgePipelineResponseSchema: GenMessage<PurgePipelineResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 20);
+  messageDesc(file_pipeline, 21);
 
 /**
  * @generated from message pipeline.v1.TriggerPipelineRequest
@@ -857,7 +935,7 @@ export type TriggerPipelineRequest = Message<"pipeline.v1.TriggerPipelineRequest
  * Use `create(TriggerPipelineRequestSchema)` to create a new message.
  */
 export const TriggerPipelineRequestSchema: GenMessage<TriggerPipelineRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 21);
+  messageDesc(file_pipeline, 22);
 
 /**
  * @generated from message pipeline.v1.TriggerPipelineResponse
@@ -874,7 +952,7 @@ export type TriggerPipelineResponse = Message<"pipeline.v1.TriggerPipelineRespon
  * Use `create(TriggerPipelineResponseSchema)` to create a new message.
  */
 export const TriggerPipelineResponseSchema: GenMessage<TriggerPipelineResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 22);
+  messageDesc(file_pipeline, 23);
 
 /**
  * @generated from message pipeline.v1.ListPipelineVersionsRequest
@@ -891,7 +969,7 @@ export type ListPipelineVersionsRequest = Message<"pipeline.v1.ListPipelineVersi
  * Use `create(ListPipelineVersionsRequestSchema)` to create a new message.
  */
 export const ListPipelineVersionsRequestSchema: GenMessage<ListPipelineVersionsRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 23);
+  messageDesc(file_pipeline, 24);
 
 /**
  * PipelineVersion is one historical rendering of the pipeline definition.
@@ -938,7 +1016,7 @@ export type PipelineVersion = Message<"pipeline.v1.PipelineVersion"> & {
  * Use `create(PipelineVersionSchema)` to create a new message.
  */
 export const PipelineVersionSchema: GenMessage<PipelineVersion> = /*@__PURE__*/
-  messageDesc(file_pipeline, 24);
+  messageDesc(file_pipeline, 25);
 
 /**
  * @generated from message pipeline.v1.ListPipelineVersionsResponse
@@ -955,7 +1033,7 @@ export type ListPipelineVersionsResponse = Message<"pipeline.v1.ListPipelineVers
  * Use `create(ListPipelineVersionsResponseSchema)` to create a new message.
  */
 export const ListPipelineVersionsResponseSchema: GenMessage<ListPipelineVersionsResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 25);
+  messageDesc(file_pipeline, 26);
 
 /**
  * @generated from message pipeline.v1.RestorePipelineVersionRequest
@@ -972,6 +1050,17 @@ export type RestorePipelineVersionRequest = Message<"pipeline.v1.RestorePipeline
    * @generated from field: string sha = 2;
    */
   sha: string;
+
+  /**
+   * Optional: the version (Pipeline.version) this restore was made
+   * against. When the pipeline has changed since, nothing is written and the
+   * call fails with ABORTED and a pipeline.v1.VersionConflict detail carrying
+   * the current version: read it again and redo the change. Empty is not
+   * checked (a client that sends none overwrites whatever is there).
+   *
+   * @generated from field: string expected_version = 3;
+   */
+  expectedVersion: string;
 };
 
 /**
@@ -979,7 +1068,7 @@ export type RestorePipelineVersionRequest = Message<"pipeline.v1.RestorePipeline
  * Use `create(RestorePipelineVersionRequestSchema)` to create a new message.
  */
 export const RestorePipelineVersionRequestSchema: GenMessage<RestorePipelineVersionRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 26);
+  messageDesc(file_pipeline, 27);
 
 /**
  * @generated from message pipeline.v1.RestorePipelineVersionResponse
@@ -998,7 +1087,7 @@ export type RestorePipelineVersionResponse = Message<"pipeline.v1.RestorePipelin
  * Use `create(RestorePipelineVersionResponseSchema)` to create a new message.
  */
 export const RestorePipelineVersionResponseSchema: GenMessage<RestorePipelineVersionResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 27);
+  messageDesc(file_pipeline, 28);
 
 /**
  * UploadedFile is one file dropped into a file_upload pipeline.
@@ -1048,7 +1137,7 @@ export type UploadedFile = Message<"pipeline.v1.UploadedFile"> & {
  * Use `create(UploadedFileSchema)` to create a new message.
  */
 export const UploadedFileSchema: GenMessage<UploadedFile> = /*@__PURE__*/
-  messageDesc(file_pipeline, 28);
+  messageDesc(file_pipeline, 29);
 
 /**
  * @generated from message pipeline.v1.ListUploadedFilesRequest
@@ -1065,7 +1154,7 @@ export type ListUploadedFilesRequest = Message<"pipeline.v1.ListUploadedFilesReq
  * Use `create(ListUploadedFilesRequestSchema)` to create a new message.
  */
 export const ListUploadedFilesRequestSchema: GenMessage<ListUploadedFilesRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 29);
+  messageDesc(file_pipeline, 30);
 
 /**
  * @generated from message pipeline.v1.ListUploadedFilesResponse
@@ -1082,7 +1171,7 @@ export type ListUploadedFilesResponse = Message<"pipeline.v1.ListUploadedFilesRe
  * Use `create(ListUploadedFilesResponseSchema)` to create a new message.
  */
 export const ListUploadedFilesResponseSchema: GenMessage<ListUploadedFilesResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 30);
+  messageDesc(file_pipeline, 31);
 
 /**
  * @generated from message pipeline.v1.DeleteUploadedFileRequest
@@ -1106,7 +1195,7 @@ export type DeleteUploadedFileRequest = Message<"pipeline.v1.DeleteUploadedFileR
  * Use `create(DeleteUploadedFileRequestSchema)` to create a new message.
  */
 export const DeleteUploadedFileRequestSchema: GenMessage<DeleteUploadedFileRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 31);
+  messageDesc(file_pipeline, 32);
 
 /**
  * @generated from message pipeline.v1.DeleteUploadedFileResponse
@@ -1119,7 +1208,7 @@ export type DeleteUploadedFileResponse = Message<"pipeline.v1.DeleteUploadedFile
  * Use `create(DeleteUploadedFileResponseSchema)` to create a new message.
  */
 export const DeleteUploadedFileResponseSchema: GenMessage<DeleteUploadedFileResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 32);
+  messageDesc(file_pipeline, 33);
 
 /**
  * @generated from message pipeline.v1.GetPipelineConfigsRequest
@@ -1136,7 +1225,7 @@ export type GetPipelineConfigsRequest = Message<"pipeline.v1.GetPipelineConfigsR
  * Use `create(GetPipelineConfigsRequestSchema)` to create a new message.
  */
 export const GetPipelineConfigsRequestSchema: GenMessage<GetPipelineConfigsRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 33);
+  messageDesc(file_pipeline, 34);
 
 /**
  * @generated from message pipeline.v1.GetPipelineConfigsResponse
@@ -1153,7 +1242,7 @@ export type GetPipelineConfigsResponse = Message<"pipeline.v1.GetPipelineConfigs
  * Use `create(GetPipelineConfigsResponseSchema)` to create a new message.
  */
 export const GetPipelineConfigsResponseSchema: GenMessage<GetPipelineConfigsResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 34);
+  messageDesc(file_pipeline, 35);
 
 /**
  * PipelineConfigItem is what a worker still needs from the control plane once
@@ -1244,7 +1333,7 @@ export type PipelineConfigItem = Message<"pipeline.v1.PipelineConfigItem"> & {
  * Use `create(PipelineConfigItemSchema)` to create a new message.
  */
 export const PipelineConfigItemSchema: GenMessage<PipelineConfigItem> = /*@__PURE__*/
-  messageDesc(file_pipeline, 35);
+  messageDesc(file_pipeline, 36);
 
 /**
  * @generated from message pipeline.v1.ReportPipelineRunRequest
@@ -1331,7 +1420,7 @@ export type ReportPipelineRunRequest = Message<"pipeline.v1.ReportPipelineRunReq
  * Use `create(ReportPipelineRunRequestSchema)` to create a new message.
  */
 export const ReportPipelineRunRequestSchema: GenMessage<ReportPipelineRunRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 36);
+  messageDesc(file_pipeline, 37);
 
 /**
  * @generated from message pipeline.v1.ReportPipelineRunResponse
@@ -1344,7 +1433,7 @@ export type ReportPipelineRunResponse = Message<"pipeline.v1.ReportPipelineRunRe
  * Use `create(ReportPipelineRunResponseSchema)` to create a new message.
  */
 export const ReportPipelineRunResponseSchema: GenMessage<ReportPipelineRunResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 37);
+  messageDesc(file_pipeline, 38);
 
 /**
  * SourceTest is one "can this thing read my source?" probe.
@@ -1399,7 +1488,7 @@ export type SourceTest = Message<"pipeline.v1.SourceTest"> & {
  * Use `create(SourceTestSchema)` to create a new message.
  */
 export const SourceTestSchema: GenMessage<SourceTest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 38);
+  messageDesc(file_pipeline, 39);
 
 /**
  * @generated from message pipeline.v1.TestSourceConnectionRequest
@@ -1442,7 +1531,7 @@ export type TestSourceConnectionRequest = Message<"pipeline.v1.TestSourceConnect
  * Use `create(TestSourceConnectionRequestSchema)` to create a new message.
  */
 export const TestSourceConnectionRequestSchema: GenMessage<TestSourceConnectionRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 39);
+  messageDesc(file_pipeline, 40);
 
 /**
  * @generated from message pipeline.v1.TestSourceConnectionResponse
@@ -1459,7 +1548,7 @@ export type TestSourceConnectionResponse = Message<"pipeline.v1.TestSourceConnec
  * Use `create(TestSourceConnectionResponseSchema)` to create a new message.
  */
 export const TestSourceConnectionResponseSchema: GenMessage<TestSourceConnectionResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 40);
+  messageDesc(file_pipeline, 41);
 
 /**
  * @generated from message pipeline.v1.GetSourceTestRequest
@@ -1476,7 +1565,7 @@ export type GetSourceTestRequest = Message<"pipeline.v1.GetSourceTestRequest"> &
  * Use `create(GetSourceTestRequestSchema)` to create a new message.
  */
 export const GetSourceTestRequestSchema: GenMessage<GetSourceTestRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 41);
+  messageDesc(file_pipeline, 42);
 
 /**
  * @generated from message pipeline.v1.GetSourceTestResponse
@@ -1493,7 +1582,7 @@ export type GetSourceTestResponse = Message<"pipeline.v1.GetSourceTestResponse">
  * Use `create(GetSourceTestResponseSchema)` to create a new message.
  */
 export const GetSourceTestResponseSchema: GenMessage<GetSourceTestResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 42);
+  messageDesc(file_pipeline, 43);
 
 /**
  * PendingSourceTest is what the worker needs to run one probe: the same
@@ -1531,7 +1620,7 @@ export type PendingSourceTest = Message<"pipeline.v1.PendingSourceTest"> & {
  * Use `create(PendingSourceTestSchema)` to create a new message.
  */
 export const PendingSourceTestSchema: GenMessage<PendingSourceTest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 43);
+  messageDesc(file_pipeline, 44);
 
 /**
  * @generated from message pipeline.v1.GetPendingSourceTestsRequest
@@ -1548,7 +1637,7 @@ export type GetPendingSourceTestsRequest = Message<"pipeline.v1.GetPendingSource
  * Use `create(GetPendingSourceTestsRequestSchema)` to create a new message.
  */
 export const GetPendingSourceTestsRequestSchema: GenMessage<GetPendingSourceTestsRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 44);
+  messageDesc(file_pipeline, 45);
 
 /**
  * @generated from message pipeline.v1.GetPendingSourceTestsResponse
@@ -1565,7 +1654,7 @@ export type GetPendingSourceTestsResponse = Message<"pipeline.v1.GetPendingSourc
  * Use `create(GetPendingSourceTestsResponseSchema)` to create a new message.
  */
 export const GetPendingSourceTestsResponseSchema: GenMessage<GetPendingSourceTestsResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 45);
+  messageDesc(file_pipeline, 46);
 
 /**
  * @generated from message pipeline.v1.ReportSourceTestRequest
@@ -1599,7 +1688,7 @@ export type ReportSourceTestRequest = Message<"pipeline.v1.ReportSourceTestReque
  * Use `create(ReportSourceTestRequestSchema)` to create a new message.
  */
 export const ReportSourceTestRequestSchema: GenMessage<ReportSourceTestRequest> = /*@__PURE__*/
-  messageDesc(file_pipeline, 46);
+  messageDesc(file_pipeline, 47);
 
 /**
  * @generated from message pipeline.v1.ReportSourceTestResponse
@@ -1612,7 +1701,7 @@ export type ReportSourceTestResponse = Message<"pipeline.v1.ReportSourceTestResp
  * Use `create(ReportSourceTestResponseSchema)` to create a new message.
  */
 export const ReportSourceTestResponseSchema: GenMessage<ReportSourceTestResponse> = /*@__PURE__*/
-  messageDesc(file_pipeline, 47);
+  messageDesc(file_pipeline, 48);
 
 /**
  * PipelineService manages dlt (data load tool) pipelines that ingest data from

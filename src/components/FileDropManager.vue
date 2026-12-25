@@ -13,7 +13,10 @@ import { useToast } from '../composables/useToast'
 import Icon from './ui/Icon.vue'
 import Spinner from './ui/Spinner.vue'
 
-const props = defineProps<{ pipelineId: string }>()
+// beforeWrite and afterWrite, when given, are awaited around each upload or
+// delete that succeeds (the pipeline editor reads the version on both sides,
+// to tell its own write from someone else's), one file at a time.
+const props = defineProps<{ pipelineId: string; beforeWrite?: () => Promise<void>; afterWrite?: () => Promise<void> }>()
 const emit = defineEmits<{ (e: 'changed', count: number): void }>()
 
 const { t } = useI18n()
@@ -43,7 +46,9 @@ async function uploadAll(list: FileList | File[]) {
   for (const file of Array.from(list)) {
     uploading.value = [...uploading.value, file.name]
     try {
+      await props.beforeWrite?.()
       await uploadPipelineFile(props.pipelineId, file)
+      await props.afterWrite?.()
     } catch (err) {
       toast.error(errorMessage(err, t('pipelinesUi.fileDrop.uploadFailed', { file: file.name })))
     } finally {
@@ -66,7 +71,9 @@ function onDrop(e: DragEvent) {
 
 async function removeFile(name: string) {
   try {
+    await props.beforeWrite?.()
     await pipelineClient.deleteUploadedFile({ pipelineId: props.pipelineId, file: name })
+    await props.afterWrite?.()
     await refresh()
   } catch (err) {
     toast.error(errorMessage(err, t('pipelinesUi.fileDrop.deleteFailed')))

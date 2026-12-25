@@ -213,7 +213,7 @@ async function submit() {
     let saved: Workflow | undefined
     if (props.workflow) {
       // The slug is a precondition (the workflow's own), never a change.
-      const resp = await workflowClient.updateWorkflow({ id: props.workflow.id, enabled: form.enabled, slug: form.slug, ...body })
+      const resp = await workflowClient.updateWorkflow({ id: props.workflow.id, expectedVersion: props.workflow.version, enabled: form.enabled, slug: form.slug, ...body })
       saved = resp.workflow
       toast.success(t('workflowsUi.toast.updated'))
     } else {

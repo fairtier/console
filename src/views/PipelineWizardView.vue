@@ -302,6 +302,7 @@ async function submit() {
     if (isEdit.value) {
       await pipelineClient.updatePipeline({
         id: editId.value,
+        expectedVersion: editVersion.value,
         // A rename changes the display name only. `name` is the same label
         // for an API that predates display_name; the slug is a precondition
         // (the pipeline's own), never a change.
@@ -383,6 +384,40 @@ function applySourceConfig(sourceType: string, sourceConfig: string) {
 // deletion): said above the form, since saving here is one way out of both.
 const editDrift = ref<(DriftLike & { path: string }) | null>(null)
 const editDependants = ref<Dependants | null>(null)
+// The version the form was filled from: a save over a change made since
+// (another tab, MCP, a git push) is refused instead of overwriting it.
+const editVersion = ref('')
+
+// The form's own upload or delete moves the pipeline's version and its
+// files list. Before each, the version is read: still the one the form was
+// filled from means nobody else changed it, so after the write the form
+// takes the new version and files list (else its save would be refused by
+// its own upload, and the old files list written back). Moved already means
+// someone else changed it: the form keeps its version, and its save is
+// refused, as it should be. Nothing typed is reread. Only the upload itself
+// is a window: a change landing during it is taken in with it.
+let filesWriteOwn = false
+async function beforeFilesWrite() {
+  filesWriteOwn = false
+  try {
+    const p = (await pipelineClient.getPipeline({ id: editId.value })).pipeline
+    filesWriteOwn = !!p && p.version === editVersion.value
+  } catch {
+    // Unknown: keep the version, a save may then be refused.
+  }
+}
+async function afterFilesWrite() {
+  if (!filesWriteOwn) return
+  filesWriteOwn = false
+  try {
+    const p = (await pipelineClient.getPipeline({ id: editId.value })).pipeline
+    if (!p) return
+    editVersion.value = p.version
+    if (p.sourceType === source.value.id) applySourceConfig(p.sourceType, p.sourceConfig)
+  } catch {
+    // The save stays against the version read; a conflict says so then.
+  }
+}
 
 async function loadForEdit() {
   loadingEdit.value = true
@@ -395,6 +430,7 @@ async function loadForEdit() {
       : null
     editDependants.value = null
     if (p.deletionPending && p.deletionRefused) void loadDependants({ kind: 'pipeline', id: p.id }).then((d) => (editDependants.value = d))
+    editVersion.value = p.version
     form.name = p.displayName || p.name
     form.slug = p.slug
     form.datasetName = p.datasetName
@@ -518,6 +554,8 @@ function goBack() {
           :pipeline-id="editId"
           @select-source="selectSource"
           @slug-input="onSlugInput"
+          :before-files-write="beforeFilesWrite"
+          :after-files-write="afterFilesWrite"
         />
 
         <!-- Credentials. file_upload needs none: the platform uses the
@@ -580,6 +618,7 @@ function goBack() {
       <VersionHistory
         v-if="isEdit && current === STEP_CONFIGURE"
         :pipeline-id="editId"
+        :pipeline-version="editVersion"
         @restored="loadForEdit"
       />
     </template>

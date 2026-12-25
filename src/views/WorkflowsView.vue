@@ -10,7 +10,7 @@ import { useI18n } from 'vue-i18n'
 import { Code, ConnectError } from '@connectrpc/connect'
 import { useRoute, useRouter } from 'vue-router'
 import { workflowClient, pipelineClient, transformationClient } from '../api'
-import { errorMessage } from '../api/errors'
+import { errorMessage, versionConflict } from '../api/errors'
 import type { Workflow } from '../api/gen/workflow_pb.js'
 import type { Pipeline } from '../api/gen/pipeline_pb.js'
 import type { Transformation } from '../api/gen/transformation_pb.js'
@@ -226,6 +226,8 @@ async function setEnabled(w: Workflow, enabled: boolean) {
     if (saved) replaceWorkflow(saved)
   } catch (err) {
     w.enabled = before
+    // Changed meanwhile: show it as it is now, to decide again.
+    if (versionConflict(err)) void loadWorkflows(true)
     toast.error(errorMessage(err, t('workflowsUi.toast.updateFailed')))
   } finally {
     const next = new Set(toggling.value)
@@ -236,12 +238,13 @@ async function setEnabled(w: Workflow, enabled: boolean) {
 
 async function setWorkflowEnabled(w: Workflow, enabled: boolean): Promise<Workflow | undefined> {
   try {
-    return (await workflowClient.setWorkflowEnabled({ id: w.id, enabled })).workflow
+    return (await workflowClient.setWorkflowEnabled({ id: w.id, enabled, expectedVersion: w.version })).workflow
   } catch (err) {
     if (!(err instanceof ConnectError && err.code === Code.Unimplemented)) throw err
   }
   const resp = await workflowClient.updateWorkflow({
     id: w.id,
+    expectedVersion: w.version,
     name: w.displayName || w.name,
     displayName: w.displayName || w.name,
     slug: w.slug,
@@ -269,11 +272,12 @@ async function deleteWorkflow(w: Workflow) {
   })
   if (!ok) return
   try {
-    await workflowClient.deleteWorkflow({ id: w.id })
+    await workflowClient.deleteWorkflow({ id: w.id, expectedVersion: w.version })
     workflows.value = workflows.value.filter((x) => x.id !== w.id)
     if (expandedId.value === w.id) toggleExpand(w.id)
     toast.success(t('workflowsUi.toast.deleted'))
   } catch (err) {
+    if (versionConflict(err)) void loadWorkflows(true)
     toast.error(errorMessage(err, t('workflowsUi.toast.deleteFailed')))
   }
 }

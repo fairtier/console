@@ -16,6 +16,7 @@ export default {
         edit: 'Edit',
         comingSoon: 'Coming soon',
         backendToFollow: 'Backend to follow',
+        versionConflict: 'This was changed since it was loaded, so nothing was saved. Load it again to see the change, then redo yours.',
     },
     status: {
         active: 'Active',
