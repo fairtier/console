@@ -18,6 +18,7 @@ const restApi = sourceFor('rest_api')
 function blankForm(over: Partial<PipelineForm> = {}): PipelineForm {
     return {
         name: '',
+        slug: '',
         sourceKey: 'rest_api',
         rest: emptyRestForm(),
         secretValues: {},

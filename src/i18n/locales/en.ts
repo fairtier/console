@@ -209,6 +209,10 @@ export default {
         empty: 'No pipelines yet. Create one to start loading data.',
         name: 'Name',
         namePlaceholder: 'github-issues',
+        slug: 'Name in files',
+        slugPlaceholder: 'made from the name',
+        slugHint: 'The pipeline is saved as {path}. Lowercase letters, digits and dashes; it cannot be changed later.',
+        slugFixed: 'Saved as {path}. This name is fixed; rename the pipeline above.',
         sourceType: 'Source Type',
         sourceTypes: {
             rest_api: 'REST API',
@@ -273,6 +277,7 @@ export default {
         },
         validation: {
             nameRequired: 'Pipeline name is required.',
+            slugInvalid: 'The name in files may use only lowercase letters, digits and dashes (1 to 63), starting and ending with a letter or digit.',
             sourceTypeRequired: 'Source type is required.',
             datasetRequired: 'Dataset name is required.',
             invalidJson: 'Invalid JSON.',

@@ -6,6 +6,7 @@ import type { PipelineForm } from './types'
 function blankForm(over: Partial<PipelineForm> = {}): PipelineForm {
     return {
         name: '',
+        slug: '',
         sourceKey: 'rest_api',
         rest: emptyRestForm(),
         secretValues: {},

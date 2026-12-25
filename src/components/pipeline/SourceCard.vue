@@ -7,6 +7,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { guidedConfigText, guidedFieldsFromText, parseConfigObject } from '../../lib/pipelineConfig'
+import { derivePipelineName } from '../../lib/pipelineName'
 import type { PipelineForm, PipelineSource } from '../../lib/pipelineSources'
 import FileDropManager from '../FileDropManager.vue'
 import Icon from '../ui/Icon.vue'
@@ -33,6 +34,20 @@ const emit = defineEmits<{ selectSource: [string] }>()
 const advancedJson = defineModel<boolean>('advancedJson', { required: true })
 
 const { t } = useI18n()
+
+// The name in files follows the display name while creating, until the user
+// types one of their own; it is fixed once the pipeline exists.
+const slugTouched = ref(false)
+watch(
+    () => props.form.name,
+    (name) => {
+        if (!props.isEdit && !slugTouched.value) props.form.slug = derivePipelineName(name)
+    },
+)
+function onSlugInput(e: Event) {
+    slugTouched.value = true
+    props.form.slug = (e.target as HTMLInputElement).value.trim().toLowerCase()
+}
 
 // By variant key, not by proto type: 'duckdb/mysql' and 'duckdb/gdrive' are
 // one source_type and two entirely different forms.
@@ -113,6 +128,27 @@ const configNotice = computed(() => {
                     class="h-10 w-full rounded-[10px] border px-[13px] font-sans text-sm outline-none"
                     style="background: var(--surface-2); border-color: var(--line); color: var(--ink)"
                 />
+            </div>
+
+            <div class="col-span-full">
+                <label class="mb-1.5 block text-[12.5px] font-semibold" style="color: var(--ink-2)">
+                    {{ t('pipelines.slug') }}
+                </label>
+                <input
+                    :value="form.slug"
+                    :disabled="isEdit"
+                    :placeholder="t('pipelines.slugPlaceholder')"
+                    data-testid="pipeline-slug"
+                    spellcheck="false"
+                    autocapitalize="off"
+                    class="h-10 w-full rounded-[10px] border px-[13px] font-mono text-sm outline-none disabled:opacity-70"
+                    style="background: var(--surface-2); border-color: var(--line); color: var(--ink)"
+                    @input="onSlugInput"
+                />
+                <p v-if="fieldErrors.slug" class="mt-1.5 text-xs" style="color: var(--err)">{{ fieldErrors.slug }}</p>
+                <p v-else class="mt-1.5 text-xs" style="color: var(--ink-3)">
+                    {{ isEdit ? t('pipelines.slugFixed', { path: `pipelines/${form.slug}.yaml` }) : t('pipelines.slugHint', { path: `pipelines/${form.slug || '…'}.yaml` }) }}
+                </p>
             </div>
 
             <div class="col-span-full">

@@ -18,6 +18,7 @@ import { useToast } from '../composables/useToast'
 import { useCronText } from '../composables/useCronText'
 import { useGoogleConnect } from '../composables/useGoogleConnect'
 import { useWorkspaceStore } from '../stores/workspace'
+import { isValidPipelineName } from '../lib/pipelineName'
 import {
     buildCredentials,
     buildSourceConfig,
@@ -67,6 +68,7 @@ const isEdit = computed(() => editId.value !== '')
 // --- Configure step (the real, functional path) ---
 const form = reactive<PipelineForm>({
   name: '',
+  slug: '',
   // The picker's variant key, not the proto source_type — see PipelineForm.
   sourceKey: 'rest_api',
   // rest_api guided form, a view over a dlt RESTAPIConfig
@@ -217,6 +219,10 @@ const scheduleError = computed(() => cronText.error(form.schedule))
 function validate(): boolean {
   const errors: string[] = []
   if (!form.name.trim()) errors.push(t('pipelines.validation.nameRequired'))
+  if (!isEdit.value && form.slug && !isValidPipelineName(form.slug)) {
+    errors.push(t('pipelines.validation.slugInvalid'))
+    fieldErrors.slug = t('pipelines.validation.slugInvalid')
+  }
   if (!form.sourceKey) errors.push(t('pipelines.validation.sourceTypeRequired'))
   if (!form.datasetName.trim()) errors.push(t('pipelines.validation.datasetRequired'))
   if ((advancedJson.value || !source.value.guided) && !isValidJson(form.sourceConfigRaw)) {
@@ -273,7 +279,12 @@ async function submit() {
     if (isEdit.value) {
       await pipelineClient.updatePipeline({
         id: editId.value,
+        // A rename changes the display name only. `name` is the same label
+        // for an API that predates display_name; the slug is a precondition
+        // (the pipeline's own), never a change.
         name: form.name.trim(),
+        displayName: form.name.trim(),
+        slug: form.slug,
         // The proto type, never the picker's key: 'duckdb/mysql' is a Console
         // word for `source_type: "duckdb"`.
         sourceType: source.value.id,
@@ -295,6 +306,9 @@ async function submit() {
     } else {
       const resp = await pipelineClient.createPipeline({
         name: form.name.trim(),
+        displayName: form.name.trim(),
+        // Empty: the server derives one from the display name.
+        slug: form.slug,
         sourceType: source.value.id,
         sourceConfig,
         sourceCredentials,
@@ -344,7 +358,8 @@ async function loadForEdit() {
     const resp = await pipelineClient.getPipeline({ id: editId.value })
     const p = resp.pipeline
     if (!p) return
-    form.name = p.name
+    form.name = p.displayName || p.name
+    form.slug = p.slug
     form.datasetName = p.datasetName
     form.schedule = p.schedule
     form.writeDisposition = p.writeDisposition || 'append'

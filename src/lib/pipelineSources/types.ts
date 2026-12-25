@@ -87,7 +87,14 @@ export interface DuckTable {
  * than in the view: the registry's interface is defined over this shape.
  */
 export interface PipelineForm {
+    /** The display name: the label, which a rename changes. */
     name: string
+    /**
+     * The pipeline's name in files (the API's `slug`, src/lib/pipelineName.ts):
+     * fixed once the pipeline exists. While creating, it follows the display
+     * name until the user types one of their own.
+     */
+    slug: string
     /**
      * The picker's value: a *variant* key, not the proto `source_type`.
      *

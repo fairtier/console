@@ -16,7 +16,9 @@ test('a guided rest_api pipeline saves a $secret reference and sends the value a
     await page.goto('/pipelines/new')
     await page.getByRole('button', { name: 'Set it up manually instead' }).click()
 
-    await page.getByPlaceholder('github-issues').fill('orders-api')
+    await page.getByPlaceholder('github-issues').fill('Orders API (účty)')
+    // The name in files follows the display name, transliterated.
+    await expect(page.getByTestId('pipeline-slug')).toHaveValue('orders-api-ucty')
     await page.getByPlaceholder('https://api.example.com').fill('https://api.example.com/v1/')
 
     await page.getByRole('combobox', { name: 'Authentication' }).click()
@@ -50,7 +52,13 @@ test('a guided rest_api pipeline saves a $secret reference and sends the value a
 
     await page.getByRole('button', { name: 'Create pipeline' }).click()
     await expect.poll(() => api.calls).toContain('PipelineService/CreatePipeline')
-    const body = api.bodies['PipelineService/CreatePipeline']!.at(-1) as { sourceConfig: string; sourceCredentials: string }
+    const body = api.bodies['PipelineService/CreatePipeline']!.at(-1) as {
+        sourceConfig: string
+        sourceCredentials: string
+        displayName: string
+        slug: string
+    }
+    expect([body.displayName, body.slug]).toEqual(['Orders API (účty)', 'orders-api-ucty'])
     expect(JSON.parse(body.sourceConfig)).toEqual({
         client: {
             base_url: 'https://api.example.com/v1/',
