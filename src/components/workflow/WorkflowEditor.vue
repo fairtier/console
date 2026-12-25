@@ -19,6 +19,7 @@ import StepKindBadge from './StepKindBadge.vue'
 import { useToast } from '../../composables/useToast'
 import { useCronText } from '../../composables/useCronText'
 import type { SelectOption } from '../../lib/select'
+import { deriveResourceName, isValidResourceName } from '../../lib/pipelineName'
 import {
   MAX_WORKFLOW_STEPS,
   addStep,
@@ -52,7 +53,10 @@ const toast = useToast()
 const cronText = useCronText()
 
 const form = reactive({
-  name: props.workflow?.name ?? '',
+  name: props.workflow?.displayName || props.workflow?.name || '',
+  // The name in files (the API's slug): workflows/<slug>.yaml. Fixed once the
+  // workflow exists.
+  slug: props.workflow?.slug ?? '',
   description: props.workflow?.description ?? '',
   schedule: props.workflow?.schedule ?? '',
   enabled: props.workflow?.enabled ?? true,
@@ -66,9 +70,29 @@ const steps = ref<StepDraft[]>(
 const saving = ref(false)
 
 // Server-side validation, placed on the field it names (see violationTarget).
-const fieldErrors = reactive<Record<FormField, string>>({ name: '', description: '', schedule: '', steps: '' })
+const fieldErrors = reactive<Record<FormField, string>>({ name: '', slug: '', description: '', schedule: '', steps: '' })
 const stepErrors = ref<Record<number, string>>({})
-watch(() => form.name, () => (fieldErrors.name = ''))
+watch(() => form.name, () => {
+  fieldErrors.name = ''
+  fieldErrors.slug = ''
+})
+
+// As in the pipeline wizard: the name in files follows the name while
+// creating until the user types one of their own; emptying it hands it back.
+const slugTouched = ref(false)
+watch(
+  () => form.name,
+  (name) => {
+    if (!props.workflow && !slugTouched.value) form.slug = deriveResourceName(name)
+  },
+  { immediate: true },
+)
+function onSlugInput(value: string) {
+  form.slug = value.trim().toLowerCase()
+  slugTouched.value = form.slug !== ''
+  fieldErrors.slug = ''
+}
+const slugInvalid = computed(() => !props.workflow && !!form.slug && !isValidResourceName(form.slug))
 watch(() => form.description, () => (fieldErrors.description = ''))
 watch(() => form.schedule, () => (fieldErrors.schedule = ''))
 watch(steps, () => {
@@ -84,7 +108,8 @@ const loadedNames = new Map((props.workflow?.steps ?? []).map((s) => [`${s.kind}
 
 function targetName(step: StepDraft): string {
   const list = step.kind === 'pipeline' ? props.pipelines : props.transformations
-  return list.find((x) => x.id === step.refId)?.name ?? loadedNames.get(stepKey(step)) ?? step.refId
+  const target = list.find((x) => x.id === step.refId)
+  return (target && (target.displayName || target.name)) || loadedNames.get(stepKey(step)) || step.refId
 }
 function targetSchedule(step: StepDraft): string {
   const list = step.kind === 'pipeline' ? props.pipelines : props.transformations
@@ -102,7 +127,7 @@ const pickerOptions = computed<SelectOption<string>[]>(() => {
   }
   return [
     ...props.pipelines.map((p) => opt('pipeline', p.id, p.displayName || p.name, t('workflowsUi.form.groupPipelines'))),
-    ...props.transformations.map((x) => opt('transformation', x.id, x.name, t('workflowsUi.form.groupTransformations'))),
+    ...props.transformations.map((x) => opt('transformation', x.id, x.displayName || x.name, t('workflowsUi.form.groupTransformations'))),
   ]
 })
 // The picker is an "add" action, not a field: choosing appends the step and
@@ -153,7 +178,7 @@ function fixLink(step: StepDraft) {
 
 const scheduleInvalid = computed(() => !!cronText.error(form.schedule))
 const submitDisabled = computed(
-  () => saving.value || !form.name.trim() || steps.value.length === 0 || scheduleInvalid.value,
+  () => saving.value || !form.name.trim() || slugInvalid.value || steps.value.length === 0 || scheduleInvalid.value,
 )
 
 function applyServerErrors(err: unknown) {
@@ -165,18 +190,21 @@ function applyServerErrors(err: unknown) {
     if ('step' in target) stepErrors.value = { ...stepErrors.value, [target.step]: v.description }
     else if (!fieldErrors[target.field]) fieldErrors[target.field] = v.description
   }
-  // A duplicate name comes back as AlreadyExists without a field: it can only
-  // be the name.
+  // A duplicate comes back as AlreadyExists without a field: the name, or the
+  // name in files when the user typed one.
   if (!placed && err instanceof ConnectError && err.code === Code.AlreadyExists) {
-    fieldErrors.name = err.rawMessage
+    if (!props.workflow && slugTouched.value) fieldErrors.slug = t('workflowsUi.form.slugTaken')
+    else fieldErrors.name = err.rawMessage
   }
 }
 
 async function submit() {
   if (submitDisabled.value) return
   saving.value = true
+  // name is the same label for an API that predates display_name.
   const body = {
     name: form.name.trim(),
+    displayName: form.name.trim(),
     description: form.description.trim(),
     schedule: form.schedule.trim(),
     steps: steps.value.map((s) => ({ kind: s.kind, refId: s.refId })),
@@ -184,13 +212,16 @@ async function submit() {
   try {
     let saved: Workflow | undefined
     if (props.workflow) {
-      const resp = await workflowClient.updateWorkflow({ id: props.workflow.id, enabled: form.enabled, ...body })
+      // The slug is a precondition (the workflow's own), never a change.
+      const resp = await workflowClient.updateWorkflow({ id: props.workflow.id, enabled: form.enabled, slug: form.slug, ...body })
       saved = resp.workflow
       toast.success(t('workflowsUi.toast.updated'))
     } else {
       // enabled is optional on create (absent = on); an API older than the
       // field ignores it and creates the workflow enabled.
-      const resp = await workflowClient.createWorkflow({ ...body, enabled: form.enabled })
+      // Only a name the user typed: a proposed one is the server's to derive,
+      // which also makes it free (-2, -3 …) when it is taken.
+      const resp = await workflowClient.createWorkflow({ ...body, slug: slugTouched.value ? form.slug : '', enabled: form.enabled })
       saved = resp.workflow
       toast.success(t('workflowsUi.toast.created'))
     }
@@ -237,6 +268,23 @@ const iconBtn = (disabled: boolean) => ({
           />
         </label>
         <span v-if="fieldErrors.name" style="display:block; margin-top:6px; font-size:12px; color:var(--err);">{{ fieldErrors.name }}</span>
+        <label style="display:block; margin-top:12px;">
+          <span style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-2); margin-bottom:6px;">{{ t('workflowsUi.form.slug') }}</span>
+          <input
+            :value="form.slug"
+            type="text"
+            :disabled="!!workflow"
+            :placeholder="t('workflowsUi.form.slugPlaceholder')"
+            data-testid="workflow-slug"
+            spellcheck="false"
+            autocapitalize="off"
+            :aria-invalid="!!fieldErrors.slug || slugInvalid"
+            :style="{ ...inputStyle(fieldErrors.slug || (slugInvalid ? 'invalid' : '')), fontFamily: `'JetBrains Mono',monospace`, opacity: workflow ? 0.7 : 1 }"
+            @input="onSlugInput(($event.target as HTMLInputElement).value)"
+          />
+        </label>
+        <span v-if="fieldErrors.slug || slugInvalid" style="display:block; margin-top:6px; font-size:12px; color:var(--err);">{{ fieldErrors.slug || t('workflowsUi.form.slugInvalid') }}</span>
+        <span v-else style="display:block; margin-top:6px; font-size:12px; color:var(--ink-3);">{{ workflow ? (form.slug ? t('workflowsUi.form.slugFixed', { path: `workflows/${form.slug}.yaml` }) : '') : t('workflowsUi.form.slugHint', { path: `workflows/${form.slug || '…'}.yaml` }) }}</span>
       </div>
       <div>
         <ScheduleField

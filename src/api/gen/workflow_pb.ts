@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workflow.proto.
  */
 export const file_workflow: GenFile = /*@__PURE__*/
-  fileDesc("Cg53b3JrZmxvdy5wcm90bxILd29ya2Zsb3cudjEiTAoMV29ya2Zsb3dTdGVwEgwKBGtpbmQYASABKAkSDgoGcmVmX2lkGAIgASgJEgwKBG5hbWUYAyABKAkSEAoIcG9zaXRpb24YBCABKAUi8AIKCFdvcmtmbG93EgoKAmlkGAEgASgJEhUKDWN1c3RvbWVyX3NsdWcYAiABKAkSDAoEbmFtZRgDIAEoCRITCgtkZXNjcmlwdGlvbhgEIAEoCRIQCghzY2hlZHVsZRgFIAEoCRIPCgdlbmFibGVkGAYgASgIEigKBXN0ZXBzGAcgAygLMhkud29ya2Zsb3cudjEuV29ya2Zsb3dTdGVwEhIKCmNyZWF0ZWRfYXQYCCABKAkSEgoKdXBkYXRlZF9hdBgJIAEoCRITCgtsYXN0X3J1bl9hdBgKIAEoCRIXCg9sYXN0X3J1bl9zdGF0dXMYCyABKAkSFgoObGFzdF9ydW5fZXJyb3IYDCABKAkSJgoZbGFzdF9mYWlsZWRfc3RlcF9wb3NpdGlvbhgNIAEoBUgAiAEBEh0KFWxhc3RfZmFpbGVkX3N0ZXBfbmFtZRgOIAEoCUIcChpfbGFzdF9mYWlsZWRfc3RlcF9wb3NpdGlvbiLYAQoPV29ya2Zsb3dTdGVwUnVuEhAKCHBvc2l0aW9uGAEgASgFEgwKBGtpbmQYAiABKAkSDgoGcmVmX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSDgoGc3RhdHVzGAUgASgJEhcKD3BpcGVsaW5lX3J1bl9pZBgGIAEoCRIdChV0cmFuc2Zvcm1hdGlvbl9ydW5faWQYByABKAkSEgoKc3RhcnRlZF9hdBgIIAEoCRIUCgxjb21wbGV0ZWRfYXQYCSABKAkSFQoNZXJyb3JfbWVzc2FnZRgKIAEoCSLVAQoLV29ya2Zsb3dSdW4SCgoCaWQYASABKAkSEwoLd29ya2Zsb3dfaWQYAiABKAkSDgoGc3RhdHVzGAMgASgJEg8KB3RyaWdnZXIYBCABKAkSEgoKc3RhcnRlZF9hdBgFIAEoCRIUCgxjb21wbGV0ZWRfYXQYBiABKAkSFQoNZXJyb3JfbWVzc2FnZRgHIAEoCRISCgpjcmVhdGVkX2F0GAggASgJEi8KCXN0ZXBfcnVucxgJIAMoCzIcLndvcmtmbG93LnYxLldvcmtmbG93U3RlcFJ1biKYAQoVQ3JlYXRlV29ya2Zsb3dSZXF1ZXN0EgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEAoIc2NoZWR1bGUYAyABKAkSKAoFc3RlcHMYBCADKAsyGS53b3JrZmxvdy52MS5Xb3JrZmxvd1N0ZXASFAoHZW5hYmxlZBgFIAEoCEgAiAEBQgoKCF9lbmFibGVkIkEKFkNyZWF0ZVdvcmtmbG93UmVzcG9uc2USJwoId29ya2Zsb3cYASABKAsyFS53b3JrZmxvdy52MS5Xb3JrZmxvdyIWChRMaXN0V29ya2Zsb3dzUmVxdWVzdCJBChVMaXN0V29ya2Zsb3dzUmVzcG9uc2USKAoJd29ya2Zsb3dzGAEgAygLMhUud29ya2Zsb3cudjEuV29ya2Zsb3ciIAoSR2V0V29ya2Zsb3dSZXF1ZXN0EgoKAmlkGAEgASgJIm0KE0dldFdvcmtmbG93UmVzcG9uc2USJwoId29ya2Zsb3cYASABKAsyFS53b3JrZmxvdy52MS5Xb3JrZmxvdxItCgtyZWNlbnRfcnVucxgCIAMoCzIYLndvcmtmbG93LnYxLldvcmtmbG93UnVuIpMBChVVcGRhdGVXb3JrZmxvd1JlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIQCghzY2hlZHVsZRgEIAEoCRIPCgdlbmFibGVkGAUgASgIEigKBXN0ZXBzGAYgAygLMhkud29ya2Zsb3cudjEuV29ya2Zsb3dTdGVwIkEKFlVwZGF0ZVdvcmtmbG93UmVzcG9uc2USJwoId29ya2Zsb3cYASABKAsyFS53b3JrZmxvdy52MS5Xb3JrZmxvdyI4ChlTZXRXb3JrZmxvd0VuYWJsZWRSZXF1ZXN0EgoKAmlkGAEgASgJEg8KB2VuYWJsZWQYAiABKAgiRQoaU2V0V29ya2Zsb3dFbmFibGVkUmVzcG9uc2USJwoId29ya2Zsb3cYASABKAsyFS53b3JrZmxvdy52MS5Xb3JrZmxvdyIjChVEZWxldGVXb3JrZmxvd1JlcXVlc3QSCgoCaWQYASABKAkiGAoWRGVsZXRlV29ya2Zsb3dSZXNwb25zZSIkChZUcmlnZ2VyV29ya2Zsb3dSZXF1ZXN0EgoKAmlkGAEgASgJIkAKF1RyaWdnZXJXb3JrZmxvd1Jlc3BvbnNlEiUKA3J1bhgBIAEoCzIYLndvcmtmbG93LnYxLldvcmtmbG93UnVuIlUKF0xpc3RXb3JrZmxvd1J1bnNSZXF1ZXN0EhMKC3dvcmtmbG93X2lkGAEgASgJEhEKCXBhZ2Vfc2l6ZRgCIAEoBRISCgpwYWdlX3Rva2VuGAMgASgJIlsKGExpc3RXb3JrZmxvd1J1bnNSZXNwb25zZRImCgRydW5zGAEgAygLMhgud29ya2Zsb3cudjEuV29ya2Zsb3dSdW4SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIjIKGUdldFdvcmtmbG93Q29uZmlnc1JlcXVlc3QSFQoNY3VzdG9tZXJfc2x1ZxgBIAEoCSJQChpHZXRXb3JrZmxvd0NvbmZpZ3NSZXNwb25zZRIyCgl3b3JrZmxvd3MYASADKAsyHy53b3JrZmxvdy52MS5Xb3JrZmxvd0NvbmZpZ0l0ZW0ieQoSV29ya2Zsb3dDb25maWdTdGVwEhAKCHBvc2l0aW9uGAEgASgFEgwKBGtpbmQYAiABKAkSDgoGcmVmX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSEwoLcmVmX2VuYWJsZWQYBSABKAgSEAoIcmVmX3NsdWcYBiABKAki3AEKEldvcmtmbG93Q29uZmlnSXRlbRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCHNjaGVkdWxlGAMgASgJEg8KB2VuYWJsZWQYBCABKAgSLgoFc3RlcHMYBSADKAsyHy53b3JrZmxvdy52MS5Xb3JrZmxvd0NvbmZpZ1N0ZXASEwoLdHJpZ2dlcl9ub3cYBiABKAgSFgoOcGVuZGluZ19ydW5faWQYByABKAkSEwoLbGFzdF9ydW5fYXQYCCABKAkSFwoPbGFzdF9ydW5fc3RhdHVzGAkgASgJIt4BChVXb3JrZmxvd1N0ZXBSdW5SZXBvcnQSEAoIcG9zaXRpb24YASABKAUSDAoEa2luZBgCIAEoCRIOCgZyZWZfaWQYAyABKAkSDAoEbmFtZRgEIAEoCRIOCgZzdGF0dXMYBSABKAkSFwoPcGlwZWxpbmVfcnVuX2lkGAYgASgJEh0KFXRyYW5zZm9ybWF0aW9uX3J1bl9pZBgHIAEoCRISCgpzdGFydGVkX2F0GAggASgJEhQKDGNvbXBsZXRlZF9hdBgJIAEoCRIVCg1lcnJvcl9tZXNzYWdlGAogASgJItgBChhSZXBvcnRXb3JrZmxvd1J1blJlcXVlc3QSDgoGcnVuX2lkGAEgASgJEhMKC3dvcmtmbG93X2lkGAIgASgJEg4KBnN0YXR1cxgDIAEoCRIPCgd0cmlnZ2VyGAQgASgJEhIKCnN0YXJ0ZWRfYXQYBSABKAkSFAoMY29tcGxldGVkX2F0GAYgASgJEhUKDWVycm9yX21lc3NhZ2UYByABKAkSNQoJc3RlcF9ydW5zGAggAygLMiIud29ya2Zsb3cudjEuV29ya2Zsb3dTdGVwUnVuUmVwb3J0IhsKGVJlcG9ydFdvcmtmbG93UnVuUmVzcG9uc2Uy0QcKD1dvcmtmbG93U2VydmljZRJbCg5DcmVhdGVXb3JrZmxvdxIiLndvcmtmbG93LnYxLkNyZWF0ZVdvcmtmbG93UmVxdWVzdBojLndvcmtmbG93LnYxLkNyZWF0ZVdvcmtmbG93UmVzcG9uc2UiABJYCg1MaXN0V29ya2Zsb3dzEiEud29ya2Zsb3cudjEuTGlzdFdvcmtmbG93c1JlcXVlc3QaIi53b3JrZmxvdy52MS5MaXN0V29ya2Zsb3dzUmVzcG9uc2UiABJSCgtHZXRXb3JrZmxvdxIfLndvcmtmbG93LnYxLkdldFdvcmtmbG93UmVxdWVzdBogLndvcmtmbG93LnYxLkdldFdvcmtmbG93UmVzcG9uc2UiABJbCg5VcGRhdGVXb3JrZmxvdxIiLndvcmtmbG93LnYxLlVwZGF0ZVdvcmtmbG93UmVxdWVzdBojLndvcmtmbG93LnYxLlVwZGF0ZVdvcmtmbG93UmVzcG9uc2UiABJnChJTZXRXb3JrZmxvd0VuYWJsZWQSJi53b3JrZmxvdy52MS5TZXRXb3JrZmxvd0VuYWJsZWRSZXF1ZXN0Gicud29ya2Zsb3cudjEuU2V0V29ya2Zsb3dFbmFibGVkUmVzcG9uc2UiABJbCg5EZWxldGVXb3JrZmxvdxIiLndvcmtmbG93LnYxLkRlbGV0ZVdvcmtmbG93UmVxdWVzdBojLndvcmtmbG93LnYxLkRlbGV0ZVdvcmtmbG93UmVzcG9uc2UiABJeCg9UcmlnZ2VyV29ya2Zsb3cSIy53b3JrZmxvdy52MS5UcmlnZ2VyV29ya2Zsb3dSZXF1ZXN0GiQud29ya2Zsb3cudjEuVHJpZ2dlcldvcmtmbG93UmVzcG9uc2UiABJhChBMaXN0V29ya2Zsb3dSdW5zEiQud29ya2Zsb3cudjEuTGlzdFdvcmtmbG93UnVuc1JlcXVlc3QaJS53b3JrZmxvdy52MS5MaXN0V29ya2Zsb3dSdW5zUmVzcG9uc2UiABJnChJHZXRXb3JrZmxvd0NvbmZpZ3MSJi53b3JrZmxvdy52MS5HZXRXb3JrZmxvd0NvbmZpZ3NSZXF1ZXN0Gicud29ya2Zsb3cudjEuR2V0V29ya2Zsb3dDb25maWdzUmVzcG9uc2UiABJkChFSZXBvcnRXb3JrZmxvd1J1bhIlLndvcmtmbG93LnYxLlJlcG9ydFdvcmtmbG93UnVuUmVxdWVzdBomLndvcmtmbG93LnYxLlJlcG9ydFdvcmtmbG93UnVuUmVzcG9uc2UiAEJAWj5naXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vd29ya2Zsb3cvdjE7d29ya2Zsb3d2MWIGcHJvdG8z");
+  fileDesc("Cg53b3JrZmxvdy5wcm90bxILd29ya2Zsb3cudjEiXgoMV29ya2Zsb3dTdGVwEgwKBGtpbmQYASABKAkSDgoGcmVmX2lkGAIgASgJEgwKBG5hbWUYAyABKAkSEAoIcG9zaXRpb24YBCABKAUSEAoIcmVmX3NsdWcYBSABKAkilAMKCFdvcmtmbG93EgoKAmlkGAEgASgJEhUKDWN1c3RvbWVyX3NsdWcYAiABKAkSDAoEbmFtZRgDIAEoCRITCgtkZXNjcmlwdGlvbhgEIAEoCRIQCghzY2hlZHVsZRgFIAEoCRIPCgdlbmFibGVkGAYgASgIEigKBXN0ZXBzGAcgAygLMhkud29ya2Zsb3cudjEuV29ya2Zsb3dTdGVwEhIKCmNyZWF0ZWRfYXQYCCABKAkSEgoKdXBkYXRlZF9hdBgJIAEoCRITCgtsYXN0X3J1bl9hdBgKIAEoCRIXCg9sYXN0X3J1bl9zdGF0dXMYCyABKAkSFgoObGFzdF9ydW5fZXJyb3IYDCABKAkSJgoZbGFzdF9mYWlsZWRfc3RlcF9wb3NpdGlvbhgNIAEoBUgAiAEBEh0KFWxhc3RfZmFpbGVkX3N0ZXBfbmFtZRgOIAEoCRIUCgxkaXNwbGF5X25hbWUYDyABKAkSDAoEc2x1ZxgQIAEoCUIcChpfbGFzdF9mYWlsZWRfc3RlcF9wb3NpdGlvbiLYAQoPV29ya2Zsb3dTdGVwUnVuEhAKCHBvc2l0aW9uGAEgASgFEgwKBGtpbmQYAiABKAkSDgoGcmVmX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSDgoGc3RhdHVzGAUgASgJEhcKD3BpcGVsaW5lX3J1bl9pZBgGIAEoCRIdChV0cmFuc2Zvcm1hdGlvbl9ydW5faWQYByABKAkSEgoKc3RhcnRlZF9hdBgIIAEoCRIUCgxjb21wbGV0ZWRfYXQYCSABKAkSFQoNZXJyb3JfbWVzc2FnZRgKIAEoCSLVAQoLV29ya2Zsb3dSdW4SCgoCaWQYASABKAkSEwoLd29ya2Zsb3dfaWQYAiABKAkSDgoGc3RhdHVzGAMgASgJEg8KB3RyaWdnZXIYBCABKAkSEgoKc3RhcnRlZF9hdBgFIAEoCRIUCgxjb21wbGV0ZWRfYXQYBiABKAkSFQoNZXJyb3JfbWVzc2FnZRgHIAEoCRISCgpjcmVhdGVkX2F0GAggASgJEi8KCXN0ZXBfcnVucxgJIAMoCzIcLndvcmtmbG93LnYxLldvcmtmbG93U3RlcFJ1biK8AQoVQ3JlYXRlV29ya2Zsb3dSZXF1ZXN0EgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEAoIc2NoZWR1bGUYAyABKAkSKAoFc3RlcHMYBCADKAsyGS53b3JrZmxvdy52MS5Xb3JrZmxvd1N0ZXASFAoHZW5hYmxlZBgFIAEoCEgAiAEBEhQKDGRpc3BsYXlfbmFtZRgGIAEoCRIMCgRzbHVnGAcgASgJQgoKCF9lbmFibGVkIkEKFkNyZWF0ZVdvcmtmbG93UmVzcG9uc2USJwoId29ya2Zsb3cYASABKAsyFS53b3JrZmxvdy52MS5Xb3JrZmxvdyIWChRMaXN0V29ya2Zsb3dzUmVxdWVzdCJBChVMaXN0V29ya2Zsb3dzUmVzcG9uc2USKAoJd29ya2Zsb3dzGAEgAygLMhUud29ya2Zsb3cudjEuV29ya2Zsb3ciLgoSR2V0V29ya2Zsb3dSZXF1ZXN0EgoKAmlkGAEgASgJEgwKBHNsdWcYAiABKAkibQoTR2V0V29ya2Zsb3dSZXNwb25zZRInCgh3b3JrZmxvdxgBIAEoCzIVLndvcmtmbG93LnYxLldvcmtmbG93Ei0KC3JlY2VudF9ydW5zGAIgAygLMhgud29ya2Zsb3cudjEuV29ya2Zsb3dSdW4itwEKFVVwZGF0ZVdvcmtmbG93UmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEhAKCHNjaGVkdWxlGAQgASgJEg8KB2VuYWJsZWQYBSABKAgSKAoFc3RlcHMYBiADKAsyGS53b3JrZmxvdy52MS5Xb3JrZmxvd1N0ZXASFAoMZGlzcGxheV9uYW1lGAcgASgJEgwKBHNsdWcYCCABKAkiQQoWVXBkYXRlV29ya2Zsb3dSZXNwb25zZRInCgh3b3JrZmxvdxgBIAEoCzIVLndvcmtmbG93LnYxLldvcmtmbG93IjgKGVNldFdvcmtmbG93RW5hYmxlZFJlcXVlc3QSCgoCaWQYASABKAkSDwoHZW5hYmxlZBgCIAEoCCJFChpTZXRXb3JrZmxvd0VuYWJsZWRSZXNwb25zZRInCgh3b3JrZmxvdxgBIAEoCzIVLndvcmtmbG93LnYxLldvcmtmbG93IiMKFURlbGV0ZVdvcmtmbG93UmVxdWVzdBIKCgJpZBgBIAEoCSIYChZEZWxldGVXb3JrZmxvd1Jlc3BvbnNlIiQKFlRyaWdnZXJXb3JrZmxvd1JlcXVlc3QSCgoCaWQYASABKAkiQAoXVHJpZ2dlcldvcmtmbG93UmVzcG9uc2USJQoDcnVuGAEgASgLMhgud29ya2Zsb3cudjEuV29ya2Zsb3dSdW4iVQoXTGlzdFdvcmtmbG93UnVuc1JlcXVlc3QSEwoLd29ya2Zsb3dfaWQYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEhIKCnBhZ2VfdG9rZW4YAyABKAkiWwoYTGlzdFdvcmtmbG93UnVuc1Jlc3BvbnNlEiYKBHJ1bnMYASADKAsyGC53b3JrZmxvdy52MS5Xb3JrZmxvd1J1bhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiMgoZR2V0V29ya2Zsb3dDb25maWdzUmVxdWVzdBIVCg1jdXN0b21lcl9zbHVnGAEgASgJIlAKGkdldFdvcmtmbG93Q29uZmlnc1Jlc3BvbnNlEjIKCXdvcmtmbG93cxgBIAMoCzIfLndvcmtmbG93LnYxLldvcmtmbG93Q29uZmlnSXRlbSJ5ChJXb3JrZmxvd0NvbmZpZ1N0ZXASEAoIcG9zaXRpb24YASABKAUSDAoEa2luZBgCIAEoCRIOCgZyZWZfaWQYAyABKAkSDAoEbmFtZRgEIAEoCRITCgtyZWZfZW5hYmxlZBgFIAEoCBIQCghyZWZfc2x1ZxgGIAEoCSLqAQoSV29ya2Zsb3dDb25maWdJdGVtEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEAoIc2NoZWR1bGUYAyABKAkSDwoHZW5hYmxlZBgEIAEoCBIuCgVzdGVwcxgFIAMoCzIfLndvcmtmbG93LnYxLldvcmtmbG93Q29uZmlnU3RlcBITCgt0cmlnZ2VyX25vdxgGIAEoCBIWCg5wZW5kaW5nX3J1bl9pZBgHIAEoCRITCgtsYXN0X3J1bl9hdBgIIAEoCRIXCg9sYXN0X3J1bl9zdGF0dXMYCSABKAkSDAoEc2x1ZxgKIAEoCSLeAQoVV29ya2Zsb3dTdGVwUnVuUmVwb3J0EhAKCHBvc2l0aW9uGAEgASgFEgwKBGtpbmQYAiABKAkSDgoGcmVmX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSDgoGc3RhdHVzGAUgASgJEhcKD3BpcGVsaW5lX3J1bl9pZBgGIAEoCRIdChV0cmFuc2Zvcm1hdGlvbl9ydW5faWQYByABKAkSEgoKc3RhcnRlZF9hdBgIIAEoCRIUCgxjb21wbGV0ZWRfYXQYCSABKAkSFQoNZXJyb3JfbWVzc2FnZRgKIAEoCSLYAQoYUmVwb3J0V29ya2Zsb3dSdW5SZXF1ZXN0Eg4KBnJ1bl9pZBgBIAEoCRITCgt3b3JrZmxvd19pZBgCIAEoCRIOCgZzdGF0dXMYAyABKAkSDwoHdHJpZ2dlchgEIAEoCRISCgpzdGFydGVkX2F0GAUgASgJEhQKDGNvbXBsZXRlZF9hdBgGIAEoCRIVCg1lcnJvcl9tZXNzYWdlGAcgASgJEjUKCXN0ZXBfcnVucxgIIAMoCzIiLndvcmtmbG93LnYxLldvcmtmbG93U3RlcFJ1blJlcG9ydCIbChlSZXBvcnRXb3JrZmxvd1J1blJlc3BvbnNlMtEHCg9Xb3JrZmxvd1NlcnZpY2USWwoOQ3JlYXRlV29ya2Zsb3cSIi53b3JrZmxvdy52MS5DcmVhdGVXb3JrZmxvd1JlcXVlc3QaIy53b3JrZmxvdy52MS5DcmVhdGVXb3JrZmxvd1Jlc3BvbnNlIgASWAoNTGlzdFdvcmtmbG93cxIhLndvcmtmbG93LnYxLkxpc3RXb3JrZmxvd3NSZXF1ZXN0GiIud29ya2Zsb3cudjEuTGlzdFdvcmtmbG93c1Jlc3BvbnNlIgASUgoLR2V0V29ya2Zsb3cSHy53b3JrZmxvdy52MS5HZXRXb3JrZmxvd1JlcXVlc3QaIC53b3JrZmxvdy52MS5HZXRXb3JrZmxvd1Jlc3BvbnNlIgASWwoOVXBkYXRlV29ya2Zsb3cSIi53b3JrZmxvdy52MS5VcGRhdGVXb3JrZmxvd1JlcXVlc3QaIy53b3JrZmxvdy52MS5VcGRhdGVXb3JrZmxvd1Jlc3BvbnNlIgASZwoSU2V0V29ya2Zsb3dFbmFibGVkEiYud29ya2Zsb3cudjEuU2V0V29ya2Zsb3dFbmFibGVkUmVxdWVzdBonLndvcmtmbG93LnYxLlNldFdvcmtmbG93RW5hYmxlZFJlc3BvbnNlIgASWwoORGVsZXRlV29ya2Zsb3cSIi53b3JrZmxvdy52MS5EZWxldGVXb3JrZmxvd1JlcXVlc3QaIy53b3JrZmxvdy52MS5EZWxldGVXb3JrZmxvd1Jlc3BvbnNlIgASXgoPVHJpZ2dlcldvcmtmbG93EiMud29ya2Zsb3cudjEuVHJpZ2dlcldvcmtmbG93UmVxdWVzdBokLndvcmtmbG93LnYxLlRyaWdnZXJXb3JrZmxvd1Jlc3BvbnNlIgASYQoQTGlzdFdvcmtmbG93UnVucxIkLndvcmtmbG93LnYxLkxpc3RXb3JrZmxvd1J1bnNSZXF1ZXN0GiUud29ya2Zsb3cudjEuTGlzdFdvcmtmbG93UnVuc1Jlc3BvbnNlIgASZwoSR2V0V29ya2Zsb3dDb25maWdzEiYud29ya2Zsb3cudjEuR2V0V29ya2Zsb3dDb25maWdzUmVxdWVzdBonLndvcmtmbG93LnYxLkdldFdvcmtmbG93Q29uZmlnc1Jlc3BvbnNlIgASZAoRUmVwb3J0V29ya2Zsb3dSdW4SJS53b3JrZmxvdy52MS5SZXBvcnRXb3JrZmxvd1J1blJlcXVlc3QaJi53b3JrZmxvdy52MS5SZXBvcnRXb3JrZmxvd1J1blJlc3BvbnNlIgBCQFo+Z2l0aHViLmNvbS9mYWlydGllci93b3Jrc3BhY2UtYXBpL3Byb3RvL3dvcmtmbG93L3YxO3dvcmtmbG93djFiBnByb3RvMw");
 
 /**
  * WorkflowStep is one entry in a workflow's ordered step list.
@@ -34,8 +34,8 @@ export type WorkflowStep = Message<"workflow.v1.WorkflowStep"> & {
   refId: string;
 
   /**
-   * Output only: the referenced pipeline's or transformation's current name.
-   * Ignored on input.
+   * Output only: the referenced pipeline's or transformation's current
+   * display name. Ignored on input.
    *
    * @generated from field: string name = 3;
    */
@@ -48,6 +48,14 @@ export type WorkflowStep = Message<"workflow.v1.WorkflowStep"> & {
    * @generated from field: int32 position = 4;
    */
   position: number;
+
+  /**
+   * Output only: the referenced pipeline's or transformation's slug, the key
+   * a workflow file names it by. Ignored on input.
+   *
+   * @generated from field: string ref_slug = 5;
+   */
+  refSlug: string;
 };
 
 /**
@@ -78,7 +86,8 @@ export type Workflow = Message<"workflow.v1.Workflow"> & {
   customerSlug: string;
 
   /**
-   * Human-readable name, unique within the workspace.
+   * The display name, the same as display_name. Kept for clients that know
+   * neither display_name nor slug; read display_name.
    *
    * @generated from field: string name = 3;
    */
@@ -160,6 +169,25 @@ export type Workflow = Message<"workflow.v1.Workflow"> & {
    * @generated from field: string last_failed_step_name = 14;
    */
   lastFailedStepName: string;
+
+  /**
+   * What the Console shows and renames. Mutable, unique per workspace.
+   *
+   * @generated from field: string display_name = 15;
+   */
+  displayName: string;
+
+  /**
+   * The workflow's name: a lowercase DNS label
+   * (^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$), unique per workspace and fixed at
+   * create. It is the file's path in the workspace's transformations
+   * repository (workflows/<slug>.yaml). A different slug is a different
+   * workflow: rename is delete and create. id stays the server's identifier
+   * of this one workflow.
+   *
+   * @generated from field: string slug = 16;
+   */
+  slug: string;
 };
 
 /**
@@ -329,6 +357,9 @@ export const WorkflowRunSchema: GenMessage<WorkflowRun> = /*@__PURE__*/
  */
 export type CreateWorkflowRequest = Message<"workflow.v1.CreateWorkflowRequest"> & {
   /**
+   * The display name, when display_name is empty: what clients that know
+   * neither display_name nor slug send.
+   *
    * @generated from field: string name = 1;
    */
   name: string;
@@ -358,6 +389,25 @@ export type CreateWorkflowRequest = Message<"workflow.v1.CreateWorkflowRequest">
    * @generated from field: optional bool enabled = 5;
    */
   enabled?: boolean | undefined;
+
+  /**
+   * What the Console shows (see Workflow.display_name). Empty: name, and when
+   * both are empty, the slug.
+   *
+   * @generated from field: string display_name = 6;
+   */
+  displayName: string;
+
+  /**
+   * The workflow's permanent name (see Workflow.slug). Empty: derived from
+   * the display name (letters without their accents, everything else that is
+   * not a letter or a digit as "-", cut to 63), with "-2", "-3" and so on
+   * when taken. Given, it must be a valid, free slug: INVALID_ARGUMENT or
+   * ALREADY_EXISTS otherwise.
+   *
+   * @generated from field: string slug = 7;
+   */
+  slug: string;
 };
 
 /**
@@ -419,9 +469,18 @@ export const ListWorkflowsResponseSchema: GenMessage<ListWorkflowsResponse> = /*
  */
 export type GetWorkflowRequest = Message<"workflow.v1.GetWorkflowRequest"> & {
   /**
+   * Exactly one of id and slug.
+   *
    * @generated from field: string id = 1;
    */
   id: string;
+
+  /**
+   * The workflow's slug (Workflow.slug): import by name.
+   *
+   * @generated from field: string slug = 2;
+   */
+  slug: string;
 };
 
 /**
@@ -465,6 +524,9 @@ export type UpdateWorkflowRequest = Message<"workflow.v1.UpdateWorkflowRequest">
   id: string;
 
   /**
+   * The display name, for clients that know no display_name: ignored when
+   * display_name is set, and empty keeps the current one.
+   *
    * @generated from field: string name = 2;
    */
   name: string;
@@ -490,6 +552,22 @@ export type UpdateWorkflowRequest = Message<"workflow.v1.UpdateWorkflowRequest">
    * @generated from field: repeated workflow.v1.WorkflowStep steps = 6;
    */
   steps: WorkflowStep[];
+
+  /**
+   * The new display name; empty keeps the current one (or takes name).
+   *
+   * @generated from field: string display_name = 7;
+   */
+  displayName: string;
+
+  /**
+   * Optional: the slug the caller expects the workflow to have. The slug
+   * cannot change, so any other value is refused (INVALID_ARGUMENT) and
+   * nothing is saved; empty is not checked.
+   *
+   * @generated from field: string slug = 8;
+   */
+  slug: string;
 };
 
 /**
@@ -742,7 +820,7 @@ export type WorkflowConfigStep = Message<"workflow.v1.WorkflowConfigStep"> & {
   refId: string;
 
   /**
-   * Current name of the referenced pipeline or transformation.
+   * Current display name of the referenced pipeline or transformation.
    *
    * @generated from field: string name = 4;
    */
@@ -757,8 +835,9 @@ export type WorkflowConfigStep = Message<"workflow.v1.WorkflowConfigStep"> & {
   refEnabled: boolean;
 
   /**
-   * The referenced pipeline's slug (Pipeline.slug), the stem of its file in
-   * the worker's checkout; empty for a transformation step.
+   * The referenced pipeline's or transformation's slug: for a pipeline the
+   * stem of its file in the worker's checkout (Pipeline.slug), for a
+   * transformation Transformation.slug (empty from releases before it).
    *
    * @generated from field: string ref_slug = 6;
    */
@@ -782,6 +861,8 @@ export type WorkflowConfigItem = Message<"workflow.v1.WorkflowConfigItem"> & {
   id: string;
 
   /**
+   * The display name (Workflow.display_name).
+   *
    * @generated from field: string name = 2;
    */
   name: string;
@@ -836,6 +917,13 @@ export type WorkflowConfigItem = Message<"workflow.v1.WorkflowConfigItem"> & {
    * @generated from field: string last_run_status = 9;
    */
   lastRunStatus: string;
+
+  /**
+   * The workflow's slug (Workflow.slug).
+   *
+   * @generated from field: string slug = 10;
+   */
+  slug: string;
 };
 
 /**
@@ -1054,8 +1142,8 @@ export const WorkflowService: GenService<{
     output: typeof ListWorkflowsResponseSchema;
   },
   /**
-   * GetWorkflow returns one workflow with its most recent runs (newest first,
-   * step runs included).
+   * GetWorkflow returns one workflow, by id or by slug, with its most recent
+   * runs (newest first, step runs included).
    *
    * @generated from rpc workflow.v1.WorkflowService.GetWorkflow
    */
