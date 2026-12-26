@@ -212,7 +212,7 @@ export default {
         queued: 'Ve frontě — čeká na workera',
         failedAt: 'Selhalo v kroku {step} · {name}',
         succeeded: 'Všechny kroky ({count}) proběhly',
-        succeededWithWarnings: 'Všechny kroky ({count}) proběhly, s varováním',
+        succeededWithWarnings: 'Všechny kroky ({count}) proběhly s varováním',
         runningStep: 'Běží krok {step} · {name}',
         runHistory: 'Historie běhů',
         startedAt: 'Spuštěno {time}',
