@@ -18,6 +18,7 @@ import { ConnectionService } from "./gen/connection_pb.js"
 import { WorkflowService } from "./gen/workflow_pb.js"
 import { AccessTokenService } from "./gen/access_token_pb.js"
 import { MachineService } from "./gen/machine_pb.js"
+import { MemberService } from "./gen/member_pb.js"
 
 // One plane, one transport: everything here is served by the workspace's own
 // API (see ./transport). Identity, billing and provisioning are not product
@@ -51,6 +52,9 @@ export const accessTokenClient = createClient(AccessTokenService, transport)
 // The machine the workspace runs on, read only (workspace-api 0.71+; older
 // APIs answer Unimplemented).
 export const machineClient = createClient(MachineService, transport)
+// Who the signed-in person is and whether they administer the workspace
+// (workspace-api 0.74+, MCP or not; older APIs answer Unimplemented).
+export const memberClient = createClient(MemberService, transport)
 export const workspaceHealthClient = createClient(WorkspaceHealthService, transport)
 
 // Re-export generated types for convenience

@@ -453,6 +453,14 @@ export interface FakeOptions {
      */
     admin?: boolean
     /**
+     * How MemberService/WhoAmI answers: 'directory' (default, a current API:
+     * ROLE_ADMIN or ROLE_MEMBER after `admin`), 'unavailable' (the member
+     * directory could not be asked: ROLE_UNKNOWN, and an administrator-only
+     * call answers Unavailable) or 'legacy' (an API older than WhoAmI: a bare
+     * 404, which leaves the Console with ListAccessTokens.can_administer).
+     */
+    members?: 'directory' | 'unavailable' | 'legacy'
+    /**
      * Advertise OAuth sign-in to /mcp (capabilities.mcp_oauth) with these
      * clients in mcp_oauth_clients. Unset: mcp_oauth false, no list.
      */
@@ -627,16 +635,27 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
         if (!opts.mcp && rpc.startsWith('AccessTokenService/')) {
             return route.fulfill({ status: 404, headers: { ...CORS, 'content-type': 'text/plain' }, body: '404 page not found\n' })
         }
+        if (opts.members === 'legacy' && rpc.startsWith('MemberService/')) {
+            return route.fulfill({ status: 404, headers: { ...CORS, 'content-type': 'text/plain' }, body: '404 page not found\n' })
+        }
 
         switch (rpc) {
             case 'PipelineService/ListPipelines':
                 return ok(route, { pipelines: body.archived ? (api.calls.includes('PipelineService/PurgePipeline') ? [] : [ARCHIVED_PIPELINE]) : livePipelines() })
             case 'PipelineService/PurgePipeline':
-                // workspace-api refuses a non-administrator whether or not MCP
-                // is on; the fake refuses only with MCP on (where `admin` says
-                // who is one), so the no-MCP specs can still purge.
-                if (opts.mcp && !opts.admin) return fail(route, 'permission_denied', 'only a workspace administrator can purge an archived pipeline')
+                // workspace-api asks the member directory, as WhoAmI does.
+                if (opts.members === 'unavailable') return fail(route, 'unavailable', "the workspace's member list is unavailable")
+                if (!opts.admin) return fail(route, 'permission_denied', 'only a workspace administrator can purge an archived pipeline')
                 return ok(route, {})
+            case 'MemberService/WhoAmI':
+                return ok(route, {
+                    subject: 'customer-acme/e2e',
+                    displayName: 'E2E Person',
+                    email: 'e2e@example.com',
+                    ...(opts.members === 'unavailable'
+                        ? { role: 'ROLE_UNKNOWN', unknownReason: 'unavailable' }
+                        : { role: opts.admin ? 'ROLE_ADMIN' : 'ROLE_MEMBER' }),
+                })
             case 'MachineService/GetMachineStatus':
                 if (!opts.machine) break
                 return ok(route, opts.machine)
