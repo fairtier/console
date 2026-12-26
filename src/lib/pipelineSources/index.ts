@@ -20,12 +20,14 @@ import { duckDbReaders } from './duckDbReader'
 import { fileUpload } from './fileUpload'
 import { genericSource } from './generic'
 import { googleSheets } from './googleSheets'
+import { postgres } from './postgres'
 import { restApi } from './restApi'
 import type { PipelineSource, SourceGroup } from './types'
 
 export type {
     CredentialField,
     DuckTable,
+    FormContext,
     GoogleScope,
     PipelineForm,
     PipelineSource,
@@ -48,30 +50,19 @@ export {
     type PaginatorField,
 } from './restApi'
 export { toDriveId } from './duckDbReader'
+export { connectionTyped, PG_SSL_MODES, POSTGRES_DEFAULT_PORT, SQL_BACKENDS, pgConnectionString } from './postgres'
 
 /** Every source the wizard offers, in the order it offers them. */
 export const SOURCES: PipelineSource[] = [
     restApi,
+    // PostgreSQL (dlt's sql_database). The worker image installs no other
+    // driver and the save refuses any other dialect — which is why MySQL and
+    // SQL Server sit beside it in the picker as duckdb variants: the split is
+    // ours, not the customer's.
+    postgres,
     // Shapes below mirror workspace-api's validators (workspace/
     // pipeline_schema.go) — an example that would be rejected on save is
     // just a slower version of the wrong placeholder these replace.
-    genericSource(
-        'sql_database',
-        'pipelines.sourceTypes.sql_database',
-        { abbr: 'SQL', bg: 'var(--info-soft)', fg: 'var(--info-ink)' },
-        {
-            // backend: how the worker reads rows. A new pipeline gets
-            // "pyarrow" on the server anyway (workspace-api 0.48.0); showing
-            // it keeps the example equal to what is saved.
-            config: '{\n  "backend": "pyarrow",\n  "tables": ["orders", "customers"]\n}',
-            // PostgreSQL only — the worker image installs no other driver,
-            // and the save refuses any other dialect. Which is why MySQL and
-            // SQL Server sit beside it in the picker as duckdb variants: the
-            // split is ours, not the customer's.
-            credentials: '{"connection_string": "postgresql://user:password@host:5432/shop"}',
-        },
-        'databases',
-    ),
     genericSource(
         'filesystem',
         'pipelines.sourceTypes.filesystem',

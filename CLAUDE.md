@@ -79,6 +79,12 @@ generates Go only), fetched at the ref pinned by `WORKSPACE_API_VERSION` in the
 pin is normally a tag; while a paired workspace-api change is unreleased it
 may be a commit sha on that change's branch, and moves to the tag at release.
 
+The same `make proto` also copies `schemas/pipeline.schema.json` from the
+pinned workspace-api into `src/api/gen/` (the published schema of a pipeline
+file), under the same drift check. Unit tests validate the guided forms'
+output against it (`ajv`, a dev dependency only), so a form that writes a key
+the box would refuse fails here first.
+
 Changing a proto therefore means: land it in the public workspace-api repo,
 tag a release, bump the Makefile pin, then `make proto` here. To build
 against protos that are not tagged yet, `make proto WORKSPACE_API_SRC=<path

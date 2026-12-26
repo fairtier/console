@@ -78,6 +78,24 @@ export const ARCHIVED_PIPELINE: Json = {
 }
 
 /**
+ * A PostgreSQL pipeline with stored credentials. Served by GetPipeline only,
+ * like OLD_REST_PIPELINE, so no list assertion moves.
+ */
+export const POSTGRES_PIPELINE: Json = {
+    id: '11111111-0000-4000-8000-00000000000a',
+    name: 'shop-orders',
+    displayName: 'Shop orders',
+    slug: 'shop-orders',
+    sourceType: 'sql_database',
+    sourceConfig: JSON.stringify({ backend: 'pyarrow', tables: ['orders', 'customers'] }),
+    datasetName: 'raw_shop',
+    schedule: '',
+    writeDisposition: 'append',
+    enabled: true,
+    version: '4',
+}
+
+/**
  * A rest_api pipeline still in the pre-RESTAPIConfig flat format. Served by
  * GetPipeline only — it is not in the list, so no list assertion moves.
  */
@@ -434,6 +452,12 @@ export interface FakeOptions {
     /** Start with no workflows (the empty state). */
     empty?: boolean
     /**
+     * capabilities.testable_source_types: the source types this box's worker
+     * can probe, which is what puts the "Test connection" card on screen.
+     * Absent: a box too old to say, so no card.
+     */
+    testable?: string[]
+    /**
      * Serve access_token.v1 as a box with MCP_ENABLED=true does. Off, its
      * paths answer a bare 404, as an API without MCP enabled does.
      */
@@ -607,6 +631,7 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
 
         if (path === '/.well-known/fairtier-workspace') {
             const capabilities: Json = { control_plane: false, rill: false, cube: false, duckflight: false, filedrop: false, google_oauth: false }
+            if (opts.testable) capabilities.testable_source_types = opts.testable
             const doc: Json = { slug: 'demo', customer_domain: 'example.com', casdoor_issuer: '', casdoor_org: 'smoke', console_client_id: 'smoke-e2e', capabilities }
             if ((opts.bootstrapMcp ?? 'advertise') === 'advertise') {
                 capabilities.mcp = !!opts.mcp
@@ -682,12 +707,25 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 return ok(route, { notifications, unreadCount: notifications.filter((n) => !n.read).length })
             }
             case 'PipelineService/GetPipeline': {
-                const pipeline = [...livePipelines(), OLD_REST_PIPELINE, ARCHIVED_PIPELINE].find((p) => p.id === body.id)
+                const pipeline = [...livePipelines(), OLD_REST_PIPELINE, ARCHIVED_PIPELINE, POSTGRES_PIPELINE].find((p) => p.id === body.id)
                 if (!pipeline) return fail(route, 'not_found', 'pipeline not found')
-                return ok(route, { pipeline, recentRuns: PIPELINE_RUNS[String(pipeline.id)] ?? [] })
+                return ok(route, {
+                    pipeline,
+                    recentRuns: PIPELINE_RUNS[String(pipeline.id)] ?? [],
+                    ...(pipeline === POSTGRES_PIPELINE ? { hasCredentials: true } : {}),
+                })
             }
             case 'PipelineService/CreatePipeline':
                 return ok(route, { pipeline: { id: '11111111-0000-4000-8000-0000000000ff', ...body } })
+            case 'PipelineService/UpdatePipeline':
+                return ok(route, { pipeline: { ...body } })
+            // The worker answers at once: the first poll finds it done.
+            case 'PipelineService/TestSourceConnection':
+                return ok(route, { test: { id: 'st-1', sourceType: body.sourceType, status: 'pending' } })
+            case 'PipelineService/GetSourceTest':
+                return ok(route, {
+                    test: { id: body.id, status: 'success', message: 'Connected. All 2 configured table(s) found', details: ['orders: found', 'customers: found'] },
+                })
             case 'TransformationService/GetTransformation': {
                 const transformation = TRANSFORMATIONS.map(served).find((x) => x.id === body.id)
                 if (!transformation) return fail(route, 'not_found', 'transformation not found')

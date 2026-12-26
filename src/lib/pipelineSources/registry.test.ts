@@ -17,6 +17,9 @@ function blankForm(over: Partial<PipelineForm> = {}): PipelineForm {
         dbDatabase: '',
         dbUser: '',
         dbPassword: '',
+        dbSslMode: '',
+        sqlTables: [],
+        sqlBackend: '',
         tables: [],
         readerUrl: '',
         readerFn: '',
@@ -122,7 +125,8 @@ describe('the registry', () => {
                 expect(() => JSON.parse(ph.replace(/\{ … \}/g, '{}').replace(/…/g, 'x'))).not.toThrow()
             }
         }
-        // Each unguided type names a key only it has.
+        // Each type names a key only it has, guided ones included: their
+        // JSON editor shows the same placeholder.
         expect(sourceFor('sql_database').configPlaceholder).toContain('tables')
         expect(JSON.parse(sourceFor('sql_database').configPlaceholder).backend).toBe('pyarrow')
         expect(sourceFor('sql_database').credentialsPlaceholder).toContain('connection_string')

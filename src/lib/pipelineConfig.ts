@@ -123,7 +123,7 @@ export function buildCredentials(form: PipelineForm, advancedJson = false): unkn
     }
     // A guided source that names its credentials (a database's password) packs
     // them by path — `attach_params.password`, the shape the worker fills the
-    // ATTACH template from. Advanced JSON hands the whole card back to the
+    // ATTACH template from — or composes them (PostgreSQL's connection_string). Advanced JSON hands the whole card back to the
     // textarea, config and credentials together: a hand-written template can
     // carry placeholders no named field knows about.
     const named = namedCredentials(form, advancedJson)
@@ -140,7 +140,11 @@ export function buildCredentials(form: PipelineForm, advancedJson = false): unkn
  */
 function namedCredentials(form: PipelineForm, advancedJson: boolean): Record<string, unknown> | null {
     const source = sourceForForm(form)
-    if (advancedJson || !source.guided || source.credentialFields.length === 0) return null
+    if (advancedJson || !source.guided) return null
+    // One credential built from several fields (a PostgreSQL connection
+    // string): the source composes it, and says null for "nothing typed".
+    if (source.packCredentials) return source.packCredentials(form)
+    if (source.credentialFields.length === 0) return null
     const out: Record<string, unknown> = {}
     let any = false
     for (const field of source.credentialFields) {

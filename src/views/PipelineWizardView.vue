@@ -89,6 +89,12 @@ const form = reactive<PipelineForm>({
   dbDatabase: '',
   dbUser: '',
   dbPassword: '',
+  // sql_database (PostgreSQL): the connection above plus an sslmode is one
+  // connection_string credential, all of it write-only; tables and backend
+  // are the config.
+  dbSslMode: '',
+  sqlTables: [] as string[],
+  sqlBackend: '',
   tables: [] as DuckTable[],
   // duckdb: a document or file read by a table function (pdf, webbed, httpfs,
   // gdrive). readerUrl holds a Drive *file id* for the Drive variant.
@@ -255,7 +261,8 @@ function validate(): boolean {
   // a database with no tables. The server refuses these too; discovering that
   // through a round trip and a toast is the slow way to be told.
   if (guidedMode.value) {
-    for (const key of source.value.formErrors?.(form) ?? []) errors.push(t(key))
+    const keepCredentials = isEdit.value && hasStoredCredentials.value
+    for (const key of source.value.formErrors?.(form, { keepCredentials }) ?? []) errors.push(t(key))
   }
   // A connected Google account uses the connection/grant, not the raw
   // textarea, so only validate the service-account JSON when neither is set.

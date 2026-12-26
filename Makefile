@@ -7,6 +7,10 @@
 # reads the repo's own buf.yaml — the protos import each other by bare
 # filename and only resolve against their declared module.
 #
+# The same pinned checkout also gives src/api/gen/pipeline.schema.json, the
+# published schema of a pipeline file: unit tests run the guided forms' output
+# through it, and the drift check holds it to the pin with the stubs.
+#
 # protoc-gen-es is pinned in buf.gen.yaml; keep it in step with
 # @bufbuild/protobuf in package.json — an unpinned plugin rewrites every
 # stub's header and fails the drift check spuriously.
@@ -37,9 +41,11 @@ proto-workspace:
 	git -C .workspace-api-src -c advice.detachedHead=false checkout --quiet FETCH_HEAD
 	rm -f src/api/gen/*_pb.ts
 	buf generate --template buf.gen.yaml .workspace-api-src
+	cp .workspace-api-src/schemas/pipeline.schema.json src/api/gen/pipeline.schema.json
 	rm -rf .workspace-api-src
 else
 proto-workspace:
 	rm -f src/api/gen/*_pb.ts
 	buf generate --template buf.gen.yaml $(WORKSPACE_API_SRC)
+	cp $(WORKSPACE_API_SRC)/schemas/pipeline.schema.json src/api/gen/pipeline.schema.json
 endif

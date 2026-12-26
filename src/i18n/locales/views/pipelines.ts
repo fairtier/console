@@ -260,6 +260,26 @@ export default {
             tableName: 'Table name',
             tableNamePlaceholder: 'report_pages',
           },
+          // sql_database: the guided PostgreSQL form. The connection fields
+          // reuse duckdb.host/port/…; these are the ones it adds.
+          postgres: {
+            tables: 'Tables to load',
+            tablePlaceholder: 'add a table…',
+            addTable: 'Add',
+            tablesHint: 'Leave empty to load every table.',
+            backend: 'Read rows with',
+            backends: {
+              pyarrow: 'PyArrow (faster)',
+              sqlalchemy: 'SQLAlchemy',
+            },
+            backendUnset: 'Not set',
+            backendHint:
+              'Not set: PyArrow for a new pipeline, SQLAlchemy for a saved one. Changing it on a pipeline that has loaded data can change column types.',
+            sslmode: 'SSL mode',
+            sslDefault: 'Default (prefer)',
+            connectionHint:
+              'The whole connection is stored encrypted. To change any part of it, enter all of it again.',
+          },
           test: {
             title: 'Test connection',
             help: 'Runs on your workspace’s own machine, using the same drivers the pipeline will — so it takes a few seconds.',
@@ -599,6 +619,24 @@ export default {
             },
             tableName: 'Název tabulky',
             tableNamePlaceholder: 'report_pages',
+          },
+          postgres: {
+            tables: 'Tabulky k načtení',
+            tablePlaceholder: 'přidat tabulku…',
+            addTable: 'Přidat',
+            tablesHint: 'Nechte prázdné pro načtení všech tabulek.',
+            backend: 'Čtení řádků',
+            backends: {
+              pyarrow: 'PyArrow (rychlejší)',
+              sqlalchemy: 'SQLAlchemy',
+            },
+            backendUnset: 'Nenastaveno',
+            backendHint:
+              'Nenastaveno: nová pipeline dostane PyArrow, uložená zůstává u SQLAlchemy. Změna u pipeline s načtenými daty může změnit typy sloupců.',
+            sslmode: 'Režim SSL',
+            sslDefault: 'Výchozí (prefer)',
+            connectionHint:
+              'Celé připojení se ukládá šifrovaně. Chcete-li změnit kteroukoli jeho část, zadejte ho celé znovu.',
           },
           test: {
             title: 'Test připojení',
