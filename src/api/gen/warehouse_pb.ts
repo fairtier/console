@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file warehouse.proto.
  */
 export const file_warehouse: GenFile = /*@__PURE__*/
-  fileDesc("Cg93YXJlaG91c2UucHJvdG8SDHdhcmVob3VzZS52MSIXChVMaXN0V2FyZWhvdXNlc1JlcXVlc3QiRQoWTGlzdFdhcmVob3VzZXNSZXNwb25zZRIrCgp3YXJlaG91c2VzGAEgAygLMhcud2FyZWhvdXNlLnYxLldhcmVob3VzZSKCAQoWQ3JlYXRlV2FyZWhvdXNlUmVxdWVzdBIMCgRuYW1lGAEgASgJEhIKCmtleV9wcmVmaXgYAiABKAkSIgoCczMYAyABKAsyFi53YXJlaG91c2UudjEuUzNDb25maWcSDAoEc2x1ZxgEIAEoCRIUCgxkaXNwbGF5X25hbWUYBSABKAkiLwoTR2V0V2FyZWhvdXNlUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJIkIKFEdldFdhcmVob3VzZVJlc3BvbnNlEioKCXdhcmVob3VzZRgBIAEoCzIXLndhcmVob3VzZS52MS5XYXJlaG91c2UiYgoWVXBkYXRlV2FyZWhvdXNlUmVxdWVzdBIKCgJpZBgBIAEoCRIUCgxkaXNwbGF5X25hbWUYAiABKAkSDAoEc2x1ZxgDIAEoCRIYChBleHBlY3RlZF92ZXJzaW9uGAQgASgJIkUKF1VwZGF0ZVdhcmVob3VzZVJlc3BvbnNlEioKCXdhcmVob3VzZRgBIAEoCzIXLndhcmVob3VzZS52MS5XYXJlaG91c2UikwQKCFMzQ29uZmlnEg4KBmJ1Y2tldBgBIAEoCRISCgprZXlfcHJlZml4GAIgASgJEhAKCGVuZHBvaW50GAMgASgJEg4KBnJlZ2lvbhgEIAEoCRIVCg1hY2Nlc3Nfa2V5X2lkGAUgASgJEhkKEXNlY3JldF9hY2Nlc3Nfa2V5GAYgASgJEh4KEXBhdGhfc3R5bGVfYWNjZXNzGAcgASgISACIAQESGAoLc3RzX2VuYWJsZWQYCCABKAhIAYgBARIjChZyZW1vdGVfc2lnbmluZ19lbmFibGVkGAkgASgISAKIAQESHAoUY2xvdWRmbGFyZV9hcGlfdG9rZW4YCiABKAkSHQoVY2xvdWRmbGFyZV9hY2NvdW50X2lkGAsgASgJEkoKGmNyZWRlbnRpYWxfZGVsZWdhdGlvbl9tb2RlGAwgASgOMiYud2FyZWhvdXNlLnYxLkNyZWRlbnRpYWxEZWxlZ2F0aW9uTW9kZRI3ChBzdG9yYWdlX3Byb3ZpZGVyGA0gASgOMh0ud2FyZWhvdXNlLnYxLlN0b3JhZ2VQcm92aWRlchIXCg9hc3N1bWVfcm9sZV9hcm4YDiABKAkSFAoMc3RvcmFnZV9tb2RlGA8gASgJQhQKEl9wYXRoX3N0eWxlX2FjY2Vzc0IOCgxfc3RzX2VuYWJsZWRCGQoXX3JlbW90ZV9zaWduaW5nX2VuYWJsZWQiRQoXQ3JlYXRlV2FyZWhvdXNlUmVzcG9uc2USKgoJd2FyZWhvdXNlGAEgASgLMhcud2FyZWhvdXNlLnYxLldhcmVob3VzZSJaCglXYXJlaG91c2USCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIMCgRzbHVnGAMgASgJEhQKDGRpc3BsYXlfbmFtZRgEIAEoCRIPCgd2ZXJzaW9uGAUgASgJKsEBChhDcmVkZW50aWFsRGVsZWdhdGlvbk1vZGUSKgomQ1JFREVOVElBTF9ERUxFR0FUSU9OX01PREVfVU5TUEVDSUZJRUQQABIlCiFDUkVERU5USUFMX0RFTEVHQVRJT05fTU9ERV9WRU5ERUQQARItCilDUkVERU5USUFMX0RFTEVHQVRJT05fTU9ERV9SRU1PVEVfU0lHTklORxACEiMKH0NSRURFTlRJQUxfREVMRUdBVElPTl9NT0RFX05PTkUQAyqRAQoPU3RvcmFnZVByb3ZpZGVyEiAKHFNUT1JBR0VfUFJPVklERVJfVU5TUEVDSUZJRUQQABIYChRTVE9SQUdFX1BST1ZJREVSX0FXUxABEiIKHlNUT1JBR0VfUFJPVklERVJfQ0xPVURGTEFSRV9SMhACEh4KGlNUT1JBR0VfUFJPVklERVJfUzNfQ09NUEFUEAMyjgMKEFdhcmVob3VzZVNlcnZpY2USXQoOTGlzdFdhcmVob3VzZXMSIy53YXJlaG91c2UudjEuTGlzdFdhcmVob3VzZXNSZXF1ZXN0GiQud2FyZWhvdXNlLnYxLkxpc3RXYXJlaG91c2VzUmVzcG9uc2UiABJgCg9DcmVhdGVXYXJlaG91c2USJC53YXJlaG91c2UudjEuQ3JlYXRlV2FyZWhvdXNlUmVxdWVzdBolLndhcmVob3VzZS52MS5DcmVhdGVXYXJlaG91c2VSZXNwb25zZSIAElcKDEdldFdhcmVob3VzZRIhLndhcmVob3VzZS52MS5HZXRXYXJlaG91c2VSZXF1ZXN0GiIud2FyZWhvdXNlLnYxLkdldFdhcmVob3VzZVJlc3BvbnNlIgASYAoPVXBkYXRlV2FyZWhvdXNlEiQud2FyZWhvdXNlLnYxLlVwZGF0ZVdhcmVob3VzZVJlcXVlc3QaJS53YXJlaG91c2UudjEuVXBkYXRlV2FyZWhvdXNlUmVzcG9uc2UiAEJCWkBnaXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vd2FyZWhvdXNlL3YxO3dhcmVob3VzZXYxYgZwcm90bzM");
+  fileDesc("Cg93YXJlaG91c2UucHJvdG8SDHdhcmVob3VzZS52MSIXChVMaXN0V2FyZWhvdXNlc1JlcXVlc3QiRQoWTGlzdFdhcmVob3VzZXNSZXNwb25zZRIrCgp3YXJlaG91c2VzGAEgAygLMhcud2FyZWhvdXNlLnYxLldhcmVob3VzZSKCAQoWQ3JlYXRlV2FyZWhvdXNlUmVxdWVzdBIMCgRuYW1lGAEgASgJEhIKCmtleV9wcmVmaXgYAiABKAkSIgoCczMYAyABKAsyFi53YXJlaG91c2UudjEuUzNDb25maWcSDAoEc2x1ZxgEIAEoCRIUCgxkaXNwbGF5X25hbWUYBSABKAkiLwoTR2V0V2FyZWhvdXNlUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJIkIKFEdldFdhcmVob3VzZVJlc3BvbnNlEioKCXdhcmVob3VzZRgBIAEoCzIXLndhcmVob3VzZS52MS5XYXJlaG91c2UinwEKFlVwZGF0ZVdhcmVob3VzZVJlcXVlc3QSCgoCaWQYASABKAkSFAoMZGlzcGxheV9uYW1lGAIgASgJEgwKBHNsdWcYAyABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgEIAEoCRI7ChJzdG9yYWdlX2NyZWRlbnRpYWwYBSABKAsyHy53YXJlaG91c2UudjEuU3RvcmFnZUNyZWRlbnRpYWwiRQoXVXBkYXRlV2FyZWhvdXNlUmVzcG9uc2USKgoJd2FyZWhvdXNlGAEgASgLMhcud2FyZWhvdXNlLnYxLldhcmVob3VzZSI+ChZEZWxldGVXYXJlaG91c2VSZXF1ZXN0EgoKAmlkGAEgASgJEhgKEGV4cGVjdGVkX3ZlcnNpb24YAiABKAkiGQoXRGVsZXRlV2FyZWhvdXNlUmVzcG9uc2UijAEKEVN0b3JhZ2VDcmVkZW50aWFsEhUKDWFjY2Vzc19rZXlfaWQYASABKAkSHgoRc2VjcmV0X2FjY2Vzc19rZXkYAiABKAlCA4ABARIhChRjbG91ZGZsYXJlX2FwaV90b2tlbhgDIAEoCUIDgAEBEh0KFWNsb3VkZmxhcmVfYWNjb3VudF9pZBgEIAEoCSKRAgoQV2FyZWhvdXNlU3RvcmFnZRIOCgZidWNrZXQYASABKAkSEgoKa2V5X3ByZWZpeBgCIAEoCRIQCghlbmRwb2ludBgDIAEoCRIOCgZyZWdpb24YBCABKAkSGQoRcGF0aF9zdHlsZV9hY2Nlc3MYBSABKAgSNwoQc3RvcmFnZV9wcm92aWRlchgGIAEoDjIdLndhcmVob3VzZS52MS5TdG9yYWdlUHJvdmlkZXISSgoaY3JlZGVudGlhbF9kZWxlZ2F0aW9uX21vZGUYByABKA4yJi53YXJlaG91c2UudjEuQ3JlZGVudGlhbERlbGVnYXRpb25Nb2RlEhcKD2Fzc3VtZV9yb2xlX2FybhgIIAEoCSKdBAoIUzNDb25maWcSDgoGYnVja2V0GAEgASgJEhIKCmtleV9wcmVmaXgYAiABKAkSEAoIZW5kcG9pbnQYAyABKAkSDgoGcmVnaW9uGAQgASgJEhUKDWFjY2Vzc19rZXlfaWQYBSABKAkSHgoRc2VjcmV0X2FjY2Vzc19rZXkYBiABKAlCA4ABARIeChFwYXRoX3N0eWxlX2FjY2VzcxgHIAEoCEgAiAEBEhgKC3N0c19lbmFibGVkGAggASgISAGIAQESIwoWcmVtb3RlX3NpZ25pbmdfZW5hYmxlZBgJIAEoCEgCiAEBEiEKFGNsb3VkZmxhcmVfYXBpX3Rva2VuGAogASgJQgOAAQESHQoVY2xvdWRmbGFyZV9hY2NvdW50X2lkGAsgASgJEkoKGmNyZWRlbnRpYWxfZGVsZWdhdGlvbl9tb2RlGAwgASgOMiYud2FyZWhvdXNlLnYxLkNyZWRlbnRpYWxEZWxlZ2F0aW9uTW9kZRI3ChBzdG9yYWdlX3Byb3ZpZGVyGA0gASgOMh0ud2FyZWhvdXNlLnYxLlN0b3JhZ2VQcm92aWRlchIXCg9hc3N1bWVfcm9sZV9hcm4YDiABKAkSFAoMc3RvcmFnZV9tb2RlGA8gASgJQhQKEl9wYXRoX3N0eWxlX2FjY2Vzc0IOCgxfc3RzX2VuYWJsZWRCGQoXX3JlbW90ZV9zaWduaW5nX2VuYWJsZWQiRQoXQ3JlYXRlV2FyZWhvdXNlUmVzcG9uc2USKgoJd2FyZWhvdXNlGAEgASgLMhcud2FyZWhvdXNlLnYxLldhcmVob3VzZSLHAQoJV2FyZWhvdXNlEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEc2x1ZxgDIAEoCRIUCgxkaXNwbGF5X25hbWUYBCABKAkSDwoHdmVyc2lvbhgFIAEoCRIvCgdzdG9yYWdlGAYgASgLMh4ud2FyZWhvdXNlLnYxLldhcmVob3VzZVN0b3JhZ2USJgoec3RvcmFnZV9jcmVkZW50aWFsX2ZpbmdlcnByaW50GAcgASgJEhIKCmlzX2RlZmF1bHQYCCABKAgqwQEKGENyZWRlbnRpYWxEZWxlZ2F0aW9uTW9kZRIqCiZDUkVERU5USUFMX0RFTEVHQVRJT05fTU9ERV9VTlNQRUNJRklFRBAAEiUKIUNSRURFTlRJQUxfREVMRUdBVElPTl9NT0RFX1ZFTkRFRBABEi0KKUNSRURFTlRJQUxfREVMRUdBVElPTl9NT0RFX1JFTU9URV9TSUdOSU5HEAISIwofQ1JFREVOVElBTF9ERUxFR0FUSU9OX01PREVfTk9ORRADKpEBCg9TdG9yYWdlUHJvdmlkZXISIAocU1RPUkFHRV9QUk9WSURFUl9VTlNQRUNJRklFRBAAEhgKFFNUT1JBR0VfUFJPVklERVJfQVdTEAESIgoeU1RPUkFHRV9QUk9WSURFUl9DTE9VREZMQVJFX1IyEAISHgoaU1RPUkFHRV9QUk9WSURFUl9TM19DT01QQVQQAzLwAwoQV2FyZWhvdXNlU2VydmljZRJdCg5MaXN0V2FyZWhvdXNlcxIjLndhcmVob3VzZS52MS5MaXN0V2FyZWhvdXNlc1JlcXVlc3QaJC53YXJlaG91c2UudjEuTGlzdFdhcmVob3VzZXNSZXNwb25zZSIAEmAKD0NyZWF0ZVdhcmVob3VzZRIkLndhcmVob3VzZS52MS5DcmVhdGVXYXJlaG91c2VSZXF1ZXN0GiUud2FyZWhvdXNlLnYxLkNyZWF0ZVdhcmVob3VzZVJlc3BvbnNlIgASVwoMR2V0V2FyZWhvdXNlEiEud2FyZWhvdXNlLnYxLkdldFdhcmVob3VzZVJlcXVlc3QaIi53YXJlaG91c2UudjEuR2V0V2FyZWhvdXNlUmVzcG9uc2UiABJgCg9VcGRhdGVXYXJlaG91c2USJC53YXJlaG91c2UudjEuVXBkYXRlV2FyZWhvdXNlUmVxdWVzdBolLndhcmVob3VzZS52MS5VcGRhdGVXYXJlaG91c2VSZXNwb25zZSIAEmAKD0RlbGV0ZVdhcmVob3VzZRIkLndhcmVob3VzZS52MS5EZWxldGVXYXJlaG91c2VSZXF1ZXN0GiUud2FyZWhvdXNlLnYxLkRlbGV0ZVdhcmVob3VzZVJlc3BvbnNlIgBCQlpAZ2l0aHViLmNvbS9mYWlydGllci93b3Jrc3BhY2UtYXBpL3Byb3RvL3dhcmVob3VzZS92MTt3YXJlaG91c2V2MWIGcHJvdG8z");
 
 /**
  * @generated from message warehouse.v1.ListWarehousesRequest
@@ -164,15 +164,24 @@ export type UpdateWarehouseRequest = Message<"warehouse.v1.UpdateWarehouseReques
   slug: string;
 
   /**
-   * Optional: the version (Warehouse.version) this update was made
+   * Required: the version (Warehouse.version) this update was made
    * against. When the warehouse has changed since, nothing is written and the
    * call fails with ABORTED and a pipeline.v1.VersionConflict detail carrying
-   * the current version: read it again and redo the change. Empty is not
-   * checked (a client that sends none overwrites whatever is there).
+   * the current version: read it again and redo the change. Empty is refused
+   * with INVALID_ARGUMENT (since workspace-api 0.65.0; before, it was not
+   * checked).
    *
    * @generated from field: string expected_version = 4;
    */
   expectedVersion: string;
+
+  /**
+   * A new storage credential; unset keeps the current one. The storage it
+   * is for stays as it is.
+   *
+   * @generated from field: warehouse.v1.StorageCredential storage_credential = 5;
+   */
+  storageCredential?: StorageCredential | undefined;
 };
 
 /**
@@ -198,6 +207,147 @@ export type UpdateWarehouseResponse = Message<"warehouse.v1.UpdateWarehouseRespo
  */
 export const UpdateWarehouseResponseSchema: GenMessage<UpdateWarehouseResponse> = /*@__PURE__*/
   messageDesc(file_warehouse, 6);
+
+/**
+ * @generated from message warehouse.v1.DeleteWarehouseRequest
+ */
+export type DeleteWarehouseRequest = Message<"warehouse.v1.DeleteWarehouseRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * Required: the version (Warehouse.version) this delete was made
+   * against. When the warehouse has changed since, nothing is deleted and
+   * the call fails with ABORTED and a pipeline.v1.VersionConflict detail
+   * carrying the current version. Empty is refused with INVALID_ARGUMENT
+   * (since workspace-api 0.65.0; before, it was not checked).
+   *
+   * @generated from field: string expected_version = 2;
+   */
+  expectedVersion: string;
+};
+
+/**
+ * Describes the message warehouse.v1.DeleteWarehouseRequest.
+ * Use `create(DeleteWarehouseRequestSchema)` to create a new message.
+ */
+export const DeleteWarehouseRequestSchema: GenMessage<DeleteWarehouseRequest> = /*@__PURE__*/
+  messageDesc(file_warehouse, 7);
+
+/**
+ * @generated from message warehouse.v1.DeleteWarehouseResponse
+ */
+export type DeleteWarehouseResponse = Message<"warehouse.v1.DeleteWarehouseResponse"> & {
+};
+
+/**
+ * Describes the message warehouse.v1.DeleteWarehouseResponse.
+ * Use `create(DeleteWarehouseResponseSchema)` to create a new message.
+ */
+export const DeleteWarehouseResponseSchema: GenMessage<DeleteWarehouseResponse> = /*@__PURE__*/
+  messageDesc(file_warehouse, 8);
+
+/**
+ * StorageCredential is the credential the catalog reaches a warehouse's
+ * storage with: an access key pair, or for Cloudflare R2 with vended
+ * credentials the account and an API token besides. Write-only: a read
+ * shows Warehouse.storage_credential_fingerprint instead.
+ *
+ * @generated from message warehouse.v1.StorageCredential
+ */
+export type StorageCredential = Message<"warehouse.v1.StorageCredential"> & {
+  /**
+   * @generated from field: string access_key_id = 1;
+   */
+  accessKeyId: string;
+
+  /**
+   * @generated from field: string secret_access_key = 2;
+   */
+  secretAccessKey: string;
+
+  /**
+   * Cloudflare R2 with vended credentials only.
+   *
+   * @generated from field: string cloudflare_api_token = 3;
+   */
+  cloudflareApiToken: string;
+
+  /**
+   * @generated from field: string cloudflare_account_id = 4;
+   */
+  cloudflareAccountId: string;
+};
+
+/**
+ * Describes the message warehouse.v1.StorageCredential.
+ * Use `create(StorageCredentialSchema)` to create a new message.
+ */
+export const StorageCredentialSchema: GenMessage<StorageCredential> = /*@__PURE__*/
+  messageDesc(file_warehouse, 9);
+
+/**
+ * WarehouseStorage is where a warehouse keeps its files, as the catalog
+ * reports it. Fixed at create (see UpdateWarehouse).
+ *
+ * @generated from message warehouse.v1.WarehouseStorage
+ */
+export type WarehouseStorage = Message<"warehouse.v1.WarehouseStorage"> & {
+  /**
+   * @generated from field: string bucket = 1;
+   */
+  bucket: string;
+
+  /**
+   * @generated from field: string key_prefix = 2;
+   */
+  keyPrefix: string;
+
+  /**
+   * Empty: the region's AWS S3 endpoint.
+   *
+   * @generated from field: string endpoint = 3;
+   */
+  endpoint: string;
+
+  /**
+   * @generated from field: string region = 4;
+   */
+  region: string;
+
+  /**
+   * @generated from field: bool path_style_access = 5;
+   */
+  pathStyleAccess: boolean;
+
+  /**
+   * AWS for the AWS flavour, CLOUDFLARE_R2 for an R2 endpoint, S3_COMPAT
+   * otherwise (the catalog keeps only the flavour; R2 is told by its
+   * endpoint).
+   *
+   * @generated from field: warehouse.v1.StorageProvider storage_provider = 6;
+   */
+  storageProvider: StorageProvider;
+
+  /**
+   * @generated from field: warehouse.v1.CredentialDelegationMode credential_delegation_mode = 7;
+   */
+  credentialDelegationMode: CredentialDelegationMode;
+
+  /**
+   * @generated from field: string assume_role_arn = 8;
+   */
+  assumeRoleArn: string;
+};
+
+/**
+ * Describes the message warehouse.v1.WarehouseStorage.
+ * Use `create(WarehouseStorageSchema)` to create a new message.
+ */
+export const WarehouseStorageSchema: GenMessage<WarehouseStorage> = /*@__PURE__*/
+  messageDesc(file_warehouse, 10);
 
 /**
  * S3Config mirrors provisioning.v1.S3Config field-for-field (same numbers and
@@ -321,7 +471,7 @@ export type S3Config = Message<"warehouse.v1.S3Config"> & {
  * Use `create(S3ConfigSchema)` to create a new message.
  */
 export const S3ConfigSchema: GenMessage<S3Config> = /*@__PURE__*/
-  messageDesc(file_warehouse, 7);
+  messageDesc(file_warehouse, 11);
 
 /**
  * @generated from message warehouse.v1.CreateWarehouseResponse
@@ -340,7 +490,7 @@ export type CreateWarehouseResponse = Message<"warehouse.v1.CreateWarehouseRespo
  * Use `create(CreateWarehouseResponseSchema)` to create a new message.
  */
 export const CreateWarehouseResponseSchema: GenMessage<CreateWarehouseResponse> = /*@__PURE__*/
-  messageDesc(file_warehouse, 8);
+  messageDesc(file_warehouse, 12);
 
 /**
  * Warehouse represents an Iceberg warehouse in Lakekeeper.
@@ -381,13 +531,42 @@ export type Warehouse = Message<"warehouse.v1.Warehouse"> & {
 
   /**
    * The warehouse's version, as the workspace API keeps it: it changes on
-   * every change made through this API ("0" until its display name is first
-   * set). Its storage, kept by the catalog, is fixed at create. Opaque:
+   * every change made through this API, a display name or a storage
+   * credential ("0" until one is first set). Its storage, kept by the
+   * catalog, is fixed at create. Opaque:
    * compare it for equality only, and send it back as expected_version.
    *
    * @generated from field: string version = 5;
    */
   version: string;
+
+  /**
+   * Where the warehouse keeps its files. Unset when the catalog reports a
+   * storage of another kind than S3.
+   *
+   * @generated from field: warehouse.v1.WarehouseStorage storage = 6;
+   */
+  storage?: WarehouseStorage | undefined;
+
+  /**
+   * A fingerprint of the storage credential this API last set (at create or
+   * by UpdateWarehouse), never the credential: it changes on every rotation.
+   * Keyed with the workspace's credential key; empty when this API never set
+   * one (a warehouse the machine was provisioned with) or the workspace has
+   * no credential key. A credential changed in the catalog directly is not
+   * seen here.
+   *
+   * @generated from field: string storage_credential_fingerprint = 7;
+   */
+  storageCredentialFingerprint: string;
+
+  /**
+   * The workspace's own warehouse, which pipelines and transformations
+   * write to: it cannot be deleted.
+   *
+   * @generated from field: bool is_default = 8;
+   */
+  isDefault: boolean;
 };
 
 /**
@@ -395,7 +574,7 @@ export type Warehouse = Message<"warehouse.v1.Warehouse"> & {
  * Use `create(WarehouseSchema)` to create a new message.
  */
 export const WarehouseSchema: GenMessage<Warehouse> = /*@__PURE__*/
-  messageDesc(file_warehouse, 9);
+  messageDesc(file_warehouse, 13);
 
 /**
  * CredentialDelegationMode mirrors provisioning.v1.CredentialDelegationMode.
@@ -512,8 +691,13 @@ export const WarehouseService: GenService<{
     output: typeof GetWarehouseResponseSchema;
   },
   /**
-   * UpdateWarehouse changes a warehouse's display name. The slug cannot
-   * change: a request whose slug is set and differs is refused
+   * UpdateWarehouse changes a warehouse in place: its display name, and with
+   * storage_credential the credential the catalog reaches its storage with
+   * (a rotation). A field left empty keeps what the warehouse has. The slug
+   * and the storage (Warehouse.storage: bucket, key prefix, endpoint,
+   * region, provider, delegation) cannot change in place, since the tables'
+   * metadata points at their files there: a different storage is a new
+   * warehouse. A request whose slug is set and differs is refused
    * (INVALID_ARGUMENT) and nothing is saved.
    *
    * @generated from rpc warehouse.v1.WarehouseService.UpdateWarehouse
@@ -522,6 +706,22 @@ export const WarehouseService: GenService<{
     methodKind: "unary";
     input: typeof UpdateWarehouseRequestSchema;
     output: typeof UpdateWarehouseResponseSchema;
+  },
+  /**
+   * DeleteWarehouse removes an empty warehouse from the catalog. Refused with
+   * FAILED_PRECONDITION, and nothing is deleted, for the workspace's own
+   * warehouse (Warehouse.is_default, which pipelines and transformations
+   * write to), for a warehouse that still has namespaces (drop them first),
+   * and for one a catalog service account is granted on (a
+   * pipeline.v1.InUse detail names each, kind "lakekeeper_user"). Deleting a
+   * warehouse that does not exist is not an error.
+   *
+   * @generated from rpc warehouse.v1.WarehouseService.DeleteWarehouse
+   */
+  deleteWarehouse: {
+    methodKind: "unary";
+    input: typeof DeleteWarehouseRequestSchema;
+    output: typeof DeleteWarehouseResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_warehouse, 0);

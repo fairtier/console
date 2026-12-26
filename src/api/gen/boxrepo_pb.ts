@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file boxrepo.proto.
  */
 export const file_boxrepo: GenFile = /*@__PURE__*/
-  fileDesc("Cg1ib3hyZXBvLnByb3RvEgpib3hyZXBvLnYxIiAKEExpc3RGaWxlc1JlcXVlc3QSDAoEcmVwbxgBIAEoCSImCglGaWxlRW50cnkSDAoEcGF0aBgBIAEoCRILCgNzaGEYAiABKAkiOQoRTGlzdEZpbGVzUmVzcG9uc2USJAoFZmlsZXMYASADKAsyFS5ib3hyZXBvLnYxLkZpbGVFbnRyeSIsCg5HZXRGaWxlUmVxdWVzdBIMCgRyZXBvGAEgASgJEgwKBHBhdGgYAiABKAkiLwoPR2V0RmlsZVJlc3BvbnNlEg8KB2NvbnRlbnQYASABKAkSCwoDc2hhGAIgASgJIlsKDlB1dEZpbGVSZXF1ZXN0EgwKBHJlcG8YASABKAkSDAoEcGF0aBgCIAEoCRIPCgdjb250ZW50GAMgASgJEgsKA3NoYRgEIAEoCRIPCgdtZXNzYWdlGAUgASgJIjIKD1B1dEZpbGVSZXNwb25zZRILCgNzaGEYASABKAkSEgoKY29tbWl0X3NoYRgCIAEoCSI0ChZMaXN0RmlsZUhpc3RvcnlSZXF1ZXN0EgwKBHJlcG8YASABKAkSDAoEcGF0aBgCIAEoCSJjCgpGaWxlQ29tbWl0EgsKA3NoYRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJEhMKC2F1dGhvcl9uYW1lGAMgASgJEhQKDGF1dGhvcl9lbWFpbBgEIAEoCRIMCgRkYXRlGAUgASgJIkIKF0xpc3RGaWxlSGlzdG9yeVJlc3BvbnNlEicKB2NvbW1pdHMYASADKAsyFi5ib3hyZXBvLnYxLkZpbGVDb21taXQiPgoTR2V0RmlsZUF0UmVmUmVxdWVzdBIMCgRyZXBvGAEgASgJEgwKBHBhdGgYAiABKAkSCwoDcmVmGAMgASgJIicKFEdldEZpbGVBdFJlZlJlc3BvbnNlEg8KB2NvbnRlbnQYASABKAkiagoUU2V0UHVzaE1pcnJvclJlcXVlc3QSDAoEcmVwbxgBIAEoCRISCgpyZW1vdGVfdXJsGAIgASgJEhcKD3JlbW90ZV91c2VybmFtZRgDIAEoCRIXCg9yZW1vdGVfcGFzc3dvcmQYBCABKAkiFwoVU2V0UHVzaE1pcnJvclJlc3BvbnNlIiQKFEdldFB1c2hNaXJyb3JSZXF1ZXN0EgwKBHJlcG8YASABKAkiaAoVR2V0UHVzaE1pcnJvclJlc3BvbnNlEhIKCmNvbmZpZ3VyZWQYASABKAgSEgoKcmVtb3RlX3VybBgCIAEoCRITCgtsYXN0X3VwZGF0ZRgDIAEoCRISCgpsYXN0X2Vycm9yGAQgASgJIicKF0RlbGV0ZVB1c2hNaXJyb3JSZXF1ZXN0EgwKBHJlcG8YASABKAkiGgoYRGVsZXRlUHVzaE1pcnJvclJlc3BvbnNlIiUKFVN5bmNQdXNoTWlycm9yUmVxdWVzdBIMCgRyZXBvGAEgASgJIhgKFlN5bmNQdXNoTWlycm9yUmVzcG9uc2UyhwYKDkJveFJlcG9TZXJ2aWNlEkoKCUxpc3RGaWxlcxIcLmJveHJlcG8udjEuTGlzdEZpbGVzUmVxdWVzdBodLmJveHJlcG8udjEuTGlzdEZpbGVzUmVzcG9uc2UiABJECgdHZXRGaWxlEhouYm94cmVwby52MS5HZXRGaWxlUmVxdWVzdBobLmJveHJlcG8udjEuR2V0RmlsZVJlc3BvbnNlIgASRAoHUHV0RmlsZRIaLmJveHJlcG8udjEuUHV0RmlsZVJlcXVlc3QaGy5ib3hyZXBvLnYxLlB1dEZpbGVSZXNwb25zZSIAElwKD0xpc3RGaWxlSGlzdG9yeRIiLmJveHJlcG8udjEuTGlzdEZpbGVIaXN0b3J5UmVxdWVzdBojLmJveHJlcG8udjEuTGlzdEZpbGVIaXN0b3J5UmVzcG9uc2UiABJTCgxHZXRGaWxlQXRSZWYSHy5ib3hyZXBvLnYxLkdldEZpbGVBdFJlZlJlcXVlc3QaIC5ib3hyZXBvLnYxLkdldEZpbGVBdFJlZlJlc3BvbnNlIgASVgoNU2V0UHVzaE1pcnJvchIgLmJveHJlcG8udjEuU2V0UHVzaE1pcnJvclJlcXVlc3QaIS5ib3hyZXBvLnYxLlNldFB1c2hNaXJyb3JSZXNwb25zZSIAElYKDUdldFB1c2hNaXJyb3ISIC5ib3hyZXBvLnYxLkdldFB1c2hNaXJyb3JSZXF1ZXN0GiEuYm94cmVwby52MS5HZXRQdXNoTWlycm9yUmVzcG9uc2UiABJfChBEZWxldGVQdXNoTWlycm9yEiMuYm94cmVwby52MS5EZWxldGVQdXNoTWlycm9yUmVxdWVzdBokLmJveHJlcG8udjEuRGVsZXRlUHVzaE1pcnJvclJlc3BvbnNlIgASWQoOU3luY1B1c2hNaXJyb3ISIS5ib3hyZXBvLnYxLlN5bmNQdXNoTWlycm9yUmVxdWVzdBoiLmJveHJlcG8udjEuU3luY1B1c2hNaXJyb3JSZXNwb25zZSIAQj5aPGdpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by9ib3hyZXBvL3YxO2JveHJlcG92MWIGcHJvdG8z");
+  fileDesc("Cg1ib3hyZXBvLnByb3RvEgpib3hyZXBvLnYxIiAKEExpc3RGaWxlc1JlcXVlc3QSDAoEcmVwbxgBIAEoCSImCglGaWxlRW50cnkSDAoEcGF0aBgBIAEoCRILCgNzaGEYAiABKAkiOQoRTGlzdEZpbGVzUmVzcG9uc2USJAoFZmlsZXMYASADKAsyFS5ib3hyZXBvLnYxLkZpbGVFbnRyeSIsCg5HZXRGaWxlUmVxdWVzdBIMCgRyZXBvGAEgASgJEgwKBHBhdGgYAiABKAkiLwoPR2V0RmlsZVJlc3BvbnNlEg8KB2NvbnRlbnQYASABKAkSCwoDc2hhGAIgASgJIlsKDlB1dEZpbGVSZXF1ZXN0EgwKBHJlcG8YASABKAkSDAoEcGF0aBgCIAEoCRIPCgdjb250ZW50GAMgASgJEgsKA3NoYRgEIAEoCRIPCgdtZXNzYWdlGAUgASgJIjIKD1B1dEZpbGVSZXNwb25zZRILCgNzaGEYASABKAkSEgoKY29tbWl0X3NoYRgCIAEoCSI0ChZMaXN0RmlsZUhpc3RvcnlSZXF1ZXN0EgwKBHJlcG8YASABKAkSDAoEcGF0aBgCIAEoCSJjCgpGaWxlQ29tbWl0EgsKA3NoYRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJEhMKC2F1dGhvcl9uYW1lGAMgASgJEhQKDGF1dGhvcl9lbWFpbBgEIAEoCRIMCgRkYXRlGAUgASgJIkIKF0xpc3RGaWxlSGlzdG9yeVJlc3BvbnNlEicKB2NvbW1pdHMYASADKAsyFi5ib3hyZXBvLnYxLkZpbGVDb21taXQiPgoTR2V0RmlsZUF0UmVmUmVxdWVzdBIMCgRyZXBvGAEgASgJEgwKBHBhdGgYAiABKAkSCwoDcmVmGAMgASgJIicKFEdldEZpbGVBdFJlZlJlc3BvbnNlEg8KB2NvbnRlbnQYASABKAkiiQEKFFNldFB1c2hNaXJyb3JSZXF1ZXN0EgwKBHJlcG8YASABKAkSEgoKcmVtb3RlX3VybBgCIAEoCRIXCg9yZW1vdGVfdXNlcm5hbWUYAyABKAkSHAoPcmVtb3RlX3Bhc3N3b3JkGAQgASgJQgOAAQESGAoQZXhwZWN0ZWRfdmVyc2lvbhgFIAEoCSJKChVTZXRQdXNoTWlycm9yUmVzcG9uc2USMQoGbWlycm9yGAEgASgLMiEuYm94cmVwby52MS5HZXRQdXNoTWlycm9yUmVzcG9uc2UiJAoUR2V0UHVzaE1pcnJvclJlcXVlc3QSDAoEcmVwbxgBIAEoCSK3AQoVR2V0UHVzaE1pcnJvclJlc3BvbnNlEhIKCmNvbmZpZ3VyZWQYASABKAgSEgoKcmVtb3RlX3VybBgCIAEoCRITCgtsYXN0X3VwZGF0ZRgDIAEoCRISCgpsYXN0X2Vycm9yGAQgASgJEhcKD3JlbW90ZV91c2VybmFtZRgFIAEoCRIjChtyZW1vdGVfcGFzc3dvcmRfZmluZ2VycHJpbnQYBiABKAkSDwoHdmVyc2lvbhgHIAEoCSJBChdEZWxldGVQdXNoTWlycm9yUmVxdWVzdBIMCgRyZXBvGAEgASgJEhgKEGV4cGVjdGVkX3ZlcnNpb24YAiABKAkiGgoYRGVsZXRlUHVzaE1pcnJvclJlc3BvbnNlIiUKFVN5bmNQdXNoTWlycm9yUmVxdWVzdBIMCgRyZXBvGAEgASgJIhgKFlN5bmNQdXNoTWlycm9yUmVzcG9uc2UyhwYKDkJveFJlcG9TZXJ2aWNlEkoKCUxpc3RGaWxlcxIcLmJveHJlcG8udjEuTGlzdEZpbGVzUmVxdWVzdBodLmJveHJlcG8udjEuTGlzdEZpbGVzUmVzcG9uc2UiABJECgdHZXRGaWxlEhouYm94cmVwby52MS5HZXRGaWxlUmVxdWVzdBobLmJveHJlcG8udjEuR2V0RmlsZVJlc3BvbnNlIgASRAoHUHV0RmlsZRIaLmJveHJlcG8udjEuUHV0RmlsZVJlcXVlc3QaGy5ib3hyZXBvLnYxLlB1dEZpbGVSZXNwb25zZSIAElwKD0xpc3RGaWxlSGlzdG9yeRIiLmJveHJlcG8udjEuTGlzdEZpbGVIaXN0b3J5UmVxdWVzdBojLmJveHJlcG8udjEuTGlzdEZpbGVIaXN0b3J5UmVzcG9uc2UiABJTCgxHZXRGaWxlQXRSZWYSHy5ib3hyZXBvLnYxLkdldEZpbGVBdFJlZlJlcXVlc3QaIC5ib3hyZXBvLnYxLkdldEZpbGVBdFJlZlJlc3BvbnNlIgASVgoNU2V0UHVzaE1pcnJvchIgLmJveHJlcG8udjEuU2V0UHVzaE1pcnJvclJlcXVlc3QaIS5ib3hyZXBvLnYxLlNldFB1c2hNaXJyb3JSZXNwb25zZSIAElYKDUdldFB1c2hNaXJyb3ISIC5ib3hyZXBvLnYxLkdldFB1c2hNaXJyb3JSZXF1ZXN0GiEuYm94cmVwby52MS5HZXRQdXNoTWlycm9yUmVzcG9uc2UiABJfChBEZWxldGVQdXNoTWlycm9yEiMuYm94cmVwby52MS5EZWxldGVQdXNoTWlycm9yUmVxdWVzdBokLmJveHJlcG8udjEuRGVsZXRlUHVzaE1pcnJvclJlc3BvbnNlIgASWQoOU3luY1B1c2hNaXJyb3ISIS5ib3hyZXBvLnYxLlN5bmNQdXNoTWlycm9yUmVxdWVzdBoiLmJveHJlcG8udjEuU3luY1B1c2hNaXJyb3JSZXNwb25zZSIAQj5aPGdpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by9ib3hyZXBvL3YxO2JveHJlcG92MWIGcHJvdG8z");
 
 /**
  * Repo names are an allowlist — "rill" or "transformations" — not arbitrary
@@ -350,6 +350,17 @@ export type SetPushMirrorRequest = Message<"boxrepo.v1.SetPushMirrorRequest"> & 
    * @generated from field: string remote_password = 4;
    */
   remotePassword: string;
+
+  /**
+   * Optional: the version (GetPushMirrorResponse.version) this save was made
+   * against; "0" saves only when no mirror is recorded yet. When the mirror
+   * has changed since, nothing is written and the call fails with ABORTED
+   * and a pipeline.v1.VersionConflict detail carrying the current version.
+   * Empty is not checked.
+   *
+   * @generated from field: string expected_version = 5;
+   */
+  expectedVersion: string;
 };
 
 /**
@@ -363,6 +374,12 @@ export const SetPushMirrorRequestSchema: GenMessage<SetPushMirrorRequest> = /*@_
  * @generated from message boxrepo.v1.SetPushMirrorResponse
  */
 export type SetPushMirrorResponse = Message<"boxrepo.v1.SetPushMirrorResponse"> & {
+  /**
+   * The mirror after the save, as GetPushMirror reads it.
+   *
+   * @generated from field: boxrepo.v1.GetPushMirrorResponse mirror = 1;
+   */
+  mirror?: GetPushMirrorResponse | undefined;
 };
 
 /**
@@ -420,6 +437,36 @@ export type GetPushMirrorResponse = Message<"boxrepo.v1.GetPushMirrorResponse"> 
    * @generated from field: string last_error = 4;
    */
   lastError: string;
+
+  /**
+   * The username the mirror was set with. Empty when it was set before the
+   * workspace recorded it, or configured outside this API.
+   *
+   * @generated from field: string remote_username = 5;
+   */
+  remoteUsername: string;
+
+  /**
+   * A fingerprint of the password it was set with, never the password: it
+   * changes whenever the password does. Keyed with the workspace's credential
+   * key; empty when not recorded (as remote_username) or the workspace has no
+   * credential key.
+   *
+   * @generated from field: string remote_password_fingerprint = 6;
+   */
+  remotePasswordFingerprint: string;
+
+  /**
+   * The mirror's version: it changes on every SetPushMirror and
+   * DeletePushMirror; "0" while none is recorded. A mirror changed in the
+   * box's git server directly is not seen in it: remote_username and the
+   * fingerprint are then empty, and the version is that of no record.
+   * Opaque: compare it for equality only, and send it back as
+   * expected_version.
+   *
+   * @generated from field: string version = 7;
+   */
+  version: string;
 };
 
 /**
@@ -437,6 +484,14 @@ export type DeletePushMirrorRequest = Message<"boxrepo.v1.DeletePushMirrorReques
    * @generated from field: string repo = 1;
    */
   repo: string;
+
+  /**
+   * Optional: the version this delete was made against (see
+   * SetPushMirrorRequest.expected_version). Empty is not checked.
+   *
+   * @generated from field: string expected_version = 2;
+   */
+  expectedVersion: string;
 };
 
 /**

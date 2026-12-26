@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { lakekeeperUserClient, warehouseClient } from '../api'
-import { errorMessage } from '../api/errors'
+import { errorMessage, versionConflict } from '../api/errors'
 import Icon from '../components/ui/Icon.vue'
 import CopyButton from '../components/ui/CopyButton.vue'
 import Select from '../components/ui/Select.vue'
@@ -17,6 +17,9 @@ interface ServiceAccount {
   name: string
   role: string
   warehouse: string
+  // As listed, sent back with a removal: one made against an account
+  // changed since is refused.
+  version: string
 }
 
 interface CreatedCredentials {
@@ -68,7 +71,7 @@ async function loadAccounts() {
   loading.value = true
   try {
     const resp = await lakekeeperUserClient.listUsers({})
-    accounts.value = resp.users.map((u) => ({ id: u.id, name: u.name, role: u.role, warehouse: u.warehouse }))
+    accounts.value = resp.users.map((u) => ({ id: u.id, name: u.name, role: u.role, warehouse: u.warehouse, version: u.version }))
   } catch {
     toast.error(t('serviceAccounts.toast.loadError'))
   } finally {
@@ -158,10 +161,12 @@ async function deleteAccount(account: ServiceAccount) {
 
   deletingId.value = account.id
   try {
-    await lakekeeperUserClient.removeUser({ userId: account.id })
+    await lakekeeperUserClient.removeUser({ userId: account.id, expectedVersion: account.version })
     toast.success(t('serviceAccounts.toast.deleted'))
     await loadAccounts()
   } catch (err) {
+    // Changed meanwhile: list the accounts as they are now.
+    if (versionConflict(err)) await loadAccounts()
     toast.error(errorMessage(err, t('serviceAccounts.toast.deleteError')))
   } finally {
     deletingId.value = null

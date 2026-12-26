@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file oauthclient.proto.
  */
 export const file_oauthclient: GenFile = /*@__PURE__*/
-  fileDesc("ChFvYXV0aGNsaWVudC5wcm90bxIOb2F1dGhjbGllbnQudjEiKQoVR2V0T0F1dGhDbGllbnRSZXF1ZXN0EhAKCHByb3ZpZGVyGAEgASgJIq4BChZHZXRPQXV0aENsaWVudFJlc3BvbnNlEhIKCmNvbmZpZ3VyZWQYASABKAgSEQoJY2xpZW50X2lkGAIgASgJEhQKDHJlZGlyZWN0X3VyaRgDIAEoCRIXCg9yZXF1aXJlZF9zY29wZXMYBCADKAkSFgoOZmxvd19hdmFpbGFibGUYBSABKAgSEgoKdXBkYXRlZF9hdBgGIAEoCRISCgp1cGRhdGVkX2J5GAcgASgJIlMKFVNldE9BdXRoQ2xpZW50UmVxdWVzdBIQCghwcm92aWRlchgBIAEoCRIRCgljbGllbnRfaWQYAiABKAkSFQoNY2xpZW50X3NlY3JldBgDIAEoCSJQChZTZXRPQXV0aENsaWVudFJlc3BvbnNlEjYKBmNsaWVudBgBIAEoCzImLm9hdXRoY2xpZW50LnYxLkdldE9BdXRoQ2xpZW50UmVzcG9uc2UiLAoYRGVsZXRlT0F1dGhDbGllbnRSZXF1ZXN0EhAKCHByb3ZpZGVyGAEgASgJIhsKGURlbGV0ZU9BdXRoQ2xpZW50UmVzcG9uc2UyxgIKEk9BdXRoQ2xpZW50U2VydmljZRJhCg5HZXRPQXV0aENsaWVudBIlLm9hdXRoY2xpZW50LnYxLkdldE9BdXRoQ2xpZW50UmVxdWVzdBomLm9hdXRoY2xpZW50LnYxLkdldE9BdXRoQ2xpZW50UmVzcG9uc2UiABJhCg5TZXRPQXV0aENsaWVudBIlLm9hdXRoY2xpZW50LnYxLlNldE9BdXRoQ2xpZW50UmVxdWVzdBomLm9hdXRoY2xpZW50LnYxLlNldE9BdXRoQ2xpZW50UmVzcG9uc2UiABJqChFEZWxldGVPQXV0aENsaWVudBIoLm9hdXRoY2xpZW50LnYxLkRlbGV0ZU9BdXRoQ2xpZW50UmVxdWVzdBopLm9hdXRoY2xpZW50LnYxLkRlbGV0ZU9BdXRoQ2xpZW50UmVzcG9uc2UiAEJGWkRnaXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vb2F1dGhjbGllbnQvdjE7b2F1dGhjbGllbnR2MWIGcHJvdG8z");
+  fileDesc("ChFvYXV0aGNsaWVudC5wcm90bxIOb2F1dGhjbGllbnQudjEiKQoVR2V0T0F1dGhDbGllbnRSZXF1ZXN0EhAKCHByb3ZpZGVyGAEgASgJIuIBChZHZXRPQXV0aENsaWVudFJlc3BvbnNlEhIKCmNvbmZpZ3VyZWQYASABKAgSEQoJY2xpZW50X2lkGAIgASgJEhQKDHJlZGlyZWN0X3VyaRgDIAEoCRIXCg9yZXF1aXJlZF9zY29wZXMYBCADKAkSFgoOZmxvd19hdmFpbGFibGUYBSABKAgSEgoKdXBkYXRlZF9hdBgGIAEoCRISCgp1cGRhdGVkX2J5GAcgASgJEg8KB3ZlcnNpb24YCCABKAkSIQoZY2xpZW50X3NlY3JldF9maW5nZXJwcmludBgJIAEoCSJyChVTZXRPQXV0aENsaWVudFJlcXVlc3QSEAoIcHJvdmlkZXIYASABKAkSEQoJY2xpZW50X2lkGAIgASgJEhoKDWNsaWVudF9zZWNyZXQYAyABKAlCA4ABARIYChBleHBlY3RlZF92ZXJzaW9uGAQgASgJIlAKFlNldE9BdXRoQ2xpZW50UmVzcG9uc2USNgoGY2xpZW50GAEgASgLMiYub2F1dGhjbGllbnQudjEuR2V0T0F1dGhDbGllbnRSZXNwb25zZSJGChhEZWxldGVPQXV0aENsaWVudFJlcXVlc3QSEAoIcHJvdmlkZXIYASABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgCIAEoCSIbChlEZWxldGVPQXV0aENsaWVudFJlc3BvbnNlMsYCChJPQXV0aENsaWVudFNlcnZpY2USYQoOR2V0T0F1dGhDbGllbnQSJS5vYXV0aGNsaWVudC52MS5HZXRPQXV0aENsaWVudFJlcXVlc3QaJi5vYXV0aGNsaWVudC52MS5HZXRPQXV0aENsaWVudFJlc3BvbnNlIgASYQoOU2V0T0F1dGhDbGllbnQSJS5vYXV0aGNsaWVudC52MS5TZXRPQXV0aENsaWVudFJlcXVlc3QaJi5vYXV0aGNsaWVudC52MS5TZXRPQXV0aENsaWVudFJlc3BvbnNlIgASagoRRGVsZXRlT0F1dGhDbGllbnQSKC5vYXV0aGNsaWVudC52MS5EZWxldGVPQXV0aENsaWVudFJlcXVlc3QaKS5vYXV0aGNsaWVudC52MS5EZWxldGVPQXV0aENsaWVudFJlc3BvbnNlIgBCRlpEZ2l0aHViLmNvbS9mYWlydGllci93b3Jrc3BhY2UtYXBpL3Byb3RvL29hdXRoY2xpZW50L3YxO29hdXRoY2xpZW50djFiBnByb3RvMw");
 
 /**
  * @generated from message oauthclient.v1.GetOAuthClientRequest
@@ -89,6 +89,24 @@ export type GetOAuthClientResponse = Message<"oauthclient.v1.GetOAuthClientRespo
    * @generated from field: string updated_by = 7;
    */
   updatedBy: string;
+
+  /**
+   * The stored pair's version: it changes on every save, through any
+   * client; "0" while none is stored. Opaque: compare it for equality only,
+   * and send it back as expected_version.
+   *
+   * @generated from field: string version = 8;
+   */
+  version: string;
+
+  /**
+   * A fingerprint of the stored client secret, never the secret: it changes
+   * whenever the secret does. Keyed with the workspace's credential key;
+   * empty when none is stored or the workspace has no credential key.
+   *
+   * @generated from field: string client_secret_fingerprint = 9;
+   */
+  clientSecretFingerprint: string;
 };
 
 /**
@@ -122,6 +140,17 @@ export type SetOAuthClientRequest = Message<"oauthclient.v1.SetOAuthClientReques
    * @generated from field: string client_secret = 3;
    */
   clientSecret: string;
+
+  /**
+   * Optional: the version (GetOAuthClientResponse.version) this save was made
+   * against; "0" saves only when none is stored yet. When the pair has
+   * changed since, nothing is written and the call fails with ABORTED and a
+   * pipeline.v1.VersionConflict detail carrying the current version. Empty
+   * is not checked.
+   *
+   * @generated from field: string expected_version = 4;
+   */
+  expectedVersion: string;
 };
 
 /**
@@ -160,6 +189,14 @@ export type DeleteOAuthClientRequest = Message<"oauthclient.v1.DeleteOAuthClient
    * @generated from field: string provider = 1;
    */
   provider: string;
+
+  /**
+   * Optional: the version this delete was made against (see
+   * SetOAuthClientRequest.expected_version). Empty is not checked.
+   *
+   * @generated from field: string expected_version = 2;
+   */
+  expectedVersion: string;
 };
 
 /**

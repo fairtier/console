@@ -261,6 +261,16 @@ reads the version, and only if nobody else moved it does it take the new
 version and files list afterwards, so its save is not refused for its own
 upload but still is for someone else's change. A workspace-api older than 0.62 ignores the field.
 
+A repository's push mirror, the workspace's Google OAuth client and a
+catalog service account's removal send theirs too (workspace-api 0.64+,
+where `"0"` means "none is set yet"). Their forms always ask for the token
+or the secret again (neither is ever read back), so on a conflict the card
+reloads and closes its form, to be opened again on what is there now; a
+removal reloads the card or the list. A workspace-api older than 0.64
+ignores the field. Since 0.65 workspace-api refuses an update or delete of
+a pipeline, transformation, workflow, connection or warehouse that sends
+none, and the release after this Console refuses these too.
+
 ## AI agents (MCP)
 
 The **AI agents** page (`/agents`) connects a person's own agent — Claude

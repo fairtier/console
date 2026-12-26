@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file connection.proto.
  */
 export const file_connection: GenFile = /*@__PURE__*/
-  fileDesc("ChBjb25uZWN0aW9uLnByb3RvEg1jb25uZWN0aW9uLnYxIqwBCgpDb25uZWN0aW9uEgoKAmlkGAEgASgJEgwKBHR5cGUYAiABKAkSDAoEbmFtZRgDIAEoCRIOCgZzdGF0dXMYBCABKAkSDQoFZW1haWwYBSABKAkSEgoKY3JlYXRlZF9hdBgGIAEoCRIOCgZzY29wZXMYByADKAkSFAoMZGlzcGxheV9uYW1lGAggASgJEgwKBHNsdWcYCSABKAkSDwoHdmVyc2lvbhgKIAEoCSIYChZMaXN0Q29ubmVjdGlvbnNSZXF1ZXN0IkkKF0xpc3RDb25uZWN0aW9uc1Jlc3BvbnNlEi4KC2Nvbm5lY3Rpb25zGAEgAygLMhkuY29ubmVjdGlvbi52MS5Db25uZWN0aW9uIjAKFEdldENvbm5lY3Rpb25SZXF1ZXN0EgoKAmlkGAEgASgJEgwKBHNsdWcYAiABKAkiRgoVR2V0Q29ubmVjdGlvblJlc3BvbnNlEi0KCmNvbm5lY3Rpb24YASABKAsyGS5jb25uZWN0aW9uLnYxLkNvbm5lY3Rpb24icAoXQ3JlYXRlQ29ubmVjdGlvblJlcXVlc3QSDAoEbmFtZRgBIAEoCRIZCg9nb29nbGVfZ3JhbnRfaWQYAiABKAlIABIUCgxkaXNwbGF5X25hbWUYAyABKAkSDAoEc2x1ZxgEIAEoCUIICgZzb3VyY2UiSQoYQ3JlYXRlQ29ubmVjdGlvblJlc3BvbnNlEi0KCmNvbm5lY3Rpb24YASABKAsyGS5jb25uZWN0aW9uLnYxLkNvbm5lY3Rpb24iYwoXVXBkYXRlQ29ubmVjdGlvblJlcXVlc3QSCgoCaWQYASABKAkSFAoMZGlzcGxheV9uYW1lGAIgASgJEgwKBHNsdWcYAyABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgEIAEoCSJJChhVcGRhdGVDb25uZWN0aW9uUmVzcG9uc2USLQoKY29ubmVjdGlvbhgBIAEoCzIZLmNvbm5lY3Rpb24udjEuQ29ubmVjdGlvbiI/ChdEZWxldGVDb25uZWN0aW9uUmVxdWVzdBIKCgJpZBgBIAEoCRIYChBleHBlY3RlZF92ZXJzaW9uGAIgASgJIhoKGERlbGV0ZUNvbm5lY3Rpb25SZXNwb25zZTKKBAoRQ29ubmVjdGlvblNlcnZpY2USYgoPTGlzdENvbm5lY3Rpb25zEiUuY29ubmVjdGlvbi52MS5MaXN0Q29ubmVjdGlvbnNSZXF1ZXN0GiYuY29ubmVjdGlvbi52MS5MaXN0Q29ubmVjdGlvbnNSZXNwb25zZSIAElwKDUdldENvbm5lY3Rpb24SIy5jb25uZWN0aW9uLnYxLkdldENvbm5lY3Rpb25SZXF1ZXN0GiQuY29ubmVjdGlvbi52MS5HZXRDb25uZWN0aW9uUmVzcG9uc2UiABJlChBDcmVhdGVDb25uZWN0aW9uEiYuY29ubmVjdGlvbi52MS5DcmVhdGVDb25uZWN0aW9uUmVxdWVzdBonLmNvbm5lY3Rpb24udjEuQ3JlYXRlQ29ubmVjdGlvblJlc3BvbnNlIgASZQoQVXBkYXRlQ29ubmVjdGlvbhImLmNvbm5lY3Rpb24udjEuVXBkYXRlQ29ubmVjdGlvblJlcXVlc3QaJy5jb25uZWN0aW9uLnYxLlVwZGF0ZUNvbm5lY3Rpb25SZXNwb25zZSIAEmUKEERlbGV0ZUNvbm5lY3Rpb24SJi5jb25uZWN0aW9uLnYxLkRlbGV0ZUNvbm5lY3Rpb25SZXF1ZXN0GicuY29ubmVjdGlvbi52MS5EZWxldGVDb25uZWN0aW9uUmVzcG9uc2UiAEJEWkJnaXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vY29ubmVjdGlvbi92MTtjb25uZWN0aW9udjFiBnByb3RvMw");
+  fileDesc("ChBjb25uZWN0aW9uLnByb3RvEg1jb25uZWN0aW9uLnYxIs0BCgpDb25uZWN0aW9uEgoKAmlkGAEgASgJEgwKBHR5cGUYAiABKAkSDAoEbmFtZRgDIAEoCRIOCgZzdGF0dXMYBCABKAkSDQoFZW1haWwYBSABKAkSEgoKY3JlYXRlZF9hdBgGIAEoCRIOCgZzY29wZXMYByADKAkSFAoMZGlzcGxheV9uYW1lGAggASgJEgwKBHNsdWcYCSABKAkSDwoHdmVyc2lvbhgKIAEoCRIfChdjcmVkZW50aWFsc19maW5nZXJwcmludBgLIAEoCSIYChZMaXN0Q29ubmVjdGlvbnNSZXF1ZXN0IkkKF0xpc3RDb25uZWN0aW9uc1Jlc3BvbnNlEi4KC2Nvbm5lY3Rpb25zGAEgAygLMhkuY29ubmVjdGlvbi52MS5Db25uZWN0aW9uIjAKFEdldENvbm5lY3Rpb25SZXF1ZXN0EgoKAmlkGAEgASgJEgwKBHNsdWcYAiABKAkiRgoVR2V0Q29ubmVjdGlvblJlc3BvbnNlEi0KCmNvbm5lY3Rpb24YASABKAsyGS5jb25uZWN0aW9uLnYxLkNvbm5lY3Rpb24idQoXQ3JlYXRlQ29ubmVjdGlvblJlcXVlc3QSDAoEbmFtZRgBIAEoCRIeCg9nb29nbGVfZ3JhbnRfaWQYAiABKAlCA4ABAUgAEhQKDGRpc3BsYXlfbmFtZRgDIAEoCRIMCgRzbHVnGAQgASgJQggKBnNvdXJjZSJJChhDcmVhdGVDb25uZWN0aW9uUmVzcG9uc2USLQoKY29ubmVjdGlvbhgBIAEoCzIZLmNvbm5lY3Rpb24udjEuQ29ubmVjdGlvbiKNAQoXVXBkYXRlQ29ubmVjdGlvblJlcXVlc3QSCgoCaWQYASABKAkSFAoMZGlzcGxheV9uYW1lGAIgASgJEgwKBHNsdWcYAyABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgEIAEoCRIeCg9nb29nbGVfZ3JhbnRfaWQYBSABKAlCA4ABAUgAQggKBnNvdXJjZSJJChhVcGRhdGVDb25uZWN0aW9uUmVzcG9uc2USLQoKY29ubmVjdGlvbhgBIAEoCzIZLmNvbm5lY3Rpb24udjEuQ29ubmVjdGlvbiI/ChdEZWxldGVDb25uZWN0aW9uUmVxdWVzdBIKCgJpZBgBIAEoCRIYChBleHBlY3RlZF92ZXJzaW9uGAIgASgJIhoKGERlbGV0ZUNvbm5lY3Rpb25SZXNwb25zZTKKBAoRQ29ubmVjdGlvblNlcnZpY2USYgoPTGlzdENvbm5lY3Rpb25zEiUuY29ubmVjdGlvbi52MS5MaXN0Q29ubmVjdGlvbnNSZXF1ZXN0GiYuY29ubmVjdGlvbi52MS5MaXN0Q29ubmVjdGlvbnNSZXNwb25zZSIAElwKDUdldENvbm5lY3Rpb24SIy5jb25uZWN0aW9uLnYxLkdldENvbm5lY3Rpb25SZXF1ZXN0GiQuY29ubmVjdGlvbi52MS5HZXRDb25uZWN0aW9uUmVzcG9uc2UiABJlChBDcmVhdGVDb25uZWN0aW9uEiYuY29ubmVjdGlvbi52MS5DcmVhdGVDb25uZWN0aW9uUmVxdWVzdBonLmNvbm5lY3Rpb24udjEuQ3JlYXRlQ29ubmVjdGlvblJlc3BvbnNlIgASZQoQVXBkYXRlQ29ubmVjdGlvbhImLmNvbm5lY3Rpb24udjEuVXBkYXRlQ29ubmVjdGlvblJlcXVlc3QaJy5jb25uZWN0aW9uLnYxLlVwZGF0ZUNvbm5lY3Rpb25SZXNwb25zZSIAEmUKEERlbGV0ZUNvbm5lY3Rpb24SJi5jb25uZWN0aW9uLnYxLkRlbGV0ZUNvbm5lY3Rpb25SZXF1ZXN0GicuY29ubmVjdGlvbi52MS5EZWxldGVDb25uZWN0aW9uUmVzcG9uc2UiAEJEWkJnaXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vY29ubmVjdGlvbi92MTtjb25uZWN0aW9udjFiBnByb3RvMw");
 
 /**
  * Connection is the wire shape of one workspace connection. No credential
@@ -99,6 +99,16 @@ export type Connection = Message<"connection.v1.Connection"> & {
    * @generated from field: string version = 10;
    */
   version: string;
+
+  /**
+   * A fingerprint of the stored authorization, never the token: it changes
+   * on every reconnect. Keyed with the workspace's credential key, so
+   * nothing outside the workspace can test a guess against it; empty when
+   * the workspace has no credential key. Compare it for equality only.
+   *
+   * @generated from field: string credentials_fingerprint = 11;
+   */
+  credentialsFingerprint: string;
 };
 
 /**
@@ -278,15 +288,32 @@ export type UpdateConnectionRequest = Message<"connection.v1.UpdateConnectionReq
   slug: string;
 
   /**
-   * Optional: the version (Connection.version) this update was made
+   * Required: the version (Connection.version) this update was made
    * against. When the connection has changed since, nothing is written and the
    * call fails with ABORTED and a pipeline.v1.VersionConflict detail carrying
-   * the current version: read it again and redo the change. Empty is not
-   * checked (a client that sends none overwrites whatever is there).
+   * the current version: read it again and redo the change. Empty is refused
+   * with INVALID_ARGUMENT (since workspace-api 0.65.0; before, it was not
+   * checked).
    *
    * @generated from field: string expected_version = 4;
    */
   expectedVersion: string;
+
+  /**
+   * A new authorization for this connection; none keeps the current one.
+   *
+   * @generated from oneof connection.v1.UpdateConnectionRequest.source
+   */
+  source: {
+    /**
+     * A grant_id from the Google consent popup (one-time use), for a
+     * "google" connection only (INVALID_ARGUMENT otherwise).
+     *
+     * @generated from field: string google_grant_id = 5;
+     */
+    value: string;
+    case: "googleGrantId";
+  } | { case: undefined; value?: undefined };
 };
 
 /**
@@ -323,11 +350,12 @@ export type DeleteConnectionRequest = Message<"connection.v1.DeleteConnectionReq
   id: string;
 
   /**
-   * Optional: the version (Connection.version) this delete was made
+   * Required: the version (Connection.version) this delete was made
    * against. When the connection has changed since, nothing is written and the
    * call fails with ABORTED and a pipeline.v1.VersionConflict detail carrying
-   * the current version: read it again and redo the change. Empty is not
-   * checked (a client that sends none overwrites whatever is there).
+   * the current version: read it again and redo the change. Empty is refused
+   * with INVALID_ARGUMENT (since workspace-api 0.65.0; before, it was not
+   * checked).
    *
    * @generated from field: string expected_version = 2;
    */
@@ -414,10 +442,19 @@ export const ConnectionService: GenService<{
     output: typeof CreateConnectionResponseSchema;
   },
   /**
-   * UpdateConnection changes a connection's display name. The slug cannot
-   * change: a request whose slug is set and differs is refused
+   * UpdateConnection changes a connection in place: its display name, and
+   * with google_grant_id its authorization (a reconnect of this one
+   * connection, keeping its id and slug, so every pipeline using it follows).
+   * A field left empty keeps what the connection has. The slug and the type
+   * cannot change: a request whose slug is set and differs is refused
    * (INVALID_ARGUMENT) and nothing is saved. Pipelines keep using the
    * connection, and their files keep naming it by its slug.
+   *
+   * A grant is spent only once the request has passed every other check, the
+   * version included. A grant for a Google account another connection of the
+   * workspace holds is refused with ALREADY_EXISTS (reconnect that one
+   * instead); the grant is spent by then, since which account it is for is
+   * known only once it is redeemed.
    *
    * @generated from rpc connection.v1.ConnectionService.UpdateConnection
    */

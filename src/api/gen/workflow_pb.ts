@@ -27,7 +27,8 @@ export type WorkflowStep = Message<"workflow.v1.WorkflowStep"> & {
 
   /**
    * UUID of the pipeline or transformation (per kind) this step runs. It must
-   * belong to the same workspace as the workflow.
+   * belong to the same workspace as the workflow. On input, ref_slug may name
+   * it instead.
    *
    * @generated from field: string ref_id = 2;
    */
@@ -50,8 +51,10 @@ export type WorkflowStep = Message<"workflow.v1.WorkflowStep"> & {
   position: number;
 
   /**
-   * Output only: the referenced pipeline's or transformation's slug, the key
-   * a workflow file names it by. Ignored on input.
+   * The referenced pipeline's or transformation's slug, the key a workflow
+   * file names it by. On input it names the target in place of ref_id (by
+   * name, as a file does); given with ref_id, both must name the same one
+   * (INVALID_ARGUMENT otherwise).
    *
    * @generated from field: string ref_slug = 5;
    */
@@ -407,7 +410,7 @@ export type CreateWorkflowRequest = Message<"workflow.v1.CreateWorkflowRequest">
 
   /**
    * Steps in run order: 1 to 20, each pipeline/transformation at most once.
-   * Only kind and ref_id are read.
+   * Only kind, ref_id and ref_slug are read.
    *
    * @generated from field: repeated workflow.v1.WorkflowStep steps = 4;
    */
@@ -601,11 +604,12 @@ export type UpdateWorkflowRequest = Message<"workflow.v1.UpdateWorkflowRequest">
   slug: string;
 
   /**
-   * Optional: the version (Workflow.version) this update was made
+   * Required: the version (Workflow.version) this update was made
    * against. When the workflow has changed since, nothing is written and the
    * call fails with ABORTED and a pipeline.v1.VersionConflict detail carrying
-   * the current version: read it again and redo the change. Empty is not
-   * checked (a client that sends none overwrites whatever is there).
+   * the current version: read it again and redo the change. Empty is refused
+   * with INVALID_ARGUMENT (since workspace-api 0.65.0; before, it was not
+   * checked).
    *
    * @generated from field: string expected_version = 9;
    */
@@ -651,11 +655,12 @@ export type SetWorkflowEnabledRequest = Message<"workflow.v1.SetWorkflowEnabledR
   enabled: boolean;
 
   /**
-   * Optional: the version (Workflow.version) this change was made
+   * Required: the version (Workflow.version) this change was made
    * against. When the workflow has changed since, nothing is written and the
    * call fails with ABORTED and a pipeline.v1.VersionConflict detail carrying
-   * the current version: read it again and redo the change. Empty is not
-   * checked (a client that sends none overwrites whatever is there).
+   * the current version: read it again and redo the change. Empty is refused
+   * with INVALID_ARGUMENT (since workspace-api 0.65.0; before, it was not
+   * checked).
    *
    * @generated from field: string expected_version = 3;
    */
@@ -696,11 +701,12 @@ export type DeleteWorkflowRequest = Message<"workflow.v1.DeleteWorkflowRequest">
   id: string;
 
   /**
-   * Optional: the version (Workflow.version) this delete was made
+   * Required: the version (Workflow.version) this delete was made
    * against. When the workflow has changed since, nothing is written and the
    * call fails with ABORTED and a pipeline.v1.VersionConflict detail carrying
-   * the current version: read it again and redo the change. Empty is not
-   * checked (a client that sends none overwrites whatever is there).
+   * the current version: read it again and redo the change. Empty is refused
+   * with INVALID_ARGUMENT (since workspace-api 0.65.0; before, it was not
+   * checked).
    *
    * @generated from field: string expected_version = 2;
    */
