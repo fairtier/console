@@ -59,6 +59,7 @@ export const navGroups: NavGroup[] = [
             { name: 'integrations', labelKey: 'nav.integrations', icon: 'launch' },
             { name: 'service-accounts', labelKey: 'nav.serviceAccounts', icon: 'lock' },
             { name: 'agents', labelKey: 'nav.agents', icon: 'agent' },
+            { name: 'machine', labelKey: 'nav.machine', icon: 'server' },
         ],
     },
 ]

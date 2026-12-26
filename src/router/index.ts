@@ -20,6 +20,7 @@ const GitView = () => import('../views/GitView.vue')
 const IntegrationsView = () => import('../views/IntegrationsView.vue')
 const ServiceAccountsView = () => import('../views/ServiceAccountsView.vue')
 const AgentsView = () => import('../views/AgentsView.vue')
+const MachineView = () => import('../views/MachineView.vue')
 
 const appChildren: RouteRecordRaw[] = [
     { path: 'overview', name: 'overview', component: OverviewView },
@@ -35,6 +36,7 @@ const appChildren: RouteRecordRaw[] = [
     { path: 'integrations', name: 'integrations', component: IntegrationsView },
     { path: 'service-accounts', name: 'service-accounts', component: ServiceAccountsView },
     { path: 'agents', name: 'agents', component: AgentsView },
+    { path: 'machine', name: 'machine', component: MachineView },
     // Old URLs that moved.
     { path: 'dashboard', redirect: { name: 'overview' } },
     { path: 'iceberg', redirect: { name: 'catalog' } },

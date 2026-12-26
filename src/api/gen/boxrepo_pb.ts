@@ -10,11 +10,11 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file boxrepo.proto.
  */
 export const file_boxrepo: GenFile = /*@__PURE__*/
-  fileDesc("Cg1ib3hyZXBvLnByb3RvEgpib3hyZXBvLnYxIiAKEExpc3RGaWxlc1JlcXVlc3QSDAoEcmVwbxgBIAEoCSImCglGaWxlRW50cnkSDAoEcGF0aBgBIAEoCRILCgNzaGEYAiABKAkiOQoRTGlzdEZpbGVzUmVzcG9uc2USJAoFZmlsZXMYASADKAsyFS5ib3hyZXBvLnYxLkZpbGVFbnRyeSIsCg5HZXRGaWxlUmVxdWVzdBIMCgRyZXBvGAEgASgJEgwKBHBhdGgYAiABKAkiLwoPR2V0RmlsZVJlc3BvbnNlEg8KB2NvbnRlbnQYASABKAkSCwoDc2hhGAIgASgJIlsKDlB1dEZpbGVSZXF1ZXN0EgwKBHJlcG8YASABKAkSDAoEcGF0aBgCIAEoCRIPCgdjb250ZW50GAMgASgJEgsKA3NoYRgEIAEoCRIPCgdtZXNzYWdlGAUgASgJIjIKD1B1dEZpbGVSZXNwb25zZRILCgNzaGEYASABKAkSEgoKY29tbWl0X3NoYRgCIAEoCSI0ChZMaXN0RmlsZUhpc3RvcnlSZXF1ZXN0EgwKBHJlcG8YASABKAkSDAoEcGF0aBgCIAEoCSJjCgpGaWxlQ29tbWl0EgsKA3NoYRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJEhMKC2F1dGhvcl9uYW1lGAMgASgJEhQKDGF1dGhvcl9lbWFpbBgEIAEoCRIMCgRkYXRlGAUgASgJIkIKF0xpc3RGaWxlSGlzdG9yeVJlc3BvbnNlEicKB2NvbW1pdHMYASADKAsyFi5ib3hyZXBvLnYxLkZpbGVDb21taXQiPgoTR2V0RmlsZUF0UmVmUmVxdWVzdBIMCgRyZXBvGAEgASgJEgwKBHBhdGgYAiABKAkSCwoDcmVmGAMgASgJIicKFEdldEZpbGVBdFJlZlJlc3BvbnNlEg8KB2NvbnRlbnQYASABKAkiiQEKFFNldFB1c2hNaXJyb3JSZXF1ZXN0EgwKBHJlcG8YASABKAkSEgoKcmVtb3RlX3VybBgCIAEoCRIXCg9yZW1vdGVfdXNlcm5hbWUYAyABKAkSHAoPcmVtb3RlX3Bhc3N3b3JkGAQgASgJQgOAAQESGAoQZXhwZWN0ZWRfdmVyc2lvbhgFIAEoCSJKChVTZXRQdXNoTWlycm9yUmVzcG9uc2USMQoGbWlycm9yGAEgASgLMiEuYm94cmVwby52MS5HZXRQdXNoTWlycm9yUmVzcG9uc2UiJAoUR2V0UHVzaE1pcnJvclJlcXVlc3QSDAoEcmVwbxgBIAEoCSK3AQoVR2V0UHVzaE1pcnJvclJlc3BvbnNlEhIKCmNvbmZpZ3VyZWQYASABKAgSEgoKcmVtb3RlX3VybBgCIAEoCRITCgtsYXN0X3VwZGF0ZRgDIAEoCRISCgpsYXN0X2Vycm9yGAQgASgJEhcKD3JlbW90ZV91c2VybmFtZRgFIAEoCRIjChtyZW1vdGVfcGFzc3dvcmRfZmluZ2VycHJpbnQYBiABKAkSDwoHdmVyc2lvbhgHIAEoCSJBChdEZWxldGVQdXNoTWlycm9yUmVxdWVzdBIMCgRyZXBvGAEgASgJEhgKEGV4cGVjdGVkX3ZlcnNpb24YAiABKAkiGgoYRGVsZXRlUHVzaE1pcnJvclJlc3BvbnNlIiUKFVN5bmNQdXNoTWlycm9yUmVxdWVzdBIMCgRyZXBvGAEgASgJIhgKFlN5bmNQdXNoTWlycm9yUmVzcG9uc2UyhwYKDkJveFJlcG9TZXJ2aWNlEkoKCUxpc3RGaWxlcxIcLmJveHJlcG8udjEuTGlzdEZpbGVzUmVxdWVzdBodLmJveHJlcG8udjEuTGlzdEZpbGVzUmVzcG9uc2UiABJECgdHZXRGaWxlEhouYm94cmVwby52MS5HZXRGaWxlUmVxdWVzdBobLmJveHJlcG8udjEuR2V0RmlsZVJlc3BvbnNlIgASRAoHUHV0RmlsZRIaLmJveHJlcG8udjEuUHV0RmlsZVJlcXVlc3QaGy5ib3hyZXBvLnYxLlB1dEZpbGVSZXNwb25zZSIAElwKD0xpc3RGaWxlSGlzdG9yeRIiLmJveHJlcG8udjEuTGlzdEZpbGVIaXN0b3J5UmVxdWVzdBojLmJveHJlcG8udjEuTGlzdEZpbGVIaXN0b3J5UmVzcG9uc2UiABJTCgxHZXRGaWxlQXRSZWYSHy5ib3hyZXBvLnYxLkdldEZpbGVBdFJlZlJlcXVlc3QaIC5ib3hyZXBvLnYxLkdldEZpbGVBdFJlZlJlc3BvbnNlIgASVgoNU2V0UHVzaE1pcnJvchIgLmJveHJlcG8udjEuU2V0UHVzaE1pcnJvclJlcXVlc3QaIS5ib3hyZXBvLnYxLlNldFB1c2hNaXJyb3JSZXNwb25zZSIAElYKDUdldFB1c2hNaXJyb3ISIC5ib3hyZXBvLnYxLkdldFB1c2hNaXJyb3JSZXF1ZXN0GiEuYm94cmVwby52MS5HZXRQdXNoTWlycm9yUmVzcG9uc2UiABJfChBEZWxldGVQdXNoTWlycm9yEiMuYm94cmVwby52MS5EZWxldGVQdXNoTWlycm9yUmVxdWVzdBokLmJveHJlcG8udjEuRGVsZXRlUHVzaE1pcnJvclJlc3BvbnNlIgASWQoOU3luY1B1c2hNaXJyb3ISIS5ib3hyZXBvLnYxLlN5bmNQdXNoTWlycm9yUmVxdWVzdBoiLmJveHJlcG8udjEuU3luY1B1c2hNaXJyb3JSZXNwb25zZSIAQj5aPGdpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by9ib3hyZXBvL3YxO2JveHJlcG92MWIGcHJvdG8z");
+  fileDesc("Cg1ib3hyZXBvLnByb3RvEgpib3hyZXBvLnYxIjIKEExpc3RGaWxlc1JlcXVlc3QSDAoEcmVwbxgBIAEoCRIQCghwcm9wb3NhbBgCIAEoCSImCglGaWxlRW50cnkSDAoEcGF0aBgBIAEoCRILCgNzaGEYAiABKAkiOQoRTGlzdEZpbGVzUmVzcG9uc2USJAoFZmlsZXMYASADKAsyFS5ib3hyZXBvLnYxLkZpbGVFbnRyeSI+Cg5HZXRGaWxlUmVxdWVzdBIMCgRyZXBvGAEgASgJEgwKBHBhdGgYAiABKAkSEAoIcHJvcG9zYWwYAyABKAkiVQoPR2V0RmlsZVJlc3BvbnNlEg8KB2NvbnRlbnQYASABKAkSCwoDc2hhGAIgASgJEhMKC3BpcGVsaW5lX2lkGAMgASgJEg8KB3ZlcnNpb24YBCABKAkihwEKDlB1dEZpbGVSZXF1ZXN0EgwKBHJlcG8YASABKAkSDAoEcGF0aBgCIAEoCRIPCgdjb250ZW50GAMgASgJEgsKA3NoYRgEIAEoCRIPCgdtZXNzYWdlGAUgASgJEhgKEGV4cGVjdGVkX3ZlcnNpb24YBiABKAkSEAoIcHJvcG9zYWwYByABKAkisAEKD1B1dEZpbGVSZXNwb25zZRILCgNzaGEYASABKAkSEgoKY29tbWl0X3NoYRgCIAEoCRIPCgdhZG9wdGVkGAMgASgIEhMKC3BpcGVsaW5lX2lkGAQgASgJEg8KB3ZlcnNpb24YBSABKAkSDgoGYnJhbmNoGAYgASgJEhsKE3B1bGxfcmVxdWVzdF9udW1iZXIYByABKAMSGAoQcHVsbF9yZXF1ZXN0X3VybBgIIAEoCSI0ChZMaXN0RmlsZUhpc3RvcnlSZXF1ZXN0EgwKBHJlcG8YASABKAkSDAoEcGF0aBgCIAEoCSJjCgpGaWxlQ29tbWl0EgsKA3NoYRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJEhMKC2F1dGhvcl9uYW1lGAMgASgJEhQKDGF1dGhvcl9lbWFpbBgEIAEoCRIMCgRkYXRlGAUgASgJIkIKF0xpc3RGaWxlSGlzdG9yeVJlc3BvbnNlEicKB2NvbW1pdHMYASADKAsyFi5ib3hyZXBvLnYxLkZpbGVDb21taXQiPgoTR2V0RmlsZUF0UmVmUmVxdWVzdBIMCgRyZXBvGAEgASgJEgwKBHBhdGgYAiABKAkSCwoDcmVmGAMgASgJIicKFEdldEZpbGVBdFJlZlJlc3BvbnNlEg8KB2NvbnRlbnQYASABKAkiiQEKFFNldFB1c2hNaXJyb3JSZXF1ZXN0EgwKBHJlcG8YASABKAkSEgoKcmVtb3RlX3VybBgCIAEoCRIXCg9yZW1vdGVfdXNlcm5hbWUYAyABKAkSHAoPcmVtb3RlX3Bhc3N3b3JkGAQgASgJQgOAAQESGAoQZXhwZWN0ZWRfdmVyc2lvbhgFIAEoCSJKChVTZXRQdXNoTWlycm9yUmVzcG9uc2USMQoGbWlycm9yGAEgASgLMiEuYm94cmVwby52MS5HZXRQdXNoTWlycm9yUmVzcG9uc2UiJAoUR2V0UHVzaE1pcnJvclJlcXVlc3QSDAoEcmVwbxgBIAEoCSK3AQoVR2V0UHVzaE1pcnJvclJlc3BvbnNlEhIKCmNvbmZpZ3VyZWQYASABKAgSEgoKcmVtb3RlX3VybBgCIAEoCRITCgtsYXN0X3VwZGF0ZRgDIAEoCRISCgpsYXN0X2Vycm9yGAQgASgJEhcKD3JlbW90ZV91c2VybmFtZRgFIAEoCRIjChtyZW1vdGVfcGFzc3dvcmRfZmluZ2VycHJpbnQYBiABKAkSDwoHdmVyc2lvbhgHIAEoCSJBChdEZWxldGVQdXNoTWlycm9yUmVxdWVzdBIMCgRyZXBvGAEgASgJEhgKEGV4cGVjdGVkX3ZlcnNpb24YAiABKAkiGgoYRGVsZXRlUHVzaE1pcnJvclJlc3BvbnNlIiUKFVN5bmNQdXNoTWlycm9yUmVxdWVzdBIMCgRyZXBvGAEgASgJIhgKFlN5bmNQdXNoTWlycm9yUmVzcG9uc2UyhwYKDkJveFJlcG9TZXJ2aWNlEkoKCUxpc3RGaWxlcxIcLmJveHJlcG8udjEuTGlzdEZpbGVzUmVxdWVzdBodLmJveHJlcG8udjEuTGlzdEZpbGVzUmVzcG9uc2UiABJECgdHZXRGaWxlEhouYm94cmVwby52MS5HZXRGaWxlUmVxdWVzdBobLmJveHJlcG8udjEuR2V0RmlsZVJlc3BvbnNlIgASRAoHUHV0RmlsZRIaLmJveHJlcG8udjEuUHV0RmlsZVJlcXVlc3QaGy5ib3hyZXBvLnYxLlB1dEZpbGVSZXNwb25zZSIAElwKD0xpc3RGaWxlSGlzdG9yeRIiLmJveHJlcG8udjEuTGlzdEZpbGVIaXN0b3J5UmVxdWVzdBojLmJveHJlcG8udjEuTGlzdEZpbGVIaXN0b3J5UmVzcG9uc2UiABJTCgxHZXRGaWxlQXRSZWYSHy5ib3hyZXBvLnYxLkdldEZpbGVBdFJlZlJlcXVlc3QaIC5ib3hyZXBvLnYxLkdldEZpbGVBdFJlZlJlc3BvbnNlIgASVgoNU2V0UHVzaE1pcnJvchIgLmJveHJlcG8udjEuU2V0UHVzaE1pcnJvclJlcXVlc3QaIS5ib3hyZXBvLnYxLlNldFB1c2hNaXJyb3JSZXNwb25zZSIAElYKDUdldFB1c2hNaXJyb3ISIC5ib3hyZXBvLnYxLkdldFB1c2hNaXJyb3JSZXF1ZXN0GiEuYm94cmVwby52MS5HZXRQdXNoTWlycm9yUmVzcG9uc2UiABJfChBEZWxldGVQdXNoTWlycm9yEiMuYm94cmVwby52MS5EZWxldGVQdXNoTWlycm9yUmVxdWVzdBokLmJveHJlcG8udjEuRGVsZXRlUHVzaE1pcnJvclJlc3BvbnNlIgASWQoOU3luY1B1c2hNaXJyb3ISIS5ib3hyZXBvLnYxLlN5bmNQdXNoTWlycm9yUmVxdWVzdBoiLmJveHJlcG8udjEuU3luY1B1c2hNaXJyb3JSZXNwb25zZSIAQj5aPGdpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by9ib3hyZXBvL3YxO2JveHJlcG92MWIGcHJvdG8z");
 
 /**
- * Repo names are an allowlist — "rill" or "transformations" — not arbitrary
- * Gitea repos.
+ * Repo names are an allowlist — "rill", "transformations" or "pipelines" —
+ * not arbitrary Gitea repos.
  *
  * @generated from message boxrepo.v1.ListFilesRequest
  */
@@ -23,6 +23,14 @@ export type ListFilesRequest = Message<"boxrepo.v1.ListFilesRequest"> & {
    * @generated from field: string repo = 1;
    */
   repo: string;
+
+  /**
+   * Optional: list the files of this proposal's branch (proposal/<name>)
+   * instead of the default branch. See PutFileRequest.proposal.
+   *
+   * @generated from field: string proposal = 2;
+   */
+  proposal: string;
 };
 
 /**
@@ -88,6 +96,15 @@ export type GetFileRequest = Message<"boxrepo.v1.GetFileRequest"> & {
    * @generated from field: string path = 2;
    */
   path: string;
+
+  /**
+   * Optional: read the file as it is on this proposal's branch
+   * (proposal/<name>) instead of the default branch. See
+   * PutFileRequest.proposal.
+   *
+   * @generated from field: string proposal = 3;
+   */
+  proposal: string;
 };
 
 /**
@@ -110,6 +127,20 @@ export type GetFileResponse = Message<"boxrepo.v1.GetFileResponse"> & {
    * @generated from field: string sha = 2;
    */
   sha: string;
+
+  /**
+   * For a pipeline's definition file (repo "pipelines",
+   * pipelines/<name>.yaml): that pipeline's id and its version, the
+   * expected_version to send with PutFile. Empty for any other file.
+   *
+   * @generated from field: string pipeline_id = 3;
+   */
+  pipelineId: string;
+
+  /**
+   * @generated from field: string version = 4;
+   */
+  version: string;
 };
 
 /**
@@ -151,6 +182,33 @@ export type PutFileRequest = Message<"boxrepo.v1.PutFileRequest"> & {
    * @generated from field: string message = 5;
    */
   message: string;
+
+  /**
+   * For a pipeline's definition file: the pipeline's version the edit was
+   * made against (GetFileResponse.version). When it has moved on, ABORTED
+   * with a pipeline.v1.VersionConflict detail and nothing is committed.
+   * Optional; empty for a new file and for every other repo.
+   *
+   * @generated from field: string expected_version = 6;
+   */
+  expectedVersion: string;
+
+  /**
+   * Optional: commit to the branch proposal/<proposal> instead of the
+   * default branch, and open a pull request from it into the default branch
+   * (once per proposal). Nothing runs a proposal's branch: the worker and
+   * Rill run the default branch, so the change takes effect only when a
+   * person merges the pull request. A lowercase DNS label; the same name
+   * adds to the same proposal while its pull request is open, and a merged
+   * or closed proposal is refused (FAILED_PRECONDITION: name a new one).
+   * Repos "rill" and "transformations" only. A write made through the MCP
+   * endpoint (an agent's) to the dbt project or the Rill project must name
+   * one (PERMISSION_DENIED otherwise): code an engine runs can reach outside
+   * the workspace, so a person reviews it before it runs.
+   *
+   * @generated from field: string proposal = 7;
+   */
+  proposal: string;
 };
 
 /**
@@ -178,6 +236,45 @@ export type PutFileResponse = Message<"boxrepo.v1.PutFileResponse"> & {
    * @generated from field: string commit_sha = 2;
    */
   commitSha: string;
+
+  /**
+   * For a pipeline definition file: whether the workspace took the commit
+   * in, and then the pipeline it is and that pipeline's version. When false
+   * the commit is in the repo and the workspace's next sweep takes it in.
+   * sha is then the file's blob sha after the workspace took it in.
+   *
+   * @generated from field: bool adopted = 3;
+   */
+  adopted: boolean;
+
+  /**
+   * @generated from field: string pipeline_id = 4;
+   */
+  pipelineId: string;
+
+  /**
+   * @generated from field: string version = 5;
+   */
+  version: string;
+
+  /**
+   * For a write with a proposal: the branch it was committed to, and the
+   * pull request a person merges (number 0 and url empty while it could not
+   * be opened; the next write to the proposal opens it).
+   *
+   * @generated from field: string branch = 6;
+   */
+  branch: string;
+
+  /**
+   * @generated from field: int64 pull_request_number = 7;
+   */
+  pullRequestNumber: bigint;
+
+  /**
+   * @generated from field: string pull_request_url = 8;
+   */
+  pullRequestUrl: string;
 };
 
 /**
@@ -352,11 +449,12 @@ export type SetPushMirrorRequest = Message<"boxrepo.v1.SetPushMirrorRequest"> & 
   remotePassword: string;
 
   /**
-   * Optional: the version (GetPushMirrorResponse.version) this save was made
+   * Required: the version (GetPushMirrorResponse.version) this save was made
    * against; "0" saves only when no mirror is recorded yet. When the mirror
    * has changed since, nothing is written and the call fails with ABORTED
    * and a pipeline.v1.VersionConflict detail carrying the current version.
-   * Empty is not checked.
+   * Empty is refused with INVALID_ARGUMENT (since workspace-api 0.67.0;
+   * before, it was not checked).
    *
    * @generated from field: string expected_version = 5;
    */
@@ -486,8 +584,10 @@ export type DeletePushMirrorRequest = Message<"boxrepo.v1.DeletePushMirrorReques
   repo: string;
 
   /**
-   * Optional: the version this delete was made against (see
-   * SetPushMirrorRequest.expected_version). Empty is not checked.
+   * Required: the version this delete was made against (see
+   * SetPushMirrorRequest.expected_version). Empty is refused with
+   * INVALID_ARGUMENT (since workspace-api 0.67.0; before, it was not
+   * checked).
    *
    * @generated from field: string expected_version = 2;
    */
@@ -552,9 +652,20 @@ export const SyncPushMirrorResponseSchema: GenMessage<SyncPushMirrorResponse> = 
  *
  * Saves are plain commits on the default branch; the Rill project's snapshot
  * sidecar fast-forward-pulls them into the running app, which reloads them.
+ * A save with a proposal (PutFileRequest.proposal) is a commit to the branch
+ * proposal/<name> instead, with a pull request a person merges; nothing runs
+ * a proposal before that.
  * Whether Rill accepted a saved file is a separate question:
  * dashboard.v1.DashboardService.GetChangeStatus. Concurrent edits surface as
  * ABORTED (stale sha) — refresh and retry.
+ *
+ * The "pipelines" repo is read-only but for its definition files: its
+ * credential files (*.age) are never listed or read, and only
+ * pipelines/<name>.yaml is written, each write checked as the workspace
+ * checks a pushed file before it is committed (INVALID_ARGUMENT with the
+ * reason when it would not be taken in) and taken in at once. Nothing is
+ * deleted there. Available where the workspace API serves the repo editor
+ * for pipelines (the workspace's own machine).
  *
  * Workspaces on their own machine only (the retired shared substrate had no
  * Gitea).
@@ -585,7 +696,8 @@ export const BoxRepoService: GenService<{
     output: typeof GetFileResponseSchema;
   },
   /**
-   * PutFile creates or updates one file as a commit on the default branch.
+   * PutFile creates or updates one file as a commit on the default branch,
+   * or on a proposal's branch (PutFileRequest.proposal).
    * sha must be the blob sha from GetFile when updating (empty = create);
    * a mismatch returns ABORTED ("changed outside the Console").
    *

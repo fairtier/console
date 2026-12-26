@@ -22,6 +22,7 @@ import DriftNotice from '../components/DriftNotice.vue'
 import { definitionPath, hasDependants, hasDrift, type Dependants } from '../lib/drift'
 import { loadDependants, useInUse } from '../composables/useDependants'
 import { Code, ConnectError } from '@connectrpc/connect'
+import { useRoleStore } from '../stores/role'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -29,6 +30,10 @@ const route = useRoute()
 const toast = useToast()
 const { confirm } = useConfirm()
 const inUse = useInUse()
+// Purging is for workspace administrators (workspace-api refuses anyone else).
+// Offered unless the workspace said this person is not one: see stores/role.
+const roleStore = useRoleStore()
+const canPurge = computed(() => roleStore.role !== 'member')
 
 const pipelines = ref<Pipeline[]>([])
 const loading = ref(false)
@@ -215,6 +220,7 @@ onMounted(() => {
   window.addEventListener('scroll', closeMenus, true)
   window.addEventListener('resize', closeMenus)
   loadPipelines()
+  void roleStore.ensureLoaded()
   // Deep-link from a failed-run notification (/pipelines?pipeline=<id>) opens
   // that pipeline's run history straight on the error.
   openFromQuery()
@@ -460,13 +466,20 @@ async function deletePipeline(p: Pipeline) {
               @click.stop
             >
               <button
-                v-if="p.archivedAt"
+                v-if="p.archivedAt && canPurge"
                 data-testid="pipeline-purge"
                 @click="purgePipeline(p)"
                 style="display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border:none; border-radius:8px; background:transparent; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600; color:var(--err); text-align:left;"
               >
                 <Icon name="trash" :size="15" />{{ t('pipelinesUi.menu.purge') }}
               </button>
+              <div
+                v-else-if="p.archivedAt"
+                data-testid="pipeline-purge-admin-only"
+                style="display:flex; align-items:flex-start; gap:10px; padding:8px 10px; font-size:12.5px; line-height:1.4; color:var(--ink-3);"
+              >
+                <Icon name="lock" :size="15" />{{ t('pipelinesUi.menu.purgeAdminOnly') }}
+              </div>
               <template v-else>
               <button
                 @click="runNow(p.id)"

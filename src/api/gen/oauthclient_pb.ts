@@ -142,11 +142,12 @@ export type SetOAuthClientRequest = Message<"oauthclient.v1.SetOAuthClientReques
   clientSecret: string;
 
   /**
-   * Optional: the version (GetOAuthClientResponse.version) this save was made
+   * Required: the version (GetOAuthClientResponse.version) this save was made
    * against; "0" saves only when none is stored yet. When the pair has
    * changed since, nothing is written and the call fails with ABORTED and a
    * pipeline.v1.VersionConflict detail carrying the current version. Empty
-   * is not checked.
+   * is refused with INVALID_ARGUMENT (since workspace-api 0.67.0; before, it
+   * was not checked).
    *
    * @generated from field: string expected_version = 4;
    */
@@ -191,8 +192,10 @@ export type DeleteOAuthClientRequest = Message<"oauthclient.v1.DeleteOAuthClient
   provider: string;
 
   /**
-   * Optional: the version this delete was made against (see
-   * SetOAuthClientRequest.expected_version). Empty is not checked.
+   * Required: the version this delete was made against (see
+   * SetOAuthClientRequest.expected_version). Empty is refused with
+   * INVALID_ARGUMENT (since workspace-api 0.67.0; before, it was not
+   * checked).
    *
    * @generated from field: string expected_version = 2;
    */

@@ -313,6 +313,45 @@ their own (`CreateWorkspaceAccessToken`, 0.53.0): it acts as itself, survives
 its creator leaving, is not in their own list, and shows in *All tokens in
 this workspace* as owned by *The workspace*, created by its creator.
 
+## Administrator-only actions
+
+workspace-api decides who administers a workspace (Casdoor's "Is admin" on a
+user of its organization) and refuses the administrator-only calls to anyone
+else. The Console only decides what to offer, from the one signal the API
+gives: `ListAccessTokens.can_administer` (`src/stores/role.ts`). That service
+is served only with `MCP_ENABLED=true`, so the role is one of *administrator*,
+*member* or *unknown* (MCP off, or the call failed). An action is hidden only
+for a known member; while the role is unknown it stays on offer and the
+server's refusal is shown, so an administrator is never locked out of it.
+
+Gated this way: **Delete permanently** on a deleted pipeline
+(`PurgePipeline`), which a member sees as a note instead. The AI agents
+page's administrator section (above) reads `can_administer` from its own
+token list. Only an *administrator* answer is kept for the session: the API
+also answers `can_administer: false` while it cannot reach its member
+directory, so a *member* answer is asked again by the next view that needs
+it. Every other destructive action in the
+Console is open to every member server-side (deleting a pipeline,
+transformation, workflow, Google connection, uploaded file or repo file;
+removing a catalog service account, the Google OAuth client, a push mirror
+or the demo project; revoking one's own access token), so the Console offers
+it to every member.
+
+## Machine status
+
+The **Machine** page (`/machine`, workspace-api 0.71.0 and later) shows what
+`machine.v1.MachineService/GetMachineStatus` reads about the machine the
+workspace runs on: the backups in its bucket (how many, the newest one's age,
+size and file count), its nightly jobs (box-backup, iceberg-maintenance: last
+success, last run, failed), the applications its Argo CD reports that are not
+Synced and Healthy, with the workspace-gitops commit the machine is pinned to,
+and memory and disk as meters. The *Needs a look* lines are the API's own
+(English) sentences. Each part may be unknown on its own (the API is not
+permitted to read the cluster, is not on Kubernetes, ...): that part says why
+and the rest still shows. An older API answers Unimplemented and the page
+says the workspace does not report its machine. It reads only; refresh asks
+again.
+
 ## Server routes
 
 [`server.ts`](./server.ts) is a minimal Bun.serve handler:

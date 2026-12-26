@@ -513,6 +513,37 @@ export interface FakeOptions {
     settingsChangedMeanwhile?: boolean
     /** With `settings`: the repos start with no push mirror (version "0"). */
     noMirrors?: boolean
+    /**
+     * machine.v1 GetMachineStatus's answer (workspace-api 0.71+). Unset:
+     * Unimplemented, as an older API answers.
+     */
+    machine?: Json
+}
+
+/**
+ * A machine with something to look at: the backup job's last run failed, one
+ * application is out of sync, the disk is nearly full, and the cluster's
+ * applications were readable but its memory was not.
+ */
+export const MACHINE_STATUS: Json = {
+    now: new Date(now).toISOString(),
+    attention: ['the last box-backup run failed', 'application dlt is OutOfSync / Healthy', 'the disk is 93% full'],
+    backups: { count: 7, newestAt: ago(26 * 60), newestSizeBytes: String(20 * 1024 * 1024), newestFileCount: 3 },
+    jobs: [
+        { name: 'box-backup', schedule: '0 2 * * *', lastScheduleTime: ago(60), lastSuccessfulTime: ago(26 * 60), lastRunFailed: true },
+        { name: 'iceberg-maintenance', schedule: '0 3 * * *', lastScheduleTime: ago(30), lastSuccessfulTime: ago(25) },
+    ],
+    applications: {
+        rootTargetRevision: '0123456789abcdef0123456789abcdef01234567',
+        applications: [
+            { name: 'workspace-api', syncStatus: 'Synced', healthStatus: 'Healthy', revision: '0123456789abcdef0123456789abcdef01234567' },
+            { name: 'dlt', syncStatus: 'OutOfSync', healthStatus: 'Healthy', revision: '89abcdef0123456789abcdef0123456789abcdef', conditionMessage: 'one or more objects failed to apply' },
+        ],
+    },
+    pressure: {
+        memory: { unknownReason: 'not permitted' },
+        disk: { totalBytes: String(40 * 1024 ** 3), availableBytes: String(Math.round(2.8 * 1024 ** 3)), usedPercent: 93 },
+    },
 }
 
 /** The commit PutFile reports, as a Gitea that returns one does. */
@@ -601,7 +632,14 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
             case 'PipelineService/ListPipelines':
                 return ok(route, { pipelines: body.archived ? (api.calls.includes('PipelineService/PurgePipeline') ? [] : [ARCHIVED_PIPELINE]) : livePipelines() })
             case 'PipelineService/PurgePipeline':
+                // workspace-api refuses a non-administrator whether or not MCP
+                // is on; the fake refuses only with MCP on (where `admin` says
+                // who is one), so the no-MCP specs can still purge.
+                if (opts.mcp && !opts.admin) return fail(route, 'permission_denied', 'only a workspace administrator can purge an archived pipeline')
                 return ok(route, {})
+            case 'MachineService/GetMachineStatus':
+                if (!opts.machine) break
+                return ok(route, opts.machine)
             case 'TransformationService/ListTransformations':
                 return ok(route, { transformations: TRANSFORMATIONS.map(served) })
             case 'PipelineService/DeletePipeline': {
