@@ -327,14 +327,15 @@ is unknown it stays on offer and the server's refusal is shown, so an
 administrator is never locked out of it. An API older than WhoAmI answers
 Unimplemented, and the Console falls back to `ListAccessTokens.can_administer`,
 served only with `MCP_ENABLED=true` and `false` also during a directory
-outage, so there only an *administrator* answer is kept for the session.
+outage, so there a *member* answer is asked again by the next view (an
+*administrator* one, or a workspace that serves neither signal, is kept).
 
 Gated this way: **Delete permanently** on a deleted pipeline
 (`PurgePipeline`), which a member sees as a note instead. The AI agents
 page's administrator section (above) reads `can_administer` from its own
-token list. A WhoAmI *administrator* or *member* answer is kept for the
-session; an *unknown* one is asked again by the next view that needs
-it. Every other destructive action in the
+token list. A WhoAmI *administrator* or *member* answer is kept until the
+page is reloaded (someone promoted meanwhile reloads to see the action); an
+*unknown* one is asked again by the next view that needs it. Every other destructive action in the
 Console is open to every member server-side (deleting a pipeline,
 transformation, workflow, Google connection, uploaded file or repo file;
 removing a catalog service account, the Google OAuth client, a push mirror

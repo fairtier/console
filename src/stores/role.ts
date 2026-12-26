@@ -44,18 +44,23 @@ export const useRoleStore = defineStore('role', () => {
     // while the member directory is unreachable.
     let loadedFor: string | null = null
     let inFlight: Promise<void> | null = null
-    // False once the API answered WhoAmI as unserved: an older workspace-api,
-    // which does not start serving it without a reload.
+    let inFlightFor: string | null = null
+    // False once the API answered WhoAmI Unimplemented: an older
+    // workspace-api (its mux answers a bare 404, which Connect reads as
+    // Unimplemented), which does not start serving it without a reload.
+    // NotFound is not that: WhoAmI answers it for a caller of no workspace.
     let whoAmIServed = true
 
     /** Reads the role once per signed-in person; safe to call from any view. */
     function ensureLoaded(): Promise<void> {
         const who = useUserStore().userId
         if (who && who === loadedFor) return Promise.resolve()
-        if (!inFlight) {
-            inFlight = load(who).finally(() => {
-                inFlight = null
+        if (!inFlight || inFlightFor !== who) {
+            const p = load(who).finally(() => {
+                if (inFlight === p) inFlight = null
             })
+            inFlight = p
+            inFlightFor = who
         }
         return inFlight
     }
@@ -66,6 +71,8 @@ export const useRoleStore = defineStore('role', () => {
         if (whoAmIServed) {
             try {
                 const resp = await memberClient.whoAmI({})
+                // Someone else signed in meanwhile: theirs is asked anew.
+                if (roleOf !== who) return
                 switch (resp.role) {
                     case Role.ADMIN:
                         role.value = 'admin'
@@ -83,7 +90,8 @@ export const useRoleStore = defineStore('role', () => {
                         return
                 }
             } catch (err) {
-                if (!isUnserved(err)) {
+                if (roleOf !== who) return
+                if (!(err instanceof ConnectError && err.code === Code.Unimplemented)) {
                     role.value = 'unknown'
                     return
                 }
@@ -104,12 +112,14 @@ export const useRoleStore = defineStore('role', () => {
         }
         try {
             const resp = await accessTokenClient.listAccessTokens({})
+            if (roleOf !== who) return
             role.value = resp.canAdminister ? 'admin' : 'member'
             if (resp.canAdminister) loadedFor = who
         } catch (err) {
             // Unimplemented/NotFound: an older box without MCP, which will not
             // start answering; settled. Anything else is asked again by the
             // next view that needs it.
+            if (roleOf !== who) return
             if (isUnserved(err)) loadedFor = who
             role.value = 'unknown'
         }
