@@ -40,6 +40,7 @@ test('the Google OAuth client disconnected after it changed is refused, reloaded
     await disconnect.click()
     await confirmWith(page, 'Disconnect')
     await expect.poll(() => api.bodies['OAuthClientService/DeleteOAuthClient']?.at(-1)).toEqual({ provider: 'google', expectedVersion: '4' })
+    await expect(page.getByRole('button', { name: 'Connect a Google app' })).toBeVisible()
 })
 
 test('a push mirror removed after it changed is refused, reloaded, and removed on the next try', async ({ page }) => {
@@ -53,4 +54,36 @@ test('a push mirror removed after it changed is refused, reloaded, and removed o
     await remove.click()
     await confirmWith(page, 'Remove')
     await expect.poll(() => api.bodies['BoxRepoService/DeletePushMirror']?.at(-1)).toEqual({ repo: 'rill', expectedVersion: '12' })
+    await expect(page.getByRole('button', { name: 'Start mirroring' }).first()).toBeVisible()
+})
+
+test('a mirror started where none is set sends "0", the version of none', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { settings: true, noMirrors: true })
+    await page.goto('/git')
+    await page.getByRole('button', { name: 'Start mirroring' }).first().click()
+    await page.getByPlaceholder('https://github.com/your-org/your-repo.git').fill('https://git.example.com/acme/rill.git')
+    await page.locator('label', { hasText: 'Username' }).locator('xpath=following-sibling::input').fill('oauth2')
+    await page.locator('input[type="password"]').fill('tok')
+    // The open form's submit: its card's own button is hidden meanwhile.
+    await page.getByRole('button', { name: 'Start mirroring' }).first().click()
+    await expect.poll(() => api.bodies['BoxRepoService/SetPushMirror']?.at(-1)).toMatchObject({ repo: 'rill', expectedVersion: '0' })
+    await expect(page.getByRole('button', { name: 'Remove', exact: true }).first()).toBeVisible()
+})
+
+test('a Google app replaced after it changed is refused, the form closes on what is there, and the next save goes through', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { settings: true, settingsChangedMeanwhile: true })
+    await page.goto('/integrations')
+    const replace = page.getByRole('button', { name: 'Replace…' })
+    const fill = async () => {
+        await replace.click()
+        await page.locator('input[type="password"]').fill('new-secret')
+        await page.getByRole('button', { name: 'Save', exact: true }).click()
+    }
+    await fill()
+    await expect.poll(() => api.bodies['OAuthClientService/SetOAuthClient']?.at(-1)).toMatchObject({ expectedVersion: '3' })
+    await expect(page.getByText(STALE)).toBeVisible()
+    await expect(page.locator('input[type="password"]')).toHaveCount(0)
+    await fill()
+    await expect.poll(() => api.bodies['OAuthClientService/SetOAuthClient']?.at(-1)).toMatchObject({ expectedVersion: '4' })
+    await expect(page.locator('input[type="password"]')).toHaveCount(0)
 })

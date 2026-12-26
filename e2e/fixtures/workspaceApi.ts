@@ -511,6 +511,8 @@ export interface FakeOptions {
      */
     settings?: boolean
     settingsChangedMeanwhile?: boolean
+    /** With `settings`: the repos start with no push mirror (version "0"). */
+    noMirrors?: boolean
 }
 
 /** The commit PutFile reports, as a Gitea that returns one does. */
@@ -534,12 +536,12 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
         oauth: { configured: !!opts.settings, clientId: opts.settings ? 'app.apps.googleusercontent.com' : '', version: opts.settings ? '3' : '0' },
         mirrors: {} as Record<string, { configured: boolean; version: string }>,
     }
-    const staleOnce = new Set(opts.settingsChangedMeanwhile ? ['user', 'oauth', 'mirror'] : [])
+    const staleOnce = new Set(opts.settingsChangedMeanwhile ? ['user', 'oauth', 'mirror', 'oauth-set'] : [])
     // The first removal of each kind finds it changed (its version moved).
     const changedFirst = (kind: string, bump: () => void) => {
         if (staleOnce.delete(kind)) bump()
     }
-    const mirrorOf = (repo: string) => (settings.mirrors[repo] ??= { configured: !!opts.settings, version: opts.settings ? '11' : '0' })
+    const mirrorOf = (repo: string) => (settings.mirrors[repo] ??= { configured: !!opts.settings && !opts.noMirrors, version: opts.settings && !opts.noMirrors ? '11' : '0' })
 
     // Every item as served: with `drift`, the fields DRIFT gives it, and a
     // slug (the name) so the notices can name its file.
@@ -857,6 +859,20 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 if (body.expectedVersion && body.expectedVersion !== settings.oauth.version) return failStale(route, settings.oauth.version, 'oauth_client')
                 settings.oauth = { configured: false, clientId: '', version: '0' }
                 return ok(route, {})
+            }
+            case 'OAuthClientService/SetOAuthClient': {
+                if (!opts.settings) break
+                changedFirst('oauth-set', () => (settings.oauth.version = String(Number(settings.oauth.version) + 1)))
+                if (body.expectedVersion && body.expectedVersion !== settings.oauth.version) return failStale(route, settings.oauth.version, 'oauth_client')
+                settings.oauth = { configured: true, clientId: String(body.clientId), version: String(Number(settings.oauth.version) + 10) }
+                return ok(route, { client: { ...settings.oauth } })
+            }
+            case 'BoxRepoService/SetPushMirror': {
+                if (!opts.settings) break
+                const m = mirrorOf(String(body.repo))
+                if (body.expectedVersion && body.expectedVersion !== m.version) return failStale(route, m.version, 'push_mirror')
+                settings.mirrors[String(body.repo)] = { configured: true, version: String(Number(m.version) + 10) }
+                return ok(route, { mirror: { configured: true, version: settings.mirrors[String(body.repo)]!.version } })
             }
             case 'BoxRepoService/GetPushMirror': {
                 if (!opts.settings) break
