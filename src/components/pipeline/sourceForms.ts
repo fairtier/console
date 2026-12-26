@@ -14,12 +14,16 @@ import type { Component } from 'vue'
 import DuckDbDatabaseForm from './forms/DuckDbDatabaseForm.vue'
 import DuckDbReaderForm from './forms/DuckDbReaderForm.vue'
 import GoogleSheetsForm from './forms/GoogleSheetsForm.vue'
+import PostgresConnectionForm from './forms/PostgresConnectionForm.vue'
+import PostgresForm from './forms/PostgresForm.vue'
 import RestApiForm from './forms/RestApiForm.vue'
 
 /** A variant absent from this map has no guided form; the JSON editor is it. */
 export const SOURCE_FORMS: Record<string, Component> = {
     rest_api: RestApiForm,
     google_sheets: GoogleSheetsForm,
+    // Tables and backend; the connection is CREDENTIAL_FORMS' below.
+    sql_database: PostgresForm,
     // The database shape: an ATTACH template behind host/port/user/database.
     'duckdb/mysql': DuckDbDatabaseForm,
     'duckdb/mssql': DuckDbDatabaseForm,
@@ -28,4 +32,15 @@ export const SOURCE_FORMS: Record<string, Component> = {
     'duckdb/webbed': DuckDbReaderForm,
     'duckdb/httpfs': DuckDbReaderForm,
     'duckdb/gdrive': DuckDbReaderForm,
+}
+
+/**
+ * source variant key -> the guided credentials form CredentialsCard renders in
+ * place of its JSON textarea, for a source whose credential is one value built
+ * from several fields (the registry's `packCredentials`). Props: form,
+ * fieldErrors, isEdit, hasStoredCredentials.
+ */
+export const CREDENTIAL_FORMS: Record<string, Component> = {
+    // host, port, database, user, password, sslmode -> connection_string
+    sql_database: PostgresConnectionForm,
 }

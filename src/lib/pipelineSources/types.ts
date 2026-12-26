@@ -122,6 +122,17 @@ export interface PipelineForm {
     dbDatabase: string
     dbUser: string
     dbPassword: string
+    // sql_database (PostgreSQL). Unlike the duckdb databases above, the host,
+    // port, database, user and sslmode share the password's fate: the whole
+    // connection is one `connection_string` credential (the config's schema
+    // has no key for any of it), so on edit they are blank and mean "keep".
+    /** libpq's sslmode; '' leaves it out of the URL (libpq: prefer). */
+    dbSslMode: string
+    /** `tables`: plain names, full load. Empty = every table. */
+    sqlTables: string[]
+    /** `backend`; '' = absent, which the server reads (create: pyarrow; a
+     *  saved pipeline: whatever it already has, else sqlalchemy). */
+    sqlBackend: string
     // duckdb tables, for the database forms. Shared with nothing else: the
     // rest_api `resources` list is a different shape and reading one as the
     // other is how a form silently drops half a config.
@@ -221,6 +232,16 @@ export interface CredentialField {
     labelKey: string
     /** Where it lands in source_credentials, e.g. 'attach_params.password'. */
     path: string
+}
+
+/** What a guided form's checks need to know beyond the form itself. */
+export interface FormContext {
+    /**
+     * The server holds credentials it will keep when none are sent: an edit
+     * of a pipeline that has some. A credential left blank is then not
+     * missing.
+     */
+    keepCredentials: boolean
 }
 
 /** Badge presentation for the pipelines list. */
@@ -327,7 +348,16 @@ export interface PipelineSource {
      * with no file, a database with no tables), and the discovery mechanism
      * for that must not be a round trip and a toast.
      */
-    formErrors?(form: PipelineForm): string[]
+    formErrors?(form: PipelineForm, ctx?: FormContext): string[]
+
+    /**
+     * Credentials composed from the guided form, for a source whose
+     * credential is one value built from several fields (sql_database's
+     * connection string). Null when nothing was typed — on update, how the
+     * user says "keep what is stored". Takes precedence over
+     * `credentialFields`' path packing.
+     */
+    packCredentials?(form: PipelineForm): Record<string, unknown> | null
 
     /** Fields forced when the user selects this type while creating. */
     defaults?: Partial<PipelineForm>

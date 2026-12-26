@@ -22,7 +22,9 @@
 //
 // A source that names its credentials — a database's one password — gets those
 // fields instead of the textarea: `source.credentialFields`, packed into
-// `attach_params.password` by buildCredentials. And a source that needs none at
+// `attach_params.password` by buildCredentials. One whose credential is built
+// from several fields (PostgreSQL: the whole connection is the
+// connection_string) gets its own form from CREDENTIAL_FORMS. And a source that needs none at
 // all (a PDF at a public URL) is not shown this card at all, which is the
 // wizard's decision, made from `source.credentials`.
 //
@@ -39,6 +41,7 @@ import type { PipelineForm, PipelineSource } from '../../lib/pipelineSources'
 import Icon from '../ui/Icon.vue'
 import Select from '../ui/Select.vue'
 import Spinner from '../ui/Spinner.vue'
+import { CREDENTIAL_FORMS } from './sourceForms'
 
 const props = defineProps<{
     form: PipelineForm
@@ -65,6 +68,12 @@ const { t } = useI18n()
 // Google connection, or nothing at all.
 const namedFields = computed(() =>
     props.source.guided && !props.advancedJson ? props.source.credentialFields : [],
+)
+
+// A source whose one credential is composed from several fields (PostgreSQL's
+// connection string) brings its own form, when the guided form is on screen.
+const credentialForm = computed(() =>
+    props.source.guided && !props.advancedJson ? CREDENTIAL_FORMS[props.source.key] : undefined,
 )
 
 // The secret names the config refers to, for a secretRefs source; [] otherwise.
@@ -316,6 +325,16 @@ watch(
                 {{ fieldErrors.credentialsRaw }}
             </p>
         </template>
+
+        <!-- A source whose credential is built from several fields. -->
+        <component
+            :is="credentialForm"
+            v-else-if="credentialForm"
+            :form="form"
+            :field-errors="fieldErrors"
+            :is-edit="isEdit"
+            :has-stored-credentials="hasStoredCredentials"
+        />
 
         <!-- A source that names its credentials: one labelled field each,
              instead of a JSON object the user has to know the shape of. -->

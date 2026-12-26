@@ -218,7 +218,7 @@ export default {
         sourceType: 'Source Type',
         sourceTypes: {
             rest_api: 'REST API',
-            sql_database: 'SQL Database',
+            sql_database: 'PostgreSQL',
             filesystem: 'Filesystem',
             google_sheets: 'Google Sheets',
             file_upload: 'File upload',
@@ -286,6 +286,8 @@ export default {
             invalidJson: 'Invalid JSON.',
             hostRequired: 'Host is required.',
             databaseRequired: 'Database is required.',
+            userRequired: 'User is required.',
+            passwordRequired: 'Password is required.',
             tablesRequired: 'Add at least one table to load.',
             tableNameRequired: 'Table name is required.',
             readerUrlRequired: 'File URL is required.',

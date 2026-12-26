@@ -215,7 +215,7 @@ export default {
         sourceType: 'Typ zdroje',
         sourceTypes: {
             rest_api: 'REST API',
-            sql_database: 'SQL databáze',
+            sql_database: 'PostgreSQL',
             filesystem: 'Souborový systém',
             google_sheets: 'Tabulky Google',
             file_upload: 'Nahrání souborů',
@@ -278,6 +278,8 @@ export default {
             invalidJson: 'Neplatný JSON.',
             hostRequired: 'Hostitel je povinný.',
             databaseRequired: 'Databáze je povinná.',
+            userRequired: 'Uživatel je povinný.',
+            passwordRequired: 'Heslo je povinné.',
             tablesRequired: 'Přidejte alespoň jednu tabulku k načtení.',
             tableNameRequired: 'Název tabulky je povinný.',
             readerUrlRequired: 'URL souboru je povinná.',

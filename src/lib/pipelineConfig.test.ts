@@ -24,6 +24,9 @@ function blankForm(over: Partial<PipelineForm> = {}): PipelineForm {
         dbDatabase: '',
         dbUser: '',
         dbPassword: '',
+        dbSslMode: '',
+        sqlTables: [],
+        sqlBackend: '',
         tables: [],
         readerUrl: '',
         readerFn: '',
@@ -69,8 +72,8 @@ describe('buildSourceConfig', () => {
     })
 
     test('a type with no guided form uses the raw editor whatever the toggle says', () => {
-        const form = blankForm({ sourceKey: 'sql_database', sourceConfigRaw: '{"table_names":["t"]}' })
-        expect(buildSourceConfig(form, false)).toEqual({ table_names: ['t'] })
+        const form = blankForm({ sourceKey: 'filesystem', sourceConfigRaw: '{"bucket_url":"s3://b"}' })
+        expect(buildSourceConfig(form, false)).toEqual({ bucket_url: 's3://b' })
     })
 
     test('an empty raw editor means an empty config, not a parse error', () => {
@@ -272,7 +275,7 @@ describe('unpackSourceConfig', () => {
 
     test('an empty config leaves the editor empty, not showing "{}"', () => {
         expect(unpackSourceConfig('rest_api', '').raw).toBe('{}')
-        expect(unpackSourceConfig('sql_database', '').raw).toBe('')
+        expect(unpackSourceConfig('filesystem', '').raw).toBe('')
     })
 
     test('a duckdb config opens on the variant that owns it', () => {
