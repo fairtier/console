@@ -59,6 +59,7 @@ export default {
         edit: 'Edit',
         delete: 'Delete',
         purge: 'Delete permanently',
+        purgeAdminOnly: 'Only a workspace administrator can delete it permanently',
       },
       empty: {
         title: 'No pipelines yet',
@@ -403,6 +404,7 @@ export default {
         edit: 'Upravit',
         delete: 'Smazat',
         purge: 'Smazat natrvalo',
+        purgeAdminOnly: 'Natrvalo ho může smazat jen správce workspace',
       },
       empty: {
         title: 'Zatím žádné pipelines',

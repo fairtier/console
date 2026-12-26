@@ -90,10 +90,12 @@ export type RemoveUserRequest = Message<"lakekeeper_user.v1.RemoveUserRequest"> 
   userId: string;
 
   /**
-   * Optional: the version (LakekeeperUser.version) this removal was made
+   * Required: the version (LakekeeperUser.version) this removal was made
    * against. When the account has changed since, nothing is removed and the
    * call fails with ABORTED and a pipeline.v1.VersionConflict detail
-   * carrying the current version. Empty is not checked.
+   * carrying the current version. Empty is refused with
+   * INVALID_ARGUMENT (since workspace-api 0.67.0; before, it was not
+   * checked).
    *
    * @generated from field: string expected_version = 2;
    */
@@ -176,10 +178,12 @@ export type UpdateUserRequest = Message<"lakekeeper_user.v1.UpdateUserRequest"> 
   warehouseName: string;
 
   /**
-   * Optional: the version (LakekeeperUser.version) this update was made
+   * Required: the version (LakekeeperUser.version) this update was made
    * against. When the account has changed since, nothing is written and the
    * call fails with ABORTED and a pipeline.v1.VersionConflict detail
-   * carrying the current version. Empty is not checked.
+   * carrying the current version. Empty is refused with
+   * INVALID_ARGUMENT (since workspace-api 0.67.0; before, it was not
+   * checked).
    *
    * @generated from field: string expected_version = 4;
    */

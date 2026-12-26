@@ -80,6 +80,7 @@ export default {
         integrations: 'Integrace',
         serviceAccounts: 'Servisní účty',
         agents: 'AI agenti',
+        machine: 'Stroj',
         accountExternal: 'Účet a fakturace',
         // Obrazovky konzole účtu — viz layouts/navContract.ts.
         general: 'Obecné',

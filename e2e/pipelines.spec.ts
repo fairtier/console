@@ -120,6 +120,8 @@ test('a run that succeeded with warnings says so, translated by code', async ({ 
 })
 
 test('deleted pipelines are listed apart, keep their runs, and only purge from there', async ({ page }) => {
+    // No MCP: the Console cannot tell who administers the workspace, so it
+    // offers the purge and leaves the refusal to workspace-api.
     const api = await fakeWorkspaceApi(page)
     await page.goto('/pipelines')
     await expect(page.getByText('orders', { exact: true })).toBeVisible()
@@ -152,6 +154,34 @@ test('deleted pipelines are listed apart, keep their runs, and only purge from t
     await page.getByRole('button', { name: 'Active', exact: true }).click()
     await expect(page.getByText('orders', { exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'New pipeline' })).toBeVisible()
+})
+
+test('a member who is not an administrator is not offered the permanent delete', async ({ page }) => {
+    // MCP on, so ListAccessTokens answers can_administer: false.
+    const api = await fakeWorkspaceApi(page, { mcp: true })
+    await page.goto('/pipelines')
+    await page.getByRole('button', { name: 'Deleted', exact: true }).click()
+    await expect(page.getByText('Old orders')).toBeVisible()
+    await expect.poll(() => api.calls).toContain('AccessTokenService/ListAccessTokens')
+
+    await page.getByTestId('pipeline-menu').click()
+    await expect(page.getByTestId('pipeline-purge-admin-only')).toContainText('Only a workspace administrator')
+    await expect(page.getByTestId('pipeline-purge')).toHaveCount(0)
+    expect(api.calls).not.toContain('PipelineService/PurgePipeline')
+})
+
+test('an administrator is offered the permanent delete', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { mcp: true, admin: true })
+    await page.goto('/pipelines')
+    await page.getByRole('button', { name: 'Deleted', exact: true }).click()
+    await expect(page.getByText('Old orders')).toBeVisible()
+    await expect.poll(() => api.calls).toContain('AccessTokenService/ListAccessTokens')
+
+    await page.getByTestId('pipeline-menu').click()
+    await expect(page.getByTestId('pipeline-purge-admin-only')).toHaveCount(0)
+    await page.getByTestId('pipeline-purge').click()
+    await page.getByRole('button', { name: 'Delete permanently' }).last().click()
+    await expect(page.getByText('Pipeline deleted permanently')).toBeVisible()
 })
 
 test('a link to a deleted pipeline opens it in the Deleted list', async ({ page }) => {
