@@ -60,7 +60,8 @@ export type Pipeline = Message<"pipeline.v1.Pipeline"> & {
   datasetName: string;
 
   /**
-   * Cron expression, or empty for manual-only.
+   * Five-field cron expression (UTC), or empty for no schedule. @macros such
+   * as "@daily" are rejected, as for a workflow.
    *
    * @generated from field: string schedule = 7;
    */
@@ -165,12 +166,13 @@ export type Pipeline = Message<"pipeline.v1.Pipeline"> & {
   deletionPending: boolean;
 
   /**
-   * True when deletion_pending waits on a reference: the deletion was
-   * refused because a workflow step or a transformation trigger still names
-   * the pipeline (ListPipelineDependants says which), and it goes through on
-   * the next check of the repository once nothing does. False while
-   * deletion_pending means the several-files-at-once guard holds it, even if
-   * something also names it.
+   * True when deletion_pending waits on something that names the pipeline: a
+   * workflow step or a transformation trigger (ListPipelineDependants says
+   * which), or a file the pipeline's own was moved to and the workspace
+   * refused (a notification says why; fixing that file completes the move).
+   * The deletion goes through on the next check of the repository once
+   * neither holds. False while deletion_pending means the
+   * several-files-at-once guard holds it, even if something also names it.
    *
    * @generated from field: bool deletion_refused = 20;
    */
@@ -770,6 +772,10 @@ export type UpdatePipelineRequest = Message<"pipeline.v1.UpdatePipelineRequest">
   name: string;
 
   /**
+   * Fixed at create: empty keeps the pipeline's own, another one is refused
+   * (INVALID_ARGUMENT, field source_type). A pipeline that reads another
+   * source is a new pipeline.
+   *
    * @generated from field: string source_type = 3;
    */
   sourceType: string;
@@ -794,6 +800,9 @@ export type UpdatePipelineRequest = Message<"pipeline.v1.UpdatePipelineRequest">
   datasetName: string;
 
   /**
+   * Five-field cron expression (UTC), or empty for no schedule. @macros such
+   * as "@daily" are rejected, as for a workflow.
+   *
    * @generated from field: string schedule = 7;
    */
   schedule: string;

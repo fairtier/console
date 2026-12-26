@@ -9,6 +9,8 @@ export default {
       manualOnly: 'Manual only',
       neverRun: 'Never run',
       failedAtStep: 'Step {step} · {name}',
+      warnedSteps: '{n} step with warnings | {n} steps with warnings',
+      warnedStepsHint: 'Their tables may be incomplete. Open the workflow to see the steps.',
       noSteps: 'No steps',
       cols: {
         workflow: 'Workflow',
@@ -127,6 +129,8 @@ export default {
       manualOnly: 'Pouze ručně',
       neverRun: 'Zatím neběželo',
       failedAtStep: 'Krok {step} · {name}',
+      warnedSteps: '{n} krok s varováním | {n} kroky s varováním | {n} kroků s varováním',
+      warnedStepsHint: 'Jejich tabulky nemusí být úplné. Kroky uvidíte po otevření workflow.',
       noSteps: 'Žádné kroky',
       cols: {
         workflow: 'Workflow',

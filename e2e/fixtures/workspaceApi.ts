@@ -159,6 +159,9 @@ function initialWorkflows(): Json[] {
             lastRunError: DBT_ERROR.split('\n')[0],
             lastFailedStepPosition: 2,
             lastFailedStepName: 'stg_orders',
+            // That run's orders step loaded a single page only (initialRuns).
+            lastRunWarnedSteps: 1,
+            lastRunWarningCodes: ['paginator_fallback'],
         },
         {
             id: EVENTS,
@@ -248,10 +251,13 @@ function nightlyRun(id: string, startedMin: number, fail: boolean, trigger = 'sc
 function initialRuns(): Record<string, Json[]> {
     const nightly: Json[] = [nightlyRun('run-n-1', 125, true)]
     for (let d = 1; d <= 14; d++) nightly.push(nightlyRun(`run-n-${d + 1}`, 125 + d * 1440, d === 6, d === 3 ? 'manual' : 'schedule'))
-    // The run before the failed one succeeded, but its orders step loaded a
-    // single page only: the step run carries that pipeline run's warning.
-    const warned = nightly[1]!.stepRuns as Json[]
-    warned[0] = { ...warned[0], warnings: [ORDERS_WARNINGS[0]] }
+    // The failed run and the one before it (which succeeded): their orders
+    // step loaded a single page only, so the step run carries that pipeline
+    // run's warning.
+    for (const run of nightly.slice(0, 2)) {
+        const steps = run.stepRuns as Json[]
+        steps[0] = { ...steps[0], warnings: [ORDERS_WARNINGS[0]] }
+    }
     return {
         [NIGHTLY]: nightly,
         [EVENTS]: [
@@ -840,6 +846,8 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 ;(api.runs[String(wf.id)] ??= []).unshift(run)
                 wf.lastRunStatus = 'pending'
                 wf.lastRunAt = run.createdAt
+                wf.lastRunWarnedSteps = 0
+                wf.lastRunWarningCodes = []
                 return ok(route, { run })
             }
 

@@ -41,3 +41,13 @@ export function runWarningText(w: RunWarningLike, t: Translate): string {
 export function runWarningsTitle(ws: readonly RunWarningLike[], t: Translate): string {
     return ws.map((w) => runWarningText(w, t)).join('\n')
 }
+
+/**
+ * runWarningCodeLabel names a kind of warning without its params, where only
+ * the codes are at hand (a workflow's last-run summary): a short text for a
+ * known code, the bare code for one this build does not know.
+ */
+export function runWarningCodeLabel(code: string, t: Translate): string {
+    if (KNOWN_WARNING_CODES.has(code)) return t(`pipelinesUi.runWarnings.kinds.${code}`, {})
+    return code
+}

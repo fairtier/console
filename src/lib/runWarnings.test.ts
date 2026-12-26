@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { createI18n } from 'vue-i18n'
 import pipelines from '../i18n/locales/views/pipelines'
-import { KNOWN_WARNING_CODES, runWarningText, runWarningsTitle } from './runWarnings'
+import { KNOWN_WARNING_CODES, runWarningCodeLabel, runWarningText, runWarningsTitle } from './runWarnings'
 
 function translator(locale: 'en' | 'cs') {
     const i18n = createI18n({ legacy: false, locale, messages: { en: pipelines.en, cs: pipelines.cs } })
@@ -61,5 +61,20 @@ describe('runWarningText', () => {
         const title = runWarningsTitle([fallback, unknown], translator('en'))
         expect(title.split('\n')).toEqual([runWarningText(fallback, translator('en')), 'A newer worker says hello.'])
         expect(runWarningsTitle([], translator('en'))).toBe('')
+    })
+})
+
+describe('runWarningCodeLabel', () => {
+    test('every known code has a short label in both languages', () => {
+        for (const code of KNOWN_WARNING_CODES.keys()) {
+            for (const locale of ['en', 'cs'] as const) {
+                const label = runWarningCodeLabel(code, translator(locale))
+                expect(label).not.toContain('pipelinesUi.runWarnings')
+                expect(label).not.toContain('{')
+            }
+        }
+    })
+    test('an unknown code shows as itself', () => {
+        expect(runWarningCodeLabel('brand_new_code', translator('en'))).toBe('brand_new_code')
     })
 })

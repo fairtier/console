@@ -168,6 +168,19 @@ export interface StepRunLike {
     errorMessage: string
 }
 
+/**
+ * The state a step run's progress segment shows: its status, except that a
+ * step that succeeded with warnings (its pipeline run loaded with a warning,
+ * such as only the first page of an API) is `warned`, not a plain success.
+ */
+export type StepState = 'success' | 'warned' | 'failed' | 'running' | 'pending' | 'skipped'
+
+export function stepState(s: { status: string; warnings: readonly unknown[] }): StepState {
+    if (s.status === 'success') return s.warnings.length > 0 ? 'warned' : 'success'
+    if (s.status === 'failed' || s.status === 'running' || s.status === 'skipped') return s.status
+    return 'pending'
+}
+
 /** The step that failed a run, if any — the one thing a failed row must say. */
 export function failedStep<T extends StepRunLike>(stepRuns: readonly T[]): T | undefined {
     return stepRuns.find((s) => s.status === 'failed')
