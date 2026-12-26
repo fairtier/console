@@ -107,7 +107,7 @@ function toggleRun(id: string) {
 interface Summary {
   text: string
   detail: string
-  tone: 'err' | 'ok' | 'info' | 'muted'
+  tone: 'err' | 'ok' | 'warn' | 'info' | 'muted'
 }
 function summary(run: WorkflowRun): Summary {
   if (run.status === 'failed') {
@@ -123,6 +123,11 @@ function summary(run: WorkflowRun): Summary {
   }
   if (run.status === 'pending') return { text: t('workflowsUi.detail.queued'), detail: '', tone: 'muted' }
   if (run.status === 'success') {
+    // A step that loaded only part of its source still succeeded: say so
+    // here, the step itself says what.
+    if (run.stepRuns.some((s) => s.warnings.length > 0)) {
+      return { text: t('workflowsUi.detail.succeededWithWarnings', { count: run.stepRuns.length }), detail: '', tone: 'warn' }
+    }
     return { text: t('workflowsUi.detail.succeeded', { count: run.stepRuns.length }), detail: '', tone: 'ok' }
   }
   return { text: firstLine(run.errorMessage), detail: '', tone: 'muted' }
@@ -130,6 +135,7 @@ function summary(run: WorkflowRun): Summary {
 const TONE: Record<Summary['tone'], string> = {
   err: 'var(--err-ink)',
   ok: 'var(--ink-3)',
+  warn: 'var(--warn-ink)',
   info: 'var(--info-ink)',
   muted: 'var(--ink-3)',
 }

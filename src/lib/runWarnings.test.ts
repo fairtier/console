@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { createI18n } from 'vue-i18n'
 import pipelines from '../i18n/locales/views/pipelines'
-import { KNOWN_WARNING_CODES, runWarningText } from './runWarnings'
+import { KNOWN_WARNING_CODES, runWarningText, runWarningsTitle } from './runWarnings'
 
 function translator(locale: 'en' | 'cs') {
     const i18n = createI18n({ legacy: false, locale, messages: { en: pipelines.en, cs: pipelines.cs } })
@@ -54,5 +54,12 @@ describe('runWarningText', () => {
 
     test('an unknown code with no message shows the code', () => {
         expect(runWarningText({ code: 'something_new', message: '', params: {} }, translator('cs'))).toBe('something_new')
+    })
+
+    test('a badge title lists every warning, one per line', () => {
+        const unknown = { code: 'something_new', message: 'A newer worker says hello.', params: {} }
+        const title = runWarningsTitle([fallback, unknown], translator('en'))
+        expect(title.split('\n')).toEqual([runWarningText(fallback, translator('en')), 'A newer worker says hello.'])
+        expect(runWarningsTitle([], translator('en'))).toBe('')
     })
 })

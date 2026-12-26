@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The step timeline of one workflow run: per step its status, duration, the
-// full error, and a way to the pipeline's or transformation's own run history
+// full error, a pipeline step's run warnings, and a way to the pipeline's or transformation's own run history
 // (where that run's details live).
 import { useI18n } from 'vue-i18n'
 import type { WorkflowStepRun } from '../../api/gen/workflow_pb.js'
@@ -9,6 +9,7 @@ import Spinner from '../ui/Spinner.vue'
 import StatusChip from '../ui/StatusChip.vue'
 import StepKindBadge from './StepKindBadge.vue'
 import { formatDuration } from '../../lib/workflow'
+import { runWarningText } from '../../lib/runWarnings'
 
 defineProps<{
     stepRuns: WorkflowStepRun[]
@@ -66,6 +67,11 @@ function runId(s: WorkflowStepRun): string {
                         class="hover:underline"
                     >{{ s.name }}</RouterLink>
                     <StatusChip :status="s.status" />
+                    <span
+                        v-if="s.warnings.length"
+                        data-testid="step-run-warning-count"
+                        style="display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:600; color:var(--warn-ink);"
+                    ><Icon name="info" :size="12" />{{ t('pipelinesUi.runWarnings.count', { n: s.warnings.length }, s.warnings.length) }}</span>
                     <span v-if="s.startedAt" style="display:inline-flex; align-items:center; gap:4px; white-space:nowrap; font-size:12px; color:var(--ink-3); font-variant-numeric:tabular-nums;" :title="s.startedAt">
                         <Icon name="clock" :size="12" />{{ formatDuration(s.startedAt, s.completedAt) }}
                     </span>
@@ -81,6 +87,15 @@ function runId(s: WorkflowStepRun): string {
                     v-if="s.errorMessage"
                     style="margin-top:7px; padding:9px 11px; border-radius:10px; background:var(--err-soft); color:var(--err-ink); font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.5; white-space:pre-wrap; word-break:break-word; max-height:220px; overflow:auto;"
                 >{{ s.errorMessage }}</div>
+                <!-- A step can succeed and still have loaded only part of its
+                     source (one page of a paginated API). -->
+                <ul
+                    v-if="s.warnings.length"
+                    data-testid="step-run-warnings"
+                    style="margin:7px 0 0; padding:9px 11px; list-style:none; border-radius:10px; background:var(--warn-soft); color:var(--warn-ink); font-size:12.5px; line-height:1.5; word-break:break-word;"
+                >
+                    <li v-for="(w, wi) in s.warnings" :key="wi" :data-code="w.code">{{ runWarningText(w, t) }}</li>
+                </ul>
                 <button
                     v-if="s.status === 'failed' && runId(s)"
                     type="button"

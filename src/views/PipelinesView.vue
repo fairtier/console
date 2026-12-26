@@ -15,7 +15,7 @@ import { useConfirm } from '../composables/useConfirm'
 import { useCronText } from '../composables/useCronText'
 import { useExplain } from '../composables/useExplain'
 import { parseConfigObject } from '../lib/pipelineConfig'
-import { runWarningText } from '../lib/runWarnings'
+import { runWarningText, runWarningsTitle } from '../lib/runWarnings'
 import { sourceFor } from '../lib/pipelineSources'
 import ExplainPanel from '../components/ExplainPanel.vue'
 import DriftNotice from '../components/DriftNotice.vue'
@@ -440,9 +440,17 @@ async function deletePipeline(p: Pipeline) {
           />
         </div>
 
-        <!-- Last run: real status + relative time from the list payload. -->
-        <div v-if="p.lastRunStatus" style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <!-- Last run: real status + relative time from the list payload, and
+             its warnings: a run that succeeded with one may have loaded only
+             part of the source (one page of a paginated API). -->
+        <div v-if="p.lastRunStatus" style="display:flex; align-items:center; gap:8px; min-width:0; flex-wrap:wrap; row-gap:3px;">
           <StatusChip :status="p.lastRunStatus" />
+          <span
+            v-if="p.lastRunWarnings.length"
+            data-testid="last-run-warning-badge"
+            :title="runWarningsTitle(p.lastRunWarnings, t)"
+            style="display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:20px; background:var(--warn-soft); color:var(--warn-ink); font-size:11px; font-weight:700; white-space:nowrap;"
+          ><Icon name="info" :size="11" />{{ t('pipelinesUi.runWarnings.count', { n: p.lastRunWarnings.length }, p.lastRunWarnings.length) }}</span>
           <span v-if="p.lastRunAt" style="font-size:12px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ formatRelative(p.lastRunAt) }}</span>
         </div>
         <div v-else style="display:flex; align-items:center; gap:7px;">

@@ -33,3 +33,11 @@ export function runWarningText(w: RunWarningLike, t: Translate): string {
     if (needs && needs.every((p) => w.params[p])) return t(`pipelinesUi.runWarnings.codes.${w.code}`, { ...w.params })
     return w.message || w.code
 }
+
+/**
+ * runWarningsTitle is every warning's line, one per line: the tooltip of a
+ * badge that only counts them (a pipeline's last run, a workflow step).
+ */
+export function runWarningsTitle(ws: readonly RunWarningLike[], t: Translate): string {
+    return ws.map((w) => runWarningText(w, t)).join('\n')
+}

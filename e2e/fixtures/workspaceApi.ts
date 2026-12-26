@@ -21,8 +21,15 @@ const ago = (min: number) => new Date(now - min * 60_000).toISOString()
 
 // --- Targets ----------------------------------------------------------------
 
+/** The orders pipeline's last run's warnings: one known code, one not. */
+const ORDERS_WARNINGS: Json[] = [
+    { code: 'paginator_fallback', message: 'resource orders: only the first page was loaded', params: { resource: 'orders' } },
+    { code: 'brand_new_code', message: 'Something a newer worker noticed.', params: {} },
+]
+
 export const PIPELINES: Json[] = [
-    { id: '11111111-0000-4000-8000-000000000001', name: 'orders', sourceType: 'rest_api', sourceConfig: '{}', datasetName: 'raw_orders', schedule: '0 6 * * *', enabled: true, lastRunStatus: 'success', lastRunAt: ago(300) },
+    // Its last run (PIPELINE_RUNS) succeeded with two warnings; the list says so.
+    { id: '11111111-0000-4000-8000-000000000001', name: 'orders', sourceType: 'rest_api', sourceConfig: '{}', datasetName: 'raw_orders', schedule: '0 6 * * *', enabled: true, lastRunStatus: 'success', lastRunAt: ago(300), lastRunWarnings: ORDERS_WARNINGS },
     { id: '11111111-0000-4000-8000-000000000002', name: 'customers', sourceType: 'rest_api', sourceConfig: '{}', datasetName: 'raw_customers', schedule: '', enabled: true, lastRunStatus: 'success', lastRunAt: ago(130) },
     { id: '11111111-0000-4000-8000-000000000003', name: 'web_events', sourceType: 'duckdb', sourceConfig: '{}', datasetName: 'raw_events', schedule: '', enabled: false },
 ]
@@ -43,10 +50,7 @@ export const PIPELINE_RUNS: Record<string, Json[]> = {
             startedAt: ago(300),
             completedAt: ago(290),
             rowsLoaded: '100',
-            warnings: [
-                { code: 'paginator_fallback', message: 'resource orders: only the first page was loaded', params: { resource: 'orders' } },
-                { code: 'brand_new_code', message: 'Something a newer worker noticed.', params: {} },
-            ],
+            warnings: ORDERS_WARNINGS,
         },
         {
             id: 'prun-1',
@@ -244,6 +248,10 @@ function nightlyRun(id: string, startedMin: number, fail: boolean, trigger = 'sc
 function initialRuns(): Record<string, Json[]> {
     const nightly: Json[] = [nightlyRun('run-n-1', 125, true)]
     for (let d = 1; d <= 14; d++) nightly.push(nightlyRun(`run-n-${d + 1}`, 125 + d * 1440, d === 6, d === 3 ? 'manual' : 'schedule'))
+    // The run before the failed one succeeded, but its orders step loaded a
+    // single page only: the step run carries that pipeline run's warning.
+    const warned = nightly[1]!.stepRuns as Json[]
+    warned[0] = { ...warned[0], warnings: [ORDERS_WARNINGS[0]] }
     return {
         [NIGHTLY]: nightly,
         [EVENTS]: [
