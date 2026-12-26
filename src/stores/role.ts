@@ -26,6 +26,11 @@ export const useRoleStore = defineStore('role', () => {
     const role = ref<WorkspaceRole>('unknown')
     // Whose role `role` is: a sign-out and someone else's sign-in in the same
     // tab must not inherit the previous person's answer.
+    let roleOf: string | null = null
+    // Set once the answer cannot change for this person: `admin`, or a box
+    // that does not serve the token API. A `member` answer is never settled:
+    // workspace-api also answers can_administer false while the member
+    // directory is unreachable, so it is asked again by the next view.
     let loadedFor: string | null = null
     let inFlight: Promise<void> | null = null
 
@@ -42,7 +47,8 @@ export const useRoleStore = defineStore('role', () => {
     }
 
     async function load(who: string | null): Promise<void> {
-        role.value = 'unknown'
+        if (roleOf !== who) role.value = 'unknown'
+        roleOf = who
         const workspace = useWorkspaceStore()
         await workspace.ensureLoaded()
         // Not served: nothing to ask. Undefined (an older box) is probed.
@@ -53,7 +59,7 @@ export const useRoleStore = defineStore('role', () => {
         try {
             const resp = await accessTokenClient.listAccessTokens({})
             role.value = resp.canAdminister ? 'admin' : 'member'
-            loadedFor = who
+            if (resp.canAdminister) loadedFor = who
         } catch (err) {
             // Unimplemented/NotFound: an older box without MCP, which will not
             // start answering; settled. Anything else is asked again by the

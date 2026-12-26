@@ -632,8 +632,9 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
             case 'PipelineService/ListPipelines':
                 return ok(route, { pipelines: body.archived ? (api.calls.includes('PipelineService/PurgePipeline') ? [] : [ARCHIVED_PIPELINE]) : livePipelines() })
             case 'PipelineService/PurgePipeline':
-                // workspace-api asks the workspace's directory; a member who
-                // is not an administrator is refused.
+                // workspace-api refuses a non-administrator whether or not MCP
+                // is on; the fake refuses only with MCP on (where `admin` says
+                // who is one), so the no-MCP specs can still purge.
                 if (opts.mcp && !opts.admin) return fail(route, 'permission_denied', 'only a workspace administrator can purge an archived pipeline')
                 return ok(route, {})
             case 'MachineService/GetMachineStatus':

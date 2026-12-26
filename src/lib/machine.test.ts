@@ -22,6 +22,7 @@ describe('formatBytes', () => {
         expect(formatBytes(1536)).toBe('1.5 KB')
         expect(formatBytes(20n * 1024n * 1024n)).toBe('20 MB')
         expect(formatBytes(4n * 1024n ** 3n)).toBe('4.0 GB')
+        expect(formatBytes(1024 * 1024 - 1)).toBe('1.0 MB')
     })
     test('nonsense is a dash', () => {
         expect(formatBytes(-1)).toBe('—')

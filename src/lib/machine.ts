@@ -36,6 +36,12 @@ export function formatBytes(bytes: number | bigint): string {
         i++
     }
     const digits = i === 0 || n >= 10 ? 0 : 1
+    // 1023.7 KB would print as "1024 KB": carry it into the next unit.
+    if (Number(n.toFixed(digits)) >= 1024 && i < units.length - 1) {
+        n /= 1024
+        i++
+        return `${n.toFixed(1)} ${units[i]}`
+    }
     return `${n.toFixed(digits)} ${units[i]}`
 }
 

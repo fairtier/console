@@ -60,8 +60,8 @@ function unknownText(reason: string): string {
 const readAt = computed(() => status.value?.now ?? '')
 const nowMs = computed(() => (readAt.value ? Date.parse(readAt.value) : Date.now()))
 
-function relative(iso: string): string {
-  const h = ageHours(iso, nowMs.value)
+function relative(iso: string, from = nowMs.value): string {
+  const h = ageHours(iso, from)
   if (h === null) return ''
   const rtf = new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' })
   const min = Math.round(h * 60)
@@ -158,7 +158,7 @@ const TONE_COLOR: Record<Tone, string> = { ok: 'var(--ok)', warn: 'var(--warn)',
       >
         <div class="mb-1.5 flex items-center justify-between gap-3">
           <h2 class="m-0 text-[15px] font-bold">{{ t('machineUi.attention.title') }}</h2>
-          <span v-if="readAt" class="text-[12px] text-ink-3" :title="absolute(readAt)">{{ t('machineUi.readAt', { time: relative(readAt) }) }}</span>
+          <span v-if="readAt" class="text-[12px] text-ink-3" :title="absolute(readAt)">{{ t('machineUi.readAt', { time: relative(readAt, Date.now()) }) }}</span>
         </div>
         <ul v-if="status.attention.length" class="m-0 flex list-disc flex-col gap-1 pl-5 text-[13.5px]" style="color:var(--warn-ink)">
           <li v-for="(line, i) in status.attention" :key="i">{{ line }}</li>
@@ -228,7 +228,7 @@ const TONE_COLOR: Record<Tone, string> = { ok: 'var(--ok)', warn: 'var(--warn)',
           <div v-else-if="!badApps.length" class="text-[13.5px]" style="color:var(--ok-ink)">{{ t('machineUi.apps.allGood', { n: appList.length }) }}</div>
           <template v-else>
             <div class="mb-1.5 text-[13.5px]" style="color:var(--warn-ink)">{{ t('machineUi.apps.notGood', { bad: badApps.length, n: appList.length }) }}</div>
-            <div v-for="a in badApps" :key="a.name" :data-testid="`machine-app-${a.name}`" class="border-t py-2 first-of-type:border-t-0" style="border-color:var(--line-2)">
+            <div v-for="(a, i) in badApps" :key="a.name" :data-testid="`machine-app-${a.name}`" class="py-2" :class="{ 'border-t': i > 0 }" style="border-color:var(--line-2)">
               <div class="flex flex-wrap items-center gap-2 text-[13.5px]">
                 <span class="font-semibold">{{ a.name }}</span>
                 <span class="rounded-full px-2 py-[2px] text-[11.5px] font-bold" style="background:var(--inset); color:var(--ink-2)">{{ a.syncStatus || '?' }}</span>

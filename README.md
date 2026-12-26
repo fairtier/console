@@ -325,8 +325,12 @@ for a known member; while the role is unknown it stays on offer and the
 server's refusal is shown, so an administrator is never locked out of it.
 
 Gated this way: **Delete permanently** on a deleted pipeline
-(`PurgePipeline`), which a member sees as a note instead, and the AI agents
-page's administrator section (above). Every other destructive action in the
+(`PurgePipeline`), which a member sees as a note instead. The AI agents
+page's administrator section (above) reads `can_administer` from its own
+token list. Only an *administrator* answer is kept for the session: the API
+also answers `can_administer: false` while it cannot reach its member
+directory, so a *member* answer is asked again by the next view that needs
+it. Every other destructive action in the
 Console is open to every member server-side (deleting a pipeline,
 transformation, workflow, Google connection, uploaded file or repo file;
 removing a catalog service account, the Google OAuth client, a push mirror
