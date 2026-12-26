@@ -10,7 +10,278 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file machine.proto.
  */
 export const file_machine: GenFile = /*@__PURE__*/
-  fileDesc("Cg1tYWNoaW5lLnByb3RvEgptYWNoaW5lLnYxIhkKF0dldE1hY2hpbmVTdGF0dXNSZXF1ZXN0Iu4BChhHZXRNYWNoaW5lU3RhdHVzUmVzcG9uc2USCwoDbm93GAEgASgJEhEKCWF0dGVudGlvbhgCIAMoCRIpCgdiYWNrdXBzGAMgASgLMhgubWFjaGluZS52MS5CYWNrdXBTdGF0dXMSIwoEam9icxgEIAMoCzIVLm1hY2hpbmUudjEuSm9iU3RhdHVzEjQKDGFwcGxpY2F0aW9ucxgFIAEoCzIeLm1hY2hpbmUudjEuQXBwbGljYXRpb25zU3RhdHVzEiwKCHByZXNzdXJlGAYgASgLMhoubWFjaGluZS52MS5QcmVzc3VyZVN0YXR1cyKRAQoMQmFja3VwU3RhdHVzEhYKDnVua25vd25fcmVhc29uGAEgASgJEg0KBWNvdW50GAIgASgFEhEKCW5ld2VzdF9hdBgDIAEoCRIZChFuZXdlc3Rfc2l6ZV9ieXRlcxgEIAEoAxIZChFuZXdlc3RfZmlsZV9jb3VudBgFIAEoBRIRCgl0cnVuY2F0ZWQYBiABKAgivgEKCUpvYlN0YXR1cxIMCgRuYW1lGAEgASgJEhYKDnVua25vd25fcmVhc29uGAIgASgJEhAKCHNjaGVkdWxlGAMgASgJEhEKCXN1c3BlbmRlZBgEIAEoCBIaChJsYXN0X3NjaGVkdWxlX3RpbWUYBSABKAkSHAoUbGFzdF9zdWNjZXNzZnVsX3RpbWUYBiABKAkSEwoLYWN0aXZlX3J1bnMYByABKAUSFwoPbGFzdF9ydW5fZmFpbGVkGAggASgIInkKEkFwcGxpY2F0aW9uc1N0YXR1cxIWCg51bmtub3duX3JlYXNvbhgBIAEoCRIcChRyb290X3RhcmdldF9yZXZpc2lvbhgCIAEoCRItCgxhcHBsaWNhdGlvbnMYAyADKAsyFy5tYWNoaW5lLnYxLkFwcGxpY2F0aW9uInQKC0FwcGxpY2F0aW9uEgwKBG5hbWUYASABKAkSEwoLc3luY19zdGF0dXMYAiABKAkSFQoNaGVhbHRoX3N0YXR1cxgDIAEoCRIQCghyZXZpc2lvbhgEIAEoCRIZChFjb25kaXRpb25fbWVzc2FnZRgFIAEoCSK6AQoOUHJlc3N1cmVTdGF0dXMSKAoGbWVtb3J5GAEgASgLMhgubWFjaGluZS52MS5NZW1vcnlTdGF0dXMSLQoMbWVtb3J5X3N0YWxsGAIgASgLMhcubWFjaGluZS52MS5TdGFsbFN0YXR1cxIpCghpb19zdGFsbBgDIAEoCzIXLm1hY2hpbmUudjEuU3RhbGxTdGF0dXMSJAoEZGlzaxgEIAEoCzIWLm1hY2hpbmUudjEuRGlza1N0YXR1cyJvCgxNZW1vcnlTdGF0dXMSFgoOdW5rbm93bl9yZWFzb24YASABKAkSEwoLdG90YWxfYnl0ZXMYAiABKAMSFwoPYXZhaWxhYmxlX2J5dGVzGAMgASgDEhkKEWF2YWlsYWJsZV9wZXJjZW50GAQgASgBIp8BCgtTdGFsbFN0YXR1cxIWCg51bmtub3duX3JlYXNvbhgBIAEoCRISCgpzb21lX2F2ZzEwGAIgASgBEhIKCnNvbWVfYXZnNjAYAyABKAESEwoLc29tZV9hdmczMDAYBCABKAESEgoKZnVsbF9hdmcxMBgFIAEoARISCgpmdWxsX2F2ZzYwGAYgASgBEhMKC2Z1bGxfYXZnMzAwGAcgASgBImgKCkRpc2tTdGF0dXMSFgoOdW5rbm93bl9yZWFzb24YASABKAkSEwoLdG90YWxfYnl0ZXMYAiABKAMSFwoPYXZhaWxhYmxlX2J5dGVzGAMgASgDEhQKDHVzZWRfcGVyY2VudBgEIAEoATJxCg5NYWNoaW5lU2VydmljZRJfChBHZXRNYWNoaW5lU3RhdHVzEiMubWFjaGluZS52MS5HZXRNYWNoaW5lU3RhdHVzUmVxdWVzdBokLm1hY2hpbmUudjEuR2V0TWFjaGluZVN0YXR1c1Jlc3BvbnNlIgBCPlo8Z2l0aHViLmNvbS9mYWlydGllci93b3Jrc3BhY2UtYXBpL3Byb3RvL21hY2hpbmUvdjE7bWFjaGluZXYxYgZwcm90bzM");
+  fileDesc("Cg1tYWNoaW5lLnByb3RvEgptYWNoaW5lLnYxInsKG1JlcG9ydE1haW50ZW5hbmNlUnVuUmVxdWVzdBIuCgNydW4YASABKAsyIS5tYWNoaW5lLnYxLk1haW50ZW5hbmNlUnVuU3VtbWFyeRIsCgZ0YWJsZXMYAiADKAsyHC5tYWNoaW5lLnYxLk1haW50ZW5hbmNlVGFibGUiHgocUmVwb3J0TWFpbnRlbmFuY2VSdW5SZXNwb25zZSL0AwoVTWFpbnRlbmFuY2VSdW5TdW1tYXJ5Eg4KBnJ1bl9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSEgoKc3RhcnRlZF9hdBgDIAEoCRIUCgxjb21wbGV0ZWRfYXQYBCABKAkSDwoHdmVyc2lvbhgFIAEoCRIZChFvcnBoYW5fc3dlZXBfbW9kZRgGIAEoCRIWCg50YWJsZXNfc2Nhbm5lZBgHIAEoBRIZChFvcGVyYXRpb25zX2ZhaWxlZBgIIAEoBRIaChJ0YWJsZXNfdW5zdXBwb3J0ZWQYCSABKAUSGgoSZmlsZXNfY29tcGFjdGVkX2luGAogASgDEhsKE2ZpbGVzX2NvbXBhY3RlZF9vdXQYCyABKAMSGQoRc25hcHNob3RzX2V4cGlyZWQYDCABKAMSGgoSb3JwaGFuX2ZpbGVzX2ZvdW5kGA0gASgDEhoKEm9ycGhhbl9ieXRlc19mb3VuZBgOIAEoAxIcChRvcnBoYW5fZmlsZXNfZGVsZXRlZBgPIAEoAxIfChdvcnBoYW5fZmlsZXNfdW5leGFtaW5lZBgQIAEoAxIcChRvcnBoYW5fc3dlZXBfcmVmdXNlZBgRIAEoBRIVCg1lcnJvcl9tZXNzYWdlGBIgASgJEhYKDnRhYmxlc19vbWl0dGVkGBMgASgFIqACChBNYWludGVuYW5jZVRhYmxlEgwKBG5hbWUYASABKAkSEgoKY29tcGFjdGlvbhgCIAEoCRIOCgZleHBpcnkYAyABKAkSFAoMb3JwaGFuX3N3ZWVwGAQgASgJEhAKCGZpbGVzX2luGAUgASgDEhEKCWZpbGVzX291dBgGIAEoAxIQCghieXRlc19pbhgHIAEoAxIRCglieXRlc19vdXQYCCABKAMSGQoRc25hcHNob3RzX2V4cGlyZWQYCSABKAMSFAoMb3JwaGFuX2ZpbGVzGAogASgDEhQKDG9ycGhhbl9ieXRlcxgLIAEoAxIcChRvcnBoYW5fZmlsZXNfZGVsZXRlZBgMIAEoAxIVCg1lcnJvcl9tZXNzYWdlGA0gASgJIhkKF0dldE1hY2hpbmVTdGF0dXNSZXF1ZXN0IqICChhHZXRNYWNoaW5lU3RhdHVzUmVzcG9uc2USCwoDbm93GAEgASgJEhEKCWF0dGVudGlvbhgCIAMoCRIpCgdiYWNrdXBzGAMgASgLMhgubWFjaGluZS52MS5CYWNrdXBTdGF0dXMSIwoEam9icxgEIAMoCzIVLm1hY2hpbmUudjEuSm9iU3RhdHVzEjQKDGFwcGxpY2F0aW9ucxgFIAEoCzIeLm1hY2hpbmUudjEuQXBwbGljYXRpb25zU3RhdHVzEiwKCHByZXNzdXJlGAYgASgLMhoubWFjaGluZS52MS5QcmVzc3VyZVN0YXR1cxIyCgttYWludGVuYW5jZRgHIAEoCzIdLm1hY2hpbmUudjEuTWFpbnRlbmFuY2VTdGF0dXMiVQoRTWFpbnRlbmFuY2VTdGF0dXMSFgoOdW5rbm93bl9yZWFzb24YASABKAkSKAoEcnVucxgCIAMoCzIaLm1hY2hpbmUudjEuTWFpbnRlbmFuY2VSdW4irwEKDk1haW50ZW5hbmNlUnVuEjIKB3N1bW1hcnkYASABKAsyIS5tYWNoaW5lLnYxLk1haW50ZW5hbmNlUnVuU3VtbWFyeRITCgtyZWNlaXZlZF9hdBgCIAEoCRI0Cg5wcm9ibGVtX3RhYmxlcxgDIAMoCzIcLm1hY2hpbmUudjEuTWFpbnRlbmFuY2VUYWJsZRIeChZwcm9ibGVtX3RhYmxlc19vbWl0dGVkGAQgASgFIpEBCgxCYWNrdXBTdGF0dXMSFgoOdW5rbm93bl9yZWFzb24YASABKAkSDQoFY291bnQYAiABKAUSEQoJbmV3ZXN0X2F0GAMgASgJEhkKEW5ld2VzdF9zaXplX2J5dGVzGAQgASgDEhkKEW5ld2VzdF9maWxlX2NvdW50GAUgASgFEhEKCXRydW5jYXRlZBgGIAEoCCK+AQoJSm9iU3RhdHVzEgwKBG5hbWUYASABKAkSFgoOdW5rbm93bl9yZWFzb24YAiABKAkSEAoIc2NoZWR1bGUYAyABKAkSEQoJc3VzcGVuZGVkGAQgASgIEhoKEmxhc3Rfc2NoZWR1bGVfdGltZRgFIAEoCRIcChRsYXN0X3N1Y2Nlc3NmdWxfdGltZRgGIAEoCRITCgthY3RpdmVfcnVucxgHIAEoBRIXCg9sYXN0X3J1bl9mYWlsZWQYCCABKAgieQoSQXBwbGljYXRpb25zU3RhdHVzEhYKDnVua25vd25fcmVhc29uGAEgASgJEhwKFHJvb3RfdGFyZ2V0X3JldmlzaW9uGAIgASgJEi0KDGFwcGxpY2F0aW9ucxgDIAMoCzIXLm1hY2hpbmUudjEuQXBwbGljYXRpb24idAoLQXBwbGljYXRpb24SDAoEbmFtZRgBIAEoCRITCgtzeW5jX3N0YXR1cxgCIAEoCRIVCg1oZWFsdGhfc3RhdHVzGAMgASgJEhAKCHJldmlzaW9uGAQgASgJEhkKEWNvbmRpdGlvbl9tZXNzYWdlGAUgASgJIroBCg5QcmVzc3VyZVN0YXR1cxIoCgZtZW1vcnkYASABKAsyGC5tYWNoaW5lLnYxLk1lbW9yeVN0YXR1cxItCgxtZW1vcnlfc3RhbGwYAiABKAsyFy5tYWNoaW5lLnYxLlN0YWxsU3RhdHVzEikKCGlvX3N0YWxsGAMgASgLMhcubWFjaGluZS52MS5TdGFsbFN0YXR1cxIkCgRkaXNrGAQgASgLMhYubWFjaGluZS52MS5EaXNrU3RhdHVzIm8KDE1lbW9yeVN0YXR1cxIWCg51bmtub3duX3JlYXNvbhgBIAEoCRITCgt0b3RhbF9ieXRlcxgCIAEoAxIXCg9hdmFpbGFibGVfYnl0ZXMYAyABKAMSGQoRYXZhaWxhYmxlX3BlcmNlbnQYBCABKAEinwEKC1N0YWxsU3RhdHVzEhYKDnVua25vd25fcmVhc29uGAEgASgJEhIKCnNvbWVfYXZnMTAYAiABKAESEgoKc29tZV9hdmc2MBgDIAEoARITCgtzb21lX2F2ZzMwMBgEIAEoARISCgpmdWxsX2F2ZzEwGAUgASgBEhIKCmZ1bGxfYXZnNjAYBiABKAESEwoLZnVsbF9hdmczMDAYByABKAEiaAoKRGlza1N0YXR1cxIWCg51bmtub3duX3JlYXNvbhgBIAEoCRITCgt0b3RhbF9ieXRlcxgCIAEoAxIXCg9hdmFpbGFibGVfYnl0ZXMYAyABKAMSFAoMdXNlZF9wZXJjZW50GAQgASgBMnEKDk1hY2hpbmVTZXJ2aWNlEl8KEEdldE1hY2hpbmVTdGF0dXMSIy5tYWNoaW5lLnYxLkdldE1hY2hpbmVTdGF0dXNSZXF1ZXN0GiQubWFjaGluZS52MS5HZXRNYWNoaW5lU3RhdHVzUmVzcG9uc2UiADKHAQoYTWFpbnRlbmFuY2VSZXBvcnRTZXJ2aWNlEmsKFFJlcG9ydE1haW50ZW5hbmNlUnVuEicubWFjaGluZS52MS5SZXBvcnRNYWludGVuYW5jZVJ1blJlcXVlc3QaKC5tYWNoaW5lLnYxLlJlcG9ydE1haW50ZW5hbmNlUnVuUmVzcG9uc2UiAEI+WjxnaXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vbWFjaGluZS92MTttYWNoaW5ldjFiBnByb3RvMw");
+
+/**
+ * @generated from message machine.v1.ReportMaintenanceRunRequest
+ */
+export type ReportMaintenanceRunRequest = Message<"machine.v1.ReportMaintenanceRunRequest"> & {
+  /**
+   * @generated from field: machine.v1.MaintenanceRunSummary run = 1;
+   */
+  run?: MaintenanceRunSummary | undefined;
+
+  /**
+   * One entry per table the run visited. At most 1000; the rest are counted
+   * in run.tables_omitted.
+   *
+   * @generated from field: repeated machine.v1.MaintenanceTable tables = 2;
+   */
+  tables: MaintenanceTable[];
+};
+
+/**
+ * Describes the message machine.v1.ReportMaintenanceRunRequest.
+ * Use `create(ReportMaintenanceRunRequestSchema)` to create a new message.
+ */
+export const ReportMaintenanceRunRequestSchema: GenMessage<ReportMaintenanceRunRequest> = /*@__PURE__*/
+  messageDesc(file_machine, 0);
+
+/**
+ * @generated from message machine.v1.ReportMaintenanceRunResponse
+ */
+export type ReportMaintenanceRunResponse = Message<"machine.v1.ReportMaintenanceRunResponse"> & {
+};
+
+/**
+ * Describes the message machine.v1.ReportMaintenanceRunResponse.
+ * Use `create(ReportMaintenanceRunResponseSchema)` to create a new message.
+ */
+export const ReportMaintenanceRunResponseSchema: GenMessage<ReportMaintenanceRunResponse> = /*@__PURE__*/
+  messageDesc(file_machine, 1);
+
+/**
+ * MaintenanceRunSummary is what one run of the maintenance job did to the
+ * whole warehouse.
+ *
+ * @generated from message machine.v1.MaintenanceRunSummary
+ */
+export type MaintenanceRunSummary = Message<"machine.v1.MaintenanceRunSummary"> & {
+  /**
+   * The run's id, a UUID the job makes when it starts.
+   *
+   * @generated from field: string run_id = 1;
+   */
+  runId: string;
+
+  /**
+   * success: every table was maintained without an error. partial: the run
+   * went through every table, and at least one operation on a table failed.
+   * failed: the run stopped before it got through the tables (the catalog
+   * did not answer, for example).
+   *
+   * @generated from field: string status = 2;
+   */
+  status: string;
+
+  /**
+   * RFC 3339.
+   *
+   * @generated from field: string started_at = 3;
+   */
+  startedAt: string;
+
+  /**
+   * RFC 3339.
+   *
+   * @generated from field: string completed_at = 4;
+   */
+  completedAt: string;
+
+  /**
+   * The job's version.
+   *
+   * @generated from field: string version = 5;
+   */
+  version: string;
+
+  /**
+   * The orphan sweep's mode for this run: off, dry-run (find and count, never
+   * delete) or delete.
+   *
+   * @generated from field: string orphan_sweep_mode = 6;
+   */
+  orphanSweepMode: string;
+
+  /**
+   * @generated from field: int32 tables_scanned = 7;
+   */
+  tablesScanned: number;
+
+  /**
+   * Table operations (compaction, snapshot expiry, orphan sweep, the table's
+   * load) that failed. A commit lost to a concurrent write is not a failure.
+   *
+   * @generated from field: int32 operations_failed = 8;
+   */
+  operationsFailed: number;
+
+  /**
+   * Tables compaction can never run on as things stand (delete files that
+   * may still apply, or manifests the job cannot decode). Not a failure.
+   *
+   * @generated from field: int32 tables_unsupported = 9;
+   */
+  tablesUnsupported: number;
+
+  /**
+   * Data files compaction replaced, and the files it wrote in their place.
+   *
+   * @generated from field: int64 files_compacted_in = 10;
+   */
+  filesCompactedIn: bigint;
+
+  /**
+   * @generated from field: int64 files_compacted_out = 11;
+   */
+  filesCompactedOut: bigint;
+
+  /**
+   * @generated from field: int64 snapshots_expired = 12;
+   */
+  snapshotsExpired: bigint;
+
+  /**
+   * Files under the tables' locations that no retained snapshot reaches,
+   * and their size: found in either mode, deleted only in delete mode.
+   *
+   * @generated from field: int64 orphan_files_found = 13;
+   */
+  orphanFilesFound: bigint;
+
+  /**
+   * @generated from field: int64 orphan_bytes_found = 14;
+   */
+  orphanBytesFound: bigint;
+
+  /**
+   * @generated from field: int64 orphan_files_deleted = 15;
+   */
+  orphanFilesDeleted: bigint;
+
+  /**
+   * Files the sweep kept without judging them (keys a URL parser changes).
+   *
+   * @generated from field: int64 orphan_files_unexamined = 16;
+   */
+  orphanFilesUnexamined: bigint;
+
+  /**
+   * Tables whose orphan sweep refused to run. They report no orphans, so
+   * orphan_bytes_found is low by whatever they hold.
+   *
+   * @generated from field: int32 orphan_sweep_refused = 17;
+   */
+  orphanSweepRefused: number;
+
+  /**
+   * Why a failed run stopped, shortened, with credentials removed.
+   *
+   * @generated from field: string error_message = 18;
+   */
+  errorMessage: string;
+
+  /**
+   * Tables visited but not listed in the report's tables.
+   *
+   * @generated from field: int32 tables_omitted = 19;
+   */
+  tablesOmitted: number;
+};
+
+/**
+ * Describes the message machine.v1.MaintenanceRunSummary.
+ * Use `create(MaintenanceRunSummarySchema)` to create a new message.
+ */
+export const MaintenanceRunSummarySchema: GenMessage<MaintenanceRunSummary> = /*@__PURE__*/
+  messageDesc(file_machine, 2);
+
+/**
+ * MaintenanceTable is what one run did to one table. The three outcomes are
+ * the job's own words: compaction is compacted, healthy, skipped,
+ * unsupported, empty, conflict or failed; expiry is expired, nothing,
+ * conflict or failed; orphan_sweep is clean, orphans (found, not deleted),
+ * swept, disabled, skipped (refused), conflict or failed.
+ *
+ * @generated from message machine.v1.MaintenanceTable
+ */
+export type MaintenanceTable = Message<"machine.v1.MaintenanceTable"> & {
+  /**
+   * namespace.table
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string compaction = 2;
+   */
+  compaction: string;
+
+  /**
+   * @generated from field: string expiry = 3;
+   */
+  expiry: string;
+
+  /**
+   * @generated from field: string orphan_sweep = 4;
+   */
+  orphanSweep: string;
+
+  /**
+   * @generated from field: int64 files_in = 5;
+   */
+  filesIn: bigint;
+
+  /**
+   * @generated from field: int64 files_out = 6;
+   */
+  filesOut: bigint;
+
+  /**
+   * @generated from field: int64 bytes_in = 7;
+   */
+  bytesIn: bigint;
+
+  /**
+   * @generated from field: int64 bytes_out = 8;
+   */
+  bytesOut: bigint;
+
+  /**
+   * @generated from field: int64 snapshots_expired = 9;
+   */
+  snapshotsExpired: bigint;
+
+  /**
+   * @generated from field: int64 orphan_files = 10;
+   */
+  orphanFiles: bigint;
+
+  /**
+   * @generated from field: int64 orphan_bytes = 11;
+   */
+  orphanBytes: bigint;
+
+  /**
+   * @generated from field: int64 orphan_files_deleted = 12;
+   */
+  orphanFilesDeleted: bigint;
+
+  /**
+   * The first failure on this table, shortened, with credentials removed.
+   *
+   * @generated from field: string error_message = 13;
+   */
+  errorMessage: string;
+};
+
+/**
+ * Describes the message machine.v1.MaintenanceTable.
+ * Use `create(MaintenanceTableSchema)` to create a new message.
+ */
+export const MaintenanceTableSchema: GenMessage<MaintenanceTable> = /*@__PURE__*/
+  messageDesc(file_machine, 3);
 
 /**
  * @generated from message machine.v1.GetMachineStatusRequest
@@ -23,7 +294,7 @@ export type GetMachineStatusRequest = Message<"machine.v1.GetMachineStatusReques
  * Use `create(GetMachineStatusRequestSchema)` to create a new message.
  */
 export const GetMachineStatusRequestSchema: GenMessage<GetMachineStatusRequest> = /*@__PURE__*/
-  messageDesc(file_machine, 0);
+  messageDesc(file_machine, 4);
 
 /**
  * @generated from message machine.v1.GetMachineStatusResponse
@@ -40,8 +311,9 @@ export type GetMachineStatusResponse = Message<"machine.v1.GetMachineStatusRespo
    * One line for each thing that most likely needs a look: the newest
    * backup is older than 36 hours (or there is none), the last backup or
    * maintenance run failed, an application is not Synced and Healthy, less
-   * than 10% of memory is available, or the disk is more than 90% full. A
-   * part that is unknown adds no line.
+   * than 10% of memory is available, or the disk is more than 90% full; the
+   * last maintenance run reported a failure, or the orphan files it found
+   * grew run over run. A part that is unknown adds no line.
    *
    * @generated from field: repeated string attention = 2;
    */
@@ -68,6 +340,11 @@ export type GetMachineStatusResponse = Message<"machine.v1.GetMachineStatusRespo
    * @generated from field: machine.v1.PressureStatus pressure = 6;
    */
   pressure?: PressureStatus | undefined;
+
+  /**
+   * @generated from field: machine.v1.MaintenanceStatus maintenance = 7;
+   */
+  maintenance?: MaintenanceStatus | undefined;
 };
 
 /**
@@ -75,7 +352,76 @@ export type GetMachineStatusResponse = Message<"machine.v1.GetMachineStatusRespo
  * Use `create(GetMachineStatusResponseSchema)` to create a new message.
  */
 export const GetMachineStatusResponseSchema: GenMessage<GetMachineStatusResponse> = /*@__PURE__*/
-  messageDesc(file_machine, 1);
+  messageDesc(file_machine, 5);
+
+/**
+ * MaintenanceStatus is what the nightly maintenance job reported about its
+ * last runs (MaintenanceReportService). A machine whose job does not report
+ * yet has no runs.
+ *
+ * @generated from message machine.v1.MaintenanceStatus
+ */
+export type MaintenanceStatus = Message<"machine.v1.MaintenanceStatus"> & {
+  /**
+   * Empty when the reports were read; otherwise why they were not.
+   *
+   * @generated from field: string unknown_reason = 1;
+   */
+  unknownReason: string;
+
+  /**
+   * The newest runs, newest first, at most five.
+   *
+   * @generated from field: repeated machine.v1.MaintenanceRun runs = 2;
+   */
+  runs: MaintenanceRun[];
+};
+
+/**
+ * Describes the message machine.v1.MaintenanceStatus.
+ * Use `create(MaintenanceStatusSchema)` to create a new message.
+ */
+export const MaintenanceStatusSchema: GenMessage<MaintenanceStatus> = /*@__PURE__*/
+  messageDesc(file_machine, 6);
+
+/**
+ * @generated from message machine.v1.MaintenanceRun
+ */
+export type MaintenanceRun = Message<"machine.v1.MaintenanceRun"> & {
+  /**
+   * @generated from field: machine.v1.MaintenanceRunSummary summary = 1;
+   */
+  summary?: MaintenanceRunSummary | undefined;
+
+  /**
+   * When the report arrived, RFC 3339 in UTC.
+   *
+   * @generated from field: string received_at = 2;
+   */
+  receivedAt: string;
+
+  /**
+   * The tables with a problem: an operation failed, compaction cannot run on
+   * the table, or the orphan sweep refused it. At most 20.
+   *
+   * @generated from field: repeated machine.v1.MaintenanceTable problem_tables = 3;
+   */
+  problemTables: MaintenanceTable[];
+
+  /**
+   * Tables with a problem beyond the 20 listed.
+   *
+   * @generated from field: int32 problem_tables_omitted = 4;
+   */
+  problemTablesOmitted: number;
+};
+
+/**
+ * Describes the message machine.v1.MaintenanceRun.
+ * Use `create(MaintenanceRunSchema)` to create a new message.
+ */
+export const MaintenanceRunSchema: GenMessage<MaintenanceRun> = /*@__PURE__*/
+  messageDesc(file_machine, 7);
 
 /**
  * BackupStatus describes the backups in the workspace's bucket: the files
@@ -136,7 +482,7 @@ export type BackupStatus = Message<"machine.v1.BackupStatus"> & {
  * Use `create(BackupStatusSchema)` to create a new message.
  */
 export const BackupStatusSchema: GenMessage<BackupStatus> = /*@__PURE__*/
-  messageDesc(file_machine, 2);
+  messageDesc(file_machine, 8);
 
 /**
  * JobStatus is one of the machine's scheduled jobs (a Kubernetes CronJob).
@@ -203,7 +549,7 @@ export type JobStatus = Message<"machine.v1.JobStatus"> & {
  * Use `create(JobStatusSchema)` to create a new message.
  */
 export const JobStatusSchema: GenMessage<JobStatus> = /*@__PURE__*/
-  messageDesc(file_machine, 3);
+  messageDesc(file_machine, 9);
 
 /**
  * ApplicationsStatus is what the machine's Argo CD reports for each of its
@@ -238,7 +584,7 @@ export type ApplicationsStatus = Message<"machine.v1.ApplicationsStatus"> & {
  * Use `create(ApplicationsStatusSchema)` to create a new message.
  */
 export const ApplicationsStatusSchema: GenMessage<ApplicationsStatus> = /*@__PURE__*/
-  messageDesc(file_machine, 4);
+  messageDesc(file_machine, 10);
 
 /**
  * @generated from message machine.v1.Application
@@ -285,7 +631,7 @@ export type Application = Message<"machine.v1.Application"> & {
  * Use `create(ApplicationSchema)` to create a new message.
  */
 export const ApplicationSchema: GenMessage<Application> = /*@__PURE__*/
-  messageDesc(file_machine, 5);
+  messageDesc(file_machine, 11);
 
 /**
  * PressureStatus is the machine's memory, memory and I/O pressure and root
@@ -322,7 +668,7 @@ export type PressureStatus = Message<"machine.v1.PressureStatus"> & {
  * Use `create(PressureStatusSchema)` to create a new message.
  */
 export const PressureStatusSchema: GenMessage<PressureStatus> = /*@__PURE__*/
-  messageDesc(file_machine, 6);
+  messageDesc(file_machine, 12);
 
 /**
  * @generated from message machine.v1.MemoryStatus
@@ -358,7 +704,7 @@ export type MemoryStatus = Message<"machine.v1.MemoryStatus"> & {
  * Use `create(MemoryStatusSchema)` to create a new message.
  */
 export const MemoryStatusSchema: GenMessage<MemoryStatus> = /*@__PURE__*/
-  messageDesc(file_machine, 7);
+  messageDesc(file_machine, 13);
 
 /**
  * StallStatus is the share of time some (or all) tasks were stalled waiting
@@ -410,7 +756,7 @@ export type StallStatus = Message<"machine.v1.StallStatus"> & {
  * Use `create(StallStatusSchema)` to create a new message.
  */
 export const StallStatusSchema: GenMessage<StallStatus> = /*@__PURE__*/
-  messageDesc(file_machine, 8);
+  messageDesc(file_machine, 14);
 
 /**
  * @generated from message machine.v1.DiskStatus
@@ -448,7 +794,7 @@ export type DiskStatus = Message<"machine.v1.DiskStatus"> & {
  * Use `create(DiskStatusSchema)` to create a new message.
  */
 export const DiskStatusSchema: GenMessage<DiskStatus> = /*@__PURE__*/
-  messageDesc(file_machine, 9);
+  messageDesc(file_machine, 15);
 
 /**
  * MachineService reports the state of the machine a workspace runs on: its
@@ -482,4 +828,30 @@ export const MachineService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_machine, 0);
+
+/**
+ * MaintenanceReportService takes the run summary the machine's nightly
+ * iceberg-maintenance job sends at the end of every run (success, partial or
+ * failed), so that what the run did is readable without its logs. It is
+ * served on the internal port only, to the machine's own worker service
+ * token; the public port does not mount it. A report is stored by its run_id:
+ * sending the same run again replaces it, so a job may resend a report it is
+ * not sure arrived.
+ *
+ * @generated from service machine.v1.MaintenanceReportService
+ */
+export const MaintenanceReportService: GenService<{
+  /**
+   * ReportMaintenanceRun stores one run's summary. The newest 100 runs are
+   * kept.
+   *
+   * @generated from rpc machine.v1.MaintenanceReportService.ReportMaintenanceRun
+   */
+  reportMaintenanceRun: {
+    methodKind: "unary";
+    input: typeof ReportMaintenanceRunRequestSchema;
+    output: typeof ReportMaintenanceRunResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_machine, 1);
 

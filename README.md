@@ -317,19 +317,23 @@ this workspace* as owned by *The workspace*, created by its creator.
 
 workspace-api decides who administers a workspace (Casdoor's "Is admin" on a
 user of its organization) and refuses the administrator-only calls to anyone
-else. The Console only decides what to offer, from the one signal the API
-gives: `ListAccessTokens.can_administer` (`src/stores/role.ts`). That service
-is served only with `MCP_ENABLED=true`, so the role is one of *administrator*,
-*member* or *unknown* (MCP off, or the call failed). An action is hidden only
-for a known member; while the role is unknown it stays on offer and the
-server's refusal is shown, so an administrator is never locked out of it.
+else. The Console only decides what to offer, from `MemberService.WhoAmI`
+(`src/stores/role.ts`; workspace-api 0.74+, served whether or not MCP is on),
+which answers from the same lookup the administrator-only calls make. The
+role is one of *administrator*, *member* (also a person the directory no
+longer lists) or *unknown* (the API could not ask its member directory, or
+the call failed). An action is hidden only for a known member; while the role
+is unknown it stays on offer and the server's refusal is shown, so an
+administrator is never locked out of it. An API older than WhoAmI answers
+Unimplemented, and the Console falls back to `ListAccessTokens.can_administer`,
+served only with `MCP_ENABLED=true` and `false` also during a directory
+outage, so there only an *administrator* answer is kept for the session.
 
 Gated this way: **Delete permanently** on a deleted pipeline
 (`PurgePipeline`), which a member sees as a note instead. The AI agents
 page's administrator section (above) reads `can_administer` from its own
-token list. Only an *administrator* answer is kept for the session: the API
-also answers `can_administer: false` while it cannot reach its member
-directory, so a *member* answer is asked again by the next view that needs
+token list. A WhoAmI *administrator* or *member* answer is kept for the
+session; an *unknown* one is asked again by the next view that needs
 it. Every other destructive action in the
 Console is open to every member server-side (deleting a pipeline,
 transformation, workflow, Google connection, uploaded file or repo file;
