@@ -274,7 +274,7 @@ export default {
             },
             backendUnset: 'Not set',
             backendHint:
-              'Not set means PyArrow for a new pipeline. Changing it on a pipeline that has loaded data can change column types.',
+              'Not set: PyArrow for a new pipeline, SQLAlchemy for a saved one. Changing it on a pipeline that has loaded data can change column types.',
             sslmode: 'SSL mode',
             sslDefault: 'Default (prefer)',
             connectionHint:
@@ -632,7 +632,7 @@ export default {
             },
             backendUnset: 'Nenastaveno',
             backendHint:
-              'Bez nastavení dostane nová pipeline PyArrow. Změna u pipeline s načtenými daty může změnit typy sloupců.',
+              'Nenastaveno: nová pipeline dostane PyArrow, uložená zůstává u SQLAlchemy. Změna u pipeline s načtenými daty může změnit typy sloupců.',
             sslmode: 'Režim SSL',
             sslDefault: 'Výchozí (prefer)',
             connectionHint:

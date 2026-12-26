@@ -277,6 +277,8 @@ export default {
             datasetRequired: 'Název datasetu je povinný.',
             invalidJson: 'Neplatný JSON.',
             hostRequired: 'Hostitel je povinný.',
+            hostInvalid: 'Zadejte jen název hostitele, bez portu a schématu.',
+            portInvalid: 'Port musí být číslo od 1 do 65535.',
             databaseRequired: 'Databáze je povinná.',
             userRequired: 'Uživatel je povinný.',
             passwordRequired: 'Heslo je povinné.',

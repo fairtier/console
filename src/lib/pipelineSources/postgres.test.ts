@@ -156,6 +156,23 @@ describe('PostgreSQL (sql_database)', () => {
         ])
     })
 
+    test('a new port alone on an edit is a change, not ignored', () => {
+        const form = blankForm({ sourceKey: 'sql_database', dbPort: '6543' })
+        expect(credentialsProvided(form, false)).toBe(true)
+        expect(pg.formErrors?.(form, { keepCredentials: true })).toContain('pipelines.validation.hostRequired')
+    })
+
+    test('a host with a port or a scheme in it, and a port that is no number, are refused', () => {
+        for (const dbHost of ['db.example.com:5433', 'postgres://db.example.com', 'user@db', 'db x']) {
+            expect(pg.formErrors?.(filled({ dbHost }), { keepCredentials: false })).toEqual(['pipelines.validation.hostInvalid'])
+        }
+        expect(pg.formErrors?.(filled({ dbHost: '2001:db8::1' }), { keepCredentials: false })).toEqual([])
+        for (const dbPort of ['abc', '54 32', '0', '70000']) {
+            expect(pg.formErrors?.(filled({ dbPort }), { keepCredentials: false })).toEqual(['pipelines.validation.portInvalid'])
+        }
+        expect(pg.formErrors?.(filled({ dbPort: '' }), { keepCredentials: false })).toEqual([])
+    })
+
     test('a new pipeline names what the save would refuse, before the save', () => {
         // The prefilled port is not "typed": a fresh form is all missing.
         expect(pg.formErrors?.(picked(), { keepCredentials: false })).toEqual([
@@ -191,6 +208,8 @@ describe('PostgreSQL (sql_database)', () => {
             // `[]` has a meaning the form could only lose.
             { tables: [] },
             { tables: ['orders', 7] },
+            // Saving would trim it: a rename nobody asked for.
+            { tables: [' orders'] },
             { backend: 'connectorx' },
             { tables: ['orders'], schema: 'sales' },
         ]) {

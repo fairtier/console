@@ -285,6 +285,8 @@ export default {
             datasetRequired: 'Dataset name is required.',
             invalidJson: 'Invalid JSON.',
             hostRequired: 'Host is required.',
+            hostInvalid: 'Enter the host name alone, without a port or scheme.',
+            portInvalid: 'Port must be a number from 1 to 65535.',
             databaseRequired: 'Database is required.',
             userRequired: 'User is required.',
             passwordRequired: 'Password is required.',

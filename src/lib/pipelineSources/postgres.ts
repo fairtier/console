@@ -64,10 +64,37 @@ export function pgConnectionString(c: PgConnection): string {
 
 /**
  * connectionTyped: whether the user entered any part of the connection. The
- * port alone does not count — selecting the type prefills it.
+ * default port does not count — selecting the type prefills it — but any
+ * other does: on an edit, typing only a new port must not be ignored.
  */
 export function connectionTyped(form: PipelineForm): boolean {
-    return !!(form.dbHost.trim() || form.dbDatabase.trim() || form.dbUser.trim() || form.dbPassword || form.dbSslMode)
+    const port = form.dbPort.trim()
+    return !!(
+        form.dbHost.trim() ||
+        form.dbDatabase.trim() ||
+        form.dbUser.trim() ||
+        form.dbPassword ||
+        form.dbSslMode ||
+        (port && port !== POSTGRES_DEFAULT_PORT)
+    )
+}
+
+/** A port is blank (libpq's 5432) or a whole number from 1 to 65535. */
+function portValid(port: string): boolean {
+    const p = port.trim()
+    return p === '' || (/^\d{1,5}$/.test(p) && Number(p) >= 1 && Number(p) <= 65535)
+}
+
+/**
+ * A host is a name or an address alone. A pasted "db:5433" or a whole URL
+ * would be bracketed or misread as the host; one colon is a port, two or more
+ * an IPv6 address.
+ */
+function hostValid(host: string): boolean {
+    const h = host.trim()
+    if (/[\s/@?#]/.test(h)) return false
+    const colons = (h.match(/:/g) ?? []).length
+    return colons === 0 || colons >= 2
 }
 
 function connectionOf(form: PipelineForm): PgConnection {
@@ -85,7 +112,8 @@ function connectionOf(form: PipelineForm): PgConnection {
 function parseTableNames(value: unknown): string[] | null {
     if (value === undefined || value === null) return []
     if (!Array.isArray(value) || value.length === 0) return null
-    if (!value.every((t) => typeof t === 'string' && t.trim() !== '')) return null
+    // A name the form would trim on save is not one it can hold unchanged.
+    if (!value.every((t) => typeof t === 'string' && t !== '' && t === t.trim())) return null
     return value as string[]
 }
 
@@ -155,6 +183,8 @@ export const postgres: PipelineSource = {
         if (ctx?.keepCredentials && !connectionTyped(form)) return []
         const errors: string[] = []
         if (!form.dbHost.trim()) errors.push('pipelines.validation.hostRequired')
+        else if (!hostValid(form.dbHost)) errors.push('pipelines.validation.hostInvalid')
+        if (!portValid(form.dbPort)) errors.push('pipelines.validation.portInvalid')
         if (!form.dbDatabase.trim()) errors.push('pipelines.validation.databaseRequired')
         if (!form.dbUser.trim()) errors.push('pipelines.validation.userRequired')
         if (!form.dbPassword) errors.push('pipelines.validation.passwordRequired')
