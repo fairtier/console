@@ -12,7 +12,7 @@ const { t } = useI18n()
 
 const BACKGROUNDS: Record<StepState, string> = {
     success: 'var(--ok)',
-    warned: 'repeating-linear-gradient(135deg, var(--warn) 0 3px, var(--warn-soft) 3px 5px)',
+    warned: 'repeating-linear-gradient(135deg, var(--warn) 0 3px, var(--warn-ink) 3px 4.5px)',
     failed: 'var(--err)',
     running: 'var(--info)',
     pending: 'var(--line)',

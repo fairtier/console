@@ -453,7 +453,7 @@ function onSaved(w: Workflow) {
 
           <!-- Last run -->
           <div v-if="w.lastRunStatus" style="min-width:0;">
-            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex-wrap:wrap; row-gap:3px;">
               <StatusChip :status="w.lastRunStatus" />
               <!-- Steps whose pipeline run loaded with a warning (one page of
                    a paginated API, say): the run may have succeeded with

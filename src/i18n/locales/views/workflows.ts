@@ -10,7 +10,7 @@ export default {
       neverRun: 'Never run',
       failedAtStep: 'Step {step} · {name}',
       warnedSteps: '{n} step with warnings | {n} steps with warnings',
-      warnedStepsHint: 'Their tables may be incomplete. Open the workflow to see the steps.',
+      warnedStepsHint: 'Tables they loaded may be incomplete. Open the workflow to see the steps.',
       noSteps: 'No steps',
       cols: {
         workflow: 'Workflow',

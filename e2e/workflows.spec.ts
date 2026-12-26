@@ -121,7 +121,7 @@ test("the list's Last run flags steps that had warnings, and the run's bar marks
     await expect(nightly.getByTestId('workflow-warned-steps')).toHaveText('1 step with warnings')
     await expect(nightly.getByTestId('workflow-warned-steps')).toHaveAttribute(
         'title',
-        'Only the first page of a resource was loaded\nTheir tables may be incomplete. Open the workflow to see the steps.',
+        'Only the first page of a resource was loaded\nTables they loaded may be incomplete. Open the workflow to see the steps.',
     )
     await expect(nightly.getByTestId('workflow-failed-step')).toHaveText('Step 3 · stg_orders')
 
@@ -136,6 +136,7 @@ test("the list's Last run flags steps that had warnings, and the run's bar marks
     await expect(warned.nth(1)).toHaveAttribute('data-state', 'success')
     await expect(runs.nth(2).getByTestId('step-progress-segment').nth(0)).toHaveAttribute('data-state', 'success')
     const failed = runs.nth(0).getByTestId('step-progress-segment')
+    await expect(failed.nth(0)).toHaveAttribute('data-state', 'warned')
     await expect(failed.nth(2)).toHaveAttribute('data-state', 'failed')
     await expect(failed.nth(3)).toHaveAttribute('data-state', 'skipped')
 })
@@ -146,8 +147,9 @@ test('Run now clears the warned-steps badge: the queued run is the last run now'
     const row = page.getByTestId('workflow-row').filter({ hasText: 'nightly_orders' })
     await expect(row.getByTestId('workflow-warned-steps')).toHaveCount(1)
     await row.getByTestId('workflow-run-now').click()
-    await expect(row).toContainText('Pending')
-    await expect(row.getByTestId('workflow-warned-steps')).toHaveCount(0)
+    // Before the list's next poll (every 4 s): the Console's own reset.
+    await expect(row).toContainText('Pending', { timeout: 2000 })
+    await expect(row.getByTestId('workflow-warned-steps')).toHaveCount(0, { timeout: 2000 })
 })
 
 test('the editor builds a step list and warns about double runs', async ({ page }) => {
