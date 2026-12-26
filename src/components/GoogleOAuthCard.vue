@@ -3,7 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ConnectError, Code } from '@connectrpc/connect'
 import { oauthClientClient } from '../api'
-import { errorMessage } from '../api/errors'
+import { errorMessage, versionConflict } from '../api/errors'
 import Icon from './ui/Icon.vue'
 import Spinner from './ui/Spinner.vue'
 import CopyButton from './ui/CopyButton.vue'
@@ -39,6 +39,9 @@ const redirectUri = ref('')
 const requiredScopes = ref<string[]>([])
 const flowAvailable = ref(false)
 const updatedAt = ref('')
+// The pair's version as last read, sent back with every save and removal:
+// one made against a pair someone changed since is refused, not applied.
+const version = ref('')
 
 const formOpen = ref(false)
 const formClientId = ref('')
@@ -58,6 +61,7 @@ async function loadStatus() {
     requiredScopes.value = resp.requiredScopes
     flowAvailable.value = resp.flowAvailable
     updatedAt.value = resp.updatedAt
+    version.value = resp.version
     cardState.value = 'ready'
   } catch (err) {
     // Unimplemented = the workspace plane serving this Console does not mount
@@ -81,12 +85,16 @@ async function save() {
       provider: 'google',
       clientId: formClientId.value.trim(),
       clientSecret: formClientSecret.value.trim(),
+      expectedVersion: version.value,
     })
     toast.success(t('integrations.google.toast.saved'))
     formOpen.value = false
     formClientSecret.value = ''
     await loadStatus()
   } catch (err) {
+    // The form was opened on what the card showed: on a conflict it closes
+    // over what is there now, to be opened again on that.
+    if (await reloadOnConflict(err)) formOpen.value = false
     toast.error(errorMessage(err, t('integrations.google.toast.saveFailed')))
   } finally {
     busy.value = false
@@ -103,14 +111,23 @@ async function remove() {
   if (!ok || busy.value) return
   busy.value = true
   try {
-    await oauthClientClient.deleteOAuthClient({ provider: 'google' })
+    await oauthClientClient.deleteOAuthClient({ provider: 'google', expectedVersion: version.value })
     toast.success(t('integrations.google.toast.removed'))
     await loadStatus()
   } catch (err) {
+    await reloadOnConflict(err)
     toast.error(errorMessage(err, t('integrations.google.toast.removeFailed')))
   } finally {
     busy.value = false
   }
+}
+
+// A write refused because the pair changed meanwhile: show it as it is
+// now, so the next try is made against that. Reports whether it was one.
+async function reloadOnConflict(err: unknown): Promise<boolean> {
+  if (!versionConflict(err)) return false
+  await loadStatus()
+  return true
 }
 
 function openForm() {

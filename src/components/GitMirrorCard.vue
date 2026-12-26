@@ -3,7 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ConnectError, Code } from '@connectrpc/connect'
 import { boxRepoClient } from '../api'
-import { errorMessage } from '../api/errors'
+import { errorMessage, versionConflict } from '../api/errors'
 import Icon from './ui/Icon.vue'
 import Spinner from './ui/Spinner.vue'
 import { useToast } from '../composables/useToast'
@@ -32,6 +32,9 @@ const configured = ref(false)
 const remoteUrl = ref('')
 const lastUpdate = ref('')
 const lastError = ref('')
+// The mirror's version as last read, sent back with every save and removal:
+// one made against a mirror someone changed since is refused, not applied.
+const version = ref('')
 
 const formOpen = ref(false)
 const formUrl = ref('')
@@ -46,6 +49,7 @@ async function loadStatus() {
     remoteUrl.value = resp.remoteUrl
     lastUpdate.value = resp.lastUpdate
     lastError.value = resp.lastError
+    version.value = resp.version
     cardState.value = 'ready'
   } catch (err) {
     // FAILED_PRECONDITION = not a dedicated box / credentials not deposited:
@@ -69,12 +73,16 @@ async function save() {
       remoteUrl: formUrl.value.trim(),
       remoteUsername: formUsername.value.trim(),
       remotePassword: formToken.value,
+      expectedVersion: version.value,
     })
     toast.success(t('gitMirror.toast.saved'))
     formOpen.value = false
     formToken.value = ''
     await loadStatus()
   } catch (err) {
+    // The form was opened on what the card showed: on a conflict it closes
+    // over what is there now, to be opened again on that.
+    if (await reloadOnConflict(err)) formOpen.value = false
     toast.error(errorMessage(err, t('gitMirror.toast.saveFailed')))
   } finally {
     busy.value = false
@@ -104,14 +112,23 @@ async function remove() {
   if (!ok || busy.value) return
   busy.value = true
   try {
-    await boxRepoClient.deletePushMirror({ repo: props.repo })
+    await boxRepoClient.deletePushMirror({ repo: props.repo, expectedVersion: version.value })
     toast.success(t('gitMirror.toast.removed'))
     await loadStatus()
   } catch (err) {
+    await reloadOnConflict(err)
     toast.error(errorMessage(err, t('gitMirror.toast.removeFailed')))
   } finally {
     busy.value = false
   }
+}
+
+// A write refused because the mirror changed meanwhile: show it as it is
+// now, so the next try is made against that. Reports whether it was one.
+async function reloadOnConflict(err: unknown): Promise<boolean> {
+  if (!versionConflict(err)) return false
+  await loadStatus()
+  return true
 }
 
 function openForm() {

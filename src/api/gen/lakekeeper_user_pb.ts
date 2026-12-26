@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file lakekeeper_user.proto.
  */
 export const file_lakekeeper_user: GenFile = /*@__PURE__*/
-  fileDesc("ChVsYWtla2VlcGVyX3VzZXIucHJvdG8SEmxha2VrZWVwZXJfdXNlci52MSJECg5BZGRVc2VyUmVxdWVzdBIMCgRuYW1lGAEgASgJEgwKBHJvbGUYAiABKAkSFgoOd2FyZWhvdXNlX25hbWUYAyABKAkibQoPQWRkVXNlclJlc3BvbnNlEjAKBHVzZXIYASABKAsyIi5sYWtla2VlcGVyX3VzZXIudjEuTGFrZWtlZXBlclVzZXISEQoJY2xpZW50X2lkGAIgASgJEhUKDWNsaWVudF9zZWNyZXQYAyABKAkiJAoRUmVtb3ZlVXNlclJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSIUChJSZW1vdmVVc2VyUmVzcG9uc2UiEgoQTGlzdFVzZXJzUmVxdWVzdCJGChFMaXN0VXNlcnNSZXNwb25zZRIxCgV1c2VycxgBIAMoCzIiLmxha2VrZWVwZXJfdXNlci52MS5MYWtla2VlcGVyVXNlciJLCg5MYWtla2VlcGVyVXNlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBHJvbGUYAyABKAkSEQoJd2FyZWhvdXNlGAQgASgJMqgCChVMYWtla2VlcGVyVXNlclNlcnZpY2USVAoHQWRkVXNlchIiLmxha2VrZWVwZXJfdXNlci52MS5BZGRVc2VyUmVxdWVzdBojLmxha2VrZWVwZXJfdXNlci52MS5BZGRVc2VyUmVzcG9uc2UiABJdCgpSZW1vdmVVc2VyEiUubGFrZWtlZXBlcl91c2VyLnYxLlJlbW92ZVVzZXJSZXF1ZXN0GiYubGFrZWtlZXBlcl91c2VyLnYxLlJlbW92ZVVzZXJSZXNwb25zZSIAEloKCUxpc3RVc2VycxIkLmxha2VrZWVwZXJfdXNlci52MS5MaXN0VXNlcnNSZXF1ZXN0GiUubGFrZWtlZXBlcl91c2VyLnYxLkxpc3RVc2Vyc1Jlc3BvbnNlIgBCTVpLZ2l0aHViLmNvbS9mYWlydGllci93b3Jrc3BhY2UtYXBpL3Byb3RvL2xha2VrZWVwZXJfdXNlci92MTtsYWtla2VlcGVydXNlcnYxYgZwcm90bzM");
+  fileDesc("ChVsYWtla2VlcGVyX3VzZXIucHJvdG8SEmxha2VrZWVwZXJfdXNlci52MSJECg5BZGRVc2VyUmVxdWVzdBIMCgRuYW1lGAEgASgJEgwKBHJvbGUYAiABKAkSFgoOd2FyZWhvdXNlX25hbWUYAyABKAkicgoPQWRkVXNlclJlc3BvbnNlEjAKBHVzZXIYASABKAsyIi5sYWtla2VlcGVyX3VzZXIudjEuTGFrZWtlZXBlclVzZXISEQoJY2xpZW50X2lkGAIgASgJEhoKDWNsaWVudF9zZWNyZXQYAyABKAlCA4ABASI+ChFSZW1vdmVVc2VyUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhgKEGV4cGVjdGVkX3ZlcnNpb24YAiABKAkiKgoOR2V0VXNlclJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSJDCg9HZXRVc2VyUmVzcG9uc2USMAoEdXNlchgBIAEoCzIiLmxha2VrZWVwZXJfdXNlci52MS5MYWtla2VlcGVyVXNlciJkChFVcGRhdGVVc2VyUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEgwKBHJvbGUYAiABKAkSFgoOd2FyZWhvdXNlX25hbWUYAyABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgEIAEoCSJGChJVcGRhdGVVc2VyUmVzcG9uc2USMAoEdXNlchgBIAEoCzIiLmxha2VrZWVwZXJfdXNlci52MS5MYWtla2VlcGVyVXNlciIUChJSZW1vdmVVc2VyUmVzcG9uc2UiEgoQTGlzdFVzZXJzUmVxdWVzdCJGChFMaXN0VXNlcnNSZXNwb25zZRIxCgV1c2VycxgBIAMoCzIiLmxha2VrZWVwZXJfdXNlci52MS5MYWtla2VlcGVyVXNlciJvCg5MYWtla2VlcGVyVXNlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBHJvbGUYAyABKAkSEQoJd2FyZWhvdXNlGAQgASgJEhEKCWNsaWVudF9pZBgFIAEoCRIPCgd2ZXJzaW9uGAYgASgJMt0DChVMYWtla2VlcGVyVXNlclNlcnZpY2USVAoHQWRkVXNlchIiLmxha2VrZWVwZXJfdXNlci52MS5BZGRVc2VyUmVxdWVzdBojLmxha2VrZWVwZXJfdXNlci52MS5BZGRVc2VyUmVzcG9uc2UiABJdCgpSZW1vdmVVc2VyEiUubGFrZWtlZXBlcl91c2VyLnYxLlJlbW92ZVVzZXJSZXF1ZXN0GiYubGFrZWtlZXBlcl91c2VyLnYxLlJlbW92ZVVzZXJSZXNwb25zZSIAEloKCUxpc3RVc2VycxIkLmxha2VrZWVwZXJfdXNlci52MS5MaXN0VXNlcnNSZXF1ZXN0GiUubGFrZWtlZXBlcl91c2VyLnYxLkxpc3RVc2Vyc1Jlc3BvbnNlIgASVAoHR2V0VXNlchIiLmxha2VrZWVwZXJfdXNlci52MS5HZXRVc2VyUmVxdWVzdBojLmxha2VrZWVwZXJfdXNlci52MS5HZXRVc2VyUmVzcG9uc2UiABJdCgpVcGRhdGVVc2VyEiUubGFrZWtlZXBlcl91c2VyLnYxLlVwZGF0ZVVzZXJSZXF1ZXN0GiYubGFrZWtlZXBlcl91c2VyLnYxLlVwZGF0ZVVzZXJSZXNwb25zZSIAQk1aS2dpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by9sYWtla2VlcGVyX3VzZXIvdjE7bGFrZWtlZXBlcnVzZXJ2MWIGcHJvdG8z");
 
 /**
  * @generated from message lakekeeper_user.v1.AddUserRequest
@@ -88,6 +88,16 @@ export type RemoveUserRequest = Message<"lakekeeper_user.v1.RemoveUserRequest"> 
    * @generated from field: string user_id = 1;
    */
   userId: string;
+
+  /**
+   * Optional: the version (LakekeeperUser.version) this removal was made
+   * against. When the account has changed since, nothing is removed and the
+   * call fails with ABORTED and a pipeline.v1.VersionConflict detail
+   * carrying the current version. Empty is not checked.
+   *
+   * @generated from field: string expected_version = 2;
+   */
+  expectedVersion: string;
 };
 
 /**
@@ -96,6 +106,109 @@ export type RemoveUserRequest = Message<"lakekeeper_user.v1.RemoveUserRequest"> 
  */
 export const RemoveUserRequestSchema: GenMessage<RemoveUserRequest> = /*@__PURE__*/
   messageDesc(file_lakekeeper_user, 2);
+
+/**
+ * @generated from message lakekeeper_user.v1.GetUserRequest
+ */
+export type GetUserRequest = Message<"lakekeeper_user.v1.GetUserRequest"> & {
+  /**
+   * Exactly one of id and name.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * The name it was added under (LakekeeperUser.name).
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message lakekeeper_user.v1.GetUserRequest.
+ * Use `create(GetUserRequestSchema)` to create a new message.
+ */
+export const GetUserRequestSchema: GenMessage<GetUserRequest> = /*@__PURE__*/
+  messageDesc(file_lakekeeper_user, 3);
+
+/**
+ * @generated from message lakekeeper_user.v1.GetUserResponse
+ */
+export type GetUserResponse = Message<"lakekeeper_user.v1.GetUserResponse"> & {
+  /**
+   * @generated from field: lakekeeper_user.v1.LakekeeperUser user = 1;
+   */
+  user?: LakekeeperUser | undefined;
+};
+
+/**
+ * Describes the message lakekeeper_user.v1.GetUserResponse.
+ * Use `create(GetUserResponseSchema)` to create a new message.
+ */
+export const GetUserResponseSchema: GenMessage<GetUserResponse> = /*@__PURE__*/
+  messageDesc(file_lakekeeper_user, 4);
+
+/**
+ * @generated from message lakekeeper_user.v1.UpdateUserRequest
+ */
+export type UpdateUserRequest = Message<"lakekeeper_user.v1.UpdateUserRequest"> & {
+  /**
+   * ID of the service account (LakekeeperUser.id).
+   *
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * The new role: "reader", "writer" or "admin"; empty keeps the current one.
+   *
+   * @generated from field: string role = 2;
+   */
+  role: string;
+
+  /**
+   * The warehouse to hold the role on, by name; empty keeps the current one.
+   *
+   * @generated from field: string warehouse_name = 3;
+   */
+  warehouseName: string;
+
+  /**
+   * Optional: the version (LakekeeperUser.version) this update was made
+   * against. When the account has changed since, nothing is written and the
+   * call fails with ABORTED and a pipeline.v1.VersionConflict detail
+   * carrying the current version. Empty is not checked.
+   *
+   * @generated from field: string expected_version = 4;
+   */
+  expectedVersion: string;
+};
+
+/**
+ * Describes the message lakekeeper_user.v1.UpdateUserRequest.
+ * Use `create(UpdateUserRequestSchema)` to create a new message.
+ */
+export const UpdateUserRequestSchema: GenMessage<UpdateUserRequest> = /*@__PURE__*/
+  messageDesc(file_lakekeeper_user, 5);
+
+/**
+ * @generated from message lakekeeper_user.v1.UpdateUserResponse
+ */
+export type UpdateUserResponse = Message<"lakekeeper_user.v1.UpdateUserResponse"> & {
+  /**
+   * @generated from field: lakekeeper_user.v1.LakekeeperUser user = 1;
+   */
+  user?: LakekeeperUser | undefined;
+};
+
+/**
+ * Describes the message lakekeeper_user.v1.UpdateUserResponse.
+ * Use `create(UpdateUserResponseSchema)` to create a new message.
+ */
+export const UpdateUserResponseSchema: GenMessage<UpdateUserResponse> = /*@__PURE__*/
+  messageDesc(file_lakekeeper_user, 6);
 
 /**
  * @generated from message lakekeeper_user.v1.RemoveUserResponse
@@ -108,7 +221,7 @@ export type RemoveUserResponse = Message<"lakekeeper_user.v1.RemoveUserResponse"
  * Use `create(RemoveUserResponseSchema)` to create a new message.
  */
 export const RemoveUserResponseSchema: GenMessage<RemoveUserResponse> = /*@__PURE__*/
-  messageDesc(file_lakekeeper_user, 3);
+  messageDesc(file_lakekeeper_user, 7);
 
 /**
  * @generated from message lakekeeper_user.v1.ListUsersRequest
@@ -121,7 +234,7 @@ export type ListUsersRequest = Message<"lakekeeper_user.v1.ListUsersRequest"> & 
  * Use `create(ListUsersRequestSchema)` to create a new message.
  */
 export const ListUsersRequestSchema: GenMessage<ListUsersRequest> = /*@__PURE__*/
-  messageDesc(file_lakekeeper_user, 4);
+  messageDesc(file_lakekeeper_user, 8);
 
 /**
  * @generated from message lakekeeper_user.v1.ListUsersResponse
@@ -138,7 +251,7 @@ export type ListUsersResponse = Message<"lakekeeper_user.v1.ListUsersResponse"> 
  * Use `create(ListUsersResponseSchema)` to create a new message.
  */
 export const ListUsersResponseSchema: GenMessage<ListUsersResponse> = /*@__PURE__*/
-  messageDesc(file_lakekeeper_user, 5);
+  messageDesc(file_lakekeeper_user, 9);
 
 /**
  * LakekeeperUser represents a data platform service account.
@@ -174,6 +287,25 @@ export type LakekeeperUser = Message<"lakekeeper_user.v1.LakekeeperUser"> & {
    * @generated from field: string warehouse = 4;
    */
   warehouse: string;
+
+  /**
+   * OAuth2 client ID it signs in with (not a secret; the secret is shown
+   * only by AddUser).
+   *
+   * @generated from field: string client_id = 5;
+   */
+  clientId: string;
+
+  /**
+   * The account's version: it changes when its role, its warehouse or its
+   * client changes, through any client. It is derived from that state, which
+   * the identity provider and the catalog keep, not from a counter: an
+   * account changed and changed back is at its old version again. Opaque:
+   * compare it for equality only, and send it back as expected_version.
+   *
+   * @generated from field: string version = 6;
+   */
+  version: string;
 };
 
 /**
@@ -181,7 +313,7 @@ export type LakekeeperUser = Message<"lakekeeper_user.v1.LakekeeperUser"> & {
  * Use `create(LakekeeperUserSchema)` to create a new message.
  */
 export const LakekeeperUserSchema: GenMessage<LakekeeperUser> = /*@__PURE__*/
-  messageDesc(file_lakekeeper_user, 6);
+  messageDesc(file_lakekeeper_user, 10);
 
 /**
  * LakekeeperUserService manages data platform service accounts. Each service
@@ -223,6 +355,31 @@ export const LakekeeperUserService: GenService<{
     methodKind: "unary";
     input: typeof ListUsersRequestSchema;
     output: typeof ListUsersResponseSchema;
+  },
+  /**
+   * GetUser returns one service account, by id or by name (import by name).
+   * NOT_FOUND when the workspace has none.
+   *
+   * @generated from rpc lakekeeper_user.v1.LakekeeperUserService.GetUser
+   */
+  getUser: {
+    methodKind: "unary";
+    input: typeof GetUserRequestSchema;
+    output: typeof GetUserResponseSchema;
+  },
+  /**
+   * UpdateUser changes a service account in place: its role, and the
+   * warehouse the role is on (the role is moved, and the account keeps no
+   * role on any other warehouse). A field left empty keeps what the account
+   * has. The name, the id and the OAuth client cannot change: its
+   * credentials stay valid.
+   *
+   * @generated from rpc lakekeeper_user.v1.LakekeeperUserService.UpdateUser
+   */
+  updateUser: {
+    methodKind: "unary";
+    input: typeof UpdateUserRequestSchema;
+    output: typeof UpdateUserResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_lakekeeper_user, 0);

@@ -501,6 +501,16 @@ export interface FakeOptions {
      * against what a reload lists, goes through.
      */
     workflowChangedMeanwhile?: boolean
+    /**
+     * Serve a catalog service account, the workspace's Google OAuth client
+     * and a push mirror on every repo, each with a version (workspace-api
+     * 0.64+). With `settingsChangedMeanwhile`, each is changed by someone
+     * else just before the Console's first removal of it: that removal is
+     * refused as stale, the next one, made against what a reload reads,
+     * goes through.
+     */
+    settings?: boolean
+    settingsChangedMeanwhile?: boolean
 }
 
 /** The commit PutFile reports, as a Gitea that returns one does. */
@@ -519,6 +529,17 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
     }
     if (opts.workflowChangedMeanwhile) for (const w of api.workflows) w.version = '5'
     let changedMeanwhile = !!opts.workflowChangedMeanwhile
+    const settings = {
+        users: opts.settings ? [{ id: 'sa-1', name: 'etl-bot', role: 'writer', warehouse: 'default', clientId: 'etl-bot', version: '7' }] : [],
+        oauth: { configured: !!opts.settings, clientId: opts.settings ? 'app.apps.googleusercontent.com' : '', version: opts.settings ? '3' : '0' },
+        mirrors: {} as Record<string, { configured: boolean; version: string }>,
+    }
+    const staleOnce = new Set(opts.settingsChangedMeanwhile ? ['user', 'oauth', 'mirror'] : [])
+    // The first removal of each kind finds it changed (its version moved).
+    const changedFirst = (kind: string, bump: () => void) => {
+        if (staleOnce.delete(kind)) bump()
+    }
+    const mirrorOf = (repo: string) => (settings.mirrors[repo] ??= { configured: !!opts.settings, version: opts.settings ? '11' : '0' })
 
     // Every item as served: with `drift`, the fields DRIFT gives it, and a
     // slug (the name) so the notices can name its file.
@@ -813,6 +834,42 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 c.displayName = display
                 c.name = display
                 return ok(route, { connection: c })
+            }
+
+            case 'LakekeeperUserService/ListUsers':
+                if (!opts.settings) break
+                return ok(route, { users: settings.users })
+            case 'LakekeeperUserService/RemoveUser': {
+                if (!opts.settings) break
+                const u = settings.users.find((x) => x.id === body.userId)
+                if (!u) return fail(route, 'not_found', 'service account not found')
+                changedFirst('user', () => (u.version = '8'))
+                if (body.expectedVersion && body.expectedVersion !== u.version) return failStale(route, u.version, 'service_account')
+                settings.users = settings.users.filter((x) => x !== u)
+                return ok(route, {})
+            }
+            case 'OAuthClientService/GetOAuthClient':
+                if (!opts.settings) break
+                return ok(route, { ...settings.oauth, redirectUri: `${API}/oauth/google/callback`, requiredScopes: [], flowAvailable: settings.oauth.configured })
+            case 'OAuthClientService/DeleteOAuthClient': {
+                if (!opts.settings) break
+                changedFirst('oauth', () => (settings.oauth.version = '4'))
+                if (body.expectedVersion && body.expectedVersion !== settings.oauth.version) return failStale(route, settings.oauth.version, 'oauth_client')
+                settings.oauth = { configured: false, clientId: '', version: '0' }
+                return ok(route, {})
+            }
+            case 'BoxRepoService/GetPushMirror': {
+                if (!opts.settings) break
+                const m = mirrorOf(String(body.repo))
+                return ok(route, m.configured ? { configured: true, remoteUrl: `https://git.example.com/acme/${String(body.repo)}.git`, version: m.version } : { version: '0' })
+            }
+            case 'BoxRepoService/DeletePushMirror': {
+                if (!opts.settings) break
+                const m = mirrorOf(String(body.repo))
+                changedFirst('mirror', () => (m.version = '12'))
+                if (body.expectedVersion && body.expectedVersion !== m.version) return failStale(route, m.version, 'push_mirror')
+                settings.mirrors[String(body.repo)] = { configured: false, version: '0' }
+                return ok(route, {})
             }
 
             case 'AccessTokenService/RevokeAccessToken': {
