@@ -191,6 +191,21 @@ test('a run that succeeded with warnings says so, translated by code', async ({ 
     await expect(items.nth(1)).toHaveText('Something a newer worker noticed.')
 })
 
+test("the list's Last run flags a run that succeeded with warnings", async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto('/pipelines')
+
+    // Only orders' last run had warnings; the badge counts them and its
+    // tooltip says what each one was, translated by code.
+    const badges = page.getByTestId('last-run-warning-badge')
+    await expect(badges).toHaveCount(1)
+    await expect(badges).toHaveText('2 warnings')
+    await expect(badges).toHaveAttribute(
+        'title',
+        'Only the first page of orders was loaded: no paginator was set and none could be detected. Set one in the pipeline configuration.\nSomething a newer worker noticed.',
+    )
+})
+
 test('deleted pipelines are listed apart, keep their runs, and only purge from there', async ({ page }) => {
     // An administrator, on a workspace without MCP: WhoAmI says so.
     const api = await fakeWorkspaceApi(page, { admin: true })

@@ -88,6 +88,27 @@ test('?workflow= opens the detail on the failed run, with the failing step and w
     await expect(detail.getByRole('button', { name: 'Load older runs' })).toHaveCount(0)
 })
 
+test("a run whose pipeline step succeeded with warnings says so, and the step says what", async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto(`/workflows?workflow=${NIGHTLY}`)
+
+    const detail = page.getByTestId('workflow-detail')
+    const warned = detail.getByTestId('workflow-run').nth(1)
+    await expect(warned).toContainText('All 4 steps succeeded, with warnings')
+    // A clean successful run reads as before.
+    await expect(detail.getByTestId('workflow-run').nth(2)).toContainText('All 4 steps succeeded')
+    await expect(detail.getByTestId('workflow-run').nth(2)).not.toContainText('with warnings')
+
+    await warned.getByRole('button').first().click()
+    const steps = warned.getByTestId('workflow-step-run')
+    await expect(steps).toHaveCount(4)
+    await expect(steps.nth(0).getByTestId('step-run-warning-count')).toHaveText('1 warning')
+    await expect(steps.nth(0).getByTestId('step-run-warnings')).toHaveText(
+        'Only the first page of orders was loaded: no paginator was set and none could be detected. Set one in the pipeline configuration.',
+    )
+    await expect(warned.getByTestId('step-run-warnings')).toHaveCount(1)
+})
+
 test('the editor builds a step list and warns about double runs', async ({ page }) => {
     const api = await fakeWorkspaceApi(page)
     await page.goto('/workflows')
