@@ -29,6 +29,7 @@ import {
     credentialsProvided,
     formFieldFor,
     googleScopeFor,
+    guidedHoldsCredentials,
     isValidJson,
     missingSecrets,
     unpackSourceConfig,
@@ -213,6 +214,13 @@ const createdPipelineId = ref('')
 // watcher would fire *after* that and overwrite the very fields it just
 // filled. Defaults belong to the act of choosing, not to the value.
 function selectSource(key: string) {
+  // A credential typed for one type is not the next one's: a MySQL password
+  // would otherwise land in a PostgreSQL form keeping its connection string,
+  // which shows no field for it, and be sent unseen.
+  if (key !== form.sourceKey) {
+    form.credentialsRaw = ''
+    form.dbPassword = ''
+  }
   form.sourceKey = key
   const next = sourceForKey(key)
   // Cloned, because a default can be an array (a database's empty table list)
@@ -278,7 +286,9 @@ function validate(): boolean {
   }
   // Its credentials are those values, never the raw textarea, so whatever
   // another type left there is not this pipeline's problem.
-  if (!source.value.secretRefs && !form.connectionId && !form.oauthGrantId && !isValidJson(form.credentialsRaw)) {
+  // Nor does a guided form with its own credential fields read it.
+  const editorRead = !(guidedMode.value && guidedHoldsCredentials(form))
+  if (editorRead && !source.value.secretRefs && !form.connectionId && !form.oauthGrantId && !isValidJson(form.credentialsRaw)) {
     errors.push(`${t('pipelines.sourceCredentials')}: ${t('pipelines.validation.invalidJson')}`)
   }
   // On create, a Google-backed pipeline needs one credential method: a Google
@@ -564,6 +574,7 @@ function goBack() {
           :field-errors="fieldErrors"
           :is-edit="isEdit"
           :pipeline-id="editId"
+          :has-stored-credentials="hasStoredCredentials"
           @select-source="selectSource"
           @slug-input="onSlugInput"
           :before-files-write="beforeFilesWrite"

@@ -6,7 +6,14 @@
 // only decides which of the three to show.
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { guidedConfigText, guidedFieldsFromText, parseConfigObject } from '../../lib/pipelineConfig'
+import {
+    guidedCarryRefused,
+    guidedConfigText,
+    guidedCredentialsFromText,
+    guidedCredentialsText,
+    guidedFieldsFromText,
+    parseConfigObject,
+} from '../../lib/pipelineConfig'
 import type { PipelineForm, PipelineSource } from '../../lib/pipelineSources'
 import FileDropManager from '../FileDropManager.vue'
 import Icon from '../ui/Icon.vue'
@@ -22,6 +29,8 @@ const props = defineProps<{
     isEdit: boolean
     /** The pipeline being edited, for the file drop. Empty while creating. */
     pipelineId: string
+    /** On edit: whether the server is keeping any credential for this pipeline. */
+    hasStoredCredentials?: boolean
     /** Passed to the file drop (FileDropManager's beforeWrite / afterWrite). */
     beforeFilesWrite?: () => Promise<void>
     afterFilesWrite?: () => Promise<void>
@@ -46,33 +55,51 @@ const guidedForm = computed(() => (props.source.guided ? SOURCE_FORMS[props.sour
 // loaded before the form was edited. The way back is refused, with a reason,
 // when the form cannot hold what the editor says — switching anyway would
 // drop it on the next save.
-const cannotGuide = ref(false)
+//
+// The same holds for a credential the guided form has a field for (a
+// database's password): the toggle moves it into the credentials editor and
+// back, so it is in one place at a time, and nothing left in the editor is
+// sent from the guided form.
+const cannotGuide = ref<'' | 'config' | 'credentials' | 'hiddenCredentials'>('')
 // The text the toggle wrote on the way to JSON. Unchanged, the way back needs
 // no parsing: a half-filled form (a new MySQL pipeline with no tables yet) is
 // not a config isGuidable accepts, and looking at its JSON must not trap it.
 let writtenText: string | null = null
 watch(
-    () => props.form.sourceConfigRaw,
-    () => (cannotGuide.value = false),
+    () => [props.form.sourceConfigRaw, props.form.credentialsRaw],
+    () => (cannotGuide.value = ''),
 )
 function toggleMode() {
-    cannotGuide.value = false
+    cannotGuide.value = ''
     if (!advancedJson.value) {
         writtenText = guidedConfigText(props.form)
+        Object.assign(props.form, guidedCredentialsText(props.form))
         props.form.sourceConfigRaw = writtenText
         advancedJson.value = true
         return
     }
-    if (writtenText !== null && props.form.sourceConfigRaw === writtenText) {
-        advancedJson.value = false
+    let fields: Partial<PipelineForm> | null = {}
+    if (writtenText === null || props.form.sourceConfigRaw !== writtenText) {
+        fields = guidedFieldsFromText(props.form)
+        if (!fields) {
+            cannotGuide.value = 'config'
+            return
+        }
+    }
+    const credentials = guidedCredentialsFromText(props.form)
+    if (!credentials) {
+        cannotGuide.value = 'credentials'
         return
     }
-    const fields = guidedFieldsFromText(props.form)
-    if (!fields) {
-        cannotGuide.value = true
+    // Nor into a state that shows no field for it (a kept connection_string):
+    // it would be sent unseen.
+    const ctx = { keepCredentials: props.isEdit && !!props.hasStoredCredentials }
+    if (guidedCarryRefused({ ...props.form, ...fields, ...credentials }, ctx)) {
+        cannotGuide.value = 'hiddenCredentials'
         return
     }
-    Object.assign(props.form, fields)
+    // Credentials last: a form's toForm empties its write-only fields.
+    Object.assign(props.form, fields, credentials)
     writtenText = null
     advancedJson.value = false
 }
@@ -193,7 +220,13 @@ const configNotice = computed(() => {
                     <span>{{ t(configNotice) }}</span>
                 </div>
                 <p v-if="cannotGuide" class="mb-2.5 text-xs leading-[1.5]" style="color: var(--warn-ink)">
-                    {{ t('pipelinesUi.wizard.configure.cannotGuide') }}
+                    {{
+                        cannotGuide === 'credentials'
+                            ? t('pipelinesUi.wizard.configure.cannotGuideCredentials')
+                            : cannotGuide === 'hiddenCredentials'
+                              ? t('pipelinesUi.wizard.configure.cannotGuideStoredUrl')
+                              : t('pipelinesUi.wizard.configure.cannotGuide')
+                    }}
                 </p>
                 <label class="mb-1.5 block text-[12.5px] font-semibold" style="color: var(--ink-2)">
                     {{ t('pipelinesUi.wizard.configure.genericConfig') }}

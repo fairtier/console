@@ -25,7 +25,10 @@
 // `attach_params.password` by buildCredentials. One whose credential depends
 // on the fields beside it (PostgreSQL: the password is bound to the host,
 // port, database, user and sslmode) gets its own form from CREDENTIAL_FORMS,
-// connection included. And a source that needs none at
+// connection included. Those fields and the raw textarea under Advanced JSON
+// are one credential: SourceCard's toggle carries it between them
+// (guidedCredentialsText / guidedCredentialsFromText), and the guided form
+// never reads the textarea. And a source that needs none at
 // all (a PDF at a public URL) is not shown this card at all, which is the
 // wizard's decision, made from `source.credentials`.
 //
@@ -36,7 +39,7 @@
 import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DETACH, type GoogleConnect } from '../../composables/useGoogleConnect'
-import { secretNamesFor } from '../../lib/pipelineConfig'
+import { credentialsPlaceholder, secretNamesFor } from '../../lib/pipelineConfig'
 import { connectionLabel } from '../../stores/connections'
 import type { PipelineForm, PipelineSource } from '../../lib/pipelineSources'
 import Icon from '../ui/Icon.vue'
@@ -75,6 +78,11 @@ const namedFields = computed(() =>
 // password) brings its own form, when the guided form is on screen.
 const credentialForm = computed(() =>
     props.source.guided && !props.advancedJson ? CREDENTIAL_FORMS[props.source.key] : undefined,
+)
+
+// The raw editor's example, in the shape the config beside it takes.
+const rawPlaceholder = computed(() =>
+    credentialsPlaceholder(props.form, props.advancedJson, { keepCredentials: props.isEdit && props.hasStoredCredentials }),
 )
 
 // The secret names the config refers to, for a secretRefs source; [] otherwise.
@@ -283,7 +291,7 @@ watch(
                     <textarea
                         v-model="form.credentialsRaw"
                         rows="4"
-                        :placeholder="source.credentialsPlaceholder"
+                        :placeholder="rawPlaceholder"
                         class="w-full resize-y rounded-[10px] border px-[13px] py-[11px] font-mono text-[13px] leading-[1.5] outline-none"
                         style="background: var(--surface-2); border-color: var(--line); color: var(--ink)"
                     ></textarea>
@@ -346,6 +354,7 @@ watch(
                 </label>
                 <input
                     v-model="form[f.field]"
+                    :aria-label="t(f.labelKey)"
                     type="password"
                     autocomplete="new-password"
                     :placeholder="isEdit ? t('pipelinesUi.wizard.configure.credentialsKeep') : ''"
@@ -368,8 +377,9 @@ watch(
             </label>
             <textarea
                 v-model="form.credentialsRaw"
+                :aria-label="t('pipelines.sourceCredentials')"
                 rows="2"
-                :placeholder="source.credentialsPlaceholder"
+                :placeholder="rawPlaceholder"
                 class="w-full resize-y rounded-[10px] border px-[13px] py-[11px] font-mono text-[13px] leading-[1.5] outline-none"
                 style="background: var(--surface-2); border-color: var(--line); color: var(--ink)"
             ></textarea>

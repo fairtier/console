@@ -346,6 +346,22 @@ export interface PipelineSource {
     configPlaceholder: string
     /** The same, for the raw credentials editor. */
     credentialsPlaceholder: string
+    /**
+     * The credentials editor's placeholder for the config in the JSON editor
+     * (null while that is not an object) and the pipeline being edited, when
+     * the shape of the credentials depends on them: a sql_database pipeline
+     * that keeps a stored `connection_string`, under a config naming no
+     * connection, is the older shape. Absent: `credentialsPlaceholder`.
+     */
+    credentialsPlaceholderFor?(config: Record<string, unknown> | null, form: PipelineForm, ctx?: FormContext): string
+    /**
+     * Whether the guided form, in this state, shows no field for the
+     * credential it holds (sql_database keeping its stored connection_string:
+     * the form shows that, not a password). The Advanced JSON toggle refuses
+     * to carry a typed credential back into such a state, where it would be
+     * sent unseen.
+     */
+    credentialsHidden?(form: PipelineForm, ctx?: FormContext): boolean
 
     /**
      * True when a parsed config fits the guided form. False sends the wizard
@@ -406,6 +422,14 @@ export interface PipelineSource {
 
     /** Named credential fields the guided form asks for; [] means none. */
     credentialFields: CredentialField[]
+    /**
+     * The credential fields a source's own credential form holds
+     * (CREDENTIAL_FORMS: sql_database's password), which are not
+     * `credentialFields` because the card does not render them as such.
+     * The Advanced JSON toggle carries these, like `credentialFields`,
+     * between the guided form and the credentials editor.
+     */
+    credentialFormFields?: CredentialField[]
     /** Present on the reader-style duckdb variants (pdf, webbed, httpfs, gdrive). */
     reader?: ReaderSpec
     /** Present on the database-style duckdb variants (mysql, mssql). */
