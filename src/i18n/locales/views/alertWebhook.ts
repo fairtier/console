@@ -1,0 +1,71 @@
+// Copy for the failure webhook card on the Integrations page: where the
+// workspace POSTs failed runs. Namespaced under `alertWebhook`.
+export default {
+  en: {
+    alertWebhook: {
+      title: 'Failure webhook',
+      subtitle:
+        'Sends failed pipeline, transformation and workflow runs to Slack or any address that accepts a Slack-style webhook — straight from this workspace.',
+      set: 'Set webhook',
+      notSet: 'Not set',
+      adminOnly: 'Only an administrator can set it.',
+      sendingTo: 'Sending failures to',
+      updatedAt: 'Last changed: {time}',
+      sendTest: 'Send test',
+      edit: 'Replace…',
+      remove: 'Remove',
+      save: 'Save',
+      cancel: 'Cancel',
+      url: 'Webhook URL',
+      urlHint: 'A public http(s) address. Stored encrypted and never shown again.',
+      toast: {
+        saved: 'Webhook saved.',
+        saveFailed: 'Could not save the webhook',
+        removed: 'Webhook removed.',
+        removeFailed: 'Could not remove the webhook',
+        loadFailed: 'Could not load the webhook',
+        testDelivered: 'Test message delivered.',
+        testRefused: 'Test not delivered: {error}',
+        testFailed: 'Could not send the test',
+      },
+      removeConfirm: {
+        title: 'Remove the webhook?',
+        body: 'Failures stop being sent to {origin}. In-app notifications continue.',
+        confirm: 'Remove',
+      },
+    },
+  },
+  cs: {
+    alertWebhook: {
+      title: 'Webhook pro selhání',
+      subtitle: 'Posílá selhané běhy pipeline, transformací a workflow do Slacku nebo na jiný webhook, přímo z tohoto workspace.',
+      set: 'Nastavit webhook',
+      notSet: 'Nenastaveno',
+      adminOnly: 'Nastavit ho může jen správce.',
+      sendingTo: 'Selhání se posílají na',
+      updatedAt: 'Naposledy změněno: {time}',
+      sendTest: 'Odeslat test',
+      edit: 'Nahradit…',
+      remove: 'Odebrat',
+      save: 'Uložit',
+      cancel: 'Zrušit',
+      url: 'URL webhooku',
+      urlHint: 'Veřejná adresa http(s). Uloženo šifrovaně, znovu se nezobrazí.',
+      toast: {
+        saved: 'Webhook uložen.',
+        saveFailed: 'Webhook se nepodařilo uložit',
+        removed: 'Webhook odebrán.',
+        removeFailed: 'Webhook se nepodařilo odebrat',
+        loadFailed: 'Webhook se nepodařilo načíst',
+        testDelivered: 'Testovací zpráva doručena.',
+        testRefused: 'Testovací zpráva nedoručena: {error}',
+        testFailed: 'Test se nepodařilo odeslat',
+      },
+      removeConfirm: {
+        title: 'Odebrat webhook?',
+        body: 'Selhání se přestanou posílat na {origin}. Upozornění v aplikaci zůstanou.',
+        confirm: 'Odebrat',
+      },
+    },
+  },
+}

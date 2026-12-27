@@ -331,7 +331,8 @@ outage, so there a *member* answer is asked again by the next view (an
 *administrator* one, or a workspace that serves neither signal, is kept).
 
 Gated this way: **Delete permanently** on a deleted pipeline
-(`PurgePipeline`), which a member sees as a note instead. The AI agents
+(`PurgePipeline`), which a member sees as a note instead, and the **Failure
+webhook** card's Set, Send test, Replace and Remove (below). The AI agents
 page's administrator section (above) reads `can_administer` from its own
 token list. A WhoAmI *administrator* or *member* answer is kept until the
 page is reloaded (someone promoted meanwhile reloads to see the action); an
@@ -341,6 +342,21 @@ transformation, workflow, Google connection, uploaded file or repo file;
 removing a catalog service account, the Google OAuth client, a push mirror
 or the demo project; revoking one's own access token), so the Console offers
 it to every member.
+
+## Failure webhook
+
+The **Integrations** page's *Failure webhook* card (workspace-api's
+`alertwebhook.v1.AlertWebhookService`, 0.81.0 and later) sets the one
+address the workspace POSTs failed pipeline, transformation and workflow
+runs to, as Slack-compatible JSON; workspace-api's README, § "Failure alerts:
+in the app, by email, to a webhook", has the body and the rules. The address
+is write-only: the card shows its origin (`https://hooks.example.com/…`),
+never its path, so *Replace…* asks for the whole address again. *Send test*
+asks the workspace to send one test message now and toasts what the
+receiver answered. Saves and removals send the version read, like the other
+settings above. Only an administrator is offered the buttons (a member sees
+whether one is set); an API without the service answers Unimplemented and
+the card hides.
 
 ## Machine status
 

@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GoogleOAuthCard from '../components/GoogleOAuthCard.vue'
 import GoogleConnectionsCard from '../components/GoogleConnectionsCard.vue'
+import AlertWebhookCard from '../components/AlertWebhookCard.vue'
 import Icon from '../components/ui/Icon.vue'
 import Spinner from '../components/ui/Spinner.vue'
 
@@ -12,7 +13,8 @@ const { t } = useI18n()
 // (workspace-level, consumed by pipelines and live SQL) first, then the
 // Google *application* it depends on. The page exists because connecting is a
 // one-time setup step that has to be findable outside the pipeline wizard.
-const CARDS = ['google-account', 'google'] as const
+// Then where the workspace sends its failures (the failure webhook).
+const CARDS = ['google-account', 'google', 'alert-webhook'] as const
 
 // Same pattern as GitView: each card probes its own availability and reports
 // back, so the page shows one spinner while probes run and one empty state if
@@ -52,6 +54,7 @@ const unavailable = computed(
     <div v-show="!loading">
       <GoogleConnectionsCard @state="(s) => onCardState('google-account', s)" />
       <GoogleOAuthCard @state="(s) => onCardState('google', s)" />
+      <AlertWebhookCard @state="(s) => onCardState('alert-webhook', s)" />
     </div>
   </div>
 </template>
