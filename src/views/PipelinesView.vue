@@ -173,7 +173,7 @@ const linkedRun = useLinkedRun<PipelineRun>({
   failedText: () => t('pipelinesUi.toast.loadRunsFailed'),
 })
 async function showLinkedRun(id: string) {
-  const placed = await linkedRun.place(runs.value, id)
+  const placed = await linkedRun.place(() => runs.value, id)
   if (expandedId.value !== id) return
   runs.value = placed
   await linkedRun.reveal()
@@ -189,7 +189,8 @@ function openFromQuery() {
   // Another run of the row already open: no reload, just that run.
   else if (!runsLoading.value) void showLinkedRun(target)
 }
-watch(() => [route.query.pipeline, route.query.run], openFromQuery)
+// Two sources, compared one by one: only these keys reopen anything.
+watch([() => route.query.pipeline, () => route.query.run], openFromQuery)
 
 // A live pipeline waiting for a connection its file names. An archived one
 // keeps the name of a connection deleted under it, but it does not run, so

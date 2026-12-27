@@ -377,7 +377,7 @@ const linkedRun = useLinkedRun<TransformationRun>({
   failedText: () => t('transformationsUi.toast.loadRunsFailed'),
 })
 async function showLinkedRun(id: string) {
-  const placed = await linkedRun.place(runs.value, id)
+  const placed = await linkedRun.place(() => runs.value, id)
   if (expandedId.value !== id) return
   runs.value = placed
   await linkedRun.reveal()
@@ -393,7 +393,8 @@ function openFromQuery() {
   // Another run of the row already open: no reload, just that run.
   else if (!runsLoading.value) void showLinkedRun(target)
 }
-watch(() => [route.query.transformation, route.query.run], openFromQuery)
+// Two sources, compared one by one: only these keys reopen anything.
+watch([() => route.query.transformation, () => route.query.run], openFromQuery)
 
 async function toggleRuns(id: string) {
   if (expandedId.value === id) {

@@ -135,7 +135,7 @@ export default {
         bodyPending: 'The run has not started yet. It is taken off the queue and none of its steps run.',
         bodyRunning: 'The step that is running now is stopped and the steps after it are skipped. Steps that already finished keep what they loaded.',
         confirm: 'Cancel run',
-        keep: 'Keep running',
+        keep: "Don't cancel",
       },
       toast: {
         created: 'Workflow created',
@@ -288,7 +288,7 @@ export default {
         bodyPending: 'Běh ještě nezačal. Vyřadí se z fronty a žádný z jeho kroků nepoběží.',
         bodyRunning: 'Krok, který právě běží, se zastaví a kroky po něm se přeskočí. Kroky, které už doběhly, si nahraná data ponechají.',
         confirm: 'Zrušit běh',
-        keep: 'Nechat běžet',
+        keep: 'Nerušit',
       },
       toast: {
         created: 'Workflow vytvořen',

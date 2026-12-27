@@ -162,6 +162,9 @@ function setNumber(i: number, field: 'retries' | 'retryDelaySeconds', raw: strin
   const step = steps.value[i]
   if (!step) return
   step[field] = raw.trim() === '' ? Number.NaN : Number(raw)
+  // No retries disables the delay input: a delay left invalid there would
+  // block the save with no way to fix it, so it goes back to none.
+  if (field === 'retries' && step.retries === 0 && stepOptionErrors(step).retryDelaySeconds) step.retryDelaySeconds = 0
 }
 function setOnFailure(i: number, value: OnFailure) {
   const step = steps.value[i]

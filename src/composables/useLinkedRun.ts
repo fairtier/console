@@ -32,22 +32,27 @@ export function useLinkedRun<T extends LinkedRun>(opts: LinkedRunOptions<T>) {
 
     /**
      * The runs to show for ownerId: `runs`, plus the linked run when it was
-     * not among them. A workspace-api older than the lookup (Unimplemented)
+     * not among them. Pass a getter for the list as it is when the lookup
+     * answers, not a copy from before it. A workspace-api older than the lookup (Unimplemented)
      * shows the runs as they are, without a word: the run history is still
      * the right page.
      */
-    async function place(runs: T[], ownerId: string): Promise<T[]> {
+    async function place(current: () => T[], ownerId: string): Promise<T[]> {
         const id = opts.runId()
-        if (!id || runs.some((r) => r.id === id)) return runs
+        if (!id || current().some((r) => r.id === id)) return current()
+        const runs = () => current()
         try {
             const run = await opts.fetch(id)
-            if (run && opts.belongsTo(run, ownerId)) return withLinkedRun(runs, run)
+            // Superseded: the URL names another run by now.
+            if (opts.runId() !== id) return runs()
+            if (run && opts.belongsTo(run, ownerId)) return withLinkedRun(runs(), run)
             toast.error(opts.notFoundText())
         } catch (err) {
+            if (opts.runId() !== id) return runs()
             if (err instanceof ConnectError && err.code === Code.NotFound) toast.error(opts.notFoundText())
             else if (!(err instanceof ConnectError && err.code === Code.Unimplemented)) toast.error(errorMessage(err, opts.failedText()))
         }
-        return runs
+        return runs()
     }
 
     /** Scrolls the linked run's row into view once it is rendered. */

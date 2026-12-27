@@ -175,7 +175,9 @@ test('the editor builds a step list and warns about double runs', async ({ page 
     await expect(stepRows.nth(1)).toContainText('also runs on its own schedule “0 6 * * *”')
     await expect(stepRows.nth(0)).toContainText('also set to run after pipeline “orders” (step 2 here)')
 
-    // A target already used is offered disabled.
+    // A target already used is offered disabled. (Scrolled to first: the
+    // steps' options make the form taller, and the list closes on a scroll.)
+    await picker.scrollIntoViewIfNeeded()
     await picker.click()
     await expect(page.getByRole('option', { name: /^orders/ })).toHaveAttribute('aria-disabled', 'true')
     await page.keyboard.press('Escape')
@@ -335,6 +337,13 @@ test("the editor sets a step's retries, delay and on-failure, checks them, and s
     await rows.nth(0).getByTestId('workflow-step-retries').fill('1')
     await rows.nth(0).getByTestId('workflow-step-retry-delay').fill('4000')
     await expect(rows.nth(0).getByTestId('workflow-step-options-error')).toHaveText('The delay must be a whole number of seconds from 0 to 3600.')
+    // Back to no retries with the delay still out of bounds: the disabled
+    // delay goes back to none rather than blocking the save.
+    await rows.nth(0).getByTestId('workflow-step-retries').fill('0')
+    await expect(rows.nth(0).getByTestId('workflow-step-options-error')).toHaveCount(0)
+    await expect(rows.nth(0).getByTestId('workflow-step-retry-delay')).toHaveValue('0')
+    await expect(editor.getByRole('button', { name: 'Save changes' })).toBeEnabled()
+    await rows.nth(0).getByTestId('workflow-step-retries').fill('1')
     await rows.nth(0).getByTestId('workflow-step-retry-delay').fill('90')
     await expect(rows.nth(0)).toContainText('Waits 1m 30s before the retries.')
     await rows.nth(3).getByTestId('workflow-step-on-failure').getByRole('button', { name: 'Continue' }).click()
@@ -385,7 +394,7 @@ test('cancelling a running run: Cancelling… until the worker stops it, then Ca
 
     // Asked first; keeping it running sends nothing.
     await run.getByTestId('workflow-run-cancel').click()
-    await page.getByRole('button', { name: 'Keep running' }).click()
+    await page.getByRole('button', { name: "Don't cancel" }).click()
     expect(api.bodies['WorkflowService/CancelWorkflowRun']).toBeUndefined()
 
     await run.getByTestId('workflow-run-cancel').click()

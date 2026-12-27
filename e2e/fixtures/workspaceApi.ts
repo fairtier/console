@@ -155,7 +155,7 @@ export const TRANSFORMATIONS: Json[] = [
 const [orders, customers, webEvents] = PIPELINES as [Json, Json, Json, ...Json[]]
 const [stgOrders, marts] = TRANSFORMATIONS as [Json, Json, ...Json[]]
 
-// A read always sets a step's failure options (workspace-api 0.89+).
+// A read always sets a step's failure options (workspace-api from workflow Phase 2).
 const step = (kind: 'pipeline' | 'transformation', target: Json, position: number, options: Json = {}) => ({
     kind,
     refId: target.id,

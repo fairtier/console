@@ -7,6 +7,7 @@
 // and this component reports whether it has an active run.
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { Code, ConnectError } from '@connectrpc/connect'
 import { workflowClient } from '../../api'
 import { errorMessage } from '../../api/errors'
 import type { Workflow, WorkflowRun, WorkflowStepRun } from '../../api/gen/workflow_pb.js'
@@ -121,6 +122,7 @@ defineExpose({ refresh: () => loadFirstPage(false) })
 // running with cancel_requested_at set ("Cancelling…") and the poll, which
 // keeps going while it is active, shows how it ends.
 const cancelling = ref<Set<string>>(new Set())
+const cancelUnsupported = ref(false)
 async function cancelRun(run: WorkflowRun) {
   if (cancelling.value.has(run.id)) return
   const ok = await confirm({
@@ -139,6 +141,8 @@ async function cancelRun(run: WorkflowRun) {
     emit('cancelled')
   } catch (err) {
     toast.error(errorMessage(err, t('workflowsUi.toast.cancelFailed')))
+    // A workspace-api from before cancel: the button goes, it cannot work.
+    if (err instanceof ConnectError && err.code === Code.Unimplemented) cancelUnsupported.value = true
     // Refused as finished (FAILED_PRECONDITION) or anything else: show the
     // run as it is now.
     void loadFirstPage(false)
@@ -352,7 +356,7 @@ const btn = 'display:inline-flex; align-items:center; gap:7px; height:34px; padd
           <Icon name="chevronDown" :size="15" :style="{ color: 'var(--ink-3)', transform: expanded.has(run.id) ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }" />
         </button>
         <button
-          v-if="canCancel(run)"
+          v-if="canCancel(run) && !cancelUnsupported"
           type="button"
           data-testid="workflow-run-cancel"
           :disabled="cancelling.has(run.id)"
