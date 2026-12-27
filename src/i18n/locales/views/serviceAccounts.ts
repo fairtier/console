@@ -3,6 +3,7 @@ export default {
     serviceAccounts: {
       title: 'Service accounts',
       intro: 'Machine identities that let tools and pipelines reach your catalog.',
+      adminOnly: 'Only an administrator can create, rotate or delete service accounts.',
       newAccount: 'New account',
       form: {
         title: 'New service account',
@@ -30,7 +31,7 @@ export default {
         dismiss: "I've saved the secret",
         rotatedTitle: 'Secret of "{name}" rotated — copy the new secret now',
         rotatedNote:
-          'The old secret no longer works. Tokens already issued with it stay valid until they expire (at most 7 days).',
+          'The old secret no longer works. Tokens already issued with it stay valid until they expire (at most an hour).',
       },
       table: {
         name: 'Name',
@@ -73,6 +74,7 @@ export default {
     serviceAccounts: {
       title: 'Servisní účty',
       intro: 'Strojové identity, díky kterým nástroje a pipeline dosáhnou na váš katalog.',
+      adminOnly: 'Servisní účty může vytvářet, měnit jejich tajný klíč a mazat jen správce.',
       newAccount: 'Nový účet',
       form: {
         title: 'Nový servisní účet',
@@ -100,7 +102,7 @@ export default {
         dismiss: 'Tajný klíč jsem uložil/a',
         rotatedTitle: 'Tajný klíč účtu „{name}“ vyměněn — zkopírujte nový hned teď',
         rotatedNote:
-          'Starý tajný klíč už nefunguje. Tokeny, které s ním už byly vydány, platí až do vypršení (nejvýše 7 dní).',
+          'Starý tajný klíč už nefunguje. Tokeny, které s ním už byly vydány, platí až do vypršení (nejvýše hodinu).',
       },
       table: {
         name: 'Název',

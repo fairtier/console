@@ -10,6 +10,7 @@ import Spinner from '../components/ui/Spinner.vue'
 import { useConfirm } from '../composables/useConfirm'
 import { useToast } from '../composables/useToast'
 import { isServiceAccountName } from '../lib/serviceAccountName'
+import { useRoleStore } from '../stores/role'
 
 type Role = 'reader' | 'writer' | 'admin'
 
@@ -34,6 +35,13 @@ interface CreatedCredentials {
 const { t } = useI18n()
 const { confirm } = useConfirm()
 const toast = useToast()
+const roleStore = useRoleStore()
+
+// Adding, rotating and deleting are an administrator's (workspace-api
+// 0.97+): each hands out credentials, an admin-role account's included.
+// Offered unless the workspace said this person is not one; the server
+// decides on every call and its refusal is shown (see stores/role.ts).
+const canManage = computed(() => roleStore.role !== 'member')
 
 const accounts = ref<ServiceAccount[]>([])
 const warehouses = ref<string[]>([])
@@ -98,6 +106,7 @@ async function loadWarehouses() {
 }
 
 onMounted(() => {
+  void roleStore.ensureLoaded()
   void loadAccounts()
   void loadWarehouses()
 })
@@ -117,8 +126,10 @@ function cancelCreate() {
 }
 
 async function confirmCreate() {
-  // A secret on screen (a rotation's, with the form left open) stays.
-  if (result.value || rotatingId.value) return
+  // One create at a time (Enter pressed again while one is under way would
+  // make a second account), and a secret on screen (a rotation's, with the
+  // form left open) stays.
+  if (submitting.value || result.value || rotatingId.value) return
   formError.value = ''
   const name = form.name.trim()
 
@@ -218,8 +229,12 @@ async function deleteAccount(account: ServiceAccount) {
           {{ t('serviceAccounts.title') }}
         </h1>
         <div class="text-[13.5px]" style="color: var(--ink-2)">{{ t('serviceAccounts.intro') }}</div>
+        <div v-if="!canManage" data-testid="service-accounts-admin-only" class="mt-[6px] text-[12.5px]" style="color: var(--ink-3)">
+          {{ t('serviceAccounts.adminOnly') }}
+        </div>
       </div>
       <button
+        v-if="canManage"
         class="flex h-10 cursor-pointer items-center gap-[7px] rounded-[10px] border-none px-4 text-[13.5px] font-semibold disabled:cursor-default disabled:opacity-60"
         style="background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow)"
         :disabled="secretPending"
@@ -299,7 +314,7 @@ async function deleteAccount(account: ServiceAccount) {
 
     <!-- create form -->
     <div
-      v-if="creating"
+      v-if="creating && canManage"
       class="mb-[18px] rounded-2xl p-[22px]"
       style="background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow)"
     >
@@ -421,7 +436,7 @@ async function deleteAccount(account: ServiceAccount) {
           <div class="font-mono text-[12.5px]" style="color: var(--ink-2)">
             {{ s.warehouse || t('serviceAccounts.table.unknownWarehouse') }}
           </div>
-          <div class="flex items-center justify-end gap-[4px]">
+          <div v-if="canManage" class="flex items-center justify-end gap-[4px]">
             <button
               class="flex h-[30px] w-[30px] items-center justify-center rounded-lg border-none bg-transparent disabled:opacity-50"
               :class="secretPending || deletingId === s.id ? '' : 'cursor-pointer'"

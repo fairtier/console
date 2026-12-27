@@ -13,7 +13,7 @@ const STALE = 'This was changed since it was loaded, so nothing was saved.'
 const confirmWith = (page: Page, label: string) => page.getByRole('button', { name: label, exact: true }).last().click()
 
 test('a service account removed after it changed is refused, reloaded, and removed on the next try', async ({ page }) => {
-    const api = await fakeWorkspaceApi(page, { settings: true, settingsChangedMeanwhile: true })
+    const api = await fakeWorkspaceApi(page, { settings: true, settingsChangedMeanwhile: true, admin: true })
     await page.goto('/service-accounts')
     const remove = page.getByTitle('Delete account')
     await remove.click()
