@@ -905,7 +905,7 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
         oauth: { configured: !!opts.settings, clientId: opts.settings ? 'app.apps.googleusercontent.com' : '', version: opts.settings ? '3' : '0' },
         mirrors: {} as Record<string, { configured: boolean; version: string }>,
     }
-    // workspace-api 0.97+: a change to a service account is an
+    // workspace-api 0.98+: a change to a service account is an
     // administrator's, asked of the member directory as WhoAmI is.
     const refuseServiceAccountChange = (route: Route) => {
         if (opts.members === 'unavailable') return fail(route, 'unavailable', "the workspace's member list is unavailable")

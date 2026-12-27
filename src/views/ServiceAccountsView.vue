@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { lakekeeperUserClient, warehouseClient } from '../api'
 import { errorMessage, versionConflict } from '../api/errors'
@@ -38,10 +38,15 @@ const toast = useToast()
 const roleStore = useRoleStore()
 
 // Adding, rotating and deleting are an administrator's (workspace-api
-// 0.97+): each hands out credentials, an admin-role account's included.
+// 0.98+): each hands out credentials, an admin-role account's included.
 // Offered unless the workspace said this person is not one; the server
 // decides on every call and its refusal is shown (see stores/role.ts).
 const canManage = computed(() => roleStore.role !== 'member')
+// The answer came after the form was opened: close it, so nothing is left
+// half-shown (a create already sent still answers in a toast).
+watch(canManage, (can) => {
+  if (!can) cancelCreate()
+})
 
 const accounts = ref<ServiceAccount[]>([])
 const warehouses = ref<string[]>([])
@@ -159,6 +164,8 @@ async function confirmCreate() {
     await loadAccounts()
   } catch (err) {
     formError.value = errorMessage(err, t('serviceAccounts.toast.createError'))
+    // The form may be gone by now (closed, or no longer offered).
+    if (!creating.value || !canManage.value) toast.error(formError.value)
   } finally {
     submitting.value = false
   }

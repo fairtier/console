@@ -424,7 +424,7 @@ Gated this way: **Delete permanently** on a deleted pipeline
 (`PurgePipeline`), which a member sees as a note instead, and the **Failure
 webhook** card's Set, Send test, Replace and Remove (below), and on
 **Service accounts** New account, Rotate secret and Delete account
-(workspace-api 0.97+: each hands out catalog credentials, an admin-role
+(workspace-api 0.98+: each hands out catalog credentials, an admin-role
 account's included), which a member sees as a note under the title while
 the list stays readable. The AI agents
 page's administrator section (above) reads `can_administer` from its own
