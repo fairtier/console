@@ -131,6 +131,8 @@ export default {
             "The guided form can't show this configuration, so it stays in JSON. Remove what the form has no field for, or keep editing here.",
           cannotGuideCredentials:
             "The guided form has a field for the password only, and the credentials hold more, so they stay in JSON. Leave only the password there, or keep editing here.",
+          cannotGuideStoredUrl:
+            'This pipeline keeps its stored connection string, so the guided form has no password field. Clear the credentials here, or add the connection (host and user) to the configuration.',
           // rest_api: the guided view over a dlt REST API config.
           rest: {
             auth: {
@@ -505,6 +507,8 @@ export default {
             'Tuto konfiguraci průvodce neumí zobrazit, proto zůstává v JSON. Odeberte, pro co průvodce nemá pole, nebo pokračujte zde.',
           cannotGuideCredentials:
             'Průvodce má pole jen pro heslo a přihlašovací údaje obsahují víc, proto zůstávají v JSON. Ponechte v nich jen heslo, nebo pokračujte zde.',
+          cannotGuideStoredUrl:
+            'Tato pipeline používá uložený připojovací řetězec, proto průvodce nemá pole pro heslo. Vymažte zde přihlašovací údaje, nebo do konfigurace doplňte připojení (hostitele a uživatele).',
           rest: {
             auth: {
               none: 'Žádné',

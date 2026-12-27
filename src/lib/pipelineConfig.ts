@@ -8,7 +8,7 @@
 // field that caused it.
 
 import { sourceFor, sourceForKey } from './pipelineSources'
-import type { CredentialField, GoogleScope, PipelineForm, PipelineSource } from './pipelineSources'
+import type { CredentialField, FormContext, GoogleScope, PipelineForm, PipelineSource } from './pipelineSources'
 import { collectSecretRefs, secretsPayload } from './secretRefs'
 
 /**
@@ -131,7 +131,7 @@ export function buildCredentials(form: PipelineForm, advancedJson = false): unkn
     if (named) return named
     // The guided form's own fields are its whole credential: the editor is
     // not on screen, so nothing in it is sent.
-    if (!advancedJson && heldCredentialFields(sourceForForm(form)).length > 0) return {}
+    if (!advancedJson && guidedHoldsCredentials(form)) return {}
     const raw = form.credentialsRaw.trim()
     return raw ? JSON.parse(raw) : {}
 }
@@ -269,6 +269,22 @@ export function guidedCredentialsText(form: PipelineForm): Partial<PipelineForm>
  * nothing to carry.
  */
 export function guidedCredentialsFromText(form: PipelineForm): Partial<PipelineForm> | null {
+    return carriedCredentials(form)
+}
+
+/**
+ * guidedCarryRefused: the credential the way back would put in the guided
+ * form lands in a state that shows no field for it (`credentialsHidden`) —
+ * a save would send it unseen. `merged` is the form as it would be after the
+ * way back.
+ */
+export function guidedCarryRefused(merged: PipelineForm, ctx?: FormContext): boolean {
+    const source = sourceForForm(merged)
+    if (!source.credentialsHidden?.(merged, ctx)) return false
+    return heldCredentialFields(source).some((f) => merged[f.field] !== '')
+}
+
+function carriedCredentials(form: PipelineForm): Partial<PipelineForm> | null {
     const fields = heldCredentialFields(sourceForForm(form))
     if (fields.length === 0) return {}
     const out: Partial<PipelineForm> = { credentialsRaw: '' }
@@ -316,7 +332,7 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
  * the source's example, or the one that fits the config in the JSON editor
  * when the shape depends on it (`credentialsPlaceholderFor`).
  */
-export function credentialsPlaceholder(form: PipelineForm, advancedJson: boolean): string {
+export function credentialsPlaceholder(form: PipelineForm, advancedJson: boolean, ctx?: FormContext): string {
     const source = sourceForForm(form)
     if (!source.credentialsPlaceholderFor) return source.credentialsPlaceholder
     let config: Record<string, unknown> | null
@@ -325,7 +341,7 @@ export function credentialsPlaceholder(form: PipelineForm, advancedJson: boolean
     } else {
         config = source.toConfig(form)
     }
-    return source.credentialsPlaceholderFor(config)
+    return source.credentialsPlaceholderFor(config, form, ctx)
 }
 
 /** What a stored source_config unpacks into. */

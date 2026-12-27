@@ -552,8 +552,27 @@ test('PostgreSQL with a stored connection string: Advanced JSON asks for that sh
     await page.getByRole('button', { name: 'Guided' }).click()
     await expect(page.getByText('The guided form has a field for the password only')).toBeVisible()
 
+    // Nor does a password: the kept string shows no field for it, so it
+    // would be sent unseen.
+    await editor.fill('{"password": "pg-e2e"}')
+    await page.getByRole('button', { name: 'Guided' }).click()
+    await expect(page.getByText('This pipeline keeps its stored connection string')).toBeVisible()
+    // Cleared: back to the kept string, and nothing is sent.
+    await editor.fill('')
+    await page.getByRole('button', { name: 'Guided' }).click()
+    await expect(page.getByTestId('pg-stored-url')).toBeVisible()
     await page.getByRole('button', { name: 'Save changes' }).click()
     await expect.poll(() => api.calls).toContain('PipelineService/UpdatePipeline')
+    const keptBody = api.bodies['PipelineService/UpdatePipeline']!.at(-1) as { sourceCredentials?: string }
+    expect(keptBody.sourceCredentials ?? '').toBe('')
+
+    await page.goto(`/pipelines/new?id=${String(POSTGRES_PIPELINE.id)}`)
+    await expect(page.getByTestId('pg-stored-url')).toBeVisible()
+    await page.getByRole('button', { name: 'Advanced JSON' }).click()
+    await editor.fill(JSON.stringify({ connection_string: url }))
+    const before = api.bodies['PipelineService/UpdatePipeline']!.length
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect.poll(() => api.bodies['PipelineService/UpdatePipeline']!.length).toBe(before + 1)
     const body = api.bodies['PipelineService/UpdatePipeline']!.at(-1) as { sourceConfig: string; sourceCredentials: string }
     expect(JSON.parse(body.sourceConfig)).toEqual({ backend: 'pyarrow', tables: ['orders', 'customers'] })
     expect(JSON.parse(body.sourceCredentials)).toEqual({ connection_string: url })

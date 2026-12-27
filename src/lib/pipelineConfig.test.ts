@@ -6,6 +6,7 @@ import {
     credentialsProvided,
     formFieldFor,
     googleScopeFor,
+    guidedCarryRefused,
     guidedCredentialsFromText,
     guidedCredentialsText,
     isValidJson,
@@ -245,14 +246,31 @@ describe('guided form and credentials editor: one credential', () => {
         }
     })
 
-    test('a PostgreSQL config naming no connection asks for the whole connection string', () => {
+    test('a PostgreSQL pipeline keeping its connection string asks for that shape', () => {
+        const keep = { keepCredentials: true }
         const legacy = blankForm({ sourceKey: 'sql_database', sourceConfigRaw: '{"backend": "pyarrow", "tables": ["orders"]}' })
-        expect(credentialsPlaceholder(legacy, true)).toContain('"connection_string"')
+        expect(credentialsPlaceholder(legacy, true, keep)).toContain('"connection_string"')
+        // All tables, no backend: still the older shape.
+        expect(credentialsPlaceholder({ ...legacy, sourceConfigRaw: '{}' }, true, keep)).toContain('"connection_string"')
         expect(guidedCredentialsFromText({ ...legacy, credentialsRaw: '{"connection_string": "postgresql://u:p@h/db"}' })).toBeNull()
-        const split = blankForm({ sourceKey: 'sql_database', sourceConfigRaw: '{"host": "db.example.com", "tables": ["orders"]}' })
-        expect(credentialsPlaceholder(split, true)).toBe('{"password": "…"}')
-        expect(credentialsPlaceholder(blankForm({ sourceKey: 'sql_database' }), true)).toBe('{"password": "…"}')
+        // A connection in the editor, a new pipeline, a split one: the password.
+        expect(credentialsPlaceholder({ ...legacy, sourceConfigRaw: '{"host": "db.example.com"}' }, true, keep)).toBe('{"password": "…"}')
+        expect(credentialsPlaceholder(blankForm({ sourceKey: 'sql_database', sourceConfigRaw: '{}' }), true)).toBe('{"password": "…"}')
+        const split = blankForm({ sourceKey: 'sql_database', sqlStoredConnection: { host: 'h', port: 0, database: '', username: 'u', sslmode: '' } })
+        expect(credentialsPlaceholder(split, true, keep)).toBe('{"password": "…"}')
         expect(credentialsPlaceholder(blankForm({ sourceKey: 'duckdb/mysql' }), true)).toBe('{"attach_params": {"password": "…"}}')
+    })
+
+    test('a password is not carried into the kept connection string, which shows no field for it', () => {
+        const keep = { keepCredentials: true }
+        const kept = blankForm({ sourceKey: 'sql_database', sqlStoredConnection: null, sqlConvert: false })
+        expect(guidedCarryRefused({ ...kept, dbPassword: 'x' }, keep)).toBe(true)
+        expect(guidedCarryRefused(kept, keep)).toBe(false)
+        // Converting to fields shows the password: carried.
+        expect(guidedCarryRefused({ ...kept, sqlConvert: true, dbPassword: 'x' }, keep)).toBe(false)
+        // A new pipeline keeps nothing.
+        expect(guidedCarryRefused({ ...kept, dbPassword: 'x' })).toBe(false)
+        expect(guidedCarryRefused(blankForm({ sourceKey: 'duckdb/mysql', dbPassword: 'x' }), keep)).toBe(false)
     })
 })
 

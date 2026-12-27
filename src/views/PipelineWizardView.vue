@@ -567,6 +567,7 @@ function goBack() {
           :field-errors="fieldErrors"
           :is-edit="isEdit"
           :pipeline-id="editId"
+          :has-stored-credentials="hasStoredCredentials"
           @select-source="selectSource"
           @slug-input="onSlugInput"
           :before-files-write="beforeFilesWrite"

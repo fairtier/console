@@ -81,7 +81,9 @@ const credentialForm = computed(() =>
 )
 
 // The raw editor's example, in the shape the config beside it takes.
-const rawPlaceholder = computed(() => credentialsPlaceholder(props.form, props.advancedJson))
+const rawPlaceholder = computed(() =>
+    credentialsPlaceholder(props.form, props.advancedJson, { keepCredentials: props.isEdit && props.hasStoredCredentials }),
+)
 
 // The secret names the config refers to, for a secretRefs source; [] otherwise.
 const secretNames = computed(() => (props.source.secretRefs ? secretNamesFor(props.form, props.advancedJson) : []))

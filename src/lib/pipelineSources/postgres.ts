@@ -166,14 +166,17 @@ export const postgres: PipelineSource = {
     configPlaceholder:
         '{\n  "host": "db.example.com",\n  "port": 5432,\n  "database": "shop",\n  "username": "readonly",\n  "backend": "pyarrow",\n  "tables": ["orders", "customers"]\n}',
     credentialsPlaceholder: '{"password": "…"}',
-    // A config naming no connection is the older shape: its credential is
-    // the whole URL. An empty editor is the new shape, as configPlaceholder.
-    credentialsPlaceholderFor(config) {
-        if (config && Object.keys(config).length > 0 && storedConnection(config) === null) {
+    // A pipeline that keeps a stored connection_string, under a config that
+    // still names no connection, is the older shape: its credential is the
+    // whole URL. Anything else (a new pipeline included) is the password.
+    credentialsPlaceholderFor(config, form, ctx) {
+        const legacy = !!ctx?.keepCredentials && form.sqlStoredConnection === null
+        if (legacy && (config === null || storedConnection(config) === null)) {
             return '{"connection_string": "postgresql://user:…@db.example.com:5432/shop"}'
         }
         return '{"password": "…"}'
     },
+    credentialsHidden: (form, ctx) => keepsConnectionString(form, ctx),
 
     isGuidable(parsed) {
         if (!Object.keys(parsed).every((k) => GUIDED_KEYS.has(k))) return false

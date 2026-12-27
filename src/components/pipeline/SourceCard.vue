@@ -7,6 +7,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
+    guidedCarryRefused,
     guidedConfigText,
     guidedCredentialsFromText,
     guidedCredentialsText,
@@ -28,6 +29,8 @@ const props = defineProps<{
     isEdit: boolean
     /** The pipeline being edited, for the file drop. Empty while creating. */
     pipelineId: string
+    /** On edit: whether the server is keeping any credential for this pipeline. */
+    hasStoredCredentials?: boolean
     /** Passed to the file drop (FileDropManager's beforeWrite / afterWrite). */
     beforeFilesWrite?: () => Promise<void>
     afterFilesWrite?: () => Promise<void>
@@ -57,7 +60,7 @@ const guidedForm = computed(() => (props.source.guided ? SOURCE_FORMS[props.sour
 // database's password): the toggle moves it into the credentials editor and
 // back, so it is in one place at a time, and nothing left in the editor is
 // sent from the guided form.
-const cannotGuide = ref<'' | 'config' | 'credentials'>('')
+const cannotGuide = ref<'' | 'config' | 'credentials' | 'hiddenCredentials'>('')
 // The text the toggle wrote on the way to JSON. Unchanged, the way back needs
 // no parsing: a half-filled form (a new MySQL pipeline with no tables yet) is
 // not a config isGuidable accepts, and looking at its JSON must not trap it.
@@ -86,6 +89,13 @@ function toggleMode() {
     const credentials = guidedCredentialsFromText(props.form)
     if (!credentials) {
         cannotGuide.value = 'credentials'
+        return
+    }
+    // Nor into a state that shows no field for it (a kept connection_string):
+    // it would be sent unseen.
+    const ctx = { keepCredentials: props.isEdit && !!props.hasStoredCredentials }
+    if (guidedCarryRefused({ ...props.form, ...fields, ...credentials }, ctx)) {
+        cannotGuide.value = 'hiddenCredentials'
         return
     }
     // Credentials last: a form's toForm empties its write-only fields.
@@ -213,7 +223,9 @@ const configNotice = computed(() => {
                     {{
                         cannotGuide === 'credentials'
                             ? t('pipelinesUi.wizard.configure.cannotGuideCredentials')
-                            : t('pipelinesUi.wizard.configure.cannotGuide')
+                            : cannotGuide === 'hiddenCredentials'
+                              ? t('pipelinesUi.wizard.configure.cannotGuideStoredUrl')
+                              : t('pipelinesUi.wizard.configure.cannotGuide')
                     }}
                 </p>
                 <label class="mb-1.5 block text-[12.5px] font-semibold" style="color: var(--ink-2)">
