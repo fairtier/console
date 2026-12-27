@@ -77,6 +77,7 @@ export default {
         catalog: 'Catalog',
         sql: 'SQL',
         apps: 'Apps & BI',
+        activity: 'Activity',
         git: 'Git',
         integrations: 'Integrations',
         serviceAccounts: 'Service Accounts',

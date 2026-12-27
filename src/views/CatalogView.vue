@@ -15,6 +15,7 @@ import Select from '../components/ui/Select.vue'
 import SecretField from '../components/ui/SecretField.vue'
 import CodeSnippet from '../components/ui/CodeSnippet.vue'
 import Spinner from '../components/ui/Spinner.vue'
+import ActivityFeed from '../components/activity/ActivityFeed.vue'
 import { ConnectError, Code } from '@connectrpc/connect'
 import { deriveResourceName, isValidResourceName } from '../lib/pipelineName'
 
@@ -64,6 +65,8 @@ const whRenamingId = ref('')
 const whRenameValue = ref('')
 const whRenaming = ref(false)
 const canRenameWarehouses = computed(() => warehouses.value.some((w) => !!w.slug))
+// The warehouse whose activity is shown under its row (audit trail, by slug).
+const whActivityId = ref('')
 // The version the rename started from (see GoogleConnectionsCard).
 const whRenameVersion = ref('')
 // The server's refusal of a name (spaces around it), shown under its input.
@@ -520,9 +523,11 @@ onMounted(async () => {
                     <div
                         v-for="w in warehouses"
                         :key="w.id"
-                        class="flex items-center gap-[11px] border-t p-[12px_18px]"
+                        data-testid="warehouse-row"
+                        class="border-t p-[12px_18px]"
                         style="border-color:var(--line-2)"
                     >
+                    <div class="flex items-center gap-[11px]">
                         <Icon name="database" :size="16" class="text-ink-3" />
                         <div v-if="whRenamingId === w.id" class="min-w-0 flex-1">
                             <div class="flex items-center gap-1.5">
@@ -573,6 +578,19 @@ onMounted(async () => {
                             class="rounded-full px-2 py-[2px] text-[11px] font-bold"
                             style="background:var(--accent-soft); color:var(--accent-soft-ink)"
                         >default</span>
+                        <button
+                            v-if="w.slug && whRenamingId !== w.id"
+                            type="button"
+                            data-testid="warehouse-activity-toggle"
+                            class="flex h-[28px] w-[28px] items-center justify-center rounded-lg border bg-transparent text-ink-2 hover:border-accent hover:text-accent"
+                            :style="whActivityId === w.id ? 'border-color:var(--accent); color:var(--accent)' : 'border-color:var(--line)'"
+                            :aria-expanded="whActivityId === w.id"
+                            :title="whActivityId === w.id ? t('activityUi.hide') : t('activityUi.show')"
+                            :aria-label="whActivityId === w.id ? t('activityUi.hide') : t('activityUi.show')"
+                            @click="whActivityId = whActivityId === w.id ? '' : w.id"
+                        ><Icon name="clock" :size="13" /></button>
+                    </div>
+                    <ActivityFeed v-if="whActivityId === w.id" kind="warehouse" :name="w.slug" :heading="false" class="mt-1.5 border-t border-dashed pt-1" style="border-color:var(--line)" />
                     </div>
                 </div>
 

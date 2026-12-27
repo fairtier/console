@@ -10,6 +10,7 @@ import { displayNameRefused, errorMessage, versionConflict } from '../api/errors
 import { displayNameRefusedLocally } from '../lib/displayName'
 import Icon from './ui/Icon.vue'
 import Spinner from './ui/Spinner.vue'
+import ActivityFeed from './activity/ActivityFeed.vue'
 import { useToast } from '../composables/useToast'
 import { useConfirm } from '../composables/useConfirm'
 
@@ -34,6 +35,8 @@ const busy = ref(false)
 const needsApp = ref(false)
 
 const googleConnections = computed(() => store.connections.filter((c) => c.type === 'google'))
+// The connection whose activity is shown under its row (audit trail, by slug).
+const activityId = ref('')
 
 // The names a new connection gets, both optional: the display name defaults
 // to the account's email, and the name pipeline files use (`connection:
@@ -276,8 +279,10 @@ onMounted(loadStatus)
       <div
         v-for="c in googleConnections"
         :key="c.id"
-        style="display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2); padding:10px 13px;"
+        data-testid="connection-row"
+        style="border:1px solid var(--line); border-radius:12px; background:var(--surface-2); padding:10px 13px;"
       >
+      <div style="display:flex; align-items:center; gap:12px;">
         <div style="min-width:0; flex:1;">
           <div v-if="renamingId === c.id">
             <div style="display:flex; gap:6px; align-items:center;">
@@ -320,6 +325,19 @@ onMounted(loadStatus)
           :disabled="busy"
           style="height:32px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--err); font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer; flex:none;"
         >{{ t('connections.google.disconnect') }}</button>
+        <button
+          v-if="c.slug && renamingId !== c.id"
+          type="button"
+          data-testid="connection-activity-toggle"
+          :aria-expanded="activityId === c.id"
+          :title="activityId === c.id ? t('activityUi.hide') : t('activityUi.show')"
+          :aria-label="activityId === c.id ? t('activityUi.hide') : t('activityUi.show')"
+          style="height:32px; width:32px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--ink-2); cursor:pointer; flex:none;"
+          :style="activityId === c.id ? 'color:var(--accent); border-color:var(--accent)' : ''"
+          @click="activityId = activityId === c.id ? '' : c.id"
+        ><Icon name="clock" :size="14" /></button>
+      </div>
+      <ActivityFeed v-if="activityId === c.id" kind="connection" :name="c.slug" :heading="false" style="margin-top:6px; border-top:1px dashed var(--line); padding-top:4px;" />
       </div>
     </div>
 

@@ -22,6 +22,7 @@ import { useExplain } from '../composables/useExplain'
 import { deriveResourceName, isValidResourceName } from '../lib/pipelineName'
 import ExplainPanel from '../components/ExplainPanel.vue'
 import DriftNotice from '../components/DriftNotice.vue'
+import ActivityFeed from '../components/activity/ActivityFeed.vue'
 import { definitionPath, hasDependants, hasDrift, type Dependants } from '../lib/drift'
 import { loadDependants, useInUse } from '../composables/useDependants'
 
@@ -1329,6 +1330,7 @@ async function copyFile(f: DraftFile) {
               </div>
             </div>
           </div>
+          <ActivityFeed v-if="tr.slug" kind="transformation" :name="tr.slug" />
         </div>
       </template>
     </div>

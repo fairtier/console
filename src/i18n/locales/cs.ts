@@ -77,6 +77,7 @@ export default {
         catalog: 'Katalog',
         sql: 'SQL',
         apps: 'Aplikace a BI',
+        activity: 'Aktivita',
         git: 'Git',
         integrations: 'Integrace',
         serviceAccounts: 'Servisní účty',
