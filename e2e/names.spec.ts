@@ -125,7 +125,7 @@ test('a new connection whose name would be refused opens no consent popup', asyn
     expect(api.bodies['ConnectionService/CreateConnection']).toBeUndefined()
 })
 
-test('a new connection name is sent without the spaces typed around it', async ({ page }) => {
+test('a new connection name with spaces around it passes the check and opens the consent popup', async ({ page }) => {
     const api = await fakeWorkspaceApi(page)
     await page.goto('/integrations')
     await page.getByTestId('connection-display-name').fill(' Finance')
