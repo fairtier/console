@@ -269,22 +269,6 @@ export function guidedCredentialsText(form: PipelineForm): Partial<PipelineForm>
  * nothing to carry.
  */
 export function guidedCredentialsFromText(form: PipelineForm): Partial<PipelineForm> | null {
-    return carriedCredentials(form)
-}
-
-/**
- * guidedCarryRefused: the credential the way back would put in the guided
- * form lands in a state that shows no field for it (`credentialsHidden`) —
- * a save would send it unseen. `merged` is the form as it would be after the
- * way back.
- */
-export function guidedCarryRefused(merged: PipelineForm, ctx?: FormContext): boolean {
-    const source = sourceForForm(merged)
-    if (!source.credentialsHidden?.(merged, ctx)) return false
-    return heldCredentialFields(source).some((f) => merged[f.field] !== '')
-}
-
-function carriedCredentials(form: PipelineForm): Partial<PipelineForm> | null {
     const fields = heldCredentialFields(sourceForForm(form))
     if (fields.length === 0) return {}
     const out: Partial<PipelineForm> = { credentialsRaw: '' }
@@ -312,6 +296,18 @@ function carriedCredentials(form: PipelineForm): Partial<PipelineForm> | null {
             return isPlainObject(value) && fields.some((f) => f.path.startsWith(`${path}.`)) && walk(value, `${path}.`)
         })
     return walk(parsed, '') ? out : null
+}
+
+/**
+ * guidedCarryRefused: the credential the way back would put in the guided
+ * form lands in a state that shows no field for it (`credentialsHidden`) —
+ * a save would send it unseen. `merged` is the form as it would be after the
+ * way back.
+ */
+export function guidedCarryRefused(merged: PipelineForm, ctx?: FormContext): boolean {
+    const source = sourceForForm(merged)
+    if (!source.credentialsHidden?.(merged, ctx)) return false
+    return heldCredentialFields(source).some((f) => merged[f.field] !== '')
 }
 
 /**

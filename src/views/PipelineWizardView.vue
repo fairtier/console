@@ -214,6 +214,13 @@ const createdPipelineId = ref('')
 // watcher would fire *after* that and overwrite the very fields it just
 // filled. Defaults belong to the act of choosing, not to the value.
 function selectSource(key: string) {
+  // A credential typed for one type is not the next one's: a MySQL password
+  // would otherwise land in a PostgreSQL form keeping its connection string,
+  // which shows no field for it, and be sent unseen.
+  if (key !== form.sourceKey) {
+    form.credentialsRaw = ''
+    form.dbPassword = ''
+  }
   form.sourceKey = key
   const next = sourceForKey(key)
   // Cloned, because a default can be an array (a database's empty table list)

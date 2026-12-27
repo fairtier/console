@@ -577,3 +577,17 @@ test('PostgreSQL with a stored connection string: Advanced JSON asks for that sh
     expect(JSON.parse(body.sourceConfig)).toEqual({ backend: 'pyarrow', tables: ['orders', 'customers'] })
     expect(JSON.parse(body.sourceCredentials)).toEqual({ connection_string: url })
 })
+
+test('a password typed for one database type does not follow a switch to another', async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto('/pipelines/new')
+    await page.getByRole('button', { name: 'Set it up manually instead' }).click()
+    await page.getByRole('combobox').first().click()
+    await page.getByRole('option', { name: 'MySQL', exact: true }).click()
+    await page.getByLabel('Password', { exact: true }).fill('mysql-pw')
+    await page.getByRole('combobox').first().click()
+    await page.getByRole('option', { name: 'PostgreSQL', exact: true }).click()
+    await expect(page.getByLabel('Password')).toHaveValue('')
+    await page.getByRole('button', { name: 'Advanced JSON' }).click()
+    await expect(page.getByLabel('Source Credentials (JSON)')).toHaveValue('')
+})
