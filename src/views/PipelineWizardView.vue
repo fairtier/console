@@ -29,6 +29,7 @@ import {
     credentialsProvided,
     formFieldFor,
     googleScopeFor,
+    guidedHoldsCredentials,
     isValidJson,
     missingSecrets,
     unpackSourceConfig,
@@ -278,7 +279,9 @@ function validate(): boolean {
   }
   // Its credentials are those values, never the raw textarea, so whatever
   // another type left there is not this pipeline's problem.
-  if (!source.value.secretRefs && !form.connectionId && !form.oauthGrantId && !isValidJson(form.credentialsRaw)) {
+  // Nor does a guided form with its own credential fields read it.
+  const editorRead = !(guidedMode.value && guidedHoldsCredentials(form))
+  if (editorRead && !source.value.secretRefs && !form.connectionId && !form.oauthGrantId && !isValidJson(form.credentialsRaw)) {
     errors.push(`${t('pipelines.sourceCredentials')}: ${t('pipelines.validation.invalidJson')}`)
   }
   // On create, a Google-backed pipeline needs one credential method: a Google

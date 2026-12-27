@@ -8,7 +8,7 @@
 // field that caused it.
 
 import { sourceFor, sourceForKey } from './pipelineSources'
-import type { GoogleScope, PipelineForm, PipelineSource } from './pipelineSources'
+import type { CredentialField, GoogleScope, PipelineForm, PipelineSource } from './pipelineSources'
 import { collectSecretRefs, secretsPayload } from './secretRefs'
 
 /**
@@ -129,6 +129,9 @@ export function buildCredentials(form: PipelineForm, advancedJson = false): unkn
     // carry placeholders no named field knows about.
     const named = namedCredentials(form, advancedJson)
     if (named) return named
+    // The guided form's own fields are its whole credential: the editor is
+    // not on screen, so nothing in it is sent.
+    if (!advancedJson && heldCredentialFields(sourceForForm(form)).length > 0) return {}
     const raw = form.credentialsRaw.trim()
     return raw ? JSON.parse(raw) : {}
 }
@@ -173,6 +176,7 @@ export function credentialsProvided(form: PipelineForm, advancedJson = false): b
     const source = sourceForForm(form)
     if (!source.credentials) return false
     if (source.secretRefs) return secretsPayload(secretNamesFor(form, advancedJson), form.secretValues) !== null
+    if (!advancedJson && heldCredentialFields(source).length > 0) return namedCredentials(form, false) !== null
     if (form.connectionId || form.oauthGrantId || form.credentialsRaw.trim()) return true
     return namedCredentials(form, advancedJson) !== null
 }
@@ -224,6 +228,104 @@ export function guidedFieldsFromText(form: PipelineForm): Partial<PipelineForm> 
     const unpacked = unpackSourceConfig(source.id, form.sourceConfigRaw.trim() || '{}')
     if (unpacked.advanced || unpacked.key !== source.key) return null
     return unpacked.fields
+}
+
+/**
+ * The credential fields the guided form holds itself (a database's password),
+ * which the Advanced JSON toggle carries to the credentials editor and back:
+ * `credentialFields`, or the fields of the source's own credential form.
+ * Empty for every other source — their credentials editor (or secret fields)
+ * is the same in both modes, so there is nothing to carry.
+ */
+function heldCredentialFields(source: PipelineSource): CredentialField[] {
+    if (!source.guided) return []
+    return source.credentialFields.length > 0 ? source.credentialFields : (source.credentialFormFields ?? [])
+}
+
+/**
+ * guidedCredentialsText is the credentials half of the way to JSON: the
+ * credentials editor gets what the guided form would send (nothing, when
+ * nothing was typed), and the guided fields are emptied, so the editor is the
+ * one place the credential is while it is on screen. Whatever text the editor
+ * held before is replaced: it was not on screen, and a save from the JSON
+ * editor would otherwise send it. Empty for a source with nothing to carry.
+ */
+export function guidedCredentialsText(form: PipelineForm): Partial<PipelineForm> {
+    const fields = heldCredentialFields(sourceForForm(form))
+    if (fields.length === 0) return {}
+    const typed = namedCredentials(form, false)
+    const out: Partial<PipelineForm> = { credentialsRaw: typed ? JSON.stringify(typed, null, 2) : '' }
+    for (const f of fields) out[f.field] = ''
+    return out
+}
+
+/**
+ * guidedCredentialsFromText is the way back: the guided fields for the
+ * credentials editor's text, which is emptied so nothing in it is sent from
+ * the guided form, or null when the form cannot hold it — invalid JSON, a key
+ * no field of the form stands for (a whole `connection_string`, a placeholder
+ * of a hand-written ATTACH template), a value that is not text. Null keeps
+ * the user in the JSON editor, as for the config. Empty for a source with
+ * nothing to carry.
+ */
+export function guidedCredentialsFromText(form: PipelineForm): Partial<PipelineForm> | null {
+    const fields = heldCredentialFields(sourceForForm(form))
+    if (fields.length === 0) return {}
+    const out: Partial<PipelineForm> = { credentialsRaw: '' }
+    for (const f of fields) out[f.field] = ''
+    const raw = form.credentialsRaw.trim()
+    if (!raw) return out
+    let parsed: unknown
+    try {
+        parsed = JSON.parse(raw)
+    } catch {
+        return null
+    }
+    if (!isPlainObject(parsed)) return null
+    // Every leaf must be one field's path; every inner object must lie on one.
+    const leaves = new Map(fields.map((f) => [f.path, f.field] as const))
+    const walk = (node: Record<string, unknown>, prefix: string): boolean =>
+        Object.entries(node).every(([key, value]) => {
+            const path = prefix + key
+            const field = leaves.get(path)
+            if (field) {
+                if (typeof value !== 'string') return false
+                out[field] = value
+                return true
+            }
+            return isPlainObject(value) && fields.some((f) => f.path.startsWith(`${path}.`)) && walk(value, `${path}.`)
+        })
+    return walk(parsed, '') ? out : null
+}
+
+/**
+ * guidedHoldsCredentials: the guided form has its own fields for this source's
+ * credential, so while it is on screen the credentials editor is not, and
+ * nothing in that editor is read.
+ */
+export function guidedHoldsCredentials(form: PipelineForm): boolean {
+    return heldCredentialFields(sourceForForm(form)).length > 0
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+    return !!v && typeof v === 'object' && !Array.isArray(v)
+}
+
+/**
+ * credentialsPlaceholder is what the raw credentials editor shows when empty:
+ * the source's example, or the one that fits the config in the JSON editor
+ * when the shape depends on it (`credentialsPlaceholderFor`).
+ */
+export function credentialsPlaceholder(form: PipelineForm, advancedJson: boolean): string {
+    const source = sourceForForm(form)
+    if (!source.credentialsPlaceholderFor) return source.credentialsPlaceholder
+    let config: Record<string, unknown> | null
+    if (advancedJson || !source.guided) {
+        config = parseConfigObject(form.sourceConfigRaw)
+    } else {
+        config = source.toConfig(form)
+    }
+    return source.credentialsPlaceholderFor(config)
 }
 
 /** What a stored source_config unpacks into. */

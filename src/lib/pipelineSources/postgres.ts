@@ -154,6 +154,7 @@ export const postgres: PipelineSource = {
     // connection beside it, so the CredentialsCard renders the connection
     // form (CREDENTIAL_FORMS) and packCredentials sends it.
     credentialFields: [],
+    credentialFormFields: [{ field: 'dbPassword', labelKey: 'pipelinesUi.wizard.configure.duckdb.password', path: 'password' }],
     schedulable: true,
     fileDrop: false,
     googleScope: () => '',
@@ -165,6 +166,14 @@ export const postgres: PipelineSource = {
     configPlaceholder:
         '{\n  "host": "db.example.com",\n  "port": 5432,\n  "database": "shop",\n  "username": "readonly",\n  "backend": "pyarrow",\n  "tables": ["orders", "customers"]\n}',
     credentialsPlaceholder: '{"password": "…"}',
+    // A config naming no connection is the older shape: its credential is
+    // the whole URL. An empty editor is the new shape, as configPlaceholder.
+    credentialsPlaceholderFor(config) {
+        if (config && Object.keys(config).length > 0 && storedConnection(config) === null) {
+            return '{"connection_string": "postgresql://user:…@db.example.com:5432/shop"}'
+        }
+        return '{"password": "…"}'
+    },
 
     isGuidable(parsed) {
         if (!Object.keys(parsed).every((k) => GUIDED_KEYS.has(k))) return false

@@ -422,3 +422,139 @@ test('an API older than WhoAmI still offers an administrator the permanent delet
     await expect(page.getByTestId('pipeline-purge-admin-only')).toHaveCount(0)
     await expect(page.getByTestId('pipeline-purge')).toBeVisible()
 })
+
+// The guided form and Advanced JSON are one credential: the toggle carries the
+// password to the credentials editor and back, a credential the form has no
+// field for keeps the editor, and nothing left in the editor is sent from the
+// guided form.
+for (const form of [
+    { label: 'MySQL', shape: (p: string) => ({ attach_params: { password: p } }) },
+    { label: 'SQL Server', shape: (p: string) => ({ attach_params: { password: p } }) },
+]) {
+    test(`${form.label}: the password moves between the guided form and Advanced JSON, and nothing stale is sent`, async ({ page }) => {
+        const api = await fakeWorkspaceApi(page)
+        await page.goto('/pipelines/new')
+        await page.getByRole('button', { name: 'Set it up manually instead' }).click()
+        await page.getByPlaceholder('github-issues').fill('Shop orders')
+        await page.getByRole('combobox').first().click()
+        await page.getByRole('option', { name: form.label, exact: true }).click()
+        await page.getByPlaceholder('db.internal').fill('db.example.com')
+        await page.getByPlaceholder('shop', { exact: true }).fill('shop')
+        await page.getByPlaceholder('add a table…').fill('orders')
+        await page.getByPlaceholder('add a table…').press('Enter')
+        await page.getByPlaceholder('raw_github').fill('raw_shop')
+
+        const password = page.getByLabel('Password', { exact: true })
+        const editor = page.getByLabel('Source Credentials (JSON)')
+        await password.fill('guided-pw')
+
+        // To JSON: the editor holds what the form would send.
+        await page.getByRole('button', { name: 'Advanced JSON' }).click()
+        expect(JSON.parse(await editor.inputValue())).toEqual(form.shape('guided-pw'))
+
+        // Back: what the editor says is the form's password.
+        await editor.fill(JSON.stringify(form.shape('json-pw')))
+        await page.getByRole('button', { name: 'Guided' }).click()
+        await expect(password).toHaveValue('json-pw')
+
+        // A credential the form has no field for keeps the editor.
+        await page.getByRole('button', { name: 'Advanced JSON' }).click()
+        expect(JSON.parse(await editor.inputValue())).toEqual(form.shape('json-pw'))
+        await editor.fill(JSON.stringify({ attach_params: { password: 'json-pw', user: 'other' } }))
+        await page.getByRole('button', { name: 'Guided' }).click()
+        await expect(page.getByText('The guided form has a field for the password only')).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Guided' })).toBeVisible()
+        await editor.fill(JSON.stringify(form.shape('json-pw')))
+        await page.getByRole('button', { name: 'Guided' }).click()
+        await expect(password).toHaveValue('json-pw')
+
+        // Cleared in the form: nothing of the editor's text is sent.
+        await password.fill('')
+        await page.getByRole('button', { name: 'Create pipeline' }).click()
+        await expect.poll(() => api.calls).toContain('PipelineService/CreatePipeline')
+        const body = api.bodies['PipelineService/CreatePipeline']!.at(-1) as { sourceType: string; sourceCredentials: string }
+        expect(body.sourceType).toBe('duckdb')
+        expect(JSON.parse(body.sourceCredentials)).toEqual({})
+        expect(body.sourceCredentials).not.toContain('json-pw')
+    })
+}
+
+test('PostgreSQL: the password moves between the guided form and Advanced JSON', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto('/pipelines/new')
+    await page.getByRole('button', { name: 'Set it up manually instead' }).click()
+    await page.getByPlaceholder('github-issues').fill('Shop orders')
+    await page.getByRole('combobox').first().click()
+    await page.getByRole('option', { name: 'PostgreSQL', exact: true }).click()
+    await page.getByPlaceholder('add a table…').fill('orders')
+    await page.getByPlaceholder('add a table…').press('Enter')
+    await page.getByPlaceholder('raw_github').fill('raw_shop')
+    await page.getByLabel('Host').fill('db.example.com')
+    await page.getByLabel('User', { exact: true }).fill('readonly')
+    await page.getByLabel('Password').fill('guided-pw')
+
+    const editor = page.getByLabel('Source Credentials (JSON)')
+    await page.getByRole('button', { name: 'Advanced JSON' }).click()
+    expect(JSON.parse(await editor.inputValue())).toEqual({ password: 'guided-pw' })
+    await expect(editor).toHaveAttribute('placeholder', '{"password": "…"}')
+
+    await editor.fill('{"password": "json-pw"}')
+    await page.getByRole('button', { name: 'Guided' }).click()
+    await expect(page.getByLabel('Password')).toHaveValue('json-pw')
+
+    await page.getByRole('button', { name: 'Create pipeline' }).click()
+    await expect.poll(() => api.calls).toContain('PipelineService/CreatePipeline')
+    const body = api.bodies['PipelineService/CreatePipeline']!.at(-1) as { sourceConfig: string; sourceCredentials: string }
+    expect(JSON.parse(body.sourceConfig)).toEqual({
+        host: 'db.example.com',
+        port: 5432,
+        username: 'readonly',
+        backend: 'pyarrow',
+        tables: ['orders'],
+    })
+    expect(JSON.parse(body.sourceCredentials)).toEqual({ password: 'json-pw' })
+})
+
+test('PostgreSQL: a password left in Advanced JSON and cleared in the form keeps the stored one', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto(`/pipelines/new?id=${String(POSTGRES_SPLIT_PIPELINE.id)}`)
+    await expect(page.getByLabel('Host')).toHaveValue('db.example.com')
+
+    const editor = page.getByLabel('Source Credentials (JSON)')
+    await page.getByRole('button', { name: 'Advanced JSON' }).click()
+    await expect(editor).toHaveValue('')
+    await editor.fill('{"password": "json-pw"}')
+    await page.getByRole('button', { name: 'Guided' }).click()
+    await expect(page.getByLabel('Password')).toHaveValue('json-pw')
+    await page.getByLabel('Password').fill('')
+
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect.poll(() => api.calls).toContain('PipelineService/UpdatePipeline')
+    const body = api.bodies['PipelineService/UpdatePipeline']!.at(-1) as { sourceConfig: string; sourceCredentials?: string }
+    expect(JSON.parse(body.sourceConfig)).toEqual(JSON.parse(String(POSTGRES_SPLIT_PIPELINE.sourceConfig)))
+    // Empty = keep (the proto default, so absent on the wire).
+    expect(body.sourceCredentials ?? '').toBe('')
+})
+
+test('PostgreSQL with a stored connection string: Advanced JSON asks for that shape, and keeps it', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto(`/pipelines/new?id=${String(POSTGRES_PIPELINE.id)}`)
+    await expect(page.getByTestId('pg-stored-url')).toBeVisible()
+
+    const editor = page.getByLabel('Source Credentials (JSON)')
+    await page.getByRole('button', { name: 'Advanced JSON' }).click()
+    await expect(editor).toHaveValue('')
+    await expect(editor).toHaveAttribute('placeholder', /"connection_string"/)
+
+    // A new connection string has no field in the guided form: it stays here.
+    const url = 'postgresql://readonly:pg-e2e@db2.example.com:5432/shop'
+    await editor.fill(JSON.stringify({ connection_string: url }))
+    await page.getByRole('button', { name: 'Guided' }).click()
+    await expect(page.getByText('The guided form has a field for the password only')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect.poll(() => api.calls).toContain('PipelineService/UpdatePipeline')
+    const body = api.bodies['PipelineService/UpdatePipeline']!.at(-1) as { sourceConfig: string; sourceCredentials: string }
+    expect(JSON.parse(body.sourceConfig)).toEqual({ backend: 'pyarrow', tables: ['orders', 'customers'] })
+    expect(JSON.parse(body.sourceCredentials)).toEqual({ connection_string: url })
+})

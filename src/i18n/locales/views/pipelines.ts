@@ -129,6 +129,8 @@ export default {
           pagination: 'Pagination',
           cannotGuide:
             "The guided form can't show this configuration, so it stays in JSON. Remove what the form has no field for, or keep editing here.",
+          cannotGuideCredentials:
+            "The guided form has a field for the password only, and the credentials hold more, so they stay in JSON. Leave only the password there, or keep editing here.",
           // rest_api: the guided view over a dlt REST API config.
           rest: {
             auth: {
@@ -501,6 +503,8 @@ export default {
           pagination: 'Stránkování',
           cannotGuide:
             'Tuto konfiguraci průvodce neumí zobrazit, proto zůstává v JSON. Odeberte, pro co průvodce nemá pole, nebo pokračujte zde.',
+          cannotGuideCredentials:
+            'Průvodce má pole jen pro heslo a přihlašovací údaje obsahují víc, proto zůstávají v JSON. Ponechte v nich jen heslo, nebo pokračujte zde.',
           rest: {
             auth: {
               none: 'Žádné',

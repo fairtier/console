@@ -2,9 +2,12 @@ import { describe, expect, test } from 'bun:test'
 import {
     buildCredentials,
     buildSourceConfig,
+    credentialsPlaceholder,
     credentialsProvided,
     formFieldFor,
     googleScopeFor,
+    guidedCredentialsFromText,
+    guidedCredentialsText,
     isValidJson,
     unpackSourceConfig,
 } from './pipelineConfig'
@@ -187,6 +190,69 @@ describe('buildCredentials — named fields', () => {
         const form = blankForm({ sourceKey: 'duckdb/pdf', credentialsRaw: '{"api_key":"left over"}' })
         expect(buildCredentials(form)).toEqual({})
         expect(credentialsProvided(form)).toBe(false)
+    })
+})
+
+describe('guided form and credentials editor: one credential', () => {
+    const forms = {
+        mysql: { sourceKey: 'duckdb/mysql', shape: (p: string) => ({ attach_params: { password: p } }) },
+        mssql: { sourceKey: 'duckdb/mssql', shape: (p: string) => ({ attach_params: { password: p } }) },
+        postgres: { sourceKey: 'sql_database', shape: (p: string) => ({ password: p }) },
+    }
+    for (const [name, { sourceKey, shape }] of Object.entries(forms)) {
+        test(`${name}: a typed password goes to the editor, and comes back`, () => {
+            const form = blankForm({ sourceKey, dbPassword: 'pw-1', credentialsRaw: '{"stale": true}' })
+            Object.assign(form, guidedCredentialsText(form))
+            expect(form.dbPassword).toBe('')
+            expect(JSON.parse(form.credentialsRaw)).toEqual(shape('pw-1'))
+            expect(buildCredentials(form, true)).toEqual(shape('pw-1'))
+
+            form.credentialsRaw = JSON.stringify(shape('pw-2'))
+            const back = guidedCredentialsFromText(form)
+            expect(back).toEqual({ credentialsRaw: '', dbPassword: 'pw-2' })
+            Object.assign(form, back)
+            expect(buildCredentials(form, false)).toEqual(shape('pw-2'))
+        })
+
+        test(`${name}: nothing typed is an empty editor, and an empty editor an empty field`, () => {
+            const form = blankForm({ sourceKey, credentialsRaw: '{"stale": true}' })
+            Object.assign(form, guidedCredentialsText(form))
+            expect(form.credentialsRaw).toBe('')
+            expect(credentialsProvided(form, true)).toBe(false)
+            expect(guidedCredentialsFromText(form)).toEqual({ credentialsRaw: '', dbPassword: '' })
+            expect(guidedCredentialsFromText(blankForm({ sourceKey, credentialsRaw: '{}' }))).toEqual({ credentialsRaw: '', dbPassword: '' })
+        })
+
+        test(`${name}: what the form has no field for keeps the editor`, () => {
+            for (const raw of ['{"password":', '[]', '{"user": "u"}', JSON.stringify({ ...shape('p'), extra: 1 })]) {
+                expect(guidedCredentialsFromText(blankForm({ sourceKey, credentialsRaw: raw }))).toBeNull()
+            }
+        })
+
+        test(`${name}: the guided form never sends what is left in the editor`, () => {
+            const form = blankForm({ sourceKey, credentialsRaw: '{"left": "over"}' })
+            expect(buildCredentials(form, false)).toEqual({})
+            expect(credentialsProvided(form, false)).toBe(false)
+            expect(buildCredentials(form, true)).toEqual({ left: 'over' })
+        })
+    }
+
+    test('a source whose editor is the same in both modes carries nothing', () => {
+        for (const sourceKey of ['rest_api', 'google_sheets', 'duckdb/pdf']) {
+            const form = blankForm({ sourceKey, credentialsRaw: '{"kept": true}' })
+            expect(guidedCredentialsText(form)).toEqual({})
+            expect(guidedCredentialsFromText(form)).toEqual({})
+        }
+    })
+
+    test('a PostgreSQL config naming no connection asks for the whole connection string', () => {
+        const legacy = blankForm({ sourceKey: 'sql_database', sourceConfigRaw: '{"backend": "pyarrow", "tables": ["orders"]}' })
+        expect(credentialsPlaceholder(legacy, true)).toContain('"connection_string"')
+        expect(guidedCredentialsFromText({ ...legacy, credentialsRaw: '{"connection_string": "postgresql://u:p@h/db"}' })).toBeNull()
+        const split = blankForm({ sourceKey: 'sql_database', sourceConfigRaw: '{"host": "db.example.com", "tables": ["orders"]}' })
+        expect(credentialsPlaceholder(split, true)).toBe('{"password": "…"}')
+        expect(credentialsPlaceholder(blankForm({ sourceKey: 'sql_database' }), true)).toBe('{"password": "…"}')
+        expect(credentialsPlaceholder(blankForm({ sourceKey: 'duckdb/mysql' }), true)).toBe('{"attach_params": {"password": "…"}}')
     })
 })
 
