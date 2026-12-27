@@ -17,6 +17,7 @@ import StepKindBadge from './StepKindBadge.vue'
 import StepProgress from './StepProgress.vue'
 import RunSteps from './RunSteps.vue'
 import DriftNotice from '../DriftNotice.vue'
+import ActivityFeed from '../activity/ActivityFeed.vue'
 import { definitionPath, hasDrift } from '../../lib/drift'
 import { useToast } from '../../composables/useToast'
 import { useExplain } from '../../composables/useExplain'
@@ -282,6 +283,8 @@ const btn = 'display:inline-flex; align-items:center; gap:7px; height:34px; padd
         <Spinner v-if="loadingMore" :size="14" />{{ t('workflowsUi.detail.loadMore') }}
       </button>
     </div>
+
+    <ActivityFeed kind="workflow" :name="workflow.slug || workflow.name" />
 
     <ExplainPanel :open="explainOpen" :result="explainResult" @close="closeExplain" />
   </div>

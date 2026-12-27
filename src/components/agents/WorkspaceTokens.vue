@@ -17,6 +17,8 @@ import { errorMessage } from '../../api/errors'
 import { AccessTokenOwner, type AccessToken } from '../../api/gen/access_token_pb.js'
 import Icon from '../ui/Icon.vue'
 import Spinner from '../ui/Spinner.vue'
+import ActivityFeed from '../activity/ActivityFeed.vue'
+import TokenActivityToggle from '../activity/TokenActivityToggle.vue'
 import { useConfirm } from '../../composables/useConfirm'
 import { useToast } from '../../composables/useToast'
 import { revokeReasonKey, scopeLabel, sortTokens, tokenState } from '../../lib/agents'
@@ -32,6 +34,8 @@ const loading = ref(true)
 const tokens = ref<AccessToken[]>([])
 const now = ref(Date.now())
 const sorted = computed(() => sortTokens(tokens.value, now.value))
+// The token whose audit-trail events show under its row (by credential_id).
+const activityTokenId = ref('')
 
 async function load() {
   try {
@@ -84,7 +88,7 @@ function formatDate(iso: string): string {
 function rowState(tok: AccessToken) {
   return tokenState(tok, now.value)
 }
-const COLS = '1.6fr 1.3fr 1fr 0.9fr 1fr 76px'
+const COLS = '1.6fr 1.3fr 1fr 0.9fr 1fr 112px'
 </script>
 
 <template>
@@ -178,7 +182,8 @@ const COLS = '1.6fr 1.3fr 1fr 0.9fr 1fr 76px'
       <div class="truncate text-[12.5px]" style="color: var(--ink-3)" :title="tok.lastUsedAt">
         {{ tok.lastUsedAt ? formatRelative(tok.lastUsedAt, now, locale) : t('agentsUi.tokens.neverUsed') }}
       </div>
-      <div class="flex justify-end">
+      <div class="flex justify-end gap-1.5">
+        <TokenActivityToggle v-model="activityTokenId" :token-id="tok.id" />
         <button
           v-if="rowState(tok) === 'active' || rowState(tok) === 'expiring'"
           type="button"
@@ -192,6 +197,8 @@ const COLS = '1.6fr 1.3fr 1fr 0.9fr 1fr 76px'
           {{ t('agentsUi.tokens.revoke') }}
         </button>
       </div>
+      <!-- The token's events, beside it: the row's full width. -->
+      <ActivityFeed v-if="activityTokenId === tok.id" :credential-id="tok.id" :heading="false" style="grid-column: 1 / -1" />
     </div>
   </section>
 </template>

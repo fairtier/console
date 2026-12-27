@@ -389,6 +389,50 @@ and the rest still shows. An older API answers Unimplemented and the page
 says the workspace does not report its machine. It reads only; refresh asks
 again.
 
+## Activity (the audit trail)
+
+The **Activity** page (`/activity`) lists the workspace's audit trail,
+`audit.v1.AuditService/ListAuditEvents` (workspace-api README, § "The audit
+trail"): every change made through the API, by a person, a token, an agent
+or git, newest first, 50 a page. Each row says when, who and through what
+(the Console, the API, an AI agent, git; the credential by its label, such
+as `access token ftw_1a2b3c4d… (laptop)`), what, and the outcome; *Details*
+shows the rest the event carries: the action and the call, the version
+before and after, the fields sent, the commits, the statement's kind and
+size. The trail never holds a value, and the page shows none: a field sent
+is its name, a secret field its name and a fingerprint ("name only, value
+not recorded"). A commit is its short sha with a copy button, not a link:
+the workspace does not advertise a web address for its git server.
+
+Filters live in the URL (`src/lib/audit.ts`), so a reload keeps them and
+other pages link in: type (`category`: change, credentials, agent read,
+system), resource type and name (`kind`, `resource`, the slug as the trail
+records it), who (`actor`, a person's subject or `ftw-token:<id>`), the
+credential (`credential`, a token's or OAuth client's id), the time
+(`range`: 24 hours, 7 or 30 days, or `from`/`to` dates, the "to" day
+included) and the outcome. ListAuditEvents has no outcome field, so the
+outcome filter is the Console's: it matches among the pages read, reading
+on (up to five pages a step) until a page's worth matched, and says so.
+Clicking a person, a credential or a resource's filter icon in a row
+narrows to it.
+
+What a caller sees is workspace-api's rule, not the Console's: an
+administrator sees every event; anyone else the change and system events
+plus their own (their sign-ins' and their tokens'), which a member is told.
+A refused list is a calm state: Unimplemented (an API older than the
+trail, workspace-api before 0.63.0) says the workspace does not record
+activity, PermissionDenied or NotFound says the caller cannot see it,
+Unavailable (its member directory could not be asked) offers to try again.
+
+The same list, five events and a link to the page filtered the same way
+(`src/components/activity/ActivityFeed.vue`), sits beside a resource: in a
+pipeline's, a transformation's and a workflow's open row, and under a Google
+connection's and a warehouse's row (the clock button), all by kind and slug,
+which also catches an edit pushed to git; and beside each access token on
+the AI agents page, in the person's list and the administrator's, by the
+token's id (`credential_id`). There an API without the trail, or a refusal,
+hides the section rather than taking the page with it.
+
 ## Server routes
 
 [`server.ts`](./server.ts) is a minimal Bun.serve handler:

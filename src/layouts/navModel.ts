@@ -55,6 +55,7 @@ export const navGroups: NavGroup[] = [
     {
         titleKey: 'nav.group.workspace',
         items: [
+            { name: 'activity', labelKey: 'nav.activity', icon: 'clock' },
             { name: 'git', labelKey: 'nav.git', icon: 'link' },
             { name: 'integrations', labelKey: 'nav.integrations', icon: 'launch' },
             { name: 'service-accounts', labelKey: 'nav.serviceAccounts', icon: 'lock' },

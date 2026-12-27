@@ -47,6 +47,8 @@ import AgentTokenStep from '../components/agents/AgentTokenStep.vue'
 import CopyRow from '../components/agents/CopyRow.vue'
 import GuideStep from '../components/agents/GuideStep.vue'
 import WorkspaceTokens from '../components/agents/WorkspaceTokens.vue'
+import ActivityFeed from '../components/activity/ActivityFeed.vue'
+import TokenActivityToggle from '../components/activity/TokenActivityToggle.vue'
 import { useConfirm } from '../composables/useConfirm'
 import { useToast } from '../composables/useToast'
 import {
@@ -86,6 +88,8 @@ const canAdminister = ref(false)
 const workspaceListKey = ref(0)
 const now = ref(Date.now())
 const sorted = computed(() => sortTokens(tokens.value, now.value))
+// The token whose audit-trail events show under its row (by credential_id).
+const activityTokenId = ref('')
 
 function isUnavailable(err: unknown): boolean {
   return err instanceof ConnectError && (err.code === Code.Unimplemented || err.code === Code.NotFound)
@@ -425,7 +429,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
         <div
           class="grid gap-[14px] px-[22px] py-[10px] text-[11.5px] font-bold uppercase"
           style="
-            grid-template-columns: 2fr 1.1fr 0.9fr 1fr 1fr 76px;
+            grid-template-columns: 2fr 1.1fr 0.9fr 1fr 1fr 112px;
             border-top: 1px solid var(--line);
             border-bottom: 1px solid var(--line);
             letter-spacing: 0.04em;
@@ -450,7 +454,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
           data-testid="agents-token-row"
           :data-state="rowState(tok)"
           class="grid items-center gap-[14px] px-[22px] py-[13px]"
-          style="grid-template-columns: 2fr 1.1fr 0.9fr 1fr 1fr 76px; border-top: 1px solid var(--line-2)"
+          style="grid-template-columns: 2fr 1.1fr 0.9fr 1fr 1fr 112px; border-top: 1px solid var(--line-2)"
         >
           <div class="flex min-w-0 items-center gap-[10px]" :style="{ opacity: rowState(tok) === 'revoked' || rowState(tok) === 'expired' ? 0.6 : 1 }">
             <div
@@ -505,7 +509,8 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
           <div class="truncate text-[12.5px]" style="color: var(--ink-3)" :title="tok.lastUsedAt">
             {{ tok.lastUsedAt ? formatRelative(tok.lastUsedAt, now, locale) : t('agentsUi.tokens.neverUsed') }}
           </div>
-          <div class="flex justify-end">
+          <div class="flex justify-end gap-1.5">
+            <TokenActivityToggle v-model="activityTokenId" :token-id="tok.id" />
             <button
               v-if="rowState(tok) === 'active' || rowState(tok) === 'expiring'"
               type="button"
@@ -518,6 +523,8 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
               {{ t('agentsUi.tokens.revoke') }}
             </button>
           </div>
+          <!-- The token's events, beside it: the row's full width. -->
+          <ActivityFeed v-if="activityTokenId === tok.id" :credential-id="tok.id" :heading="false" style="grid-column: 1 / -1" />
         </div>
       </section>
 

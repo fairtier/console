@@ -20,6 +20,7 @@ import { AccessTokenService } from "./gen/access_token_pb.js"
 import { MachineService } from "./gen/machine_pb.js"
 import { MemberService } from "./gen/member_pb.js"
 import { AlertWebhookService } from "./gen/alertwebhook_pb.js"
+import { AuditService } from "./gen/audit_pb.js"
 
 // One plane, one transport: everything here is served by the workspace's own
 // API (see ./transport). Identity, billing and provisioning are not product
@@ -58,6 +59,10 @@ export const machineClient = createClient(MachineService, transport)
 export const memberClient = createClient(MemberService, transport)
 // The failure webhook (Integrations page): where failed runs are POSTed.
 export const alertWebhookClient = createClient(AlertWebhookService, transport)
+// The workspace's audit trail, read only (workspace-api 0.63+; older APIs
+// answer Unimplemented). What a caller sees is the server's rule: an
+// administrator everything, anyone else the changes and their own events.
+export const auditClient = createClient(AuditService, transport)
 export const workspaceHealthClient = createClient(WorkspaceHealthService, transport)
 
 // Re-export generated types for convenience

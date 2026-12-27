@@ -19,6 +19,7 @@ import { runWarningText, runWarningsTitle } from '../lib/runWarnings'
 import { sourceFor } from '../lib/pipelineSources'
 import ExplainPanel from '../components/ExplainPanel.vue'
 import DriftNotice from '../components/DriftNotice.vue'
+import ActivityFeed from '../components/activity/ActivityFeed.vue'
 import { definitionPath, hasDependants, hasDrift, type Dependants } from '../lib/drift'
 import { loadDependants, useInUse } from '../composables/useDependants'
 import { Code, ConnectError } from '@connectrpc/connect'
@@ -656,6 +657,7 @@ async function deletePipeline(p: Pipeline) {
             </div>
           </div>
         </div>
+        <ActivityFeed kind="pipeline" :name="p.slug || p.name" />
       </div>
       </template>
     </div>

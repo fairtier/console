@@ -54,6 +54,7 @@ export const LOCAL_CONTRACT_PATHS = [
     '/service-accounts',
     '/agents',
     '/machine',
+    '/activity',
 ] as const
 
 /**

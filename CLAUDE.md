@@ -3,7 +3,7 @@
 ## Project Vision
 
 The web console of a FairTier data workspace: pipelines, transformations,
-workflows, SQL, catalog, dashboards, and AI agents (setup guides for Claude,
+workflows, SQL, catalog, dashboards, activity (the audit trail), and AI agents (setup guides for Claude,
 Claude Code and other MCP clients against workspace-api's `/mcp`, with
 claude.ai's OAuth sign-in when the bootstrap document advertises
 `capabilities.mcp_oauth`, plus the access tokens the other paths use, and

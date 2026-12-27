@@ -323,6 +323,93 @@ function initialTokens(): Json[] {
     ]
 }
 
+// --- Audit trail ------------------------------------------------------------
+
+/** The signed-in person's subject, as WhoAmI answers it. */
+export const ME = 'customer-acme/e2e'
+/** A commit the trail lists, in full: the page shows its first 8. */
+export const AUDIT_COMMIT = '0123456789abcdef0123456789abcdef01234567'
+const GIT_COMMITS = ['89abcdef0123456789abcdef0123456789abcdef', 'fedcba9876543210fedcba9876543210fedcba98']
+
+const person = (id: string, label: string, extra: Json = {}): Json => ({
+    kind: 'person', id, label, credentialKind: 'sign_in', client: 'console', userAgent: 'Mozilla/5.0 (e2e)', ...extra,
+})
+
+/**
+ * A small trail, newest first, as ListAuditEvents serves it: one event of
+ * each shape the page draws (a change with a secret field sent, a git edit
+ * taken in, an agent's read, a refusal, a credential change by someone
+ * else, a statement, an unfinished change), then enough older runs to need
+ * a second page. Every value is invented; like the real trail, nothing in
+ * it is a secret: fields are names, the secret is a name and a fingerprint.
+ */
+export function auditEvents(): Json[] {
+    const orders = PIPELINES[0]!
+    const events: Json[] = [
+        {
+            id: 'ev-001', occurredAt: ago(5), finishedAt: ago(5), category: 'change', action: 'pipeline.update',
+            procedure: '/pipeline.v1.PipelineService/UpdatePipeline', outcome: 'ok', actor: person(ME, 'Test User'),
+            resource: { kind: 'pipeline', name: 'orders', uid: orders.id }, versionBefore: '3', versionAfter: '4', commits: [AUDIT_COMMIT],
+            detail: { fields: ['display_name', 'schedule', 'source_credentials'], secrets: [{ field: 'source_credentials', fingerprint: 'a1b2c3d4e5f60718293a4b5c' }] },
+            traceId: '4bf92f3577b34da6a3ce929d0e0e4736',
+        },
+        {
+            id: 'ev-002', occurredAt: ago(40), category: 'system', action: 'git.adopt', procedure: 'adopt', outcome: 'ok',
+            actor: { kind: 'git', id: 'git', label: 'git push', credentialKind: 'git_push', client: 'git' },
+            resource: { kind: 'pipeline', name: 'orders', uid: orders.id }, versionBefore: '2', versionAfter: '3', commits: GIT_COMMITS,
+            detail: { claimedAuthor: 'Dana Developer <dana@example.com>', commitsTotal: 3, files: [{ repo: 'pipelines', path: 'pipelines/orders.yaml', commit: GIT_COMMITS[0] }] },
+        },
+        {
+            id: 'ev-003', occurredAt: ago(60), category: 'access', action: 'mcp.run_query', procedure: 'run_query', outcome: 'ok',
+            actor: person(ME, 'Test User', { credentialKind: 'access_token', credentialId: 'tok-1', credentialLabel: 'access token ftw_1a2b3c4d… (laptop claude code)', client: 'mcp' }),
+            resource: {}, detail: { tool: 'run_query', sql: { kind: 'SELECT', bytes: 88 } },
+        },
+        {
+            id: 'ev-004', occurredAt: ago(90), category: 'change', action: 'transformation.trigger', procedure: '/transformation.v1.TransformationService/TriggerTransformation', outcome: 'ok',
+            actor: person(ME, 'Test User'), resource: { kind: 'transformation', name: 'stg_orders', uid: TRANSFORMATIONS[0]!.id }, detail: { runId: 'trun-42' },
+        },
+        {
+            id: 'ev-005', occurredAt: ago(120), category: 'change', action: 'workflow.update', procedure: '/workflow.v1.WorkflowService/UpdateWorkflow', outcome: 'denied', errorCode: 'permission_denied',
+            actor: person('u-bob', 'Bob Builder', { credentialKind: 'access_token', credentialId: 'tok-b1', credentialLabel: "access token ftw_b0b0b0b0… (bob's notebook)", client: 'api' }),
+            resource: { kind: 'workflow', name: 'nightly_orders', uid: NIGHTLY }, versionBefore: '1', detail: { fields: ['steps'] },
+        },
+        {
+            id: 'ev-006', occurredAt: ago(200), category: 'change', action: 'connection.update', procedure: '/connection.v1.ConnectionService/UpdateConnection', outcome: 'ok',
+            actor: person(ME, 'Test User'), resource: { kind: 'connection', name: 'finance-example-com', uid: 'conn-1' }, detail: { fields: ['display_name'] },
+        },
+        {
+            id: 'ev-007', occurredAt: ago(300), category: 'change', action: 'warehouse.update', procedure: '/warehouse.v1.WarehouseService/UpdateWarehouse', outcome: 'conflict', errorCode: 'aborted',
+            actor: person(ME, 'Test User'), resource: { kind: 'warehouse', name: 'sales', uid: 'wh-sales' }, detail: { fields: ['display_name'] },
+        },
+        {
+            id: 'ev-008', occurredAt: ago(400), category: 'credential', action: 'access_token.create', procedure: '/access_token.v1.AccessTokenService/CreateAccessToken', outcome: 'ok',
+            actor: person(ME, 'Test User'), resource: { kind: 'access_token', name: 'tok-1', uid: 'tok-1' },
+            detail: { fields: ['name', 'scopes'], scopes: ['workspace:read'], expiresAt: inDays(70), mintedBy: ME },
+        },
+        {
+            id: 'ev-009', occurredAt: ago(500), category: 'credential', action: 'oauth_client.set', procedure: '/oauthclient.v1.OAuthClientService/SetOAuthClient', outcome: 'ok',
+            actor: person('u-bob', 'Bob Builder'), resource: { kind: 'oauth_client', name: 'google' }, detail: { fields: ['client_id', 'client_secret'], secrets: [{ field: 'client_secret' }] },
+        },
+        {
+            id: 'ev-010', occurredAt: ago(600), category: 'change', action: 'query.execute', procedure: '/query.v1.QueryService/ExecuteQuery', outcome: 'failed', errorCode: 'internal',
+            actor: person(ME, 'Test User'), resource: { kind: 'query' }, detail: { sql: { kind: 'CREATE', bytes: 1536 } },
+        },
+        {
+            id: 'ev-011', occurredAt: ago(700), category: 'change', action: 'pipeline.set_enabled', procedure: '/pipeline.v1.PipelineService/SetPipelineEnabled', outcome: 'unknown',
+            actor: person(ME, 'Test User'), resource: { kind: 'pipeline', name: 'customers', uid: PIPELINES[1]!.id }, versionBefore: '6', detail: { fields: ['enabled'] },
+        },
+    ]
+    // Older scheduled runs started by the workspace itself: a second page.
+    for (let i = 0; i < 55; i++) {
+        events.push({
+            id: `ev-${String(100 + i)}`, occurredAt: ago(1000 + i * 60), category: 'system', action: 'converge.heal', procedure: 'converge', outcome: 'ok',
+            actor: { kind: 'system', id: 'converge', credentialKind: 'none', client: 'system' },
+            resource: { kind: 'pipeline', name: 'customers', uid: PIPELINES[1]!.id },
+        })
+    }
+    return events
+}
+
 /** The secret CreateAccessToken hands out: "ftw_" + 64 hex characters. */
 export const NEW_SECRET = `ftw_${'5e'.repeat(32)}`
 
@@ -651,6 +738,15 @@ export interface FakeOptions {
      * Unimplemented, as an older API answers.
      */
     machine?: Json
+    /**
+     * Serve audit.v1 ListAuditEvents over `auditEvents()` (or these), with
+     * workspace-api's visibility rule: an administrator (`admin`) sees every
+     * event, anyone else the change and system events plus their own and
+     * their tokens'. 'denied' answers PermissionDenied (not a member),
+     * 'unavailable' Unavailable (the member directory could not be asked).
+     * Unset: Unimplemented, as an API older than the trail answers.
+     */
+    audit?: true | Json[] | 'denied' | 'unavailable'
 }
 
 /**
@@ -1165,6 +1261,40 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 if (body.expectedVersion && body.expectedVersion !== m.version) return failStale(route, m.version, 'push_mirror')
                 settings.mirrors[String(body.repo)] = { configured: false, version: '0' }
                 return ok(route, {})
+            }
+
+            case 'AuditService/ListAuditEvents': {
+                if (!opts.audit) break
+                if (opts.audit === 'denied') return fail(route, 'permission_denied', 'not a member of this workspace')
+                if (opts.audit === 'unavailable') return fail(route, 'unavailable', "the workspace's member list is unavailable")
+                const all = opts.audit === true ? auditEvents() : opts.audit
+                const own = new Set(api.tokens.map((x) => String(x.id)))
+                const str = (v: unknown) => (typeof v === 'string' ? v : '')
+                const cats = (body.categories as string[] | undefined) ?? []
+                const since = str(body.since) ? new Date(str(body.since)).getTime() : -Infinity
+                const until = str(body.until) ? new Date(str(body.until)).getTime() : Infinity
+                const matching = all.filter((e) => {
+                    const actor = (e.actor ?? {}) as Json
+                    const res = (e.resource ?? {}) as Json
+                    const visible = opts.admin || e.category === 'change' || e.category === 'system' || actor.id === ME || own.has(str(actor.credentialId))
+                    const at = new Date(str(e.occurredAt)).getTime()
+                    return (
+                        visible &&
+                        (!str(body.resourceKind) || res.kind === body.resourceKind) &&
+                        (!str(body.resourceName) || res.name === body.resourceName) &&
+                        (!str(body.resourceUid) || res.uid === body.resourceUid) &&
+                        (!str(body.actorId) || actor.id === body.actorId) &&
+                        (!str(body.credentialId) || actor.credentialId === body.credentialId) &&
+                        (!cats.length || cats.includes(str(e.category))) &&
+                        at >= since &&
+                        at < until
+                    )
+                })
+                const size = Math.min(Number(body.pageSize) || 50, 200)
+                const start = str(body.pageToken) ? Number(atob(str(body.pageToken))) : 0
+                const page = matching.slice(start, start + size)
+                const next = start + size < matching.length ? btoa(String(start + size)) : ''
+                return ok(route, { events: page, ...(next ? { nextPageToken: next } : {}) })
             }
 
             case 'AccessTokenService/RevokeAccessToken': {
