@@ -239,6 +239,9 @@ describe('PostgreSQL (sql_database)', () => {
         Object.assign(form, guidedFieldsFromText(form))
         expect(keepsConnectionString(form, keep)).toBe(false)
         expect(pg.formErrors?.(form, keep)).toEqual(['pipelines.validation.passwordRequired'])
+        // Clearing the host to retype it does not flip back to the kept string.
+        form.dbHost = ''
+        expect(keepsConnectionString(form, keep)).toBe(false)
     })
 
     test('empty connection keys beside a connection_string are no connection, as on the server', () => {

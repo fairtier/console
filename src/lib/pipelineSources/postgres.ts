@@ -85,9 +85,7 @@ function sameConnection(a: SqlConnection, b: SqlConnection): boolean {
  * instead of the fields, and sends no connection and no credentials.
  */
 export function keepsConnectionString(form: PipelineForm, ctx?: FormContext): boolean {
-    // A host from the JSON editor's way back is a conversion too: the save
-    // would write it, so the fields and the password they need are shown.
-    return !!ctx?.keepCredentials && form.sqlStoredConnection === null && !form.sqlConvert && form.dbHost.trim() === ''
+    return !!ctx?.keepCredentials && form.sqlStoredConnection === null && !form.sqlConvert
 }
 
 /**
@@ -189,6 +187,11 @@ export const postgres: PipelineSource = {
             // Write-only: the credential.
             dbPassword: '',
             dbSslMode: stored?.sslmode ?? '',
+            // A config with a connection is never a kept connection_string:
+            // coming back from the JSON editor with a host added, the form is
+            // converting (decided here once, not per keystroke). A load
+            // resets it right after, from storedFields.
+            sqlConvert: stored !== null,
             sqlTables: [...(parseTableNames(parsed.tables) ?? [])],
             sqlBackend: typeof b === 'string' && (SQL_BACKENDS as readonly string[]).includes(b) ? b : '',
         }

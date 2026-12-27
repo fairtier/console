@@ -96,7 +96,7 @@ const labelClass = 'mb-1.5 block text-[12.5px] font-semibold'
 
     <template v-else>
         <div
-            v-if="form.sqlConvert || (ctx.keepCredentials && form.sqlStoredConnection === null)"
+            v-if="form.sqlConvert && ctx.keepCredentials && form.sqlStoredConnection === null"
             class="mb-3 flex items-center justify-between gap-3 text-xs"
             style="color: var(--ink-3)"
         >
