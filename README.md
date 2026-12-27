@@ -281,6 +281,46 @@ ignores the field. Since 0.65 workspace-api refuses an update or delete of
 a pipeline, transformation, workflow, connection or warehouse that sends
 none, and the release after this Console refuses these too.
 
+## Workflow runs: cancel, retries, links to a step's run
+
+A workflow's open row lists its runs (`ListWorkflowRuns`, polled every 4 s
+while one is pending or running). What the Console does with them, against
+workspace-api's `workflow.v1` (see its `docs/workflows.md`):
+
+- **Cancel.** A pending or running run has a **Cancel run** button, behind a
+  confirm. `CancelWorkflowRun` ends a pending run at once (`cancelled`); a
+  running one comes back still `running` with `cancel_requested_at` set,
+  shown as **Cancelling…** until the worker stops it and the poll brings the
+  result: the step in flight `cancelled`, the steps after it `skipped`, the
+  run `cancelled`. A run that finished meanwhile is refused
+  (`FailedPrecondition`); the Console says so and reads the runs again.
+- **`cancelled`** is a status of workflow runs, their step runs, and pipeline
+  and transformation runs (a step stopped mid-run). It has its own neutral
+  chip and progress segment everywhere a run status shows, apart from
+  `failed` and `skipped`; a cancelled pipeline or dbt run offers no Explain.
+- **Failure options per step**, in the editor: `retries` (0–5),
+  `retry_delay_seconds` (0–3600, the wait before the first retry, doubled
+  before each further one; the form shows the waits) and `on_failure`
+  (`stop`, the default, or `continue`: later steps run anyway and the run
+  still ends `failed`). The form checks the server's bounds before saving
+  and sends **all three for every step**, on create and on update: on update
+  an absent option keeps the stored step's value, so leaving one out would
+  save something other than what the form shows. The workflow's open row
+  names a step's options when they are not the defaults. A step run shows
+  `attempt N of M` when its step has retries or was retried; M comes from the
+  workflow's definition now (a step run does not record its retries), so a
+  run older than a change of them shows `attempt N` alone when N is past M.
+- **A step run links to the run it produced**:
+  `/pipelines?pipeline=<id>&run=<pipeline run id>` or
+  `/transformations?transformation=<id>&run=<transformation run id>`. The
+  page opens that row and highlights and scrolls to the run; when it is not
+  among the recent runs `GetPipeline` / `GetTransformation` serve, it is
+  fetched by id (`GetPipelineRun` / `GetTransformationRun`) and listed where
+  its start time puts it. A run that does not exist (or is another
+  pipeline's) is said in a toast over the history; a workspace-api without
+  the lookup shows the history alone. A step without a run yet has no link.
+  Opening another row or collapsing it drops `run` from the URL.
+
 ## AI agents (MCP)
 
 The **AI agents** page (`/agents`) connects a person's own agent — Claude

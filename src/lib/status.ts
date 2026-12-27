@@ -9,6 +9,8 @@ export type LifecycleStatus =
     | 'pending'
     | 'failed'
     | 'skipped'
+    | 'cancelled'
+    | 'cancelling'
     | 'off'
     | 'deprovisioning'
     | 'destroyed'
@@ -30,6 +32,12 @@ const CHIPS: Record<LifecycleStatus, ChipStyle> = {
     failed: { labelKey: 'status.failed', bg: 'var(--err-soft)', fg: 'var(--err-ink)', dot: 'var(--err)' },
     // A workflow step not run because an earlier step failed.
     skipped: { labelKey: 'status.skipped', bg: 'var(--inset)', fg: 'var(--ink-3)', dot: 'var(--ink-3)' },
+    // A run (or step) stopped by a cancel: neutral, not a failure, and apart
+    // from skipped (a step that never ran).
+    cancelled: { labelKey: 'status.cancelled', bg: 'var(--inset)', fg: 'var(--ink-2)', dot: 'var(--ink-2)' },
+    // A running workflow run whose cancel was asked for: the worker has not
+    // stopped it yet (WorkflowRun.cancel_requested_at).
+    cancelling: { labelKey: 'status.cancelling', bg: 'var(--inset)', fg: 'var(--ink-2)', dot: 'var(--info)' },
     off: { labelKey: 'status.off', bg: 'var(--inset)', fg: 'var(--ink-3)', dot: 'var(--ink-3)' },
     deprovisioning: { labelKey: 'status.tearingDown', bg: 'var(--inset)', fg: 'var(--ink-3)', dot: 'var(--ink-3)' },
     destroyed: { labelKey: 'status.destroyed', bg: 'var(--inset)', fg: 'var(--ink-3)', dot: 'var(--ink-3)' },

@@ -55,6 +55,7 @@ export default {
       runs: {
         heading: 'Recent runs',
         empty: 'No runs yet.',
+        linkedNotFound: 'The linked run of this pipeline was not found. Its recent runs are shown instead.',
         status: 'Status',
         started: 'Started',
         rows: 'Rows',
@@ -437,6 +438,7 @@ export default {
       runs: {
         heading: 'Poslední běhy',
         empty: 'Zatím žádné běhy.',
+        linkedNotFound: 'Odkazovaný běh této pipeline se nenašel. Zobrazují se její poslední běhy.',
         status: 'Stav',
         started: 'Spuštěno',
         rows: 'Řádky',

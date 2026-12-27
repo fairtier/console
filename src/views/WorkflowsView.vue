@@ -25,7 +25,7 @@ import { definitionPath, hasDrift } from '../lib/drift'
 import { useToast } from '../composables/useToast'
 import { useConfirm } from '../composables/useConfirm'
 import { useCronText } from '../composables/useCronText'
-import { chainSummary, formatRelative, isActiveStatus } from '../lib/workflow'
+import { chainSummary, draftFromStep, formatRelative, isActiveStatus, stepInput } from '../lib/workflow'
 import { runWarningCodeLabel } from '../lib/runWarnings'
 
 const { t, locale } = useI18n()
@@ -260,7 +260,9 @@ async function setWorkflowEnabled(w: Workflow, enabled: boolean): Promise<Workfl
     description: w.description,
     schedule: w.schedule,
     enabled,
-    steps: w.steps.map((s) => ({ kind: s.kind, refId: s.refId })),
+    // Every option too: absent on update keeps the stored one, but the form
+    // (and this fallback) always says what it means.
+    steps: w.steps.map((s) => stepInput(draftFromStep(s))),
   })
   return resp.workflow
 }
@@ -550,6 +552,7 @@ function onSaved(w: Workflow) {
           @edit="openEditor(w)"
           @delete="deleteWorkflow(w)"
           @active-change="(a: boolean) => (detailActive = a)"
+          @cancelled="loadWorkflows(true)"
         />
       </template>
     </div>

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import {
+    DEFAULT_STEP_OPTIONS,
     MAX_WORKFLOW_STEPS,
     addStep,
     canAddStep,
@@ -19,13 +20,13 @@ import {
     type StepDraft,
 } from './workflow'
 
-const p = (refId: string): StepDraft => ({ kind: 'pipeline', refId })
-const tr = (refId: string): StepDraft => ({ kind: 'transformation', refId })
+const p = (refId: string): StepDraft => ({ kind: 'pipeline', refId, ...DEFAULT_STEP_OPTIONS })
+const tr = (refId: string): StepDraft => ({ kind: 'transformation', refId, ...DEFAULT_STEP_OPTIONS })
 
 describe('step builder', () => {
     test('stepKey round-trips through parseStepKey', () => {
-        expect(parseStepKey(stepKey(p('a-1')))).toEqual(p('a-1'))
-        expect(parseStepKey(stepKey(tr('b')))).toEqual(tr('b'))
+        expect(parseStepKey(stepKey(p('a-1')))).toEqual({ kind: 'pipeline', refId: 'a-1' })
+        expect(parseStepKey(stepKey(tr('b')))).toEqual({ kind: 'transformation', refId: 'b' })
         expect(parseStepKey('')).toBeNull()
         expect(parseStepKey('pipeline:')).toBeNull()
         expect(parseStepKey('model:x')).toBeNull()

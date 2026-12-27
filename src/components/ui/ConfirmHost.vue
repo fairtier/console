@@ -42,7 +42,7 @@ const { open, current, resolveWith } = useConfirm()
                         style="border-color: var(--line)"
                         @click="resolveWith(false)"
                     >
-                        {{ t('common.cancel') }}
+                        {{ current.cancelLabel || t('common.cancel') }}
                     </button>
                     <button
                         type="button"

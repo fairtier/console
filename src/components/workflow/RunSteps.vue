@@ -1,18 +1,24 @@
 <script setup lang="ts">
-// The step timeline of one workflow run: per step its status, duration, the
-// full error, a pipeline step's run warnings, and a way to the pipeline's or transformation's own run history
-// (where that run's details live).
+// The step timeline of one workflow run: per step its status, attempt,
+// duration, the full error, a pipeline step's run warnings, and a link to the
+// exact pipeline or transformation run it produced (where that run's details
+// live). The step's name links to the target's whole run history.
 import { useI18n } from 'vue-i18n'
-import type { WorkflowStepRun } from '../../api/gen/workflow_pb.js'
+import type { WorkflowStep, WorkflowStepRun } from '../../api/gen/workflow_pb.js'
 import Icon from '../ui/Icon.vue'
 import Spinner from '../ui/Spinner.vue'
 import StatusChip from '../ui/StatusChip.vue'
 import StepKindBadge from './StepKindBadge.vue'
-import { formatDuration } from '../../lib/workflow'
+import { attemptLabel, formatDuration, stepRunId, stepRunLink } from '../../lib/workflow'
 import { runWarningText } from '../../lib/runWarnings'
 
-defineProps<{
+const props = defineProps<{
     stepRuns: WorkflowStepRun[]
+    /**
+     * The workflow's steps as defined now, for each step's retries (a step
+     * run does not carry them). A step since removed shows its attempt alone.
+     */
+    steps?: WorkflowStep[]
     /** Step run (by position) whose error is being explained right now. */
     explainingPosition?: number | null
     explainBusy?: boolean
@@ -26,17 +32,23 @@ const DOT: Record<string, string> = {
     running: 'var(--info)',
     pending: 'var(--ink-3)',
     skipped: 'var(--line)',
+    cancelled: 'var(--ink-2)',
 }
 
-// The existing views deep-link to a pipeline's / transformation's run history
-// (?pipeline= / ?transformation=), not to a single run.
+// The target's whole run history (?pipeline= / ?transformation=).
 function historyLink(s: WorkflowStepRun) {
     return s.kind === 'transformation'
         ? { name: 'transformations', query: { transformation: s.refId } }
         : { name: 'pipelines', query: { pipeline: s.refId } }
 }
-function runId(s: WorkflowStepRun): string {
-    return s.kind === 'transformation' ? s.transformationRunId : s.pipelineRunId
+function attempt(s: WorkflowStepRun) {
+    const def = props.steps?.find((d) => d.kind === s.kind && d.refId === s.refId)
+    return attemptLabel(s.attempt, def ? (def.retries ?? 0) : undefined)
+}
+function attemptText(s: WorkflowStepRun): string {
+    const a = attempt(s)
+    if (!a) return ''
+    return a.of ? t('workflowsUi.detail.attemptOf', { n: a.attempt, of: a.of }) : t('workflowsUi.detail.attempt', { n: a.attempt })
 }
 </script>
 
@@ -68,6 +80,11 @@ function runId(s: WorkflowStepRun): string {
                     >{{ s.name }}</RouterLink>
                     <StatusChip :status="s.status" />
                     <span
+                        v-if="attemptText(s)"
+                        data-testid="step-run-attempt"
+                        style="font-size:11.5px; font-weight:600; color:var(--ink-3); white-space:nowrap;"
+                    >{{ attemptText(s) }}</span>
+                    <span
                         v-if="s.warnings.length"
                         data-testid="step-run-warning-count"
                         style="display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:600; color:var(--warn-ink);"
@@ -76,15 +93,17 @@ function runId(s: WorkflowStepRun): string {
                         <Icon name="clock" :size="12" />{{ formatDuration(s.startedAt, s.completedAt) }}
                     </span>
                     <RouterLink
-                        v-if="s.status !== 'skipped' && s.status !== 'pending'"
-                        :to="historyLink(s)"
-                        :title="runId(s) || undefined"
+                        v-if="stepRunLink(s)"
+                        :to="stepRunLink(s)!"
+                        :title="stepRunId(s)"
+                        data-testid="step-run-link"
                         style="display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:600; color:var(--accent); text-decoration:none; margin-left:auto;"
-                    >{{ t('workflowsUi.detail.runHistory') }}<Icon name="arrowRight" :size="12" /></RouterLink>
+                    >{{ s.kind === 'transformation' ? t('workflowsUi.detail.openTransformationRun') : t('workflowsUi.detail.openPipelineRun') }}<Icon name="arrowRight" :size="12" /></RouterLink>
                 </div>
 
                 <div
                     v-if="s.errorMessage"
+                    :style="s.status === 'cancelled' || s.status === 'skipped' ? { background: 'var(--inset)', color: 'var(--ink-2)' } : {}"
                     style="margin-top:7px; padding:9px 11px; border-radius:10px; background:var(--err-soft); color:var(--err-ink); font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.5; white-space:pre-wrap; word-break:break-word; max-height:220px; overflow:auto;"
                 >{{ s.errorMessage }}</div>
                 <!-- A step can succeed and still have loaded only part of its
@@ -97,7 +116,7 @@ function runId(s: WorkflowStepRun): string {
                     <li v-for="(w, wi) in s.warnings" :key="wi" :data-code="w.code">{{ runWarningText(w, t) }}</li>
                 </ul>
                 <button
-                    v-if="s.status === 'failed' && runId(s)"
+                    v-if="s.status === 'failed' && stepRunId(s)"
                     type="button"
                     :disabled="explainBusy"
                     style="display:inline-flex; align-items:center; gap:6px; margin-top:6px; padding:3px 8px; border:1px solid var(--line); border-radius:7px; background:var(--surface); cursor:pointer; font-family:inherit; font-size:11.5px; font-weight:600; color:var(--ink-2);"

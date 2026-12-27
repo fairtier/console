@@ -17,6 +17,8 @@ const BACKGROUNDS: Record<StepState, string> = {
     running: 'var(--info)',
     pending: 'var(--line)',
     skipped: 'var(--line-2)',
+    // Stopped by a cancel: neutral, not a failure.
+    cancelled: 'var(--ink-3)',
 }
 
 function title(s: WorkflowStepRun): string {

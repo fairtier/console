@@ -154,6 +154,7 @@ export default {
       },
       runs: {
         empty: 'No runs yet.',
+        linkedNotFound: 'The linked run of this transformation was not found. Its recent runs are shown instead.',
         status: 'Status',
         started: 'Started',
         commit: 'Commit',
@@ -337,6 +338,7 @@ export default {
       },
       runs: {
         empty: 'Zatím žádné běhy.',
+        linkedNotFound: 'Odkazovaný běh této transformace se nenašel. Zobrazují se její poslední běhy.',
         status: 'Stav',
         started: 'Spuštěno',
         commit: 'Commit',

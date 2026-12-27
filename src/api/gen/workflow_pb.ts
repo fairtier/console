@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workflow.proto.
  */
 export const file_workflow: GenFile = /*@__PURE__*/
-  fileDesc("Cg53b3JrZmxvdy5wcm90bxILd29ya2Zsb3cudjEiXgoMV29ya2Zsb3dTdGVwEgwKBGtpbmQYASABKAkSDgoGcmVmX2lkGAIgASgJEgwKBG5hbWUYAyABKAkSEAoIcG9zaXRpb24YBCABKAUSEAoIcmVmX3NsdWcYBSABKAkimAQKCFdvcmtmbG93EgoKAmlkGAEgASgJEhUKDWN1c3RvbWVyX3NsdWcYAiABKAkSDAoEbmFtZRgDIAEoCRITCgtkZXNjcmlwdGlvbhgEIAEoCRIQCghzY2hlZHVsZRgFIAEoCRIPCgdlbmFibGVkGAYgASgIEigKBXN0ZXBzGAcgAygLMhkud29ya2Zsb3cudjEuV29ya2Zsb3dTdGVwEhIKCmNyZWF0ZWRfYXQYCCABKAkSEgoKdXBkYXRlZF9hdBgJIAEoCRITCgtsYXN0X3J1bl9hdBgKIAEoCRIXCg9sYXN0X3J1bl9zdGF0dXMYCyABKAkSFgoObGFzdF9ydW5fZXJyb3IYDCABKAkSJgoZbGFzdF9mYWlsZWRfc3RlcF9wb3NpdGlvbhgNIAEoBUgAiAEBEh0KFWxhc3RfZmFpbGVkX3N0ZXBfbmFtZRgOIAEoCRIUCgxkaXNwbGF5X25hbWUYDyABKAkSDAoEc2x1ZxgQIAEoCRIYChByZWZ1c2VkX2Jsb2Jfc2hhGBEgASgJEhgKEGRlbGV0aW9uX3BlbmRpbmcYEiABKAgSDwoHdmVyc2lvbhgTIAEoCRIdChVsYXN0X3J1bl93YXJuZWRfc3RlcHMYFCABKAUSHgoWbGFzdF9ydW5fd2FybmluZ19jb2RlcxgVIAMoCUIcChpfbGFzdF9mYWlsZWRfc3RlcF9wb3NpdGlvbiKDAgoPV29ya2Zsb3dTdGVwUnVuEhAKCHBvc2l0aW9uGAEgASgFEgwKBGtpbmQYAiABKAkSDgoGcmVmX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSDgoGc3RhdHVzGAUgASgJEhcKD3BpcGVsaW5lX3J1bl9pZBgGIAEoCRIdChV0cmFuc2Zvcm1hdGlvbl9ydW5faWQYByABKAkSEgoKc3RhcnRlZF9hdBgIIAEoCRIUCgxjb21wbGV0ZWRfYXQYCSABKAkSFQoNZXJyb3JfbWVzc2FnZRgKIAEoCRIpCgh3YXJuaW5ncxgLIAMoCzIXLnBpcGVsaW5lLnYxLlJ1bldhcm5pbmci1QEKC1dvcmtmbG93UnVuEgoKAmlkGAEgASgJEhMKC3dvcmtmbG93X2lkGAIgASgJEg4KBnN0YXR1cxgDIAEoCRIPCgd0cmlnZ2VyGAQgASgJEhIKCnN0YXJ0ZWRfYXQYBSABKAkSFAoMY29tcGxldGVkX2F0GAYgASgJEhUKDWVycm9yX21lc3NhZ2UYByABKAkSEgoKY3JlYXRlZF9hdBgIIAEoCRIvCglzdGVwX3J1bnMYCSADKAsyHC53b3JrZmxvdy52MS5Xb3JrZmxvd1N0ZXBSdW4ivAEKFUNyZWF0ZVdvcmtmbG93UmVxdWVzdBIMCgRuYW1lGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJEhAKCHNjaGVkdWxlGAMgASgJEigKBXN0ZXBzGAQgAygLMhkud29ya2Zsb3cudjEuV29ya2Zsb3dTdGVwEhQKB2VuYWJsZWQYBSABKAhIAIgBARIUCgxkaXNwbGF5X25hbWUYBiABKAkSDAoEc2x1ZxgHIAEoCUIKCghfZW5hYmxlZCJBChZDcmVhdGVXb3JrZmxvd1Jlc3BvbnNlEicKCHdvcmtmbG93GAEgASgLMhUud29ya2Zsb3cudjEuV29ya2Zsb3ciFgoUTGlzdFdvcmtmbG93c1JlcXVlc3QiQQoVTGlzdFdvcmtmbG93c1Jlc3BvbnNlEigKCXdvcmtmbG93cxgBIAMoCzIVLndvcmtmbG93LnYxLldvcmtmbG93Ii4KEkdldFdvcmtmbG93UmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJIm0KE0dldFdvcmtmbG93UmVzcG9uc2USJwoId29ya2Zsb3cYASABKAsyFS53b3JrZmxvdy52MS5Xb3JrZmxvdxItCgtyZWNlbnRfcnVucxgCIAMoCzIYLndvcmtmbG93LnYxLldvcmtmbG93UnVuItEBChVVcGRhdGVXb3JrZmxvd1JlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIQCghzY2hlZHVsZRgEIAEoCRIPCgdlbmFibGVkGAUgASgIEigKBXN0ZXBzGAYgAygLMhkud29ya2Zsb3cudjEuV29ya2Zsb3dTdGVwEhQKDGRpc3BsYXlfbmFtZRgHIAEoCRIMCgRzbHVnGAggASgJEhgKEGV4cGVjdGVkX3ZlcnNpb24YCSABKAkiQQoWVXBkYXRlV29ya2Zsb3dSZXNwb25zZRInCgh3b3JrZmxvdxgBIAEoCzIVLndvcmtmbG93LnYxLldvcmtmbG93IlIKGVNldFdvcmtmbG93RW5hYmxlZFJlcXVlc3QSCgoCaWQYASABKAkSDwoHZW5hYmxlZBgCIAEoCBIYChBleHBlY3RlZF92ZXJzaW9uGAMgASgJIkUKGlNldFdvcmtmbG93RW5hYmxlZFJlc3BvbnNlEicKCHdvcmtmbG93GAEgASgLMhUud29ya2Zsb3cudjEuV29ya2Zsb3ciPQoVRGVsZXRlV29ya2Zsb3dSZXF1ZXN0EgoKAmlkGAEgASgJEhgKEGV4cGVjdGVkX3ZlcnNpb24YAiABKAkiGAoWRGVsZXRlV29ya2Zsb3dSZXNwb25zZSIkChZUcmlnZ2VyV29ya2Zsb3dSZXF1ZXN0EgoKAmlkGAEgASgJIkAKF1RyaWdnZXJXb3JrZmxvd1Jlc3BvbnNlEiUKA3J1bhgBIAEoCzIYLndvcmtmbG93LnYxLldvcmtmbG93UnVuIlUKF0xpc3RXb3JrZmxvd1J1bnNSZXF1ZXN0EhMKC3dvcmtmbG93X2lkGAEgASgJEhEKCXBhZ2Vfc2l6ZRgCIAEoBRISCgpwYWdlX3Rva2VuGAMgASgJIlsKGExpc3RXb3JrZmxvd1J1bnNSZXNwb25zZRImCgRydW5zGAEgAygLMhgud29ya2Zsb3cudjEuV29ya2Zsb3dSdW4SFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIjIKGUdldFdvcmtmbG93Q29uZmlnc1JlcXVlc3QSFQoNY3VzdG9tZXJfc2x1ZxgBIAEoCSJQChpHZXRXb3JrZmxvd0NvbmZpZ3NSZXNwb25zZRIyCgl3b3JrZmxvd3MYASADKAsyHy53b3JrZmxvdy52MS5Xb3JrZmxvd0NvbmZpZ0l0ZW0ieQoSV29ya2Zsb3dDb25maWdTdGVwEhAKCHBvc2l0aW9uGAEgASgFEgwKBGtpbmQYAiABKAkSDgoGcmVmX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSEwoLcmVmX2VuYWJsZWQYBSABKAgSEAoIcmVmX3NsdWcYBiABKAki6gEKEldvcmtmbG93Q29uZmlnSXRlbRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCHNjaGVkdWxlGAMgASgJEg8KB2VuYWJsZWQYBCABKAgSLgoFc3RlcHMYBSADKAsyHy53b3JrZmxvdy52MS5Xb3JrZmxvd0NvbmZpZ1N0ZXASEwoLdHJpZ2dlcl9ub3cYBiABKAgSFgoOcGVuZGluZ19ydW5faWQYByABKAkSEwoLbGFzdF9ydW5fYXQYCCABKAkSFwoPbGFzdF9ydW5fc3RhdHVzGAkgASgJEgwKBHNsdWcYCiABKAki3gEKFVdvcmtmbG93U3RlcFJ1blJlcG9ydBIQCghwb3NpdGlvbhgBIAEoBRIMCgRraW5kGAIgASgJEg4KBnJlZl9pZBgDIAEoCRIMCgRuYW1lGAQgASgJEg4KBnN0YXR1cxgFIAEoCRIXCg9waXBlbGluZV9ydW5faWQYBiABKAkSHQoVdHJhbnNmb3JtYXRpb25fcnVuX2lkGAcgASgJEhIKCnN0YXJ0ZWRfYXQYCCABKAkSFAoMY29tcGxldGVkX2F0GAkgASgJEhUKDWVycm9yX21lc3NhZ2UYCiABKAki2AEKGFJlcG9ydFdvcmtmbG93UnVuUmVxdWVzdBIOCgZydW5faWQYASABKAkSEwoLd29ya2Zsb3dfaWQYAiABKAkSDgoGc3RhdHVzGAMgASgJEg8KB3RyaWdnZXIYBCABKAkSEgoKc3RhcnRlZF9hdBgFIAEoCRIUCgxjb21wbGV0ZWRfYXQYBiABKAkSFQoNZXJyb3JfbWVzc2FnZRgHIAEoCRI1CglzdGVwX3J1bnMYCCADKAsyIi53b3JrZmxvdy52MS5Xb3JrZmxvd1N0ZXBSdW5SZXBvcnQiGwoZUmVwb3J0V29ya2Zsb3dSdW5SZXNwb25zZTLRBwoPV29ya2Zsb3dTZXJ2aWNlElsKDkNyZWF0ZVdvcmtmbG93EiIud29ya2Zsb3cudjEuQ3JlYXRlV29ya2Zsb3dSZXF1ZXN0GiMud29ya2Zsb3cudjEuQ3JlYXRlV29ya2Zsb3dSZXNwb25zZSIAElgKDUxpc3RXb3JrZmxvd3MSIS53b3JrZmxvdy52MS5MaXN0V29ya2Zsb3dzUmVxdWVzdBoiLndvcmtmbG93LnYxLkxpc3RXb3JrZmxvd3NSZXNwb25zZSIAElIKC0dldFdvcmtmbG93Eh8ud29ya2Zsb3cudjEuR2V0V29ya2Zsb3dSZXF1ZXN0GiAud29ya2Zsb3cudjEuR2V0V29ya2Zsb3dSZXNwb25zZSIAElsKDlVwZGF0ZVdvcmtmbG93EiIud29ya2Zsb3cudjEuVXBkYXRlV29ya2Zsb3dSZXF1ZXN0GiMud29ya2Zsb3cudjEuVXBkYXRlV29ya2Zsb3dSZXNwb25zZSIAEmcKElNldFdvcmtmbG93RW5hYmxlZBImLndvcmtmbG93LnYxLlNldFdvcmtmbG93RW5hYmxlZFJlcXVlc3QaJy53b3JrZmxvdy52MS5TZXRXb3JrZmxvd0VuYWJsZWRSZXNwb25zZSIAElsKDkRlbGV0ZVdvcmtmbG93EiIud29ya2Zsb3cudjEuRGVsZXRlV29ya2Zsb3dSZXF1ZXN0GiMud29ya2Zsb3cudjEuRGVsZXRlV29ya2Zsb3dSZXNwb25zZSIAEl4KD1RyaWdnZXJXb3JrZmxvdxIjLndvcmtmbG93LnYxLlRyaWdnZXJXb3JrZmxvd1JlcXVlc3QaJC53b3JrZmxvdy52MS5UcmlnZ2VyV29ya2Zsb3dSZXNwb25zZSIAEmEKEExpc3RXb3JrZmxvd1J1bnMSJC53b3JrZmxvdy52MS5MaXN0V29ya2Zsb3dSdW5zUmVxdWVzdBolLndvcmtmbG93LnYxLkxpc3RXb3JrZmxvd1J1bnNSZXNwb25zZSIAEmcKEkdldFdvcmtmbG93Q29uZmlncxImLndvcmtmbG93LnYxLkdldFdvcmtmbG93Q29uZmlnc1JlcXVlc3QaJy53b3JrZmxvdy52MS5HZXRXb3JrZmxvd0NvbmZpZ3NSZXNwb25zZSIAEmQKEVJlcG9ydFdvcmtmbG93UnVuEiUud29ya2Zsb3cudjEuUmVwb3J0V29ya2Zsb3dSdW5SZXF1ZXN0GiYud29ya2Zsb3cudjEuUmVwb3J0V29ya2Zsb3dSdW5SZXNwb25zZSIAQkBaPmdpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by93b3JrZmxvdy92MTt3b3JrZmxvd3YxYgZwcm90bzM", [file_pipeline]);
+  fileDesc("Cg53b3JrZmxvdy5wcm90bxILd29ya2Zsb3cudjEi4gEKDFdvcmtmbG93U3RlcBIMCgRraW5kGAEgASgJEg4KBnJlZl9pZBgCIAEoCRIMCgRuYW1lGAMgASgJEhAKCHBvc2l0aW9uGAQgASgFEhAKCHJlZl9zbHVnGAUgASgJEhQKB3JldHJpZXMYBiABKAVIAIgBARIgChNyZXRyeV9kZWxheV9zZWNvbmRzGAcgASgFSAGIAQESFwoKb25fZmFpbHVyZRgIIAEoCUgCiAEBQgoKCF9yZXRyaWVzQhYKFF9yZXRyeV9kZWxheV9zZWNvbmRzQg0KC19vbl9mYWlsdXJlIpgECghXb3JrZmxvdxIKCgJpZBgBIAEoCRIVCg1jdXN0b21lcl9zbHVnGAIgASgJEgwKBG5hbWUYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSEAoIc2NoZWR1bGUYBSABKAkSDwoHZW5hYmxlZBgGIAEoCBIoCgVzdGVwcxgHIAMoCzIZLndvcmtmbG93LnYxLldvcmtmbG93U3RlcBISCgpjcmVhdGVkX2F0GAggASgJEhIKCnVwZGF0ZWRfYXQYCSABKAkSEwoLbGFzdF9ydW5fYXQYCiABKAkSFwoPbGFzdF9ydW5fc3RhdHVzGAsgASgJEhYKDmxhc3RfcnVuX2Vycm9yGAwgASgJEiYKGWxhc3RfZmFpbGVkX3N0ZXBfcG9zaXRpb24YDSABKAVIAIgBARIdChVsYXN0X2ZhaWxlZF9zdGVwX25hbWUYDiABKAkSFAoMZGlzcGxheV9uYW1lGA8gASgJEgwKBHNsdWcYECABKAkSGAoQcmVmdXNlZF9ibG9iX3NoYRgRIAEoCRIYChBkZWxldGlvbl9wZW5kaW5nGBIgASgIEg8KB3ZlcnNpb24YEyABKAkSHQoVbGFzdF9ydW5fd2FybmVkX3N0ZXBzGBQgASgFEh4KFmxhc3RfcnVuX3dhcm5pbmdfY29kZXMYFSADKAlCHAoaX2xhc3RfZmFpbGVkX3N0ZXBfcG9zaXRpb24ilAIKD1dvcmtmbG93U3RlcFJ1bhIQCghwb3NpdGlvbhgBIAEoBRIMCgRraW5kGAIgASgJEg4KBnJlZl9pZBgDIAEoCRIMCgRuYW1lGAQgASgJEg4KBnN0YXR1cxgFIAEoCRIXCg9waXBlbGluZV9ydW5faWQYBiABKAkSHQoVdHJhbnNmb3JtYXRpb25fcnVuX2lkGAcgASgJEhIKCnN0YXJ0ZWRfYXQYCCABKAkSFAoMY29tcGxldGVkX2F0GAkgASgJEhUKDWVycm9yX21lc3NhZ2UYCiABKAkSKQoId2FybmluZ3MYCyADKAsyFy5waXBlbGluZS52MS5SdW5XYXJuaW5nEg8KB2F0dGVtcHQYDCABKAUi8gEKC1dvcmtmbG93UnVuEgoKAmlkGAEgASgJEhMKC3dvcmtmbG93X2lkGAIgASgJEg4KBnN0YXR1cxgDIAEoCRIPCgd0cmlnZ2VyGAQgASgJEhIKCnN0YXJ0ZWRfYXQYBSABKAkSFAoMY29tcGxldGVkX2F0GAYgASgJEhUKDWVycm9yX21lc3NhZ2UYByABKAkSEgoKY3JlYXRlZF9hdBgIIAEoCRIvCglzdGVwX3J1bnMYCSADKAsyHC53b3JrZmxvdy52MS5Xb3JrZmxvd1N0ZXBSdW4SGwoTY2FuY2VsX3JlcXVlc3RlZF9hdBgKIAEoCSK8AQoVQ3JlYXRlV29ya2Zsb3dSZXF1ZXN0EgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEAoIc2NoZWR1bGUYAyABKAkSKAoFc3RlcHMYBCADKAsyGS53b3JrZmxvdy52MS5Xb3JrZmxvd1N0ZXASFAoHZW5hYmxlZBgFIAEoCEgAiAEBEhQKDGRpc3BsYXlfbmFtZRgGIAEoCRIMCgRzbHVnGAcgASgJQgoKCF9lbmFibGVkIkEKFkNyZWF0ZVdvcmtmbG93UmVzcG9uc2USJwoId29ya2Zsb3cYASABKAsyFS53b3JrZmxvdy52MS5Xb3JrZmxvdyIWChRMaXN0V29ya2Zsb3dzUmVxdWVzdCJBChVMaXN0V29ya2Zsb3dzUmVzcG9uc2USKAoJd29ya2Zsb3dzGAEgAygLMhUud29ya2Zsb3cudjEuV29ya2Zsb3ciLgoSR2V0V29ya2Zsb3dSZXF1ZXN0EgoKAmlkGAEgASgJEgwKBHNsdWcYAiABKAkibQoTR2V0V29ya2Zsb3dSZXNwb25zZRInCgh3b3JrZmxvdxgBIAEoCzIVLndvcmtmbG93LnYxLldvcmtmbG93Ei0KC3JlY2VudF9ydW5zGAIgAygLMhgud29ya2Zsb3cudjEuV29ya2Zsb3dSdW4i0QEKFVVwZGF0ZVdvcmtmbG93UmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEhAKCHNjaGVkdWxlGAQgASgJEg8KB2VuYWJsZWQYBSABKAgSKAoFc3RlcHMYBiADKAsyGS53b3JrZmxvdy52MS5Xb3JrZmxvd1N0ZXASFAoMZGlzcGxheV9uYW1lGAcgASgJEgwKBHNsdWcYCCABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgJIAEoCSJBChZVcGRhdGVXb3JrZmxvd1Jlc3BvbnNlEicKCHdvcmtmbG93GAEgASgLMhUud29ya2Zsb3cudjEuV29ya2Zsb3ciUgoZU2V0V29ya2Zsb3dFbmFibGVkUmVxdWVzdBIKCgJpZBgBIAEoCRIPCgdlbmFibGVkGAIgASgIEhgKEGV4cGVjdGVkX3ZlcnNpb24YAyABKAkiRQoaU2V0V29ya2Zsb3dFbmFibGVkUmVzcG9uc2USJwoId29ya2Zsb3cYASABKAsyFS53b3JrZmxvdy52MS5Xb3JrZmxvdyI9ChVEZWxldGVXb3JrZmxvd1JlcXVlc3QSCgoCaWQYASABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgCIAEoCSIYChZEZWxldGVXb3JrZmxvd1Jlc3BvbnNlIiQKFlRyaWdnZXJXb3JrZmxvd1JlcXVlc3QSCgoCaWQYASABKAkiQAoXVHJpZ2dlcldvcmtmbG93UmVzcG9uc2USJQoDcnVuGAEgASgLMhgud29ya2Zsb3cudjEuV29ya2Zsb3dSdW4iVQoXTGlzdFdvcmtmbG93UnVuc1JlcXVlc3QSEwoLd29ya2Zsb3dfaWQYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEhIKCnBhZ2VfdG9rZW4YAyABKAkiWwoYTGlzdFdvcmtmbG93UnVuc1Jlc3BvbnNlEiYKBHJ1bnMYASADKAsyGC53b3JrZmxvdy52MS5Xb3JrZmxvd1J1bhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiPwoYQ2FuY2VsV29ya2Zsb3dSdW5SZXF1ZXN0EhMKC3dvcmtmbG93X2lkGAEgASgJEg4KBnJ1bl9pZBgCIAEoCSJCChlDYW5jZWxXb3JrZmxvd1J1blJlc3BvbnNlEiUKA3J1bhgBIAEoCzIYLndvcmtmbG93LnYxLldvcmtmbG93UnVuIjIKGUdldFdvcmtmbG93Q29uZmlnc1JlcXVlc3QSFQoNY3VzdG9tZXJfc2x1ZxgBIAEoCSJQChpHZXRXb3JrZmxvd0NvbmZpZ3NSZXNwb25zZRIyCgl3b3JrZmxvd3MYASADKAsyHy53b3JrZmxvdy52MS5Xb3JrZmxvd0NvbmZpZ0l0ZW0iuwEKEldvcmtmbG93Q29uZmlnU3RlcBIQCghwb3NpdGlvbhgBIAEoBRIMCgRraW5kGAIgASgJEg4KBnJlZl9pZBgDIAEoCRIMCgRuYW1lGAQgASgJEhMKC3JlZl9lbmFibGVkGAUgASgIEhAKCHJlZl9zbHVnGAYgASgJEg8KB3JldHJpZXMYByABKAUSGwoTcmV0cnlfZGVsYXlfc2Vjb25kcxgIIAEoBRISCgpvbl9mYWlsdXJlGAkgASgJIuoBChJXb3JrZmxvd0NvbmZpZ0l0ZW0SCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIQCghzY2hlZHVsZRgDIAEoCRIPCgdlbmFibGVkGAQgASgIEi4KBXN0ZXBzGAUgAygLMh8ud29ya2Zsb3cudjEuV29ya2Zsb3dDb25maWdTdGVwEhMKC3RyaWdnZXJfbm93GAYgASgIEhYKDnBlbmRpbmdfcnVuX2lkGAcgASgJEhMKC2xhc3RfcnVuX2F0GAggASgJEhcKD2xhc3RfcnVuX3N0YXR1cxgJIAEoCRIMCgRzbHVnGAogASgJIu8BChVXb3JrZmxvd1N0ZXBSdW5SZXBvcnQSEAoIcG9zaXRpb24YASABKAUSDAoEa2luZBgCIAEoCRIOCgZyZWZfaWQYAyABKAkSDAoEbmFtZRgEIAEoCRIOCgZzdGF0dXMYBSABKAkSFwoPcGlwZWxpbmVfcnVuX2lkGAYgASgJEh0KFXRyYW5zZm9ybWF0aW9uX3J1bl9pZBgHIAEoCRISCgpzdGFydGVkX2F0GAggASgJEhQKDGNvbXBsZXRlZF9hdBgJIAEoCRIVCg1lcnJvcl9tZXNzYWdlGAogASgJEg8KB2F0dGVtcHQYCyABKAUi2AEKGFJlcG9ydFdvcmtmbG93UnVuUmVxdWVzdBIOCgZydW5faWQYASABKAkSEwoLd29ya2Zsb3dfaWQYAiABKAkSDgoGc3RhdHVzGAMgASgJEg8KB3RyaWdnZXIYBCABKAkSEgoKc3RhcnRlZF9hdBgFIAEoCRIUCgxjb21wbGV0ZWRfYXQYBiABKAkSFQoNZXJyb3JfbWVzc2FnZRgHIAEoCRI1CglzdGVwX3J1bnMYCCADKAsyIi53b3JrZmxvdy52MS5Xb3JrZmxvd1N0ZXBSdW5SZXBvcnQiNQoZUmVwb3J0V29ya2Zsb3dSdW5SZXNwb25zZRIYChBjYW5jZWxfcmVxdWVzdGVkGAEgASgIMrcICg9Xb3JrZmxvd1NlcnZpY2USWwoOQ3JlYXRlV29ya2Zsb3cSIi53b3JrZmxvdy52MS5DcmVhdGVXb3JrZmxvd1JlcXVlc3QaIy53b3JrZmxvdy52MS5DcmVhdGVXb3JrZmxvd1Jlc3BvbnNlIgASWAoNTGlzdFdvcmtmbG93cxIhLndvcmtmbG93LnYxLkxpc3RXb3JrZmxvd3NSZXF1ZXN0GiIud29ya2Zsb3cudjEuTGlzdFdvcmtmbG93c1Jlc3BvbnNlIgASUgoLR2V0V29ya2Zsb3cSHy53b3JrZmxvdy52MS5HZXRXb3JrZmxvd1JlcXVlc3QaIC53b3JrZmxvdy52MS5HZXRXb3JrZmxvd1Jlc3BvbnNlIgASWwoOVXBkYXRlV29ya2Zsb3cSIi53b3JrZmxvdy52MS5VcGRhdGVXb3JrZmxvd1JlcXVlc3QaIy53b3JrZmxvdy52MS5VcGRhdGVXb3JrZmxvd1Jlc3BvbnNlIgASZwoSU2V0V29ya2Zsb3dFbmFibGVkEiYud29ya2Zsb3cudjEuU2V0V29ya2Zsb3dFbmFibGVkUmVxdWVzdBonLndvcmtmbG93LnYxLlNldFdvcmtmbG93RW5hYmxlZFJlc3BvbnNlIgASWwoORGVsZXRlV29ya2Zsb3cSIi53b3JrZmxvdy52MS5EZWxldGVXb3JrZmxvd1JlcXVlc3QaIy53b3JrZmxvdy52MS5EZWxldGVXb3JrZmxvd1Jlc3BvbnNlIgASXgoPVHJpZ2dlcldvcmtmbG93EiMud29ya2Zsb3cudjEuVHJpZ2dlcldvcmtmbG93UmVxdWVzdBokLndvcmtmbG93LnYxLlRyaWdnZXJXb3JrZmxvd1Jlc3BvbnNlIgASYQoQTGlzdFdvcmtmbG93UnVucxIkLndvcmtmbG93LnYxLkxpc3RXb3JrZmxvd1J1bnNSZXF1ZXN0GiUud29ya2Zsb3cudjEuTGlzdFdvcmtmbG93UnVuc1Jlc3BvbnNlIgASZAoRQ2FuY2VsV29ya2Zsb3dSdW4SJS53b3JrZmxvdy52MS5DYW5jZWxXb3JrZmxvd1J1blJlcXVlc3QaJi53b3JrZmxvdy52MS5DYW5jZWxXb3JrZmxvd1J1blJlc3BvbnNlIgASZwoSR2V0V29ya2Zsb3dDb25maWdzEiYud29ya2Zsb3cudjEuR2V0V29ya2Zsb3dDb25maWdzUmVxdWVzdBonLndvcmtmbG93LnYxLkdldFdvcmtmbG93Q29uZmlnc1Jlc3BvbnNlIgASZAoRUmVwb3J0V29ya2Zsb3dSdW4SJS53b3JrZmxvdy52MS5SZXBvcnRXb3JrZmxvd1J1blJlcXVlc3QaJi53b3JrZmxvdy52MS5SZXBvcnRXb3JrZmxvd1J1blJlc3BvbnNlIgBCQFo+Z2l0aHViLmNvbS9mYWlydGllci93b3Jrc3BhY2UtYXBpL3Byb3RvL3dvcmtmbG93L3YxO3dvcmtmbG93djFiBnByb3RvMw", [file_pipeline]);
 
 /**
  * WorkflowStep is one entry in a workflow's ordered step list.
@@ -61,6 +61,35 @@ export type WorkflowStep = Message<"workflow.v1.WorkflowStep"> & {
    * @generated from field: string ref_slug = 5;
    */
   refSlug: string;
+
+  /**
+   * How many times the step is run again after a failed attempt before it
+   * counts as failed: 0 to 5. Each attempt is a run of its own of the target
+   * (a pipeline's own internal retries happen inside every attempt). A read
+   * always sets it. On input, absent keeps the value of the stored step that
+   * runs the same target (0 for a new one), so a client that predates the
+   * field never clears it.
+   *
+   * @generated from field: optional int32 retries = 6;
+   */
+  retries?: number | undefined;
+
+  /**
+   * Seconds to wait before the first retry, doubled before each further one
+   * (60 with 3 retries: 60, 120, 240): 0 to 3600. Absent: as retries.
+   *
+   * @generated from field: optional int32 retry_delay_seconds = 7;
+   */
+  retryDelaySeconds?: number | undefined;
+
+  /**
+   * What a failed step (after its retries) does to the run: "stop" (the
+   * default) skips every later step; "continue" runs them anyway. Either way
+   * the run ends "failed" when any step failed. Absent: as retries.
+   *
+   * @generated from field: optional string on_failure = 8;
+   */
+  onFailure?: string | undefined;
 };
 
 /**
@@ -146,7 +175,7 @@ export type Workflow = Message<"workflow.v1.Workflow"> & {
 
   /**
    * Status of the most recent run ("pending", "running", "success",
-   * "failed"), empty if never run.
+   * "failed", "cancelled"), empty if never run.
    *
    * @generated from field: string last_run_status = 11;
    */
@@ -297,8 +326,9 @@ export type WorkflowStepRun = Message<"workflow.v1.WorkflowStepRun"> & {
   name: string;
 
   /**
-   * "pending", "running", "success", "failed", or "skipped" (not run because
-   * an earlier step failed).
+   * "pending", "running", "success", "failed", "skipped" (not run because
+   * an earlier step failed, or the run was cancelled before it), or
+   * "cancelled" (stopped while it ran, by a cancel of the run).
    *
    * @generated from field: string status = 5;
    */
@@ -346,6 +376,17 @@ export type WorkflowStepRun = Message<"workflow.v1.WorkflowStepRun"> & {
    * @generated from field: repeated pipeline.v1.RunWarning warnings = 11;
    */
   warnings: RunWarning[];
+
+  /**
+   * Which attempt the step is on, or ended on: 1 for the first run of its
+   * target, 2 for the first retry, and so on (WorkflowStep.retries). The
+   * pipeline_run_id / transformation_run_id are the latest attempt's.
+   * 0 for a step that has not started, and for runs reported before
+   * attempts were counted.
+   *
+   * @generated from field: int32 attempt = 12;
+   */
+  attempt: number;
 };
 
 /**
@@ -376,7 +417,7 @@ export type WorkflowRun = Message<"workflow.v1.WorkflowRun"> & {
   workflowId: string;
 
   /**
-   * "pending", "running", "success", or "failed".
+   * "pending", "running", "success", "failed", or "cancelled".
    *
    * @generated from field: string status = 3;
    */
@@ -417,6 +458,15 @@ export type WorkflowRun = Message<"workflow.v1.WorkflowRun"> & {
    * @generated from field: repeated workflow.v1.WorkflowStepRun step_runs = 9;
    */
   stepRuns: WorkflowStepRun[];
+
+  /**
+   * RFC 3339 time at which a cancel of this run was asked for
+   * (CancelWorkflowRun), empty if none was. A running run with it set is
+   * being stopped.
+   *
+   * @generated from field: string cancel_requested_at = 10;
+   */
+  cancelRequestedAt: string;
 };
 
 /**
@@ -878,6 +928,52 @@ export const ListWorkflowRunsResponseSchema: GenMessage<ListWorkflowRunsResponse
   messageDesc(file_workflow, 19);
 
 /**
+ * @generated from message workflow.v1.CancelWorkflowRunRequest
+ */
+export type CancelWorkflowRunRequest = Message<"workflow.v1.CancelWorkflowRunRequest"> & {
+  /**
+   * The workflow the run belongs to.
+   *
+   * @generated from field: string workflow_id = 1;
+   */
+  workflowId: string;
+
+  /**
+   * The run to cancel (WorkflowRun.id).
+   *
+   * @generated from field: string run_id = 2;
+   */
+  runId: string;
+};
+
+/**
+ * Describes the message workflow.v1.CancelWorkflowRunRequest.
+ * Use `create(CancelWorkflowRunRequestSchema)` to create a new message.
+ */
+export const CancelWorkflowRunRequestSchema: GenMessage<CancelWorkflowRunRequest> = /*@__PURE__*/
+  messageDesc(file_workflow, 20);
+
+/**
+ * @generated from message workflow.v1.CancelWorkflowRunResponse
+ */
+export type CancelWorkflowRunResponse = Message<"workflow.v1.CancelWorkflowRunResponse"> & {
+  /**
+   * The run after the request: "cancelled" when it was pending, still
+   * "running" with cancel_requested_at set when the worker has it.
+   *
+   * @generated from field: workflow.v1.WorkflowRun run = 1;
+   */
+  run?: WorkflowRun | undefined;
+};
+
+/**
+ * Describes the message workflow.v1.CancelWorkflowRunResponse.
+ * Use `create(CancelWorkflowRunResponseSchema)` to create a new message.
+ */
+export const CancelWorkflowRunResponseSchema: GenMessage<CancelWorkflowRunResponse> = /*@__PURE__*/
+  messageDesc(file_workflow, 21);
+
+/**
  * @generated from message workflow.v1.GetWorkflowConfigsRequest
  */
 export type GetWorkflowConfigsRequest = Message<"workflow.v1.GetWorkflowConfigsRequest"> & {
@@ -892,7 +988,7 @@ export type GetWorkflowConfigsRequest = Message<"workflow.v1.GetWorkflowConfigsR
  * Use `create(GetWorkflowConfigsRequestSchema)` to create a new message.
  */
 export const GetWorkflowConfigsRequestSchema: GenMessage<GetWorkflowConfigsRequest> = /*@__PURE__*/
-  messageDesc(file_workflow, 20);
+  messageDesc(file_workflow, 22);
 
 /**
  * @generated from message workflow.v1.GetWorkflowConfigsResponse
@@ -909,7 +1005,7 @@ export type GetWorkflowConfigsResponse = Message<"workflow.v1.GetWorkflowConfigs
  * Use `create(GetWorkflowConfigsResponseSchema)` to create a new message.
  */
 export const GetWorkflowConfigsResponseSchema: GenMessage<GetWorkflowConfigsResponse> = /*@__PURE__*/
-  messageDesc(file_workflow, 21);
+  messageDesc(file_workflow, 23);
 
 /**
  * WorkflowConfigStep is a step as the worker needs it. The referenced
@@ -964,6 +1060,26 @@ export type WorkflowConfigStep = Message<"workflow.v1.WorkflowConfigStep"> & {
    * @generated from field: string ref_slug = 6;
    */
   refSlug: string;
+
+  /**
+   * The step's failure policy (WorkflowStep): retries after a failed
+   * attempt, the delay before the first retry in seconds (doubled before
+   * each further one), and "stop" or "continue". Releases before them send
+   * none: 0, 0 and "" (read as "stop").
+   *
+   * @generated from field: int32 retries = 7;
+   */
+  retries: number;
+
+  /**
+   * @generated from field: int32 retry_delay_seconds = 8;
+   */
+  retryDelaySeconds: number;
+
+  /**
+   * @generated from field: string on_failure = 9;
+   */
+  onFailure: string;
 };
 
 /**
@@ -971,7 +1087,7 @@ export type WorkflowConfigStep = Message<"workflow.v1.WorkflowConfigStep"> & {
  * Use `create(WorkflowConfigStepSchema)` to create a new message.
  */
 export const WorkflowConfigStepSchema: GenMessage<WorkflowConfigStep> = /*@__PURE__*/
-  messageDesc(file_workflow, 22);
+  messageDesc(file_workflow, 24);
 
 /**
  * @generated from message workflow.v1.WorkflowConfigItem
@@ -1053,7 +1169,7 @@ export type WorkflowConfigItem = Message<"workflow.v1.WorkflowConfigItem"> & {
  * Use `create(WorkflowConfigItemSchema)` to create a new message.
  */
 export const WorkflowConfigItemSchema: GenMessage<WorkflowConfigItem> = /*@__PURE__*/
-  messageDesc(file_workflow, 23);
+  messageDesc(file_workflow, 25);
 
 /**
  * WorkflowStepRunReport is one step's state in a ReportWorkflowRun call.
@@ -1090,14 +1206,15 @@ export type WorkflowStepRunReport = Message<"workflow.v1.WorkflowStepRunReport">
   name: string;
 
   /**
-   * "pending", "running", "success", "failed", or "skipped".
+   * "pending", "running", "success", "failed", "skipped" or "cancelled".
    *
    * @generated from field: string status = 5;
    */
   status: string;
 
   /**
-   * UUID of the pipeline run the step produced (kind "pipeline").
+   * UUID of the pipeline run the step produced (kind "pipeline"): its
+   * latest attempt's.
    *
    * @generated from field: string pipeline_run_id = 6;
    */
@@ -1127,6 +1244,14 @@ export type WorkflowStepRunReport = Message<"workflow.v1.WorkflowStepRunReport">
    * @generated from field: string error_message = 10;
    */
   errorMessage: string;
+
+  /**
+   * The attempt the step is on or ended on (WorkflowStepRun.attempt); 0
+   * keeps the stored value.
+   *
+   * @generated from field: int32 attempt = 11;
+   */
+  attempt: number;
 };
 
 /**
@@ -1134,7 +1259,7 @@ export type WorkflowStepRunReport = Message<"workflow.v1.WorkflowStepRunReport">
  * Use `create(WorkflowStepRunReportSchema)` to create a new message.
  */
 export const WorkflowStepRunReportSchema: GenMessage<WorkflowStepRunReport> = /*@__PURE__*/
-  messageDesc(file_workflow, 24);
+  messageDesc(file_workflow, 26);
 
 /**
  * @generated from message workflow.v1.ReportWorkflowRunRequest
@@ -1154,7 +1279,8 @@ export type ReportWorkflowRunRequest = Message<"workflow.v1.ReportWorkflowRunReq
   workflowId: string;
 
   /**
-   * "running", "success", or "failed".
+   * "running", "success", "failed", or "cancelled" (the worker stopped the
+   * run because cancel_requested said so).
    *
    * @generated from field: string status = 3;
    */
@@ -1199,12 +1325,24 @@ export type ReportWorkflowRunRequest = Message<"workflow.v1.ReportWorkflowRunReq
  * Use `create(ReportWorkflowRunRequestSchema)` to create a new message.
  */
 export const ReportWorkflowRunRequestSchema: GenMessage<ReportWorkflowRunRequest> = /*@__PURE__*/
-  messageDesc(file_workflow, 25);
+  messageDesc(file_workflow, 27);
 
 /**
  * @generated from message workflow.v1.ReportWorkflowRunResponse
  */
 export type ReportWorkflowRunResponse = Message<"workflow.v1.ReportWorkflowRunResponse"> & {
+  /**
+   * True when the run is to be stopped: a cancel was asked for
+   * (CancelWorkflowRun), or the run is already "cancelled" (cancelled while
+   * it was still pending, and this report started it). The worker then
+   * stops the step in flight, reports that step "cancelled" and the steps
+   * after it "skipped", and reports the run "cancelled". Set also when the
+   * report itself was dropped as late (a progress report of a finished
+   * run). False from releases before cancel.
+   *
+   * @generated from field: bool cancel_requested = 1;
+   */
+  cancelRequested: boolean;
 };
 
 /**
@@ -1212,14 +1350,16 @@ export type ReportWorkflowRunResponse = Message<"workflow.v1.ReportWorkflowRunRe
  * Use `create(ReportWorkflowRunResponseSchema)` to create a new message.
  */
 export const ReportWorkflowRunResponseSchema: GenMessage<ReportWorkflowRunResponse> = /*@__PURE__*/
-  messageDesc(file_workflow, 26);
+  messageDesc(file_workflow, 28);
 
 /**
  * WorkflowService manages workflows: a named, ordered, linear list of steps,
  * each step running an existing pipeline or transformation. A workflow has at
  * most one cron schedule (empty = manual only), runs its steps one after the
  * other, and stops at the first failed step — the remaining steps are recorded
- * as skipped. There is deliberately no DAG, no parallelism and no parameters.
+ * as skipped — unless that step's on_failure is "continue". A step may be
+ * retried (retries, retry_delay_seconds) before it counts as failed. There is
+ * deliberately no DAG, no parallelism and no parameters.
  *
  * Execution happens on the box: the dlt-worker polls GetWorkflowConfigs,
  * runs each step through the same code paths it uses for a pipeline or a
@@ -1228,7 +1368,8 @@ export const ReportWorkflowRunResponseSchema: GenMessage<ReportWorkflowRunRespon
  *
  * User-facing RPCs (require JWT auth, available on public port):
  *   CreateWorkflow, ListWorkflows, GetWorkflow, UpdateWorkflow,
- *   SetWorkflowEnabled, DeleteWorkflow, TriggerWorkflow, ListWorkflowRuns
+ *   SetWorkflowEnabled, DeleteWorkflow, TriggerWorkflow, ListWorkflowRuns,
+ *   CancelWorkflowRun
  *
  * Worker-facing RPCs (served on the authenticated internal port, not the
  * public one; tenant-bound service tokens):
@@ -1331,6 +1472,26 @@ export const WorkflowService: GenService<{
     output: typeof ListWorkflowRunsResponseSchema;
   },
   /**
+   * CancelWorkflowRun stops a run that has not finished. A pending run
+   * (queued, not picked up yet) becomes "cancelled" at once. A running run is
+   * marked (WorkflowRun.cancel_requested_at) and the worker stops it: between
+   * steps, or by killing the step in flight (its pipeline or dbt run ends
+   * "cancelled" too); the run then ends "cancelled", the step that was
+   * running "cancelled" and the steps after it "skipped". A run whose worker
+   * never acts on the mark (it predates cancel, or is gone) is cancelled by
+   * the stuck-run sweep. A cancelled run raises no failure notification or
+   * alert. Asking again for a run already being cancelled returns it
+   * unchanged; a finished run (success, failed, cancelled) is refused with
+   * FAILED_PRECONDITION.
+   *
+   * @generated from rpc workflow.v1.WorkflowService.CancelWorkflowRun
+   */
+  cancelWorkflowRun: {
+    methodKind: "unary";
+    input: typeof CancelWorkflowRunRequestSchema;
+    output: typeof CancelWorkflowRunResponseSchema;
+  },
+  /**
    * GetWorkflowConfigs returns the workflows the worker should act on: every
    * enabled workflow, plus a disabled one that has a pending (manually
    * triggered) run. Omitted: workflows without steps (a pending run of one is
@@ -1351,7 +1512,9 @@ export const WorkflowService: GenService<{
   /**
    * ReportWorkflowRun records a workflow run's progress. It is an idempotent
    * upsert on run_id, step runs included, so the worker reports after every
-   * step and may safely repeat a report.
+   * step and may safely repeat a report. The answer says whether the run is
+   * to be cancelled (ReportWorkflowRunResponse.cancel_requested): a worker
+   * re-sends its current report while a step runs to learn of a cancel.
    *
    * Errors a worker must NOT retry (the same report will fail the same way):
    *   InvalidArgument   — malformed report (bad UUID, status, timestamp,

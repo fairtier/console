@@ -15,6 +15,7 @@ import Select from '../components/ui/Select.vue'
 import StatusChip from '../components/ui/StatusChip.vue'
 import Spinner from '../components/ui/Spinner.vue'
 import DemoProjectCard from '../components/DemoProjectCard.vue'
+import { useLinkedRun } from '../composables/useLinkedRun'
 import { useToast } from '../composables/useToast'
 import { useConfirm } from '../composables/useConfirm'
 import { useCronText } from '../composables/useCronText'
@@ -354,13 +355,32 @@ async function explainRun(transformationId: string, runId: string) {
 }
 
 // The URL names the open row (?transformation=<id>), so a deep link to the row that is
-// already open is a no-op and one to another row is a query change.
+// already open is a no-op and one to another row is a query change. A run
+// named with it (&run=<id>, a workflow step's link) belongs to that row only.
 function syncQuery(id: string | null) {
   if ((route.query.transformation ?? null) === id) return
   const query = { ...route.query }
   if (id) query.transformation = id
   else delete query.transformation
+  delete query.run
   router.replace({ query }).catch(() => {})
+}
+
+// The run the URL names (&run=<id>): highlighted in the open row's runs, and
+// fetched by id when it is older than the recent runs GetTransformation serves.
+const linkedRunId = computed(() => (typeof route.query.run === 'string' ? route.query.run : ''))
+const linkedRun = useLinkedRun<TransformationRun>({
+  runId: () => linkedRunId.value,
+  fetch: async (id) => (await transformationClient.getTransformationRun({ id })).run,
+  belongsTo: (run, transformationId) => run.transformationId === transformationId,
+  notFoundText: () => t('transformationsUi.runs.linkedNotFound'),
+  failedText: () => t('transformationsUi.toast.loadRunsFailed'),
+})
+async function showLinkedRun(id: string) {
+  const placed = await linkedRun.place(runs.value, id)
+  if (expandedId.value !== id) return
+  runs.value = placed
+  await linkedRun.reveal()
 }
 
 // Opens the row the URL names: on mount, and when a notification (or a
@@ -368,9 +388,12 @@ function syncQuery(id: string | null) {
 // route, new query, so the component is reused and onMounted does not run.
 function openFromQuery() {
   const target = route.query.transformation
-  if (typeof target === 'string' && target && expandedId.value !== target) void toggleRuns(target)
+  if (typeof target !== 'string' || !target) return
+  if (expandedId.value !== target) void toggleRuns(target)
+  // Another run of the row already open: no reload, just that run.
+  else if (!runsLoading.value) void showLinkedRun(target)
 }
-watch(() => route.query.transformation, openFromQuery)
+watch(() => [route.query.transformation, route.query.run], openFromQuery)
 
 async function toggleRuns(id: string) {
   if (expandedId.value === id) {
@@ -385,16 +408,19 @@ async function toggleRuns(id: string) {
   runsLoading.value = true
   try {
     const resp = await transformationClient.getTransformation({ id })
+    // A superseded request (another row opened meanwhile) is dropped.
+    if (expandedId.value !== id) return
     runs.value = resp.recentRuns
+    void showLinkedRun(id)
     if (resp.transformation?.deletionPending && resp.transformation.deletionRefused) {
       void loadDependants({ kind: 'transformation', id }).then((d) => {
         if (expandedId.value === id) expandedDependants.value = d
       })
     }
   } catch (err) {
-    toast.error(errorMessage(err, t('transformationsUi.toast.loadRunsFailed')))
+    if (expandedId.value === id) toast.error(errorMessage(err, t('transformationsUi.toast.loadRunsFailed')))
   } finally {
-    runsLoading.value = false
+    if (expandedId.value === id) runsLoading.value = false
   }
 }
 
@@ -1306,7 +1332,12 @@ async function copyFile(f: DraftFile) {
             <div
               v-for="run in runs"
               :key="run.id"
-              style="display:grid; grid-template-columns:.9fr 1fr 1fr 1fr 2fr; gap:12px; align-items:center; padding:8px 0; border-top:1px solid var(--line-2); font-size:12.5px;"
+              data-testid="transformation-run"
+              :data-run-id="run.id"
+              :data-linked="run.id === linkedRunId ? 'true' : undefined"
+              :aria-current="run.id === linkedRunId ? 'true' : undefined"
+              :style="run.id === linkedRunId ? { background: 'var(--accent-soft)', boxShadow: 'inset 3px 0 0 var(--accent)', margin: '0 -10px', padding: '8px 10px' } : {}"
+              style="display:grid; grid-template-columns:.9fr 1fr 1fr 1fr 2fr; gap:12px; align-items:center; padding:8px 0; border-top:1px solid var(--line-2); font-size:12.5px; scroll-margin:80px;"
             >
               <div><StatusChip :status="run.status" /></div>
               <div style="color:var(--ink-2);">{{ formatRelative(run.startedAt) }}</div>
@@ -1316,9 +1347,9 @@ async function copyFile(f: DraftFile) {
                 <template v-if="run.testsTotal"> · {{ t('transformationsUi.runs.testsCount', { total: run.testsTotal, failed: run.testsFailed }) }}</template>
               </div>
               <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-                <div style="flex:1; color:var(--err); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" :title="run.errorMessage">{{ run.errorMessage }}</div>
+                <div :style="{ color: run.status === 'cancelled' ? 'var(--ink-3)' : 'var(--err)' }" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" :title="run.errorMessage">{{ run.errorMessage }}</div>
                 <button
-                  v-if="run.errorMessage"
+                  v-if="run.errorMessage && run.status !== 'cancelled'"
                   :disabled="explaining"
                   style="display:inline-flex; align-items:center; gap:5px; flex:none; padding:3px 8px; border:1px solid var(--line); border-radius:7px; background:var(--surface); cursor:pointer; font-family:inherit; font-size:11.5px; font-weight:600; color:var(--ink-2);"
                   @click="explainRun(expandedId ?? '', run.id)"
