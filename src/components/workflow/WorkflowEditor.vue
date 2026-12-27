@@ -65,6 +65,10 @@ const { t } = useI18n()
 // aria-describedby): unique per editor, per step.
 const uid = useId()
 const optionsErrorId = (i: number) => `${uid}-step-${i}-options-error`
+// Each invalid option's own message, so the input it is about names it even
+// when both are invalid at once.
+const retriesErrorId = (i: number) => `${optionsErrorId(i)}-retries`
+const retryDelayErrorId = (i: number) => `${optionsErrorId(i)}-delay`
 const onFailureLabelId = (i: number) => `${uid}-step-${i}-on-failure`
 const toast = useToast()
 const cronText = useCronText()
@@ -428,7 +432,7 @@ const iconBtn = (disabled: boolean) => ({
                 data-testid="workflow-step-retries"
                 :value="Number.isNaN(step.retries) ? '' : step.retries"
                 :aria-invalid="!!stepOptionErrors(step).retries"
-                :aria-describedby="stepOptionErrors(step).retries ? optionsErrorId(i) : undefined"
+                :aria-describedby="stepOptionErrors(step).retries ? retriesErrorId(i) : undefined"
                 :style="numberStyle(!!stepOptionErrors(step).retries)"
                 @input="setNumber(i, 'retries', ($event.target as HTMLInputElement).value)"
               />
@@ -446,7 +450,7 @@ const iconBtn = (disabled: boolean) => ({
                   :value="Number.isNaN(step.retryDelaySeconds) ? '' : step.retryDelaySeconds"
                   :disabled="step.retries === 0"
                   :aria-invalid="!!stepOptionErrors(step).retryDelaySeconds"
-                  :aria-describedby="stepOptionErrors(step).retryDelaySeconds && !stepOptionErrors(step).retries ? optionsErrorId(i) : undefined"
+                  :aria-describedby="stepOptionErrors(step).retryDelaySeconds ? retryDelayErrorId(i) : undefined"
                   :style="{ ...numberStyle(!!stepOptionErrors(step).retryDelaySeconds), width: '84px', opacity: step.retries === 0 ? 0.55 : 1 }"
                   @input="setNumber(i, 'retryDelaySeconds', ($event.target as HTMLInputElement).value)"
                 />
@@ -470,7 +474,7 @@ const iconBtn = (disabled: boolean) => ({
             data-testid="workflow-step-options-error"
             role="alert"
             style="margin:6px 0 0 30px; font-size:12px; color:var(--err);"
-          >{{ stepOptionErrors(step).retries ? t('workflowsUi.form.retriesInvalid', { max: MAX_STEP_RETRIES }) : t('workflowsUi.form.retryDelayInvalid', { max: MAX_RETRY_DELAY_SECONDS }) }}</div>
+          ><span v-if="stepOptionErrors(step).retries" :id="retriesErrorId(i)">{{ t('workflowsUi.form.retriesInvalid', { max: MAX_STEP_RETRIES }) }}</span><template v-if="stepOptionErrors(step).retries && stepOptionErrors(step).retryDelaySeconds">{{ ' ' }}</template><span v-if="stepOptionErrors(step).retryDelaySeconds" :id="retryDelayErrorId(i)">{{ t('workflowsUi.form.retryDelayInvalid', { max: MAX_RETRY_DELAY_SECONDS }) }}</span></div>
           <div
             v-else-if="delayHint(step) || step.onFailure === 'continue'"
             data-testid="workflow-step-options-hint"

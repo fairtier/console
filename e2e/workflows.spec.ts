@@ -337,6 +337,12 @@ test("the editor sets a step's retries, delay and on-failure, checks them, and s
     await rows.nth(0).getByTestId('workflow-step-retries').fill('1')
     await rows.nth(0).getByTestId('workflow-step-retry-delay').fill('4000')
     await expect(rows.nth(0).getByTestId('workflow-step-options-error')).toHaveText('The delay must be a whole number of seconds from 0 to 3600.')
+    // Both out of bounds: both said, and each input is described by its own.
+    await rows.nth(0).getByTestId('workflow-step-retries').fill('9')
+    await expect(rows.nth(0).getByTestId('workflow-step-options-error')).toHaveText('Retries must be a whole number from 0 to 5. The delay must be a whole number of seconds from 0 to 3600.')
+    await expect(rows.nth(0).getByTestId('workflow-step-retries')).toHaveAccessibleDescription('Retries must be a whole number from 0 to 5.')
+    await expect(rows.nth(0).getByTestId('workflow-step-retry-delay')).toHaveAccessibleDescription('The delay must be a whole number of seconds from 0 to 3600.')
+    await rows.nth(0).getByTestId('workflow-step-retries').fill('1')
     // Back to no retries with the delay still out of bounds: the disabled
     // delay goes back to none rather than blocking the save.
     await rows.nth(0).getByTestId('workflow-step-retries').fill('0')
@@ -391,6 +397,8 @@ test('cancelling a running run: Cancelling… until the worker stops it, then Ca
     await page.goto(`/workflows?workflow=${EVENTS}`)
     const run = page.getByTestId('workflow-detail').getByTestId('workflow-run').first()
     await expect(run).toContainText('Running step 1 · web_events')
+    // The button names its run: several may be offered in the list.
+    await expect(run.getByTestId('workflow-run-cancel')).toHaveAccessibleName(/^Cancel the run started /)
 
     // Asked first; keeping it running sends nothing.
     await run.getByTestId('workflow-run-cancel').click()
