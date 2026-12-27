@@ -100,7 +100,7 @@ const hidden = computed(() => feed.refusal.value === 'unserved' || feed.refusal.
     <div v-else-if="feed.events.value.length === 0" data-testid="activity-feed-empty" class="py-2 text-[12.5px]" style="color: var(--ink-3)">{{ t('activityUi.empty') }}</div>
     <div v-else>
       <ActivityEventRow
-        v-for="(e, i) in feed.events.value"
+        v-for="(e, i) in feed.events.value.slice(0, limit)"
         :key="e.id"
         :event="e"
         :now="now"

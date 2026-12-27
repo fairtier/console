@@ -25,6 +25,9 @@ export function gitWebFrom(base: string | undefined, owner: string | undefined):
     }
     // Only a web page: a javascript: or data: address would run in the Console.
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
+    // The commit path goes after the base, never into its query or fragment.
+    url.search = ''
+    url.hash = ''
     return { base: url.toString().replace(/\/+$/, ''), owner: o }
 }
 
@@ -40,7 +43,7 @@ export function commitUrl(web: GitWeb | null, repo: string, sha: string): string
 }
 
 interface EventFiles {
-    detail?: { files: { repo: string; commit: string }[] }
+    detail?: { files: { repo: string; commit: string }[]; truncated?: boolean }
     resource?: { kind: string; name: string }
 }
 
@@ -54,6 +57,8 @@ export function commitRepo(ev: EventFiles, sha: string): string {
     const files = ev.detail?.files ?? []
     const own = files.find((f) => f.commit === sha)
     if (own?.repo) return own.repo
+    // A detail cut to size may have lost the commit's own file: no guessing.
+    if (ev.detail?.truncated) return ''
     const repos = new Set(files.map((f) => f.repo).filter(Boolean))
     if (repos.size === 1) return [...repos][0] ?? ''
     if (repos.size === 0 && ev.resource?.kind === 'repo_file') {

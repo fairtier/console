@@ -360,7 +360,7 @@ export function auditEvents(): Json[] {
             id: 'ev-002', occurredAt: ago(40), category: 'system', action: 'git.adopt', procedure: 'adopt', outcome: 'ok',
             actor: { kind: 'git', id: 'git', label: 'git push', credentialKind: 'git_push', client: 'git' },
             resource: { kind: 'pipeline', name: 'orders', uid: orders.id }, versionBefore: '2', versionAfter: '3', commits: GIT_COMMITS,
-            detail: { claimedAuthor: 'Dana Developer <dana@example.com>', commitsTotal: 3, files: [{ repo: 'pipelines', path: 'pipelines/orders.yaml', commit: GIT_COMMITS[0] }] },
+            detail: { claimedAuthor: 'Dana Developer <dana@example.com>', commitsTotal: 3, files: [{ repo: 'pipelines', path: 'pipelines/orders.yaml' }] },
         },
         {
             id: 'ev-003', occurredAt: ago(60), category: 'access', action: 'mcp.run_query', procedure: 'run_query', outcome: 'ok',

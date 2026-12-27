@@ -438,7 +438,9 @@ which also catches an edit pushed to git (a resource's section lists its change
 and system events, so an agent polling it does not push its changes out). An
 event that carries a resource id must carry this resource's: a slug can name
 an archived pipeline and one re-created under it, and each sees its own
-(`sameResource`); an event without an id is matched by the slug alone. Beside
+(`sameResource`); an event without an id is matched by the slug alone. The
+section's link to the Activity page filters by kind and slug only, so the
+page shows both. Beside
 each access token on the AI agents page, in the person's list and the
 administrator's, the list is by the token's id (`credential_id`). An API
 without the trail, or a refusal, hides the section rather than taking the

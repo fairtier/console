@@ -10,6 +10,7 @@ describe('the git web address', () => {
         expect(gitWebFrom(undefined, 'owner')).toBeNull()
         expect(gitWebFrom('not a url', 'owner')).toBeNull()
         expect(gitWebFrom('javascript:alert(1)', 'owner')).toBeNull()
+        expect(gitWebFrom('https://git.example.com/?a=1#x', 'owner')).toEqual({ base: 'https://git.example.com', owner: 'owner' })
     })
 
     test('a commit links to its page, and nothing else does', () => {
@@ -37,5 +38,6 @@ describe('the repository of an event commit', () => {
         expect(commitRepo({ detail: { files: [] }, resource: { kind: 'repo_file', name: 'rill:dashboards/a.yaml' } }, SHA)).toBe('rill')
         expect(commitRepo({ detail: { files: [{ repo: 'a', commit: '' }, { repo: 'b', commit: '' }] } }, SHA)).toBe('')
         expect(commitRepo({ resource: { kind: 'pipeline', name: 'orders' } }, SHA)).toBe('')
+        expect(commitRepo({ detail: { files: [{ repo: 'rill', commit: '' }], truncated: true } }, SHA)).toBe('')
     })
 })
