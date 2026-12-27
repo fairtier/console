@@ -398,7 +398,7 @@ test('cancelling a running run: Cancelling… until the worker stops it, then Ca
     const run = page.getByTestId('workflow-detail').getByTestId('workflow-run').first()
     await expect(run).toContainText('Running step 1 · web_events')
     // The button names its run: several may be offered in the list.
-    await expect(run.getByTestId('workflow-run-cancel')).toHaveAccessibleName(/^Cancel the run started /)
+    await expect(run.getByTestId('workflow-run-cancel')).toHaveAccessibleName(/^Cancel run started \S/)
 
     // Asked first; keeping it running sends nothing.
     await run.getByTestId('workflow-run-cancel').click()

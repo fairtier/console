@@ -116,7 +116,7 @@ export default {
         cancelledBefore: 'Cancelled before it started',
         cancellingStep: 'Cancelling — step {step} · {name} is being stopped',
         cancelRun: 'Cancel run',
-        cancelRunNamed: 'Cancel the run started {when}',
+        cancelRunNamed: 'Cancel run started {when}',
         attempt: 'attempt {n}',
         attemptOf: 'attempt {n} of {of}',
         openPipelineRun: 'Open pipeline run',
