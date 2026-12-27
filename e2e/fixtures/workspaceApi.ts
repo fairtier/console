@@ -982,11 +982,13 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
             }
             case 'AlertWebhookService/DeleteAlertWebhook':
                 if (!opts.alertWebhook) break
+                if (!opts.admin) return fail(route, 'permission_denied', 'only a workspace administrator can change or test the failure webhook')
                 if (body.expectedVersion !== hook.version) return failStale(route, String(hook.version), 'alert_webhook')
                 hook = { configured: false, version: '0' }
                 return ok(route, {})
             case 'AlertWebhookService/TestAlertWebhook':
                 if (!opts.alertWebhook) break
+                if (!opts.admin) return fail(route, 'permission_denied', 'only a workspace administrator can change or test the failure webhook')
                 return ok(route, opts.alertWebhookTest ?? { delivered: true, httpStatus: 200 })
             case 'OAuthClientService/GetOAuthClient':
                 if (!opts.settings) break

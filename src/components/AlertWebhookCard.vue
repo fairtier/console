@@ -50,13 +50,16 @@ const testing = ref(false)
 
 const canSave = computed(() => !!formUrl.value.trim() && !busy.value)
 
+function show(state: { configured: boolean; urlOrigin: string; updatedAt: string; version: string }) {
+  configured.value = state.configured
+  origin.value = state.urlOrigin
+  updatedAt.value = state.updatedAt
+  version.value = state.version
+}
+
 async function loadStatus() {
   try {
-    const resp = await alertWebhookClient.getAlertWebhook({})
-    configured.value = resp.configured
-    origin.value = resp.urlOrigin
-    updatedAt.value = resp.updatedAt
-    version.value = resp.version
+    show(await alertWebhookClient.getAlertWebhook({}))
     cardState.value = 'ready'
   } catch (err) {
     // Unimplemented: an older workspace-api without the service. The
@@ -73,11 +76,14 @@ async function save() {
   if (!canSave.value) return
   busy.value = true
   try {
-    await alertWebhookClient.setAlertWebhook({ url: formUrl.value.trim(), expectedVersion: version.value })
+    const resp = await alertWebhookClient.setAlertWebhook({ url: formUrl.value.trim(), expectedVersion: version.value })
     toast.success(t('alertWebhook.toast.saved'))
     formOpen.value = false
     formUrl.value = ''
-    await loadStatus()
+    // The answer is the stored state: no second read that could fail and
+    // hide the card right after a save.
+    if (resp.webhook) show(resp.webhook)
+    else await loadStatus()
   } catch (err) {
     if (await reloadOnConflict(err)) formOpen.value = false
     toast.error(errorMessage(err, t('alertWebhook.toast.saveFailed')))
@@ -97,6 +103,8 @@ async function sendTest() {
       toast.error(t('alertWebhook.toast.testRefused', { error: resp.error }))
     }
   } catch (err) {
+    // FAILED_PRECONDITION: removed meanwhile; show what is there now.
+    if (err instanceof ConnectError && err.code === Code.FailedPrecondition) await loadStatus()
     toast.error(errorMessage(err, t('alertWebhook.toast.testFailed')))
   } finally {
     testing.value = false
@@ -115,7 +123,7 @@ async function remove() {
   try {
     await alertWebhookClient.deleteAlertWebhook({ expectedVersion: version.value })
     toast.success(t('alertWebhook.toast.removed'))
-    await loadStatus()
+    show({ configured: false, urlOrigin: '', updatedAt: '', version: '0' })
   } catch (err) {
     await reloadOnConflict(err)
     toast.error(errorMessage(err, t('alertWebhook.toast.removeFailed')))
@@ -237,7 +245,7 @@ onMounted(() => {
           <Spinner v-if="busy" :size="13" />{{ t('alertWebhook.save') }}
         </button>
         <button
-          @click="formOpen = false"
+          @click="formOpen = false; formUrl = ''"
           style="height:38px; padding:0 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface-2); color:var(--ink-2); font-family:inherit; font-size:13px; font-weight:600; cursor:pointer;"
         >{{ t('alertWebhook.cancel') }}</button>
       </div>
