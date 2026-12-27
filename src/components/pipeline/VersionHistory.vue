@@ -10,6 +10,7 @@ import { errorMessage } from '../../api/errors'
 import type { PipelineVersion } from '../../api/gen/pipeline_pb.js'
 import { useConfirm } from '../../composables/useConfirm'
 import { useToast } from '../../composables/useToast'
+import CommitRef from '../ui/CommitRef.vue'
 import Icon from '../ui/Icon.vue'
 import Spinner from '../ui/Spinner.vue'
 
@@ -91,7 +92,7 @@ function formatTime(iso: string): string {
         >
             <span class="min-w-[150px] flex-none" style="color: var(--ink-2)">{{ formatTime(v.date) }}</span>
             <span class="max-w-[160px] flex-none truncate font-semibold">{{ v.authorName }}</span>
-            <span class="flex-1 font-mono text-[11.5px]" style="color: var(--ink-3)">{{ v.sha.slice(0, 8) }}</span>
+            <span class="flex-1 text-[11.5px]" style="color: var(--ink-3)"><CommitRef :sha="v.sha" repo="pipelines" /></span>
             <span v-if="i === 0" class="flex-none text-[11.5px] font-bold" style="color: var(--ok)">
                 {{ t('pipelinesUi.versions.current') }}
             </span>

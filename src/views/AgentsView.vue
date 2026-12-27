@@ -48,6 +48,7 @@ import CopyRow from '../components/agents/CopyRow.vue'
 import GuideStep from '../components/agents/GuideStep.vue'
 import WorkspaceTokens from '../components/agents/WorkspaceTokens.vue'
 import ActivityFeed from '../components/activity/ActivityFeed.vue'
+import { useAuditTrail } from '../composables/useAuditTrail'
 import TokenActivityToggle from '../components/activity/TokenActivityToggle.vue'
 import { useConfirm } from '../composables/useConfirm'
 import { useToast } from '../composables/useToast'
@@ -90,6 +91,8 @@ const now = ref(Date.now())
 const sorted = computed(() => sortTokens(tokens.value, now.value))
 // The token whose audit-trail events show under its row (by credential_id).
 const activityTokenId = ref('')
+// The clock buttons only where the trail is served (useAuditTrail).
+const trail = useAuditTrail()
 
 function isUnavailable(err: unknown): boolean {
   return err instanceof ConnectError && (err.code === Code.Unimplemented || err.code === Code.NotFound)
@@ -510,7 +513,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
             {{ tok.lastUsedAt ? formatRelative(tok.lastUsedAt, now, locale) : t('agentsUi.tokens.neverUsed') }}
           </div>
           <div class="flex justify-end gap-1.5">
-            <TokenActivityToggle v-model="activityTokenId" :token-id="tok.id" />
+            <TokenActivityToggle v-if="trail.shown.value" v-model="activityTokenId" :token-id="tok.id" />
             <button
               v-if="rowState(tok) === 'active' || rowState(tok) === 'expiring'"
               type="button"

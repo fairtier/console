@@ -7,7 +7,7 @@
  */
 
 import { test, expect, type Page } from '@playwright/test'
-import { AUDIT_COMMIT, ME, NIGHTLY, PIPELINES, TRANSFORMATIONS, fakeWorkspaceApi } from './fixtures/workspaceApi'
+import { AUDIT_COMMIT, ME, NIGHTLY, PIPELINES, TRANSFORMATIONS, auditEvents, fakeWorkspaceApi } from './fixtures/workspaceApi'
 
 const ORDERS = String(PIPELINES[0]!.id)
 
@@ -60,6 +60,8 @@ test('details carry field names and never a value; a git edit lists its commits'
     await expect(detail).toContainText('3 → 4')
     await expect(detail.getByTestId('activity-commit')).toHaveText(AUDIT_COMMIT.slice(0, 8))
     await expect(detail.getByTestId('activity-commit')).toHaveAttribute('data-sha', AUDIT_COMMIT)
+    // The workspace does not say where its git is: the sha, with a copy button.
+    await expect(detail.getByTestId('commit-link')).toHaveCount(0)
 
     const adopt = page.locator('[data-event-id="ev-002"]')
     await expect(adopt).toContainText('Taken in from git')
@@ -78,6 +80,44 @@ test('details carry field names and never a value; a git edit lists its commits'
     // The resource links to the pipeline's own row.
     await change.getByTestId('activity-resource-link').click()
     await expect(page).toHaveURL(new RegExp(`/pipelines\\?pipeline=${ORDERS}$`))
+})
+
+test("a commit links to its page in the workspace's git when the workspace says where that is", async ({ page }) => {
+    await fakeWorkspaceApi(page, { audit: true, admin: true, gitWeb: { url: 'https://git.example.com/', owner: 'owner' } })
+    await page.goto('/activity')
+
+    // A change made through the API: its commit is in the repository of the
+    // file it wrote.
+    const change = page.locator('[data-event-id="ev-001"]')
+    await change.getByTestId('activity-what').click()
+    await expect(change.getByTestId('commit-link')).toHaveText(AUDIT_COMMIT.slice(0, 8))
+    await expect(change.getByTestId('commit-link')).toHaveAttribute('href', `https://git.example.com/owner/pipelines/commit/${AUDIT_COMMIT}`)
+
+    // A git edit's commits are all in its one file's repository.
+    const adopt = page.locator('[data-event-id="ev-002"]')
+    await adopt.getByTestId('activity-what').click()
+    const links = adopt.getByTestId('commit-link')
+    await expect(links).toHaveCount(2)
+    await expect(links.first()).toHaveAttribute('href', 'https://git.example.com/owner/pipelines/commit/89abcdef0123456789abcdef0123456789abcdef')
+    await expect(links.first()).toHaveAttribute('target', '_blank')
+})
+
+test("a pipeline's section shows its own events, not those of another pipeline under its slug", async ({ page }) => {
+    const events = auditEvents()
+    const ev1 = events.find((e) => e.id === 'ev-001')!
+    // A pipeline created later under the same slug, and an edit git made to
+    // the file before the workspace took it in (no uid at all).
+    events.unshift(
+        { ...ev1, id: 'ev-new', resource: { kind: 'pipeline', name: 'orders', uid: 'another-pipeline' } },
+        { ...ev1, id: 'ev-nouid', resource: { kind: 'pipeline', name: 'orders', uid: '' } },
+    )
+    await fakeWorkspaceApi(page, { audit: events, admin: true })
+    await page.goto(`/pipelines?pipeline=${ORDERS}`)
+
+    const feed = page.getByTestId('pipeline-runs').getByTestId('activity-feed')
+    await expect(feed.locator('[data-event-id="ev-nouid"]')).toHaveCount(1)
+    await expect(feed.locator('[data-event-id="ev-001"]')).toHaveCount(1)
+    await expect(feed.locator('[data-event-id="ev-new"]')).toHaveCount(0)
 })
 
 test('filters travel in the URL and reach the request', async ({ page }) => {
@@ -165,6 +205,22 @@ test('an API older than the trail says so, and the sections beside resources sta
     await page.goto(`/pipelines?pipeline=${ORDERS}`)
     await expect(page.getByTestId('pipeline-runs')).toBeVisible()
     await expect(page.getByTestId('activity-feed')).toHaveCount(0)
+
+    // Nor do the clock buttons beside a connection or a warehouse, which
+    // would open nothing.
+    await page.goto('/integrations')
+    await expect(page.getByTestId('connection-row').first()).toBeVisible()
+    await expect(page.getByTestId('connection-activity-toggle')).toHaveCount(0)
+    await page.goto('/catalog')
+    await expect(page.getByTestId('warehouse-row').first()).toBeVisible()
+    await expect(page.getByTestId('warehouse-activity-toggle')).toHaveCount(0)
+})
+
+test('without the trail, a token has no clock button', async ({ page }) => {
+    await fakeWorkspaceApi(page, { mcp: true, admin: true })
+    await page.goto('/agents')
+    await expect(page.getByTestId('agents-token-row').first()).toBeVisible()
+    await expect(page.getByTestId('token-activity-toggle')).toHaveCount(0)
 })
 
 test('a pipeline, a transformation and a workflow show their own activity', async ({ page }) => {

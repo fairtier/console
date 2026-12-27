@@ -18,6 +18,7 @@ import { AccessTokenOwner, type AccessToken } from '../../api/gen/access_token_p
 import Icon from '../ui/Icon.vue'
 import Spinner from '../ui/Spinner.vue'
 import ActivityFeed from '../activity/ActivityFeed.vue'
+import { useAuditTrail } from '../../composables/useAuditTrail'
 import TokenActivityToggle from '../activity/TokenActivityToggle.vue'
 import { useConfirm } from '../../composables/useConfirm'
 import { useToast } from '../../composables/useToast'
@@ -36,6 +37,8 @@ const now = ref(Date.now())
 const sorted = computed(() => sortTokens(tokens.value, now.value))
 // The token whose audit-trail events show under its row (by credential_id).
 const activityTokenId = ref('')
+// The clock buttons only where the trail is served (useAuditTrail).
+const trail = useAuditTrail()
 
 async function load() {
   try {
@@ -183,7 +186,7 @@ const COLS = '1.6fr 1.3fr 1fr 0.9fr 1fr 112px'
         {{ tok.lastUsedAt ? formatRelative(tok.lastUsedAt, now, locale) : t('agentsUi.tokens.neverUsed') }}
       </div>
       <div class="flex justify-end gap-1.5">
-        <TokenActivityToggle v-model="activityTokenId" :token-id="tok.id" />
+        <TokenActivityToggle v-if="trail.shown.value" v-model="activityTokenId" :token-id="tok.id" />
         <button
           v-if="rowState(tok) === 'active' || rowState(tok) === 'expiring'"
           type="button"

@@ -11,6 +11,7 @@ import { displayNameRefusedLocally } from '../lib/displayName'
 import Icon from './ui/Icon.vue'
 import Spinner from './ui/Spinner.vue'
 import ActivityFeed from './activity/ActivityFeed.vue'
+import { useAuditTrail } from '../composables/useAuditTrail'
 import { useToast } from '../composables/useToast'
 import { useConfirm } from '../composables/useConfirm'
 
@@ -37,6 +38,8 @@ const needsApp = ref(false)
 const googleConnections = computed(() => store.connections.filter((c) => c.type === 'google'))
 // The connection whose activity is shown under its row (audit trail, by slug).
 const activityId = ref('')
+// The clock buttons only where the trail is served (useAuditTrail).
+const trail = useAuditTrail()
 
 // The names a new connection gets, both optional: the display name defaults
 // to the account's email, and the name pipeline files use (`connection:
@@ -326,7 +329,7 @@ onMounted(loadStatus)
           style="height:32px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--err); font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer; flex:none;"
         >{{ t('connections.google.disconnect') }}</button>
         <button
-          v-if="c.slug && renamingId !== c.id"
+          v-if="trail.shown.value && c.slug && renamingId !== c.id"
           type="button"
           data-testid="connection-activity-toggle"
           :aria-expanded="activityId === c.id"
@@ -337,7 +340,7 @@ onMounted(loadStatus)
           @click="activityId = activityId === c.id ? '' : c.id"
         ><Icon name="clock" :size="14" /></button>
       </div>
-      <ActivityFeed v-if="activityId === c.id" kind="connection" :name="c.slug" :heading="false" style="margin-top:6px; border-top:1px dashed var(--line); padding-top:4px;" />
+      <ActivityFeed v-if="activityId === c.id" kind="connection" :name="c.slug" :uid="c.id" :heading="false" style="margin-top:6px; border-top:1px dashed var(--line); padding-top:4px;" />
       </div>
     </div>
 

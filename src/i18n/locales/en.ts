@@ -18,6 +18,7 @@ export default {
         backendToFollow: 'Backend to follow',
         versionConflict: 'This was changed since it was loaded, so nothing was saved. Load it again to see the change, then redo yours.',
         displayNameSpaces: "The name can't start or end with a space.",
+        openCommit: 'Open the commit in Git',
     },
     status: {
         active: 'Active',
