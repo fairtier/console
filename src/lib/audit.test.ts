@@ -100,6 +100,7 @@ describe('how an event reads', () => {
     test('verbs this build knows, and the action itself otherwise', () => {
         expect(actionVerb('pipeline.update')).toBe('update')
         expect(actionVerb('git.adopt')).toBe('adopt')
+        expect(actionVerb('workflow.cancel_run')).toBe('cancel_run')
         expect(actionVerb('access_token.create_workspace')).toBe('create_workspace')
         expect(actionVerb('something.brand_new')).toBeNull()
     })
