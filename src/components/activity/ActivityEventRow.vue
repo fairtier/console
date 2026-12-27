@@ -29,7 +29,9 @@ import CopyButton from '../ui/CopyButton.vue'
 import Icon from '../ui/Icon.vue'
 import type { IconName } from '../ui/icons'
 
-const props = defineProps<{ event: AuditEvent; now: number; compact?: boolean; first?: boolean }>()
+// showResource: the compact form beside a token, which is not about one
+// resource, still says what each event changed.
+const props = defineProps<{ event: AuditEvent; now: number; compact?: boolean; showResource?: boolean; first?: boolean }>()
 const emit = defineEmits<{ filter: [field: 'actor' | 'credential' | 'resource', value: string, kind?: string] }>()
 
 const { t, te, locale } = useI18n()
@@ -141,6 +143,14 @@ const rows = computed<Row[]>(() => {
     return out
 })
 
+// Enter or Space on the row toggles it; on a button or link inside it, that
+// control's own action runs instead.
+function onKey(e: KeyboardEvent) {
+    if (e.target !== e.currentTarget) return
+    e.preventDefault()
+    open.value = !open.value
+}
+
 const COLS = computed(() => (props.compact ? '110px minmax(0,1.1fr) minmax(0,1.6fr) 104px 26px' : '128px minmax(0,1.1fr) minmax(0,1.8fr) 112px 26px'))
 </script>
 
@@ -154,8 +164,8 @@ const COLS = computed(() => (props.compact ? '110px minmax(0,1.1fr) minmax(0,1.6
       :style="{ gridTemplateColumns: COLS }"
       :aria-expanded="open"
       @click="open = !open"
-      @keydown.enter.prevent="open = !open"
-      @keydown.space.prevent="open = !open"
+      @keydown.enter="onKey"
+      @keydown.space="onKey"
     >
       <div class="truncate" style="color: var(--ink-2)" :title="whenFull">{{ when }}</div>
 
@@ -198,7 +208,7 @@ const COLS = computed(() => (props.compact ? '110px minmax(0,1.1fr) minmax(0,1.6
           <span class="truncate font-semibold" data-testid="activity-what" :title="ev.action">{{ what }}</span>
           <span v-if="git" class="flex-none rounded px-1.5 text-[10.5px] font-bold" style="background: var(--info-soft); color: var(--info-ink)">git</span>
         </div>
-        <div v-if="!compact && resource?.kind" class="flex min-w-0 items-center gap-1 text-[11.5px]" style="color: var(--ink-3)">
+        <div v-if="(!compact || showResource) && resource?.kind" class="flex min-w-0 items-center gap-1 text-[11.5px]" style="color: var(--ink-3)">
           <span class="flex-none">{{ resourceLabel }}</span>
           <template v-if="resource.name">
             <span class="flex-none">·</span>

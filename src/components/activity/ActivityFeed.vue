@@ -39,7 +39,10 @@ const filter = computed<ListFilter>(() => ({
     resourceName: props.name,
     actorId: '',
     credentialId: props.credentialId,
-    categories: [],
+    // Beside a resource, its changes: an agent polling it (MCP's read tools
+    // record `access` events naming it) must not push them out. Beside a
+    // token, everything it did, its reads included.
+    categories: props.credentialId ? [] : ['change', 'system'],
     since: '',
     until: '',
 }))
@@ -50,6 +53,7 @@ const allQuery = computed(() => {
     if (props.kind) q.kind = props.kind
     if (props.name) q.resource = props.name
     if (props.credentialId) q.credential = props.credentialId
+    // The page has one type at a time; "change" is the section's main one.
     return q
 })
 
@@ -95,6 +99,7 @@ const hidden = computed(() => feed.refusal.value === 'unserved' || feed.refusal.
         :event="e"
         :now="now"
         :first="i === 0"
+        :show-resource="!!credentialId"
         compact
       />
       <RouterLink

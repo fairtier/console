@@ -17,6 +17,7 @@ export default {
       hide: 'Hide activity',
       empty: 'Nothing recorded yet.',
       emptyFiltered: 'No events match these filters.',
+      noneYet: 'None matched in the events read so far.',
       clearFilters: 'Clear filters',
       outcomeFilterNote: 'Outcome is matched among the events read so far.',
       refusal: {
@@ -134,6 +135,7 @@ export default {
         heal: 'Repaired',
         load: 'Loaded',
         upload: 'Uploaded',
+        upload_file: 'File uploaded',
       },
       mcpCall: 'Agent called {tool}',
       detail: {
@@ -187,6 +189,7 @@ export default {
       hide: 'Skrýt aktivitu',
       empty: 'Zatím nic.',
       emptyFiltered: 'Filtrům neodpovídá žádná událost.',
+      noneYet: 'V dosud načtených událostech nic neodpovídá.',
       clearFilters: 'Zrušit filtry',
       outcomeFilterNote: 'Výsledek se hledá mezi dosud načtenými událostmi.',
       refusal: {
@@ -304,6 +307,7 @@ export default {
         heal: 'Opraveno',
         load: 'Načteno',
         upload: 'Nahráno',
+        upload_file: 'Soubor nahrán',
       },
       mcpCall: 'Agent volal {tool}',
       detail: {

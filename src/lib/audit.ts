@@ -244,6 +244,7 @@ const VERBS = [
     'heal',
     'load',
     'upload',
+    'upload_file',
 ] as const
 export type Verb = (typeof VERBS)[number]
 

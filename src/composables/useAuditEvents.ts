@@ -50,6 +50,8 @@ export function useAuditEvents(opts: { pageSize: number; maxPages?: number }) {
         const mySeq = ++seq
         current = read
         loading.value = true
+        // The old filter's cursor must not page the new one.
+        nextPageToken.value = ''
         refusal.value = null
         moreFailed.value = false
         try {
@@ -67,7 +69,7 @@ export function useAuditEvents(opts: { pageSize: number; maxPages?: number }) {
 
     /** Reads the next page of the current filter, appending it. */
     async function loadMore(): Promise<void> {
-        if (!current || !nextPageToken.value || loadingMore.value) return
+        if (!current || !nextPageToken.value || loadingMore.value || loading.value) return
         const mySeq = seq
         loadingMore.value = true
         moreFailed.value = false

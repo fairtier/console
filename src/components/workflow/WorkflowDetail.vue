@@ -284,7 +284,7 @@ const btn = 'display:inline-flex; align-items:center; gap:7px; height:34px; padd
       </button>
     </div>
 
-    <ActivityFeed kind="workflow" :name="workflow.slug || workflow.name" />
+    <ActivityFeed v-if="workflow.slug" kind="workflow" :name="workflow.slug" />
 
     <ExplainPanel :open="explainOpen" :result="explainResult" @close="closeExplain" />
   </div>

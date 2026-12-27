@@ -1330,7 +1330,7 @@ async function copyFile(f: DraftFile) {
               </div>
             </div>
           </div>
-          <ActivityFeed kind="transformation" :name="tr.slug || tr.name" />
+          <ActivityFeed v-if="tr.slug" kind="transformation" :name="tr.slug" />
         </div>
       </template>
     </div>

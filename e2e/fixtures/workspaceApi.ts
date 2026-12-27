@@ -808,7 +808,8 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
     // Every item as served: with `drift`, the fields DRIFT gives it, and a
     // slug (the name) so the notices can name its file.
     const served = (x: Json): Json => {
-        if (!opts.drift) return x
+        // The trail names resources by slug: with `audit`, every item has one.
+        if (!opts.drift) return opts.audit ? { slug: x.name, ...x } : x
         const drift = DRIFT[String(x.id)]
         return { slug: x.name, ...x, ...drift, ...(opts.driftHeld && drift?.deletionRefused ? { deletionRefused: false } : {}) }
     }

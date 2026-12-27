@@ -279,7 +279,7 @@ const inputStyle = 'background:var(--surface-2); border-color:var(--line)'
         style="color: var(--ink-3)"
       >
         <Icon name="clock" :size="24" />
-        <div class="text-[13.5px]">{{ filtered ? t('activityUi.emptyFiltered') : t('activityUi.empty') }}</div>
+        <div class="text-[13.5px]">{{ trail.nextPageToken.value ? t('activityUi.noneYet') : filtered ? t('activityUi.emptyFiltered') : t('activityUi.empty') }}</div>
         <button
           v-if="filtered"
           type="button"
@@ -300,7 +300,7 @@ const inputStyle = 'background:var(--surface-2); border-color:var(--line)'
       </template>
     </section>
 
-    <div v-if="form.outcome && trail.events.value.length" class="mt-2 text-[12px]" style="color: var(--ink-3)">{{ t('activityUi.outcomeFilterNote') }}</div>
+    <div v-if="form.outcome && !trail.refusal.value" class="mt-2 text-[12px]" style="color: var(--ink-3)">{{ t('activityUi.outcomeFilterNote') }}</div>
 
     <div v-if="trail.nextPageToken.value && !trail.refusal.value" class="mt-[14px] flex flex-col items-center gap-1.5">
       <button
