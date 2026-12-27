@@ -293,11 +293,17 @@ workspace's endpoint (the bootstrap document's `mcp_url`, else
 setup for each client; the secret lives only in the page and is gone on
 reload.
 
-The endpoint and the token service are **off unless the workspace-api runs
-with `MCP_ENABLED=true`**, which the bootstrap document reports as
-`capabilities.mcp`. When it is false the page shows what the feature is and
-how a self-hoster turns it on, without calling the token API. A
-workspace-api too old to send the field is probed instead: `ListAccessTokens`
+Two switches on the workspace-api, both reported by the bootstrap document.
+The **token service** (`capabilities.access_tokens`: `ACCESS_TOKENS_ENABLED=true`,
+or `MCP_ENABLED=true`, which needs it; workspace-api 0.89.0+) decides the
+token management: the API section (`workspace:manage` tokens for scripts, CI
+and the Terraform provider) and the token lists. **MCP** (`capabilities.mcp`,
+`MCP_ENABLED=true`) decides only whether the agent guides are offered; with
+tokens on and MCP off the page says agent access is off and how to turn it
+on. With neither, the page shows what the features are and how a self-hoster
+turns them on, without calling the token API. A workspace-api older than
+`access_tokens` served tokens exactly with MCP, so its `capabilities.mcp`
+stands in; one too old to send either is probed instead: `ListAccessTokens`
 answering Unimplemented/NotFound gives the same calm state rather than an
 error. The
 threat model (tokens act as their owner; data can contain text that steers an

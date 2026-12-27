@@ -106,7 +106,7 @@ export const useRoleStore = defineStore('role', () => {
         const workspace = useWorkspaceStore()
         await workspace.ensureLoaded()
         // Not served: nothing to ask. Undefined (an older box) is probed.
-        if (workspace.mcpEnabled === false) {
+        if (workspace.accessTokensEnabled === false) {
             loadedFor = who
             return
         }

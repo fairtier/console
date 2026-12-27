@@ -11,10 +11,13 @@
 //   Claude Code: one `claude mcp add` line with the token filled in.
 //   Anything else: URL, transport and header.
 //
-// The endpoint and the token service are off unless the box sets
-// MCP_ENABLED=true, which the bootstrap document says in capabilities.mcp
-// (with the endpoint in mcp_url). Only a box too old to send the field is
-// probed: ListAccessTokens answering Unimplemented/NotFound means "not
+// Two switches on the box, both in the bootstrap document. Access tokens
+// (capabilities.access_tokens: ACCESS_TOKENS_ENABLED, or MCP_ENABLED) decide
+// the token management — the API section and the token lists; MCP
+// (capabilities.mcp, with the endpoint in mcp_url) decides only whether the
+// agent guides are offered. A box older than access_tokens served tokens
+// exactly with MCP, so its mcp stands in; only a box too old to send either
+// is probed: ListAccessTokens answering Unimplemented/NotFound means "not
 // enabled here". Either way that is a calm explanatory state, not an error.
 //
 // The secret of a freshly created token lives in this component only: shown
@@ -56,8 +59,9 @@ import {
   claudeSignIn,
   clientSnippet,
   daysLeft,
+  accessTokenAvailability,
+  agentGuidesOffered,
   defaultTokenName,
-  mcpAvailability,
   resolveMcpEndpoint,
   revokeReasonKey,
   scopeLabel,
@@ -104,7 +108,7 @@ async function loadTokens(initial = false) {
 const workspace = useWorkspaceStore()
 onMounted(async () => {
   await workspace.ensureLoaded()
-  if (mcpAvailability(workspace.mcpEnabled) === 'disabled') {
+  if (accessTokenAvailability(workspace.accessTokensEnabled, workspace.mcpEnabled) === 'disabled') {
     unavailable.value = true
     loading.value = false
     return
@@ -115,6 +119,8 @@ onMounted(async () => {
 })
 
 // --- Guides -----------------------------------------------------------------------------
+// Offered only while the box serves /mcp; tokens alone get the API section.
+const guides = computed(() => agentGuidesOffered(workspace.mcpEnabled))
 const endpoint = computed(() => resolveMcpEndpoint(workspace.mcpUrl, workspaceApiBase()))
 const signIn = computed(() => claudeSignIn(workspace.mcpOAuth, workspace.mcpOAuthClients))
 const client = ref<ClientId>('claude')
@@ -220,15 +226,33 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
         {{ t('agentsUi.disabled.body') }}
       </p>
       <div class="mb-2 text-[13px] font-semibold" style="color: var(--ink-2)">{{ t('agentsUi.disabled.howTo') }}</div>
-      <div class="max-w-[420px]">
+      <div class="flex max-w-[420px] flex-col gap-2">
+        <CodeSnippet code="ACCESS_TOKENS_ENABLED=true" filename="workspace-api" />
         <CodeSnippet code="MCP_ENABLED=true" filename="workspace-api" />
       </div>
       <div class="mt-3 text-[12.5px]" style="color: var(--ink-3)">{{ t('agentsUi.disabled.hosted') }}</div>
     </div>
 
     <template v-else>
+      <!-- Tokens are on, MCP is not: no agent guides -->
+      <section
+        v-if="!guides"
+        data-testid="agents-mcp-off"
+        class="mb-[18px] rounded-2xl p-[22px]"
+        style="background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow)"
+      >
+        <h2 class="m-0 mb-1 text-[16px] font-bold">{{ t('agentsUi.mcpOff.title') }}</h2>
+        <p class="m-0 mb-4 max-w-[620px] text-[13px] leading-[1.5]" style="color: var(--ink-2)">{{ t('agentsUi.mcpOff.body') }}</p>
+        <div class="mb-2 text-[13px] font-semibold" style="color: var(--ink-2)">{{ t('agentsUi.mcpOff.howTo') }}</div>
+        <div class="max-w-[420px]">
+          <CodeSnippet code="MCP_ENABLED=true" filename="workspace-api" />
+        </div>
+        <div class="mt-3 text-[12.5px]" style="color: var(--ink-3)">{{ t('agentsUi.disabled.hosted') }}</div>
+      </section>
+
       <!-- Connect -->
       <section
+        v-else
         data-testid="agents-connect"
         class="mb-[18px] rounded-2xl p-[22px]"
         style="background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow)"
