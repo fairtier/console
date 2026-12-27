@@ -196,6 +196,10 @@ export const UpdateWarehouseRequestSchema: GenMessage<UpdateWarehouseRequest> = 
  */
 export type UpdateWarehouseResponse = Message<"warehouse.v1.UpdateWarehouseResponse"> & {
   /**
+   * The warehouse as stored, read back after the write: field for field what
+   * GetWarehouse by id then answers (since workspace-api 0.87.0; before, it
+   * was the warehouse read before the write with the change applied).
+   *
    * @generated from field: warehouse.v1.Warehouse warehouse = 1;
    */
   warehouse?: Warehouse | undefined;
@@ -478,7 +482,9 @@ export const S3ConfigSchema: GenMessage<S3Config> = /*@__PURE__*/
  */
 export type CreateWarehouseResponse = Message<"warehouse.v1.CreateWarehouseResponse"> & {
   /**
-   * The created warehouse.
+   * The created warehouse as stored, read back after the write: field for
+   * field what GetWarehouse by id then answers (since workspace-api 0.87.0;
+   * before, a failed read-back answered with what was sent).
    *
    * @generated from field: warehouse.v1.Warehouse warehouse = 1;
    */
@@ -524,6 +530,14 @@ export type Warehouse = Message<"warehouse.v1.Warehouse"> & {
 
   /**
    * What the Console shows and renames. Mutable; the slug until one is set.
+   * Kept exactly as written (since workspace-api 0.85.0; before, it was
+   * trimmed).
+   * No spaces or other whitespace at its start or end, and not whitespace
+   * only: a create or update that sends such a name is refused with
+   * INVALID_ARGUMENT and a ValidationErrors violation on "display_name"
+   * (since workspace-api 0.87.0; a name stored before still reads, and an
+   * update that sends none, a credential rotation included, keeps it as
+   * stored).
    *
    * @generated from field: string display_name = 4;
    */

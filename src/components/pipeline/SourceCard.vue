@@ -142,10 +142,11 @@ const configNotice = computed(() => {
                     data-testid="pipeline-name"
                     :placeholder="t('pipelines.namePlaceholder')"
                     :aria-invalid="!!fieldErrors.name"
+                    :aria-describedby="fieldErrors.name ? 'pipeline-name-error' : undefined"
                     class="h-10 w-full rounded-[10px] border px-[13px] font-sans text-sm outline-none"
                     :style="{ background: 'var(--surface-2)', borderColor: fieldErrors.name ? 'var(--err)' : 'var(--line)', color: 'var(--ink)' }"
                 />
-                <p v-if="fieldErrors.name" class="mt-1.5 text-xs" style="color: var(--err)">{{ fieldErrors.name }}</p>
+                <p v-if="fieldErrors.name" id="pipeline-name-error" role="alert" class="mt-1.5 text-xs" style="color: var(--err)">{{ fieldErrors.name }}</p>
             </div>
 
             <div class="col-span-full">

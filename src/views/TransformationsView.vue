@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ConnectError, Code } from '@connectrpc/connect'
 import { transformationClient, assistClient, pipelineClient, boxRepoClient } from '../api'
 import { displayNameRefused, errorMessage, versionConflict } from '../api/errors'
+import { displayNameRefusedLocally } from '../lib/displayName'
 import type { Transformation, TransformationRun } from '../api/gen/transformation_pb.js'
 import type { FileEntry } from '../api/gen/boxrepo_pb.js'
 import type { DraftFile } from '../api/gen/assist_pb.js'
@@ -406,24 +407,38 @@ async function triggerNow(id: string) {
   }
 }
 
+// A workspace-api older than SetTransformationEnabled (0.88.0, also after a
+// rollback across it) answers Unimplemented: then the full update, as before.
+async function setTransformationEnabled(tr: Transformation, enabled: boolean) {
+  try {
+    await transformationClient.setTransformationEnabled({ id: tr.id, expectedVersion: tr.version, enabled })
+    return
+  } catch (err) {
+    if (!(err instanceof ConnectError && err.code === Code.Unimplemented)) throw err
+  }
+  // git_credentials "" = keep existing.
+  await transformationClient.updateTransformation({
+    id: tr.id,
+    expectedVersion: tr.version,
+    name: tr.displayName || tr.name,
+    displayName: tr.displayName || tr.name,
+    slug: tr.slug,
+    repoUrl: tr.repoUrl,
+    repoRef: tr.repoRef,
+    gitCredentials: '',
+    schedule: tr.schedule,
+    triggerAfterPipelineId: tr.triggerAfterPipelineId,
+    dbtSelector: tr.dbtSelector,
+    enabled,
+  })
+}
+
 async function toggleEnabled(tr: Transformation) {
   closeMenus()
   try {
-    // Update requires the full field set; git_credentials "" = keep existing.
-    await transformationClient.updateTransformation({
-      id: tr.id,
-      expectedVersion: tr.version,
-      name: tr.displayName || tr.name,
-      displayName: tr.displayName || tr.name,
-      slug: tr.slug,
-      repoUrl: tr.repoUrl,
-      repoRef: tr.repoRef,
-      gitCredentials: '',
-      schedule: tr.schedule,
-      triggerAfterPipelineId: tr.triggerAfterPipelineId,
-      dbtSelector: tr.dbtSelector,
-      enabled: !tr.enabled,
-    })
+    // The flag alone: an update would resend the whole definition, and with
+    // it a name stored before a rule that now refuses it.
+    await setTransformationEnabled(tr, !tr.enabled)
     await loadTransformations()
   } catch (err) {
     // Changed meanwhile: show it as it is now, to decide again.
@@ -586,6 +601,12 @@ async function submitForm() {
   let modelSavedThisSubmit = false
   if (scheduleError.value) return
   if (inlineMode.value && (!modelSlug.value || !modelSql.value.trim())) return
+  // Refused here, by the server's rule, before anything is written: an
+  // inline create commits its model file first.
+  if (displayNameRefusedLocally(form.name.trim())) {
+    nameError.value = t('common.displayNameSpaces')
+    return
+  }
   modelError.value = ''
   saving.value = true
   try {
@@ -913,9 +934,9 @@ async function copyFile(f: DraftFile) {
         <div>
         <label style="display:block;">
           <span style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-2); margin-bottom:6px;">{{ t('transformationsUi.form.name') }}</span>
-          <input v-model="form.name" type="text" data-testid="transformation-name" :aria-invalid="!!nameError" :style="{ width: '100%', height: '40px', padding: '0 13px', border: `1px solid ${nameError ? 'var(--err)' : 'var(--line)'}`, borderRadius: '11px', background: 'var(--surface-2)', color: 'var(--ink)', fontFamily: 'inherit', fontSize: '14px', outline: 'none' }" />
+          <input v-model="form.name" type="text" data-testid="transformation-name" :aria-invalid="!!nameError" :aria-describedby="nameError ? 'transformation-name-error' : undefined" :style="{ width: '100%', height: '40px', padding: '0 13px', border: `1px solid ${nameError ? 'var(--err)' : 'var(--line)'}`, borderRadius: '11px', background: 'var(--surface-2)', color: 'var(--ink)', fontFamily: 'inherit', fontSize: '14px', outline: 'none' }" />
         </label>
-        <span v-if="nameError" data-testid="transformation-name-error" style="display:block; margin-top:6px; font-size:12px; color:var(--err);">{{ nameError }}</span>
+        <span v-if="nameError" id="transformation-name-error" role="alert" data-testid="transformation-name-error" style="display:block; margin-top:6px; font-size:12px; color:var(--err);">{{ nameError }}</span>
         <label style="display:block;">
           <span style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-2); margin:12px 0 6px;">{{ t('transformationsUi.form.slug') }}</span>
           <input

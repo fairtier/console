@@ -73,9 +73,10 @@ test('a connection shows the name pipeline files use and renames its display nam
 })
 
 // JavaScript's trim() keeps U+0085, which workspace-api counts as whitespace:
-// the server's refusal is said at the field.
+// the browser refuses it by the workspace's own rule, at the field, sending
+// nothing.
 test('a warehouse or connection name the workspace refuses for its spaces is said at the field', async ({ page }) => {
-    await fakeWorkspaceApi(page)
+    const api = await fakeWorkspaceApi(page)
     await page.goto('/catalog')
     await page.getByRole('button', { name: 'Rename' }).nth(1).click()
     await page.getByTestId('warehouse-rename').fill('Sales\u0085')
@@ -90,13 +91,48 @@ test('a warehouse or connection name the workspace refuses for its spaces is sai
     // While renaming, the row shows the input, not the old name too.
     await page.getByTestId('connection-rename').fill('Finance')
     await expect(page.getByTestId('connection-rename-error')).toHaveCount(0)
+    expect(api.bodies['WarehouseService/UpdateWarehouse']).toBeUndefined()
+    expect(api.bodies['ConnectionService/UpdateConnection']).toBeUndefined()
 })
 
 test('a new warehouse whose name the workspace refuses for its spaces is said at the field', async ({ page }) => {
-    await fakeWorkspaceApi(page)
+    const api = await fakeWorkspaceApi(page)
     await page.goto('/catalog')
     await page.getByRole('button', { name: 'Create', exact: true }).click()
     await page.getByTestId('warehouse-display-name').fill('Sales\u0085')
     await page.getByRole('button', { name: 'Create warehouse' }).click()
     await expect(page.getByTestId('warehouse-display-name-error')).toHaveText("The name can't start or end with a space.")
+    await expect(page.getByTestId('warehouse-display-name')).toHaveAttribute('aria-describedby', 'warehouse-display-name-error')
+    expect(api.bodies['WarehouseService/CreateWarehouse']).toBeUndefined()
+})
+
+// Checked in the browser by the workspace's own rule, before anything is
+// sent: a refused connection would otherwise cost a second Google consent.
+test('a new connection whose name would be refused opens no consent popup', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    let popups = 0
+    page.on('popup', () => popups++)
+    await page.goto('/integrations')
+
+    await page.getByTestId('connection-display-name').fill('Finance\u0085')
+    await page.getByRole('button', { name: 'Connect Google', exact: true }).click()
+
+    const error = page.getByTestId('connection-display-name-error')
+    await expect(error).toHaveText("The name can't start or end with a space.")
+    await expect(error).toHaveAttribute('role', 'alert')
+    await expect(page.getByTestId('connection-display-name')).toHaveAttribute('aria-describedby', 'connection-display-name-error')
+    expect(popups).toBe(0)
+    expect(api.bodies['ConnectionService/CreateConnection']).toBeUndefined()
+})
+
+test('a new connection name with spaces around it passes the check and opens the consent popup', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto('/integrations')
+    await page.getByTestId('connection-display-name').fill(' Finance')
+    const popup = page.waitForEvent('popup')
+    await page.getByRole('button', { name: 'Connect Google', exact: true }).click()
+    // The trimmed name passes the check: the consent popup opens.
+    await (await popup).close()
+    await expect(page.getByTestId('connection-display-name-error')).toHaveCount(0)
+    expect(api.bodies['ConnectionService/CreateConnection']).toBeUndefined()
 })

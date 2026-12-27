@@ -73,7 +73,14 @@ export type Connection = Message<"connection.v1.Connection"> & {
 
   /**
    * What the Console shows and renames. Mutable, unique per workspace;
-   * defaults to the granting account's email.
+   * defaults to the granting account's email. Kept exactly as written (since
+   * workspace-api 0.85.0; before, it was trimmed).
+   * No spaces or other whitespace at its start or end, and not whitespace
+   * only: a create or update that sends such a name is refused with
+   * INVALID_ARGUMENT and a ValidationErrors violation on "display_name"
+   * (since workspace-api 0.87.0; a name stored before still reads, and an
+   * update that sends none, a re-authorization included, keeps it as
+   * stored).
    *
    * @generated from field: string display_name = 8;
    */
@@ -250,6 +257,10 @@ export const CreateConnectionRequestSchema: GenMessage<CreateConnectionRequest> 
  */
 export type CreateConnectionResponse = Message<"connection.v1.CreateConnectionResponse"> & {
   /**
+   * The connection as stored, read back after the write: field for field what
+   * GetConnection by id then answers (since workspace-api 0.85.0; before, parts of it
+   * echoed the request or were unset).
+   *
    * @generated from field: connection.v1.Connection connection = 1;
    */
   connection?: Connection | undefined;
@@ -328,6 +339,10 @@ export const UpdateConnectionRequestSchema: GenMessage<UpdateConnectionRequest> 
  */
 export type UpdateConnectionResponse = Message<"connection.v1.UpdateConnectionResponse"> & {
   /**
+   * The connection as stored, read back after the write: field for field what
+   * GetConnection by id then answers (since workspace-api 0.85.0; before, parts of it
+   * echoed the request or were unset).
+   *
    * @generated from field: connection.v1.Connection connection = 1;
    */
   connection?: Connection | undefined;
