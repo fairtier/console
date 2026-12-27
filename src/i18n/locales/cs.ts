@@ -31,8 +31,8 @@ export default {
         tearingDown: 'Ruší se',
         destroyed: 'Zrušeno',
         skipped: 'Přeskočeno',
-        cancelled: 'Zrušeno',
-        cancelling: 'Ruší se…',
+        cancelled: 'Přerušeno',
+        cancelling: 'Přerušuje se…',
     },
     shell: {
         noWorkspace: 'Žádný workspace',

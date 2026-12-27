@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { Code, ConnectError } from '@connectrpc/connect'
+import activity from '../i18n/locales/views/activity'
 import {
+    VERBS,
     actionVerb,
     emptyFilter,
     filterFromQuery,
@@ -101,8 +103,19 @@ describe('how an event reads', () => {
         expect(actionVerb('pipeline.update')).toBe('update')
         expect(actionVerb('git.adopt')).toBe('adopt')
         expect(actionVerb('workflow.cancel_run')).toBe('cancel_run')
+        expect(actionVerb('demo.seed_file')).toBe('seed_file')
+        expect(actionVerb('demo.prune_file')).toBe('prune_file')
         expect(actionVerb('access_token.create_workspace')).toBe('create_workspace')
         expect(actionVerb('something.brand_new')).toBeNull()
+    })
+
+    test('every verb this build knows has a label in both languages', () => {
+        const en = activity.en.activityUi.verb as Record<string, string>
+        const cs = activity.cs.activityUi.verb as Record<string, string>
+        for (const v of VERBS) {
+            expect(en[v]).toBeTruthy()
+            expect(cs[v]).toBeTruthy()
+        }
     })
 
     test('an MCP call names its tool', () => {

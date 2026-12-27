@@ -4,7 +4,7 @@
 // exact pipeline or transformation run it produced (where that run's details
 // live). The step's name links to the target's whole run history.
 import { useI18n } from 'vue-i18n'
-import type { WorkflowStep, WorkflowStepRun } from '../../api/gen/workflow_pb.js'
+import type { WorkflowStepRun } from '../../api/gen/workflow_pb.js'
 import Icon from '../ui/Icon.vue'
 import Spinner from '../ui/Spinner.vue'
 import StatusChip from '../ui/StatusChip.vue'
@@ -12,13 +12,8 @@ import StepKindBadge from './StepKindBadge.vue'
 import { attemptLabel, formatDuration, stepRunId, stepRunLink } from '../../lib/workflow'
 import { runWarningText } from '../../lib/runWarnings'
 
-const props = defineProps<{
+defineProps<{
     stepRuns: WorkflowStepRun[]
-    /**
-     * The workflow's steps as defined now, for each step's retries (a step
-     * run does not carry them). A step since removed shows its attempt alone.
-     */
-    steps?: WorkflowStep[]
     /** Step run (by position) whose error is being explained right now. */
     explainingPosition?: number | null
     explainBusy?: boolean
@@ -41,12 +36,10 @@ function historyLink(s: WorkflowStepRun) {
         ? { name: 'transformations', query: { transformation: s.refId } }
         : { name: 'pipelines', query: { pipeline: s.refId } }
 }
-function attempt(s: WorkflowStepRun) {
-    const def = props.steps?.find((d) => d.kind === s.kind && d.refId === s.refId)
-    return attemptLabel(s.attempt, def ? (def.retries ?? 0) : undefined)
-}
+// M is what the run allowed the step (max_attempts), never the definition
+// as it is now; a run that did not record it shows the attempt alone.
 function attemptText(s: WorkflowStepRun): string {
-    const a = attempt(s)
+    const a = attemptLabel(s.attempt, s.maxAttempts)
     if (!a) return ''
     return a.of ? t('workflowsUi.detail.attemptOf', { n: a.attempt, of: a.of }) : t('workflowsUi.detail.attempt', { n: a.attempt })
 }

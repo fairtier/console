@@ -346,7 +346,7 @@ test("the editor sets a step's retries, delay and on-failure, checks them, and s
     await rows.nth(0).getByTestId('workflow-step-retries').fill('1')
     await rows.nth(0).getByTestId('workflow-step-retry-delay').fill('90')
     await expect(rows.nth(0)).toContainText('Waits 1m 30s before the retries.')
-    await rows.nth(3).getByTestId('workflow-step-on-failure').getByRole('button', { name: 'Continue' }).click()
+    await rows.nth(3).getByTestId('workflow-step-on-failure').getByRole('radio', { name: 'Continue' }).click()
     await shot(page, 'workflows-editor-options')
 
     await editor.getByRole('button', { name: 'Save changes' }).click()
@@ -439,4 +439,187 @@ test('a cancel that comes too late says why and shows the run as it is', async (
     await expect(page.getByText('workflow run run-e-1 has already finished (running)')).toBeVisible()
     // Read again rather than guessed.
     await expect.poll(() => api.bodies['WorkflowService/ListWorkflowRuns']?.length ?? 0).toBeGreaterThan(1)
+})
+
+// --- Follow-ups: attempts from the run, cancel from the row, overlapping polls --
+
+test("a step run's attempts come from the run, and an older run that did not record them says the attempt alone", async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto(`/workflows?workflow=${NIGHTLY}`)
+    const runs = page.getByTestId('workflow-detail').getByTestId('workflow-run')
+    await expect(runs.first().getByTestId('workflow-step-run').nth(2).getByTestId('step-run-attempt')).toHaveText('attempt 3 of 3')
+    // run-n-7 failed the same way, recorded before max_attempts: no "of".
+    const older = runs.nth(6)
+    await older.getByRole('button', { expanded: false }).click()
+    await expect(older.getByTestId('workflow-step-run').nth(2).getByTestId('step-run-attempt')).toHaveText('attempt 3')
+    await expect(older.getByTestId('workflow-step-run').nth(0).getByTestId('step-run-attempt')).toHaveCount(0)
+})
+
+test('the workflow row cancels its running run without opening it: Cancelling…, then Cancelled', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto('/workflows')
+    const row = page.getByTestId('workflow-row').filter({ hasText: 'hourly_events' })
+    // Only the workflow whose latest run is in flight offers it.
+    await expect(page.getByTestId('workflow-row-cancel')).toHaveCount(1)
+
+    await row.getByTestId('workflow-row-cancel').click()
+    await expect(page.getByText('The step that is running now is stopped')).toBeVisible()
+    await page.getByRole('button', { name: 'Cancel run', exact: true }).last().click()
+    expect(api.bodies['WorkflowService/CancelWorkflowRun']!.at(-1)).toEqual({ workflowId: EVENTS, runId: 'run-e-1' })
+    await expect(row).toContainText('Cancelling…')
+    await expect(row.getByTestId('workflow-row-cancel')).toHaveCount(0)
+    // The row did not open.
+    await expect(page.getByTestId('workflow-detail')).toHaveCount(0)
+    await shot(page, 'workflows-row-cancelling')
+    // A poll finds it stopped.
+    await expect(row).toContainText('Cancelled', { timeout: 10_000 })
+})
+
+test('the workflow row cancels a queued run at once', async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto('/workflows')
+    const row = page.getByTestId('workflow-row').filter({ hasText: 'adhoc_backfill' })
+    await row.getByTestId('workflow-run-now').click()
+    await expect(row).toContainText('Pending')
+    await row.getByTestId('workflow-row-cancel').click()
+    await expect(page.getByText('The run has not started yet.')).toBeVisible()
+    await page.getByRole('button', { name: 'Cancel run', exact: true }).last().click()
+    await expect(row).toContainText('Cancelled')
+    await expect(row.getByTestId('workflow-row-cancel')).toHaveCount(0)
+})
+
+test('a row cancel the API does not know hides every Cancel button', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { cancelUnimplemented: true })
+    await page.goto('/workflows')
+    const row = page.getByTestId('workflow-row').filter({ hasText: 'hourly_events' })
+    await row.getByTestId('workflow-row-cancel').click()
+    await page.getByRole('button', { name: 'Cancel run', exact: true }).last().click()
+    await expect(row.getByTestId('workflow-row-cancel')).toHaveCount(0)
+    expect(api.bodies['WorkflowService/CancelWorkflowRun']).toHaveLength(1)
+    // The run list of the open row offers none either.
+    await row.click()
+    const run = page.getByTestId('workflow-detail').getByTestId('workflow-run').first()
+    await expect(run).toContainText('Running step 1 · web_events')
+    await expect(run.getByTestId('workflow-run-cancel')).toHaveCount(0)
+})
+
+test('an API that does not name the latest run offers no Cancel on the row', async ({ page }) => {
+    await fakeWorkspaceApi(page, { noLastRunId: true })
+    await page.goto('/workflows')
+    await expect(page.getByTestId('workflow-row').filter({ hasText: 'hourly_events' })).toContainText('Running')
+    await expect(page.getByTestId('workflow-row-cancel')).toHaveCount(0)
+})
+
+/**
+ * A gate for FakeOptions.holdRead: once armed, holds the next call of one
+ * read until released.
+ */
+function holdNext(rpc: string) {
+    let release = () => {}
+    const gate = new Promise<void>((r) => (release = r))
+    let armed = false
+    return {
+        arm: () => (armed = true),
+        release: () => release(),
+        holdRead: (r: string) => {
+            if (r !== rpc || !armed) return undefined
+            armed = false
+            return gate
+        },
+    }
+}
+
+/** Every call of a read is answered except the held one, or all are. */
+const sent = (api: { bodies: Record<string, unknown[]> }, rpc: string) => api.bodies[rpc]?.length ?? 0
+
+test('a poll of the runs sent before a cancel and answered after it does not bring the Cancel button back', async ({ page }) => {
+    const rpc = 'WorkflowService/ListWorkflowRuns'
+    const hold = holdNext(rpc)
+    const api = await fakeWorkspaceApi(page, { holdRead: hold.holdRead })
+    // The page's clock, so exactly one poll goes out.
+    await page.clock.install()
+    await page.goto(`/workflows?workflow=${EVENTS}`)
+    const run = page.getByTestId('workflow-detail').getByTestId('workflow-run').first()
+    await expect(run).toContainText('Running step 1 · web_events')
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 50))
+    // The first poll (every 4 s) goes out and is held: read while the run was running.
+    const before = sent(api, rpc)
+    hold.arm()
+    await page.clock.runFor(4_000)
+    await expect.poll(() => sent(api, rpc)).toBe(before + 1)
+
+    await run.getByTestId('workflow-run-cancel').click()
+    await page.getByRole('button', { name: 'Cancel run', exact: true }).last().click()
+    await expect(run).toContainText('Cancelling…')
+    await expect.poll(() => api.answered[rpc] ?? 0).toBe(sent(api, rpc) - 1)
+
+    // Its answer lands after the cancel's.
+    hold.release()
+    await expect.poll(() => api.answered[rpc] ?? 0).toBe(sent(api, rpc))
+    // Let the page take the answer in (no timers: the clock is paused).
+    for (let i = 0; i < 3; i++) await page.evaluate(() => 0)
+    await expect(run.getByTestId('workflow-run-cancel')).toHaveCount(0)
+    await expect(run).toContainText('Cancelling…')
+    await expect(run).not.toContainText('Running step 1')
+})
+
+test('a poll of the list sent before a row cancel and answered after it does not bring the Cancel button back', async ({ page }) => {
+    const rpc = 'WorkflowService/ListWorkflows'
+    const hold = holdNext(rpc)
+    const api = await fakeWorkspaceApi(page, { holdRead: hold.holdRead })
+    await page.clock.install()
+    await page.goto('/workflows')
+    const row = page.getByTestId('workflow-row').filter({ hasText: 'hourly_events' })
+    await expect(row.getByTestId('workflow-row-cancel')).toHaveCount(1)
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 50))
+    await expect.poll(() => api.answered[rpc] ?? 0).toBe(sent(api, rpc))
+    const before = sent(api, rpc)
+    hold.arm()
+    await page.clock.runFor(4_000)
+    await expect.poll(() => sent(api, rpc)).toBe(before + 1)
+
+    await row.getByTestId('workflow-row-cancel').click()
+    await page.getByRole('button', { name: 'Cancel run', exact: true }).last().click()
+    await expect(row).toContainText('Cancelling…')
+    // The read after the cancel is in; the held poll is not.
+    await expect.poll(() => sent(api, rpc)).toBeGreaterThan(before + 1)
+    await expect.poll(() => api.answered[rpc] ?? 0).toBe(sent(api, rpc) - 1)
+
+    hold.release()
+    await expect.poll(() => api.answered[rpc] ?? 0).toBe(sent(api, rpc))
+    for (let i = 0; i < 3; i++) await page.evaluate(() => 0)
+    await expect(row.getByTestId('workflow-row-cancel')).toHaveCount(0)
+    await expect(row).toContainText('Cancelling…')
+})
+
+test('the on-failure choice is a labelled radio group that moves with the arrow keys', async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto(`/workflows?workflow=${NIGHTLY}`)
+    await page.getByTestId('workflow-detail').getByRole('button', { name: 'Edit' }).click()
+    const step = page.getByTestId('workflow-editor').getByTestId('workflow-step').nth(0)
+    const group = step.getByRole('radiogroup', { name: 'On failure' })
+    await expect(group).toBeVisible()
+    const stop = group.getByRole('radio', { name: 'Stop the run' })
+    const cont = group.getByRole('radio', { name: 'Continue' })
+    await expect(stop).toHaveAttribute('aria-checked', 'true')
+    await expect(cont).toHaveAttribute('aria-checked', 'false')
+    // One tab stop: the selected segment.
+    await expect(stop).toHaveAttribute('tabindex', '0')
+    await expect(cont).toHaveAttribute('tabindex', '-1')
+    await stop.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(cont).toHaveAttribute('aria-checked', 'true')
+    await expect(cont).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect(stop).toHaveAttribute('aria-checked', 'true')
+
+    // An options error is tied to the input it is about.
+    const retries = step.getByTestId('workflow-step-retries')
+    await retries.fill('9')
+    await expect(retries).toHaveAttribute('aria-invalid', 'true')
+    const describedBy = await retries.getAttribute('aria-describedby')
+    expect(describedBy).toBeTruthy()
+    await expect(page.locator(`[id="${describedBy}"]`)).toHaveText('Retries must be a whole number from 0 to 5.')
+    await retries.fill('1')
+    await expect(retries).not.toHaveAttribute('aria-describedby', /.+/)
 })

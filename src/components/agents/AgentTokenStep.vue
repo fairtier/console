@@ -56,6 +56,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 // Two of these can be open at once (an agent guide and API access).
 const nameId = useId()
+const expiryLabelId = useId()
 
 const creating = ref(false)
 const submitting = ref(false)
@@ -211,9 +212,9 @@ async function submit() {
     </div>
     <div v-if="errors.scopes" class="mt-1 text-[12px]" style="color: var(--err)">{{ errors.scopes }}</div>
 
-    <div class="mb-[6px] mt-4 text-[12.5px] font-semibold" style="color: var(--ink-2)">{{ t('agentsUi.form.expiry') }}</div>
+    <div :id="expiryLabelId" class="mb-[6px] mt-4 text-[12.5px] font-semibold" style="color: var(--ink-2)">{{ t('agentsUi.form.expiry') }}</div>
     <div class="inline-block">
-      <Segmented v-model="expiryModel" :options="expiryOptions" />
+      <Segmented v-model="expiryModel" :options="expiryOptions" :aria-labelledby="expiryLabelId" />
     </div>
     <div v-if="errors.expiresInDays" class="mt-1 text-[12px]" style="color: var(--err)">{{ errors.expiresInDays }}</div>
 

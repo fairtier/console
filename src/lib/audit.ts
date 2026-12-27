@@ -229,7 +229,7 @@ export function knownOutcome(outcome: string): outcome is Outcome {
  * The verbs this build names, by the last part of an action
  * ("pipeline.update" → "update"). Anything else reads as the action itself.
  */
-const VERBS = [
+export const VERBS = [
     'create',
     'create_workspace',
     'update',
@@ -261,6 +261,10 @@ const VERBS = [
     'load',
     'upload',
     'upload_file',
+    // demo.seed_file / demo.prune_file: the events of the files LoadDemoProject
+    // writes and RemoveDemoProject removes, under its demo.load / demo.remove.
+    'seed_file',
+    'prune_file',
 ] as const
 export type Verb = (typeof VERBS)[number]
 

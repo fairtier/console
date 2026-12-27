@@ -29,6 +29,7 @@ export default {
         deleted: 'Deleted',
       },
       filter: {
+        label: 'Pipelines shown',
         live: 'Active',
         archived: 'Deleted',
       },
@@ -416,6 +417,7 @@ export default {
         deleted: 'Smazáno',
       },
       filter: {
+        label: 'Zobrazené pipeline',
         live: 'Aktivní',
         archived: 'Smazané',
       },

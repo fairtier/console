@@ -137,6 +137,9 @@ export default {
         load: 'Loaded',
         upload: 'Uploaded',
         upload_file: 'File uploaded',
+        // A file the demo project wrote (demo.load) or removed (demo.remove).
+        seed_file: 'Added with the demo project',
+        prune_file: 'Removed with the demo project',
       },
       mcpCall: 'Agent called {tool}',
       detail: {
@@ -287,7 +290,7 @@ export default {
         delete: 'Smazáno',
         purge: 'Trvale smazáno',
         trigger: 'Spuštěno',
-        cancel_run: 'Běh zrušen',
+        cancel_run: 'Běh přerušen',
         restore_version: 'Verze obnovena',
         delete_file: 'Soubor smazán',
         revoke: 'Zneplatněno',
@@ -310,6 +313,8 @@ export default {
         load: 'Načteno',
         upload: 'Nahráno',
         upload_file: 'Soubor nahrán',
+        seed_file: 'Přidáno s demo projektem',
+        prune_file: 'Odebráno s demo projektem',
       },
       mcpCall: 'Agent volal {tool}',
       detail: {

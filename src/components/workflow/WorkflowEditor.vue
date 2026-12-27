@@ -3,7 +3,7 @@
 // the ordered step builder, each step with its failure options (retries, the
 // delay before the first retry, and whether a failure stops the run). Saves through WorkflowService itself and emits the
 // stored workflow; the list owns everything else.
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ConnectError, Code } from '@connectrpc/connect'
 import { workflowClient } from '../../api'
@@ -61,6 +61,11 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+// Ids that tie a step's labels and errors to its controls (aria-labelledby,
+// aria-describedby): unique per editor, per step.
+const uid = useId()
+const optionsErrorId = (i: number) => `${uid}-step-${i}-options-error`
+const onFailureLabelId = (i: number) => `${uid}-step-${i}-on-failure`
 const toast = useToast()
 const cronText = useCronText()
 
@@ -423,6 +428,7 @@ const iconBtn = (disabled: boolean) => ({
                 data-testid="workflow-step-retries"
                 :value="Number.isNaN(step.retries) ? '' : step.retries"
                 :aria-invalid="!!stepOptionErrors(step).retries"
+                :aria-describedby="stepOptionErrors(step).retries ? optionsErrorId(i) : undefined"
                 :style="numberStyle(!!stepOptionErrors(step).retries)"
                 @input="setNumber(i, 'retries', ($event.target as HTMLInputElement).value)"
               />
@@ -440,6 +446,7 @@ const iconBtn = (disabled: boolean) => ({
                   :value="Number.isNaN(step.retryDelaySeconds) ? '' : step.retryDelaySeconds"
                   :disabled="step.retries === 0"
                   :aria-invalid="!!stepOptionErrors(step).retryDelaySeconds"
+                  :aria-describedby="stepOptionErrors(step).retryDelaySeconds && !stepOptionErrors(step).retries ? optionsErrorId(i) : undefined"
                   :style="{ ...numberStyle(!!stepOptionErrors(step).retryDelaySeconds), width: '84px', opacity: step.retries === 0 ? 0.55 : 1 }"
                   @input="setNumber(i, 'retryDelaySeconds', ($event.target as HTMLInputElement).value)"
                 />
@@ -447,8 +454,9 @@ const iconBtn = (disabled: boolean) => ({
               </span>
             </label>
             <div style="display:flex; flex-direction:column; gap:4px;">
-              <span style="font-size:11.5px; font-weight:700; color:var(--ink-3);">{{ t('workflowsUi.form.onFailure') }}</span>
+              <span :id="onFailureLabelId(i)" style="font-size:11.5px; font-weight:700; color:var(--ink-3);">{{ t('workflowsUi.form.onFailure') }}</span>
               <Segmented
+                :aria-labelledby="onFailureLabelId(i)"
                 :model-value="step.onFailure"
                 :options="onFailureOptions"
                 data-testid="workflow-step-on-failure"
@@ -458,6 +466,7 @@ const iconBtn = (disabled: boolean) => ({
           </div>
           <div
             v-if="stepOptionErrors(step).retries || stepOptionErrors(step).retryDelaySeconds"
+            :id="optionsErrorId(i)"
             data-testid="workflow-step-options-error"
             role="alert"
             style="margin:6px 0 0 30px; font-size:12px; color:var(--err);"

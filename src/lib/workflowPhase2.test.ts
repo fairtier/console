@@ -8,8 +8,11 @@ import {
     MAX_RETRY_DELAY_SECONDS,
     MAX_STEP_RETRIES,
     addStep,
+    applyRunToWorkflow,
     attemptLabel,
     canCancel,
+    canCancelLatest,
+    createResponseGuard,
     cancelPoint,
     draftFromStep,
     failedSteps,
@@ -17,6 +20,7 @@ import {
     hasCustomOptions,
     isActiveStatus,
     isCancelling,
+    latestRun,
     retryDelays,
     runChipStatus,
     stepInput,
@@ -159,23 +163,90 @@ describe('step options', () => {
 })
 
 describe('attempts', () => {
-    test('attempt N of M when the step has retries or was retried', () => {
-        expect(attemptLabel(1, 2)).toEqual({ attempt: 1, of: 3 })
-        expect(attemptLabel(3, 2)).toEqual({ attempt: 3, of: 3 })
+    test('attempt N of M, M being what the run allowed the step', () => {
+        expect(attemptLabel(1, 3)).toEqual({ attempt: 1, of: 3 })
+        expect(attemptLabel(3, 3)).toEqual({ attempt: 3, of: 3 })
+        expect(attemptLabel(2, 2)).toEqual({ attempt: 2, of: 2 })
+    })
+
+    test('nothing for a single first attempt, or a step not started', () => {
+        expect(attemptLabel(1, 1)).toBeNull()
+        expect(attemptLabel(0, 3)).toBeNull()
+        expect(attemptLabel(0, 0)).toBeNull()
+    })
+
+    test('a run that did not record it (0) shows the attempt alone, once retried', () => {
+        // Runs from before workspace-api 0.94.0: M is not read from the
+        // definition as it is now.
+        expect(attemptLabel(1, 0)).toBeNull()
         expect(attemptLabel(2, 0)).toEqual({ attempt: 2 })
     })
 
-    test('nothing for a first attempt without retries, or a step not started', () => {
-        expect(attemptLabel(1, 0)).toBeNull()
-        expect(attemptLabel(1, undefined)).toBeNull()
-        expect(attemptLabel(0, 3)).toBeNull()
+    test('an attempt past what was allowed is not shown as "N of M"', () => {
+        expect(attemptLabel(4, 2)).toEqual({ attempt: 4 })
+    })
+})
+
+describe('the latest run, from the workflow row', () => {
+    const wf = (lastRunId: string, lastRunStatus: string, lastRunCancelRequestedAt = '') => ({ lastRunId, lastRunStatus, lastRunCancelRequestedAt })
+
+    test('cancel is offered on a pending or running latest run with no cancel asked', () => {
+        expect(canCancelLatest(wf('r1', 'pending'))).toBe(true)
+        expect(canCancelLatest(wf('r1', 'running'))).toBe(true)
+        expect(canCancelLatest(wf('r1', 'running', '2026-12-27T10:00:00Z'))).toBe(false)
+        for (const s of ['success', 'failed', 'cancelled', '']) expect(canCancelLatest(wf('r1', s))).toBe(false)
     })
 
-    test('the attempt alone when the definition no longer covers it or is gone', () => {
-        // Retries lowered since the run.
-        expect(attemptLabel(4, 1)).toEqual({ attempt: 4 })
-        // The step was removed from the workflow.
-        expect(attemptLabel(2, undefined)).toEqual({ attempt: 2 })
+    test('not without the run id (an API before 0.94.0)', () => {
+        expect(canCancelLatest(wf('', 'running'))).toBe(false)
+    })
+
+    test('a running latest run with a cancel asked reads as cancelling', () => {
+        expect(runChipStatus(latestRun(wf('r1', 'running', '2026-12-27T10:00:00Z')))).toBe('cancelling')
+        expect(runChipStatus(latestRun(wf('r1', 'running')))).toBe('running')
+    })
+
+    test("a cancel's answer moves the row only when it is the latest run", () => {
+        const w = wf('r1', 'running')
+        expect(applyRunToWorkflow(w, { id: 'r0', status: 'cancelled', cancelRequestedAt: 'x' })).toBe(false)
+        expect(w).toEqual(wf('r1', 'running'))
+        expect(applyRunToWorkflow(w, { id: 'r1', status: 'running', cancelRequestedAt: '2026-12-27T10:00:00Z' })).toBe(true)
+        expect(w).toEqual(wf('r1', 'running', '2026-12-27T10:00:00Z'))
+        expect(canCancelLatest(w)).toBe(false)
+    })
+})
+
+describe('reads that overlap a cancel', () => {
+    test('a poll sent before the cancel answered is dropped when it lands after', () => {
+        const g = createResponseGuard()
+        const poll = g.issue()
+        // CancelWorkflowRun answers, and its run is shown.
+        g.supersede()
+        expect(g.accept(poll)).toBe(false)
+        // The next poll is newer than the answer.
+        expect(g.accept(g.issue())).toBe(true)
+    })
+
+    test('an older answer landing after a newer one is dropped', () => {
+        const g = createResponseGuard()
+        const a = g.issue()
+        const b = g.issue()
+        expect(g.accept(b)).toBe(true)
+        expect(g.accept(a)).toBe(false)
+    })
+
+    test('reads in order are all applied', () => {
+        const g = createResponseGuard()
+        expect(g.accept(g.issue())).toBe(true)
+        expect(g.accept(g.issue())).toBe(true)
+    })
+
+    test('a poll sent after the answer is applied', () => {
+        const g = createResponseGuard()
+        g.issue()
+        g.supersede()
+        const after = g.issue()
+        expect(g.accept(after)).toBe(true)
     })
 })
 

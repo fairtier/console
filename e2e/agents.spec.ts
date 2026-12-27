@@ -114,7 +114,7 @@ test('the list shows scopes, expiry warnings and revoked tokens', async ({ page 
     await expect(page.getByTestId('agents-team-warning')).toContainText('everyone then uses this one token')
     await shot(page, 'agents-claude-header')
 
-    await page.getByRole('button', { name: 'Claude Code' }).click()
+    await page.getByRole('radio', { name: 'Claude Code' }).click()
     const snippet = page.getByTestId('agents-snippet')
     await expect(snippet).toContainText(`claude mcp add --transport http --scope user fairtier ${ENDPOINT} --header "Authorization: Bearer <your-access-token>"`)
     await expect(page.getByTestId('agents-guide-claude-code')).toContainText('--scope project')
@@ -156,7 +156,7 @@ test('with OAuth sign-in for claude.ai, Claude needs no token', async ({ page })
     await shot(page, 'agents-claude-oauth')
 
     // The other guides still use tokens.
-    await page.getByRole('button', { name: 'Claude Code' }).click()
+    await page.getByRole('radio', { name: 'Claude Code' }).click()
     await expect(page.getByTestId('agents-snippet')).toContainText('Authorization: Bearer <your-access-token>')
 })
 
@@ -171,7 +171,7 @@ test('create: validation, the secret once, guides filled, gone on reload; revoke
     const api = await fakeWorkspaceApi(page, { mcp: true })
     await page.goto('/agents')
 
-    await page.getByRole('button', { name: 'Claude Code' }).click()
+    await page.getByRole('radio', { name: 'Claude Code' }).click()
     await page.getByTestId('agents-connect').getByRole('button', { name: 'Create token' }).click()
     const form = page.getByTestId('agents-create')
     // Named after the client it is created for.
@@ -190,7 +190,7 @@ test('create: validation, the secret once, guides filled, gone on reload; revoke
 
     await form.getByLabel('Name').fill('ci agent')
     await form.getByText('Read and operate', { exact: true }).click()
-    await form.getByRole('button', { name: '30 days' }).click()
+    await form.getByRole('radio', { name: '30 days' }).click()
     await shot(page, 'agents-create')
     await form.getByRole('button', { name: 'Create token' }).click()
 
@@ -204,9 +204,9 @@ test('create: validation, the secret once, guides filled, gone on reload; revoke
     // Every guide now carries the secret.
     await expect(page.getByTestId('agents-snippet')).toContainText(`--header "Authorization: Bearer ${NEW_SECRET}"`)
     await shot(page, 'agents-reveal')
-    await page.getByRole('button', { name: 'Other MCP clients' }).click()
+    await page.getByRole('radio', { name: 'Other MCP clients' }).click()
     await expect(page.getByTestId('agents-snippet')).toContainText(`Authorization: Bearer ${NEW_SECRET}`)
-    await page.getByRole('button', { name: 'Claude Desktop & claude.ai' }).click()
+    await page.getByRole('radio', { name: 'Claude Desktop & claude.ai' }).click()
     await expect(page.getByTestId('agents-api-key')).toHaveText(NEW_SECRET)
     await expect(page.getByTestId('agents-header-value')).toHaveText(`Bearer ${NEW_SECRET}`)
 
@@ -255,7 +255,7 @@ test('the advertised MCP endpoint is the one the snippets use', async ({ page })
     await fakeWorkspaceApi(page, { mcp: true, mcpUrl: advertised })
     await page.goto('/agents')
     await expect(page.getByTestId('agents-endpoint')).toHaveText(advertised)
-    await page.getByRole('button', { name: 'Claude Code' }).click()
+    await page.getByRole('radio', { name: 'Claude Code' }).click()
     await expect(page.getByTestId('agents-snippet')).toContainText(`claude mcp add --transport http --scope user fairtier ${advertised}`)
 })
 
@@ -270,10 +270,10 @@ test('switching guides while a token is being created keeps its secret', async (
     })
     await page.goto('/agents')
 
-    await page.getByRole('button', { name: 'Claude Code' }).click()
+    await page.getByRole('radio', { name: 'Claude Code' }).click()
     await page.getByTestId('agents-connect').getByRole('button', { name: 'Create token' }).click()
     await page.getByTestId('agents-create').getByRole('button', { name: 'Create token' }).click()
-    await page.getByRole('button', { name: 'Claude Desktop & claude.ai' }).click()
+    await page.getByRole('radio', { name: 'Claude Desktop & claude.ai' }).click()
     release()
 
     await expect(page.getByTestId('agents-header-value')).toHaveText(`Bearer ${NEW_SECRET}`)
@@ -326,7 +326,7 @@ test("an admin's own new token shows in the workspace list too", async ({ page }
     await page.goto('/agents')
     const rows = page.getByTestId('agents-workspace-tokens').getByTestId('agents-workspace-token-row')
     await expect(rows).toHaveCount(5)
-    await page.getByRole('button', { name: 'Claude Code' }).click()
+    await page.getByRole('radio', { name: 'Claude Code' }).click()
     await page.getByTestId('agents-connect').getByRole('button', { name: 'Create token' }).click()
     await page.getByTestId('agents-create').getByRole('button', { name: 'Create token' }).click()
     await expect(page.getByTestId('agents-secret')).toBeVisible()

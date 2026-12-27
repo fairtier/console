@@ -79,6 +79,9 @@ test("a workflow step's link opens the exact pipeline run, fetched by id when it
     // Not among GetPipeline's recent runs: looked up, listed by its start, marked.
     const linked = open.locator('[data-run-id="run-n-1-p0"]')
     await expect(linked).toHaveAttribute('data-linked', 'true')
+    await expect(linked).toHaveAttribute('aria-current', 'true')
+    // Focus lands on it, so a screen reader says where the link went.
+    await expect(linked).toBeFocused()
     await expect(open.getByTestId('pipeline-run')).toHaveCount(3)
     expect(api.bodies['PipelineService/GetPipelineRun']!.at(-1)).toEqual({ id: 'run-n-1-p0' })
     // A recent run is not looked up again.
@@ -98,7 +101,26 @@ test("a workflow step's link opens the exact transformation run", async ({ page 
     const linked = open.locator('[data-run-id="run-n-1-t2"]')
     await expect(linked).toHaveAttribute('data-linked', 'true')
     await expect(linked).toContainText('Failed')
+    await expect(linked).toBeFocused()
     expect(api.bodies['TransformationService/GetTransformationRun']!.at(-1)).toEqual({ id: 'run-n-1-t2' })
+})
+
+test('another run of the transformation already open is shown without reopening it, and focused', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, {
+        notifications: [note('n1', 'an older stg_orders run', `/transformations?transformation=${stgOrders.id}&run=run-n-7-t2`)],
+    })
+    await page.goto(`/transformations?transformation=${stgOrders.id}&run=run-n-1-t2`)
+    const open = page.getByTestId('transformation-runs')
+    await expect(open.locator('[data-run-id="run-n-1-t2"]')).toHaveAttribute('data-linked', 'true')
+    const opened = api.bodies['TransformationService/GetTransformation']!.length
+    await page.getByRole('button', { name: 'Notifications' }).click()
+    await page.getByRole('button', { name: /an older stg_orders run/ }).click()
+    const older = open.locator('[data-run-id="run-n-7-t2"]')
+    await expect(older).toHaveAttribute('data-linked', 'true')
+    await expect(older).toBeFocused()
+    await expect(open.locator('[data-run-id="run-n-1-t2"]')).not.toHaveAttribute('data-linked', 'true')
+    expect(api.bodies['TransformationService/GetTransformation']!.length).toBe(opened)
+    expect(api.bodies['TransformationService/GetTransformationRun']!.at(-1)).toEqual({ id: 'run-n-7-t2' })
 })
 
 test('another run of the row already open is shown without reopening it; collapsing drops the run from the URL', async ({ page }) => {

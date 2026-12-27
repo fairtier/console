@@ -294,6 +294,21 @@ workspace-api's `workflow.v1` (see its `docs/workflows.md`):
   result: the step in flight `cancelled`, the steps after it `skipped`, the
   run `cancelled`. A run that finished meanwhile is refused
   (`FailedPrecondition`); the Console says so and reads the runs again.
+- **Cancel from the list.** The workflow's row offers the same button for
+  its latest run, without opening it, from `last_run_id`, `last_run_status`
+  and `last_run_cancel_requested_at` (workspace-api 0.94.0+; an API that does
+  not name the latest run gets no row button): when that run is pending or
+  running and no cancel was asked, and the row's chip says **Cancelling…**
+  while it is running with one asked. It is the same action as the run
+  list's (`src/composables/useWorkflowCancel.ts`, one per page): the same
+  confirm and refusals, and an `Unimplemented` answer (an API before cancel)
+  hides every Cancel button on the page. After it the list is read again.
+- **Polls that overlap a cancel.** A poll sent before `CancelWorkflowRun`
+  answered can land after it, with the run as it was. Its answer is dropped
+  (`createResponseGuard` in `src/lib/workflow.ts`), as is any answer older
+  than one already shown, for the open row's runs and for the list alike, so
+  the run does not flip back to running with its Cancel button until the
+  next poll.
 - **`cancelled`** is a status of workflow runs, their step runs, and pipeline
   and transformation runs (a step stopped mid-run). It has its own neutral
   chip and progress segment everywhere a run status shows, apart from
@@ -307,16 +322,21 @@ workspace-api's `workflow.v1` (see its `docs/workflows.md`):
   an absent option keeps the stored step's value, so leaving one out would
   save something other than what the form shows. The workflow's open row
   names a step's options when they are not the defaults. A step run shows
-  `attempt N of M` when its step has retries or was retried; M comes from the
-  workflow's definition now (a step run does not record its retries), so a
-  run older than a change of them shows `attempt N` alone when N is past M.
+  `attempt N of M` when the step was allowed more than one attempt or was
+  retried. M is the step run's `max_attempts`, the attempts that run allowed
+  it (a snapshot, workspace-api 0.94.0+), so a later edit of the step's
+  retries does not change what an old run says. A run recorded before it
+  (`max_attempts` 0) shows `attempt N` alone once retried: M is not read from
+  the definition as it is now.
 - **A step run links to the run it produced**:
   `/pipelines?pipeline=<id>&run=<pipeline run id>` or
   `/transformations?transformation=<id>&run=<transformation run id>`. The
   page opens that row and highlights and scrolls to the run; when it is not
   among the recent runs `GetPipeline` / `GetTransformation` serve, it is
   fetched by id (`GetPipelineRun` / `GetTransformationRun`) and listed where
-  its start time puts it. A run that does not exist (or is another
+  its start time puts it. Focus moves to that run's row (`aria-current`,
+  focusable with `tabindex="-1"`), so a screen reader says where the link
+  landed. A run that does not exist (or is another
   pipeline's) is said in a toast over the history; a workspace-api without
   the lookup shows the history alone. A step without a run yet has no link.
   Opening another row or collapsing it drops `run` from the URL.

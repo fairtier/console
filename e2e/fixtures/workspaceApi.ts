@@ -266,12 +266,16 @@ export const SCRATCH_PIPELINE: Json = {
 
 /**
  * A finished run of nightly_orders; `fail` stops it at stg_orders after its
- * two retries (attempt 3), `cancel` stops it during customers.
+ * two retries (attempt 3), `cancel` stops it during customers. Each step run
+ * carries the attempts it was allowed (max_attempts), except in a `legacy`
+ * run, recorded by a workspace-api before 0.94.0 (0: not known).
  */
-function nightlyRun(id: string, startedMin: number, fail: boolean, trigger = 'schedule', cancel = false): Json {
+function nightlyRun(id: string, startedMin: number, fail: boolean, trigger = 'schedule', cancel = false, legacy = false): Json {
     const at = (m: number) => ago(startedMin - m)
+    // stg_orders has two retries (step(), initialWorkflows).
+    const allowed = (pos: number) => (legacy ? {} : { maxAttempts: pos === 2 ? 3 : 1 })
     const ok = (target: Json, kind: 'pipeline' | 'transformation', pos: number, from: number, to: number) => ({
-        position: pos, kind, refId: target.id, name: target.name, status: 'success', attempt: 1,
+        position: pos, kind, refId: target.id, name: target.name, status: 'success', attempt: 1, ...allowed(pos),
         pipelineRunId: kind === 'pipeline' ? `${id}-p${pos}` : '',
         transformationRunId: kind === 'transformation' ? `${id}-t${pos}` : '',
         startedAt: at(from), completedAt: at(to),
@@ -308,7 +312,8 @@ function nightlyRun(id: string, startedMin: number, fail: boolean, trigger = 'sc
 
 function initialRuns(): Record<string, Json[]> {
     const nightly: Json[] = [nightlyRun('run-n-1', 125, true)]
-    for (let d = 1; d <= 14; d++) nightly.push(nightlyRun(`run-n-${d + 1}`, 125 + d * 1440, d === 6, d === 3 ? 'manual' : 'schedule', d === 4))
+    // The failed run of six days before (run-n-7) predates max_attempts.
+    for (let d = 1; d <= 14; d++) nightly.push(nightlyRun(`run-n-${d + 1}`, 125 + d * 1440, d === 6, d === 3 ? 'manual' : 'schedule', d === 4, d === 6))
     // The failed run and the one before it (which succeeded): their orders
     // step loaded a single page only, so the step run carries that pipeline
     // run's warning.
@@ -322,7 +327,7 @@ function initialRuns(): Record<string, Json[]> {
             {
                 id: 'run-e-1', workflowId: EVENTS, status: 'running', trigger: 'schedule', startedAt: ago(2), createdAt: ago(2),
                 stepRuns: [
-                    { position: 0, kind: 'pipeline', refId: webEvents.id, name: webEvents.name, status: 'running', startedAt: ago(2), pipelineRunId: 'run-e-1-p0', attempt: 1 },
+                    { position: 0, kind: 'pipeline', refId: webEvents.id, name: webEvents.name, status: 'running', startedAt: ago(2), pipelineRunId: 'run-e-1-p0', attempt: 1, maxAttempts: 1 },
                     { position: 1, kind: 'transformation', refId: marts.id, name: marts.name, status: 'pending' },
                 ],
             },
@@ -634,6 +639,8 @@ export interface FakeApi {
     calls: string[]
     /** Request bodies by "Service/Method", newest last. */
     bodies: Record<string, Json[]>
+    /** How many answers of a held read (FakeOptions.holdRead) were sent, by "Service/Method". */
+    answered: Record<string, number>
 }
 
 export interface FakeOptions {
@@ -703,6 +710,21 @@ export interface FakeOptions {
      * page's last poll and the click): FAILED_PRECONDITION.
      */
     cancelTooLate?: boolean
+    /** Answer CancelWorkflowRun as a workspace-api from before it (Unimplemented). */
+    cancelUnimplemented?: boolean
+    /**
+     * Answer ListWorkflows as a workspace-api before 0.94.0: no last_run_id
+     * or last_run_cancel_requested_at.
+     */
+    noLastRunId?: boolean
+    /**
+     * Holds the answer to a read: called with the RPC ('WorkflowService/ListWorkflows'
+     * or 'WorkflowService/ListWorkflowRuns') after the answer is put
+     * together and before it is sent. A promise returned delays it; that is
+     * how a poll answered after a cancel, with the state from before it, is
+     * played.
+     */
+    holdRead?: (rpc: string) => Promise<void> | undefined
     /** Answer as a workspace-api from before workflow.v1: no WorkflowService at all. */
     noWorkflowService?: boolean
     /** What NotificationService/ListNotifications returns (default: none). */
@@ -865,10 +887,18 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
         others: tokensServed && opts.admin ? othersTokens() : [],
         calls: [],
         bodies: {},
+        answered: {},
     }
     if (opts.workflowChangedMeanwhile) for (const w of api.workflows) w.version = '5'
     // Running runs whose cancel was asked for, stopped on the next read.
     const stopping = new Set<Json>()
+    // An answer FakeOptions.holdRead may delay; counted once sent.
+    const held = async (rpc: string, route: Route, body: Json) => {
+        const hold = opts.holdRead?.(rpc)
+        if (hold) await hold
+        await ok(route, body)
+        api.answered[rpc] = (api.answered[rpc] ?? 0) + 1
+    }
     let changedMeanwhile = !!opts.workflowChangedMeanwhile
     const settings = {
         users: opts.settings ? [{ id: 'sa-1', name: 'etl-bot', role: 'writer', warehouse: 'default', clientId: 'etl-bot', version: '7' }] : [],
@@ -1098,8 +1128,22 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
             case 'DemoService/GetDemoStatus':
                 return ok(route, { status: { available: false } })
 
-            case 'WorkflowService/ListWorkflows':
-                return ok(route, { workflows: api.workflows.map(served) })
+            case 'WorkflowService/ListWorkflows': {
+                // The worker takes a moment to stop a run (a poll of the open
+                // row's runs finds it stopped at once): the row shows
+                // Cancelling… first.
+                for (const run of [...stopping]) {
+                    if (Date.now() - Date.parse(String(run.cancelRequestedAt)) < 2000) continue
+                    stopping.delete(run)
+                    stopRun(api, run)
+                }
+                const workflows = api.workflows.map((w) => {
+                    if (opts.noLastRunId) return served(w)
+                    const latest = (api.runs[String(w.id)] ?? [])[0]
+                    return served({ ...w, lastRunId: latest?.id ?? '', lastRunCancelRequestedAt: latest?.cancelRequestedAt ?? '' })
+                })
+                return held(rpc, route, { workflows: JSON.parse(JSON.stringify(workflows)) as Json[] })
+            }
 
             case 'WorkflowService/ListWorkflowRuns': {
                 const all = api.runs[String(body.workflowId)] ?? []
@@ -1109,7 +1153,8 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 const size = Number(body.pageSize) || 20
                 const slice = all.slice(start, start + size)
                 const next = start + size < all.length ? String(start + size) : ''
-                return ok(route, { runs: slice, nextPageToken: next })
+                // A copy: a held answer keeps the state it was read in.
+                return held(rpc, route, { runs: JSON.parse(JSON.stringify(slice)) as Json[], nextPageToken: next })
             }
 
             case 'WorkflowService/CreateWorkflow':
@@ -1176,6 +1221,7 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
             // A pending run is cancelled at once; a running one is marked, and
             // the "worker" stops it before the next ListWorkflowRuns answers.
             case 'WorkflowService/CancelWorkflowRun': {
+                if (opts.cancelUnimplemented) break
                 const run = (api.runs[String(body.workflowId)] ?? []).find((r) => r.id === body.runId)
                 if (!run) return fail(route, 'not_found', 'workflow run not found')
                 if (opts.cancelTooLate || !['pending', 'running'].includes(String(run.status))) {
