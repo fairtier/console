@@ -30,7 +30,7 @@ const ORDERS_WARNINGS: Json[] = [
 export const PIPELINES: Json[] = [
     // Its last run (PIPELINE_RUNS) succeeded with two warnings; the list says so.
     { id: '11111111-0000-4000-8000-000000000001', name: 'orders', sourceType: 'rest_api', sourceConfig: '{}', datasetName: 'raw_orders', schedule: '0 6 * * *', enabled: true, version: '3', lastRunStatus: 'success', lastRunAt: ago(300), lastRunWarnings: ORDERS_WARNINGS },
-    { id: '11111111-0000-4000-8000-000000000002', name: 'customers', sourceType: 'rest_api', sourceConfig: '{}', datasetName: 'raw_customers', schedule: '', enabled: true, version: '7', lastRunStatus: 'success', lastRunAt: ago(130) },
+    { id: '11111111-0000-4000-8000-000000000002', name: 'customers', sourceType: 'rest_api', sourceConfig: '{}', datasetName: 'raw_customers', schedule: '', writeDisposition: 'merge', mergeStrategy: 'upsert', enabled: true, version: '7', lastRunStatus: 'success', lastRunAt: ago(130) },
     { id: '11111111-0000-4000-8000-000000000003', name: 'web_events', sourceType: 'duckdb', sourceConfig: '{}', datasetName: 'raw_events', schedule: '0 * * * *', enabled: false, version: '12' },
 ]
 /**

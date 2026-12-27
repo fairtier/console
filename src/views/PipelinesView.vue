@@ -280,13 +280,15 @@ async function toggleEnabled(p: Pipeline) {
   const enabled = !p.enabled
   try {
     await setPipelineEnabled(p, enabled)
-    toast.success(enabled ? t('pipelinesUi.toast.enabled') : t('pipelinesUi.toast.paused'))
-    await loadPipelines(true)
   } catch (err) {
     // Changed meanwhile: show it as it is now, to decide again.
     if (versionConflict(err)) loadPipelines(true).catch(() => {})
     toast.error(errorMessage(err, t('pipelinesUi.toast.enableFailed')))
+    return
   }
+  toast.success(enabled ? t('pipelinesUi.toast.enabled') : t('pipelinesUi.toast.paused'))
+  // Saved: a failed reload must not say otherwise.
+  loadPipelines(true).catch(() => {})
 }
 
 // A paused pipeline keeps its schedule, which does not fire meanwhile.

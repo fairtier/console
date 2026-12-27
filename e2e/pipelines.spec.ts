@@ -671,19 +671,24 @@ test('a pipeline changed since it was listed is not switched: the list reloads a
 test('an API before SetPipelineEnabled gets the full update, with the stored definition and the listed version', async ({ page }) => {
     const api = await fakeWorkspaceApi(page, { noSetEnabled: true })
     await page.goto('/pipelines')
-    const orders = PIPELINES[0]!
+    const customers = PIPELINES[1]!
 
-    await page.getByTestId('pipeline-menu').nth(0).click()
+    await page.getByTestId('pipeline-menu').nth(1).click()
     await page.getByRole('button', { name: 'Disable', exact: true }).click()
-    await expect(page.getByTestId('pipeline-state').nth(0)).toHaveText('Paused')
+    await expect(page.getByTestId('pipeline-state').nth(1)).toHaveText('Paused')
     const update = api.bodies['PipelineService/UpdatePipeline']![0]! as Record<string, unknown>
-    expect(update.id).toBe(orders.id)
-    expect(update.expectedVersion).toBe(orders.version)
+    expect(update.id).toBe(customers.id)
+    expect(update.expectedVersion).toBe(customers.version)
     expect(update.enabled ?? false).toBe(false)
-    expect(update.sourceType).toBe(orders.sourceType)
-    expect(update.sourceConfig).toBe(orders.sourceConfig)
-    expect(update.datasetName).toBe(orders.datasetName)
-    expect(update.schedule).toBe(orders.schedule)
+    expect(update.sourceType).toBe(customers.sourceType)
+    expect(update.sourceConfig).toBe(customers.sourceConfig)
+    expect(update.datasetName).toBe(customers.datasetName)
+    expect(update.schedule ?? '').toBe(customers.schedule)
+    // How it writes is kept: merge, upsert.
+    expect(update.writeDisposition).toBe(customers.writeDisposition)
+    expect(update.mergeStrategy).toBe(customers.mergeStrategy)
+    expect(update.name).toBe(customers.name)
+    expect(update.displayName).toBe(customers.name)
     // Empty = keep the stored credentials.
     expect(update.sourceCredentials ?? '').toBe('')
 })
