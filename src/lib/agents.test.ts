@@ -12,6 +12,8 @@ import {
     capabilitiesByScope,
     clientSnippet,
     daysLeft,
+    accessTokenAvailability,
+    agentGuidesOffered,
     mcpAvailability,
     mcpEndpoint,
     resolveMcpEndpoint,
@@ -29,6 +31,29 @@ import { RevokeReason } from '../api/gen/access_token_pb.js'
 const DAY = 86_400_000
 const NOW = Date.parse('2026-11-14T12:00:00Z')
 const inDays = (d: number) => new Date(NOW + d * DAY).toISOString()
+
+describe('accessTokenAvailability', () => {
+    test('follows capabilities.access_tokens, whatever MCP says', () => {
+        expect(accessTokenAvailability(true, false)).toBe('enabled')
+        expect(accessTokenAvailability(true, undefined)).toBe('enabled')
+        expect(accessTokenAvailability(false, false)).toBe('disabled')
+    })
+    test('a box older than the field: tokens exactly with MCP', () => {
+        expect(accessTokenAvailability(undefined, true)).toBe('enabled')
+        expect(accessTokenAvailability(undefined, false)).toBe('disabled')
+    })
+    test('probes only a box too old to say either', () => {
+        expect(accessTokenAvailability(undefined, undefined)).toBe('probe')
+    })
+})
+
+describe('agentGuidesOffered', () => {
+    test('only while /mcp is served, or a probed old box', () => {
+        expect(agentGuidesOffered(true)).toBe(true)
+        expect(agentGuidesOffered(false)).toBe(false)
+        expect(agentGuidesOffered(undefined)).toBe(true)
+    })
+})
 
 describe('mcpAvailability', () => {
     test('follows the advertised capability', () => {

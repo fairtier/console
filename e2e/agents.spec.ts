@@ -1,6 +1,7 @@
 /**
  * The AI agents page against a faked workspace API (./fixtures/workspaceApi):
- * the calm state when MCP is not enabled on the box, the token list, creating
+ * the calm state when neither access tokens nor MCP are enabled on the box,
+ * tokens without MCP (API tokens, no agent guides), the token list, creating
  * a token whose secret is shown once and fills the setup snippets, and
  * revoking one; and the Claude guide with and without OAuth sign-in.
  *
@@ -35,6 +36,7 @@ test('without MCP on the box, the page explains what it is and how it is enabled
     const disabled = page.getByTestId('agents-disabled')
     await expect(disabled).toBeVisible()
     await expect(disabled).toContainText('MCP_ENABLED=true')
+    await expect(disabled).toContainText('ACCESS_TOKENS_ENABLED=true')
     // Calm, not an error: no toast, no token UI.
     await expect(page.getByText('Could not load access tokens.')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Create token' })).toHaveCount(0)
@@ -45,6 +47,44 @@ test('without MCP on the box, the page explains what it is and how it is enabled
     // It sits in the Workspace group of the sidebar.
     await expect(page.getByRole('link', { name: 'AI agents' })).toBeVisible()
     await shot(page, 'agents-disabled')
+})
+
+test('access tokens without MCP: API tokens and the list, no agent guides', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { tokens: true })
+    await page.goto('/agents')
+
+    await expect(page.getByTestId('agents-disabled')).toHaveCount(0)
+    const off = page.getByTestId('agents-mcp-off')
+    await expect(off).toBeVisible()
+    await expect(off).toContainText('MCP_ENABLED=true')
+    await expect(page.getByTestId('agents-connect')).toHaveCount(0)
+    expect(api.calls).toContain('AccessTokenService/ListAccessTokens')
+    await expect(page.getByTestId('agents-token-row').first()).toBeVisible()
+
+    const section = page.getByTestId('agents-api')
+    await section.getByRole('button', { name: 'Create token' }).click()
+    const form = section.getByTestId('agents-create')
+    await form.getByLabel('Name').fill('terraform')
+    await form.getByRole('button', { name: 'Create token' }).click()
+    await expect(section.getByTestId('agents-secret-value')).toHaveText(NEW_SECRET)
+    expect(api.bodies['AccessTokenService/CreateAccessToken']!.at(-1)).toEqual({ name: 'terraform', scopes: ['workspace:manage'], expiresInDays: 90 })
+    await shot(page, 'agents-tokens-without-mcp')
+})
+
+test('a box older than access_tokens: MCP on stands in for it', async ({ page }) => {
+    await fakeWorkspaceApi(page, { mcp: true, bootstrapTokens: 'omit' })
+    await page.goto('/agents')
+    await expect(page.getByTestId('agents-disabled')).toHaveCount(0)
+    await expect(page.getByTestId('agents-mcp-off')).toHaveCount(0)
+    await expect(page.getByTestId('agents-connect')).toBeVisible()
+    await expect(page.getByTestId('agents-api')).toBeVisible()
+})
+
+test('a box older than access_tokens: MCP off means no tokens, no probe', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { bootstrapTokens: 'omit' })
+    await page.goto('/agents')
+    await expect(page.getByTestId('agents-disabled')).toBeVisible()
+    expect(api.calls).not.toContain('AccessTokenService/ListAccessTokens')
 })
 
 test('the list shows scopes, expiry warnings and revoked tokens', async ({ page }) => {

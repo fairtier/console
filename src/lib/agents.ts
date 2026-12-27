@@ -38,15 +38,35 @@ export function mcpEndpoint(apiBase: string): string {
 }
 
 /**
- * How the AI agents page learns whether MCP is on: from the bootstrap
- * document's `capabilities.mcp` when the box sends it, and only for a box
- * too old to send it by probing `ListAccessTokens`.
+ * How the AI agents page learns whether a capability is on: from the
+ * bootstrap document when the box sends it, and only for a box too old to
+ * send it by probing `ListAccessTokens`.
  */
 export type McpAvailability = 'enabled' | 'disabled' | 'probe'
 
 export function mcpAvailability(advertised: boolean | undefined): McpAvailability {
     if (advertised === undefined) return 'probe'
     return advertised ? 'enabled' : 'disabled'
+}
+
+/**
+ * Whether the workspace serves access tokens, which is what the page's token
+ * management (the API section and the token lists) follows: the bootstrap
+ * document's `capabilities.access_tokens`, else, on a box older than that
+ * field, `capabilities.mcp` (such a box served tokens exactly with MCP), else
+ * a probe. MCP itself only decides whether the agent guides are offered.
+ */
+export function accessTokenAvailability(accessTokens: boolean | undefined, mcp: boolean | undefined): McpAvailability {
+    return mcpAvailability(accessTokens ?? mcp)
+}
+
+/**
+ * Whether the page offers the agent guides (connecting an MCP client): only
+ * while the box serves /mcp. A box too old to say, whose token API answered
+ * the probe, served tokens only with MCP, so it does.
+ */
+export function agentGuidesOffered(mcp: boolean | undefined): boolean {
+    return mcp !== false
 }
 
 /** The endpoint the box advertises, else the one derived from the API base. */

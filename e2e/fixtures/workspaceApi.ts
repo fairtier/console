@@ -507,7 +507,7 @@ export interface FakeApi {
     workflows: Json[]
     warehouses: Json[]
     connections: Json[]
-    /** access_token.v1 tokens; only served when `mcp` is on. */
+    /** access_token.v1 tokens; only served when `tokens` (or `mcp`) is on. */
     tokens: Json[]
     /** Other people's tokens, served to an administrator only. */
     others: Json[]
@@ -535,10 +535,22 @@ export interface FakeOptions {
      */
     testable?: string[]
     /**
-     * Serve access_token.v1 as a box with MCP_ENABLED=true does. Off, its
-     * paths answer a bare 404, as an API without MCP enabled does.
+     * Serve /mcp as a box with MCP_ENABLED=true does (capabilities.mcp), and
+     * with it access_token.v1, which MCP turns on too.
      */
     mcp?: boolean
+    /**
+     * Serve access_token.v1 as a box with ACCESS_TOKENS_ENABLED=true does,
+     * with or without `mcp`. Neither on, its paths answer a bare 404, as an
+     * API without the token service does.
+     */
+    tokens?: boolean
+    /**
+     * Whether the bootstrap document carries capabilities.access_tokens:
+     * 'advertise' (default, workspace-api 0.89.0+) or 'omit' (an older box,
+     * which served tokens exactly with MCP).
+     */
+    bootstrapTokens?: 'advertise' | 'omit'
     /**
      * How the bootstrap document reports MCP: 'advertise' (default, a current
      * box: capabilities.mcp = mcp, plus mcp_url while on) or 'omit' (a box
@@ -671,13 +683,14 @@ export const MACHINE_STATUS: Json = {
 export const PUT_COMMIT = 'e2e-commit'
 
 export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Promise<FakeApi> {
+    const tokensServed = !!opts.mcp || !!opts.tokens
     const api: FakeApi = {
         workflows: opts.empty ? [] : initialWorkflows(),
         warehouses: initialWarehouses(),
         connections: initialConnections(),
         runs: opts.empty ? {} : initialRuns(),
-        tokens: opts.mcp ? initialTokens() : [],
-        others: opts.mcp && opts.admin ? othersTokens() : [],
+        tokens: tokensServed ? initialTokens() : [],
+        others: tokensServed && opts.admin ? othersTokens() : [],
         calls: [],
         bodies: {},
     }
@@ -742,6 +755,7 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
             const doc: Json = { slug: 'demo', customer_domain: 'example.com', casdoor_issuer: '', casdoor_org: 'smoke', console_client_id: 'smoke-e2e', capabilities }
             if ((opts.bootstrapMcp ?? 'advertise') === 'advertise') {
                 capabilities.mcp = !!opts.mcp
+                if ((opts.bootstrapTokens ?? 'advertise') === 'advertise') capabilities.access_tokens = tokensServed
                 if (opts.mcp) doc.mcp_url = opts.mcpUrl ?? `${API}/mcp`
                 capabilities.mcp_oauth = !!opts.mcp && !!opts.mcpOAuthClients
                 if (opts.mcp && opts.mcpOAuthClients) doc.mcp_oauth_clients = opts.mcpOAuthClients
@@ -759,12 +773,12 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
         }
         ;(api.bodies[rpc] ??= []).push(body)
 
-        // Without MCP_ENABLED the service is not mounted at all: the Go mux
+        // Without the token service the service is not mounted at all: the Go mux
         // answers a plain 404, which Connect clients read as Unimplemented.
         if (opts.noWorkflowService && rpc.startsWith('WorkflowService/')) {
             return route.fulfill({ status: 404, headers: { ...CORS, 'content-type': 'text/plain' }, body: '404 page not found\n' })
         }
-        if (!opts.mcp && rpc.startsWith('AccessTokenService/')) {
+        if (!tokensServed && rpc.startsWith('AccessTokenService/')) {
             return route.fulfill({ status: 404, headers: { ...CORS, 'content-type': 'text/plain' }, body: '404 page not found\n' })
         }
         if (opts.noSetEnabled && (rpc === 'PipelineService/SetPipelineEnabled' || rpc === 'TransformationService/SetTransformationEnabled')) {

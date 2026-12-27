@@ -51,6 +51,13 @@ export const useWorkspaceStore = defineStore('workspace', () => {
      * say — the AI agents page then probes the token API instead.
      */
     const mcpEnabled = ref<boolean | undefined>(undefined)
+    /**
+     * Whether the workspace serves access tokens (the token API, and
+     * workspace:manage tokens on its API), or undefined when it is too old to
+     * say either this or MCP. An older box served tokens exactly while it
+     * served MCP, so without the field this is mcpEnabled.
+     */
+    const accessTokensEnabled = ref<boolean | undefined>(undefined)
     /** The advertised MCP endpoint; empty when not advertised. */
     const mcpUrl = ref('')
     /**
@@ -101,6 +108,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
             duckdbExtensions.value = doc.capabilities.duckdb_extensions
             testableSourceTypes.value = doc.capabilities.testable_source_types
             mcpEnabled.value = doc.capabilities.mcp
+            accessTokensEnabled.value = doc.capabilities.access_tokens ?? doc.capabilities.mcp
             mcpUrl.value = doc.mcp_url ?? ''
             mcpOAuth.value = doc.capabilities.mcp_oauth ?? false
             mcpOAuthClients.value = doc.mcp_oauth_clients ?? []
@@ -131,6 +139,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         duckdbExtensions,
         testableSourceTypes,
         mcpEnabled,
+        accessTokensEnabled,
         mcpUrl,
         mcpOAuth,
         mcpOAuthClients,

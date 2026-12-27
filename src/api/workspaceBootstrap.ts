@@ -40,9 +40,19 @@ export interface WorkspaceCapabilities {
      */
     testable_source_types?: string[]
     /**
-     * Whether this workspace serves the MCP endpoint and the access-token API
-     * (`MCP_ENABLED=true`). Optional because a box older than the field omits
-     * it; the AI agents page then probes `ListAccessTokens` instead.
+     * Whether this workspace serves the access-token API and accepts
+     * `workspace:manage` tokens on its API (workspace-api 0.89.0+:
+     * `ACCESS_TOKENS_ENABLED`, or `MCP_ENABLED`, which needs them). The AI
+     * agents page shows token management from this, not from `mcp`. A box
+     * older than the field omits it and served tokens exactly while it
+     * served MCP, so its absence reads as the value of `mcp`.
+     */
+    access_tokens?: boolean
+    /**
+     * Whether this workspace serves the MCP endpoint (`MCP_ENABLED=true`),
+     * which implies `access_tokens`. Optional because a box older than the
+     * field omits it; the AI agents page then probes `ListAccessTokens`
+     * instead.
      */
     mcp?: boolean
     /**

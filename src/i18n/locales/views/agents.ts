@@ -175,11 +175,16 @@ export default {
         revoke: 'To cut an agent off, revoke its token below. A Claude connector you signed in to with your account: remove it in Claude.',
       },
       disabled: {
-        title: 'Agent access is not enabled on this workspace',
+        title: 'Access tokens and agent access are not enabled on this workspace',
         body:
-          'This workspace can let Claude, Claude Code or any other MCP client work with it. It is off until the workspace operator turns it on.',
-        howTo: 'Self-hosting? Set this on workspace-api and restart it:',
+          'This workspace can issue access tokens for scripts, CI and infrastructure as code, and let Claude, Claude Code or any other MCP client work with it. Both are off until the workspace operator turns them on.',
+        howTo: 'Self-hosting? Set one of these on workspace-api and restart it (MCP_ENABLED includes access tokens):',
         hosted: 'On a hosted workspace, ask whoever runs it.',
+      },
+      mcpOff: {
+        title: 'Agent access is not enabled on this workspace',
+        body: 'Access tokens for the API work here, but connecting Claude, Claude Code or another MCP client is off until the workspace operator turns it on.',
+        howTo: 'Self-hosting? Set this on workspace-api and restart it:',
       },
     },
   },
@@ -359,11 +364,16 @@ export default {
         revoke: 'Agenta odpojíte zrušením jeho tokenu níže. Konektor v Claudovi, do kterého jste se přihlásili účtem, odeberte v Claudovi.',
       },
       disabled: {
-        title: 'Přístup agentů není na tomto workspace zapnutý',
+        title: 'Přístupové tokeny ani přístup agentů nejsou na tomto workspace zapnuté',
         body:
-          'Tento workspace může zpřístupnit Claudovi, Claude Code nebo jinému MCP klientovi. Je to vypnuté, dokud to provozovatel workspace nezapne.',
-        howTo: 'Provozujete workspace sami? Nastavte u workspace-api a restartujte ho:',
+          'Tento workspace může vydávat přístupové tokeny pro skripty, CI a infrastrukturu jako kód a zpřístupnit se Claudovi, Claude Code nebo jinému MCP klientovi. Obojí je vypnuté, dokud to provozovatel workspace nezapne.',
+        howTo: 'Provozujete workspace sami? Nastavte u workspace-api jedno z toho a restartujte ho (MCP_ENABLED zapíná i přístupové tokeny):',
         hosted: 'U hostovaného workspace se obraťte na toho, kdo ho provozuje.',
+      },
+      mcpOff: {
+        title: 'Přístup agentů není na tomto workspace zapnutý',
+        body: 'Přístupové tokeny pro API tu fungují, ale připojení Clauda, Claude Code nebo jiného MCP klienta je vypnuté, dokud ho provozovatel workspace nezapne.',
+        howTo: 'Provozujete workspace sami? Nastavte u workspace-api a restartujte ho:',
       },
     },
   },
