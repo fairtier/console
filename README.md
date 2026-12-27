@@ -428,7 +428,8 @@ The same list, five events and a link to the page filtered the same way
 (`src/components/activity/ActivityFeed.vue`), sits beside a resource: in a
 pipeline's, a transformation's and a workflow's open row, and under a Google
 connection's and a warehouse's row (the clock button), all by kind and slug,
-which also catches an edit pushed to git; and beside each access token on
+which also catches an edit pushed to git (a resource's section lists its change
+and system events, so an agent polling it does not push its changes out); and beside each access token on
 the AI agents page, in the person's list and the administrator's, by the
 token's id (`credential_id`). There an API without the trail, or a refusal,
 hides the section rather than taking the page with it.
