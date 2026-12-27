@@ -27,6 +27,20 @@ test('a rotation shows the new secret once', async ({ page }) => {
     expect(api.bodies['LakekeeperUserService/RotateUserSecret']).toHaveLength(1)
 })
 
+test('a create form left open cannot replace a rotated secret', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { settings: true })
+    await page.goto('/service-accounts')
+    await page.getByRole('button', { name: 'New account' }).click()
+    await page.getByPlaceholder('etl-bot').fill('new-bot')
+    await page.getByTitle('Rotate secret').click()
+    await confirmWith(page, 'Rotate secret')
+    await expect(page.getByText('rotated-secret-17')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Create account' })).toBeDisabled()
+    await page.getByPlaceholder('etl-bot').press('Enter')
+    await expect(page.getByText('rotated-secret-17')).toBeVisible()
+    expect(api.bodies['LakekeeperUserService/AddUser']).toBeUndefined()
+})
+
 test('a rotation against a changed account is refused, reloaded, and goes through next', async ({ page }) => {
     const api = await fakeWorkspaceApi(page, { settings: true, settingsChangedMeanwhile: true })
     await page.goto('/service-accounts')

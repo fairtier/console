@@ -117,6 +117,8 @@ function cancelCreate() {
 }
 
 async function confirmCreate() {
+  // A secret on screen (a rotation's, with the form left open) stays.
+  if (result.value || rotatingId.value) return
   formError.value = ''
   const name = form.name.trim()
 
@@ -218,7 +220,7 @@ async function deleteAccount(account: ServiceAccount) {
         <div class="text-[13.5px]" style="color: var(--ink-2)">{{ t('serviceAccounts.intro') }}</div>
       </div>
       <button
-        class="flex h-10 cursor-pointer items-center gap-[7px] rounded-[10px] border-none px-4 text-[13.5px] font-semibold"
+        class="flex h-10 cursor-pointer items-center gap-[7px] rounded-[10px] border-none px-4 text-[13.5px] font-semibold disabled:cursor-default disabled:opacity-60"
         style="background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow)"
         :disabled="secretPending"
         @click="startCreate"
@@ -336,7 +338,7 @@ async function deleteAccount(account: ServiceAccount) {
         <button
           class="flex h-[38px] cursor-pointer items-center gap-2 rounded-[10px] border-none px-4 text-[13px] font-semibold disabled:opacity-60"
           style="background: var(--accent); color: var(--accent-ink)"
-          :disabled="submitting"
+          :disabled="submitting || !!result || !!rotatingId"
           @click="confirmCreate"
         >
           <Spinner v-if="submitting" :size="14" />
