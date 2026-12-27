@@ -109,6 +109,49 @@ test("a run whose pipeline step succeeded with warnings says so, and the step sa
     await expect(warned.getByTestId('step-run-warnings')).toHaveCount(1)
 })
 
+test("the list's Last run flags steps that had warnings, and the run's bar marks them", async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto('/workflows')
+
+    // Only nightly_orders' last run had a warned step; it failed too, and
+    // the row says both.
+    const badges = page.getByTestId('workflow-warned-steps')
+    await expect(badges).toHaveCount(1)
+    const nightly = page.getByTestId('workflow-row').filter({ hasText: 'nightly_orders' })
+    await expect(nightly.getByTestId('workflow-warned-steps')).toHaveText('1 step with warnings')
+    await expect(nightly.getByTestId('workflow-warned-steps')).toHaveAttribute(
+        'title',
+        'Only the first page of a resource was loaded\nTables they loaded may be incomplete. Open the workflow to see the steps.',
+    )
+    await expect(nightly.getByTestId('workflow-failed-step')).toHaveText('Step 3 · stg_orders')
+
+    // In the run history, a step that succeeded with warnings is its own
+    // state (amber, striped), not a plain success.
+    await page.goto(`/workflows?workflow=${NIGHTLY}`)
+    const runs = page.getByTestId('workflow-detail').getByTestId('workflow-run')
+    const warned = runs.nth(1).getByTestId('step-progress-segment')
+    await expect(warned).toHaveCount(4)
+    await expect(warned.nth(0)).toHaveAttribute('data-state', 'warned')
+    await expect(warned.nth(0)).toHaveAttribute('title', '1 · orders: Success, 1 warning')
+    await expect(warned.nth(1)).toHaveAttribute('data-state', 'success')
+    await expect(runs.nth(2).getByTestId('step-progress-segment').nth(0)).toHaveAttribute('data-state', 'success')
+    const failed = runs.nth(0).getByTestId('step-progress-segment')
+    await expect(failed.nth(0)).toHaveAttribute('data-state', 'warned')
+    await expect(failed.nth(2)).toHaveAttribute('data-state', 'failed')
+    await expect(failed.nth(3)).toHaveAttribute('data-state', 'skipped')
+})
+
+test('Run now clears the warned-steps badge: the queued run is the last run now', async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto('/workflows')
+    const row = page.getByTestId('workflow-row').filter({ hasText: 'nightly_orders' })
+    await expect(row.getByTestId('workflow-warned-steps')).toHaveCount(1)
+    await row.getByTestId('workflow-run-now').click()
+    // Before the list's next poll (every 4 s): the Console's own reset.
+    await expect(row).toContainText('Pending', { timeout: 2000 })
+    await expect(row.getByTestId('workflow-warned-steps')).toHaveCount(0, { timeout: 2000 })
+})
+
 test('the editor builds a step list and warns about double runs', async ({ page }) => {
     const api = await fakeWorkspaceApi(page)
     await page.goto('/workflows')

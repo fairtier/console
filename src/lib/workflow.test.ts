@@ -12,6 +12,7 @@ import {
     parseStepKey,
     removeStep,
     stepKey,
+    stepState,
     stepWarnings,
     usedStepKeys,
     violationTarget,
@@ -188,5 +189,20 @@ describe('violationTarget', () => {
         expect(violationTarget('steps[3].ref_id')).toEqual({ step: 3 })
         expect(violationTarget('steps[0].kind')).toEqual({ step: 0 })
         expect(violationTarget('run_id')).toBeNull()
+    })
+})
+
+describe('stepState', () => {
+    const w = [{ code: 'paginator_fallback' }]
+    test('a success with warnings is warned, without them a success', () => {
+        expect(stepState({ status: 'success', warnings: w })).toBe('warned')
+        expect(stepState({ status: 'success', warnings: [] })).toBe('success')
+    })
+    test('other statuses are their own state, warnings or not', () => {
+        expect(stepState({ status: 'failed', warnings: w })).toBe('failed')
+        expect(stepState({ status: 'running', warnings: [] })).toBe('running')
+        expect(stepState({ status: 'skipped', warnings: [] })).toBe('skipped')
+        expect(stepState({ status: 'pending', warnings: [] })).toBe('pending')
+        expect(stepState({ status: 'something_new', warnings: [] })).toBe('pending')
     })
 })

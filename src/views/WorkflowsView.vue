@@ -26,6 +26,7 @@ import { useToast } from '../composables/useToast'
 import { useConfirm } from '../composables/useConfirm'
 import { useCronText } from '../composables/useCronText'
 import { chainSummary, formatRelative, isActiveStatus } from '../lib/workflow'
+import { runWarningCodeLabel } from '../lib/runWarnings'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -87,6 +88,11 @@ function failureSummary(w: Workflow): string {
     return t('workflowsUi.failedAtStep', { step: w.lastFailedStepPosition + 1, name: w.lastFailedStepName })
   }
   return w.lastRunError
+}
+// The warned-steps badge's tooltip: the kinds of warning, then where to look.
+function warnedStepsTitle(w: Workflow): string {
+  const kinds = w.lastRunWarningCodes.map((c) => runWarningCodeLabel(c, t))
+  return [...kinds, t('workflowsUi.warnedStepsHint')].join('\n')
 }
 function humanizeSchedule(cron: string): string {
   return cronText.summarize(cron) || t('workflowsUi.manualOnly')
@@ -201,6 +207,9 @@ async function runNow(w: Workflow) {
     if (run) {
       w.lastRunStatus = run.status
       w.lastRunAt = run.createdAt || run.startedAt
+      // The queued run is the last run now, and it has no warnings yet.
+      w.lastRunWarnedSteps = 0
+      w.lastRunWarningCodes = []
     }
     if (expandedId.value === w.id) await detailRef.value?.refresh()
   } catch (err) {
@@ -444,8 +453,17 @@ function onSaved(w: Workflow) {
 
           <!-- Last run -->
           <div v-if="w.lastRunStatus" style="min-width:0;">
-            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0; flex-wrap:wrap; row-gap:3px;">
               <StatusChip :status="w.lastRunStatus" />
+              <!-- Steps whose pipeline run loaded with a warning (one page of
+                   a paginated API, say): the run may have succeeded with
+                   incomplete tables. -->
+              <span
+                v-if="w.lastRunWarnedSteps > 0"
+                data-testid="workflow-warned-steps"
+                :title="warnedStepsTitle(w)"
+                style="display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:20px; background:var(--warn-soft); color:var(--warn-ink); font-size:11px; font-weight:700; white-space:nowrap;"
+              ><Icon name="info" :size="11" />{{ t('workflowsUi.warnedSteps', { n: w.lastRunWarnedSteps }, w.lastRunWarnedSteps) }}</span>
               <span v-if="w.lastRunAt" :title="w.lastRunAt" style="font-size:12px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ formatRelative(w.lastRunAt, Date.now(), locale) }}</span>
             </div>
             <div

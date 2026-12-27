@@ -44,6 +44,10 @@ export default {
           paginator_fallback:
             'Only the first page of {resource} was loaded: no paginator was set and none could be detected. Set one in the pipeline configuration.',
         },
+        // A code's kind in a few words, where its params are not at hand.
+        kinds: {
+          paginator_fallback: 'Only the first page of a resource was loaded',
+        },
         count: '{n} warning | {n} warnings',
       },
       runs: {
@@ -408,6 +412,9 @@ export default {
         codes: {
           paginator_fallback:
             'Ze zdroje {resource} se načetla jen první stránka: stránkování nebylo nastaveno a nepodařilo se ho rozpoznat. Nastavte ho v konfiguraci pipeline.',
+        },
+        kinds: {
+          paginator_fallback: 'Ze zdroje se načetla jen první stránka',
         },
         count: '{n} varování | {n} varování',
       },

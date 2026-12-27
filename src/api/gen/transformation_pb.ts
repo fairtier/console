@@ -59,7 +59,7 @@ export type Transformation = Message<"transformation.v1.Transformation"> & {
   repoRef: string;
 
   /**
-   * Cron expression, or empty.
+   * Five-field cron expression (UTC), or empty for no schedule.
    *
    * @generated from field: string schedule = 6;
    */
@@ -363,6 +363,9 @@ export type CreateTransformationRequest = Message<"transformation.v1.CreateTrans
   gitCredentials: string;
 
   /**
+   * Five-field cron expression (UTC), or empty for no schedule. @macros such
+   * as "@daily" are rejected, as for a workflow.
+   *
    * @generated from field: string schedule = 5;
    */
   schedule: string;
@@ -550,6 +553,9 @@ export type UpdateTransformationRequest = Message<"transformation.v1.UpdateTrans
   gitCredentials: string;
 
   /**
+   * Five-field cron expression (UTC), or empty for no schedule. @macros such
+   * as "@daily" are rejected, as for a workflow.
+   *
    * @generated from field: string schedule = 6;
    */
   schedule: string;
@@ -852,6 +858,8 @@ export type TransformationConfigItem = Message<"transformation.v1.Transformation
   gitCredentials: string;
 
   /**
+   * Five-field cron expression (UTC), or empty for no schedule.
+   *
    * @generated from field: string schedule = 6;
    */
   schedule: string;
