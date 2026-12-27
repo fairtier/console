@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Create/edit form for one workflow: name, description, schedule, enabled and
-// the ordered step builder. Saves through WorkflowService itself and emits the
+// the ordered step builder, each step with its failure options (retries, the
+// delay before the first retry, and whether a failure stops the run). Saves through WorkflowService itself and emits the
 // stored workflow; the list owns everything else.
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -12,6 +13,7 @@ import type { Workflow } from '../../api/gen/workflow_pb.js'
 import type { Pipeline } from '../../api/gen/pipeline_pb.js'
 import type { Transformation } from '../../api/gen/transformation_pb.js'
 import Icon from '../ui/Icon.vue'
+import Segmented from '../ui/Segmented.vue'
 import Select from '../ui/Select.vue'
 import Spinner from '../ui/Spinner.vue'
 import Toggle from '../ui/Toggle.vue'
@@ -22,8 +24,17 @@ import { useCronText } from '../../composables/useCronText'
 import type { SelectOption } from '../../lib/select'
 import { deriveResourceName, isValidResourceName } from '../../lib/pipelineName'
 import {
+  MAX_RETRY_DELAY_SECONDS,
+  MAX_STEP_RETRIES,
   MAX_WORKFLOW_STEPS,
   addStep,
+  draftFromStep,
+  formatSeconds,
+  retryDelays,
+  stepInput,
+  stepOptionErrors,
+  stepOptionsValid,
+  type OnFailure,
   canAddStep,
   moveStep,
   parseStepKey,
@@ -62,12 +73,7 @@ const form = reactive({
   schedule: props.workflow?.schedule ?? '',
   enabled: props.workflow?.enabled ?? true,
 })
-const steps = ref<StepDraft[]>(
-  (props.workflow?.steps ?? []).map((s) => ({
-    kind: s.kind === 'transformation' ? 'transformation' : 'pipeline',
-    refId: s.refId,
-  })),
-)
+const steps = ref<StepDraft[]>((props.workflow?.steps ?? []).map(draftFromStep))
 const saving = ref(false)
 
 // Server-side validation, placed on the field it names (see violationTarget).
@@ -148,6 +154,32 @@ function remove(i: number) {
   steps.value = removeStep(steps.value, i)
 }
 
+// --- Failure options (per step) ---------------------------------------------------
+
+// A number input gives '' while it is being cleared: NaN, which the range
+// check refuses until a number is typed.
+function setNumber(i: number, field: 'retries' | 'retryDelaySeconds', raw: string) {
+  const step = steps.value[i]
+  if (!step) return
+  step[field] = raw.trim() === '' ? Number.NaN : Number(raw)
+  // No retries disables the delay input: a delay left invalid there would
+  // block the save with no way to fix it, so it goes back to none.
+  if (field === 'retries' && step.retries === 0 && stepOptionErrors(step).retryDelaySeconds) step.retryDelaySeconds = 0
+}
+function setOnFailure(i: number, value: OnFailure) {
+  const step = steps.value[i]
+  if (step) step.onFailure = value
+}
+const onFailureOptions = computed<{ value: OnFailure; label: string }[]>(() => [
+  { value: 'stop', label: t('workflowsUi.form.onFailureStop') },
+  { value: 'continue', label: t('workflowsUi.form.onFailureContinue') },
+])
+function delayHint(step: StepDraft): string {
+  if (!(step.retries > 0) || Object.keys(stepOptionErrors(step)).length) return ''
+  if (step.retryDelaySeconds === 0) return t('workflowsUi.form.retryAtOnce')
+  return t('workflowsUi.form.retryWaits', { waits: retryDelays(step.retryDelaySeconds, step.retries).map(formatSeconds).join(', ') })
+}
+
 // --- Warnings -------------------------------------------------------------------
 
 const warnings = computed(() => stepWarnings(steps.value, props.pipelines, props.transformations))
@@ -178,8 +210,9 @@ function fixLink(step: StepDraft) {
 // --- Save -----------------------------------------------------------------------
 
 const scheduleInvalid = computed(() => !!cronText.error(form.schedule))
+const optionsInvalid = computed(() => !stepOptionsValid(steps.value))
 const submitDisabled = computed(
-  () => saving.value || !form.name.trim() || slugInvalid.value || steps.value.length === 0 || scheduleInvalid.value,
+  () => saving.value || !form.name.trim() || slugInvalid.value || steps.value.length === 0 || scheduleInvalid.value || optionsInvalid.value,
 )
 
 function applyServerErrors(err: unknown) {
@@ -215,7 +248,7 @@ async function submit() {
     displayName: form.name.trim(),
     description: form.description.trim(),
     schedule: form.schedule.trim(),
-    steps: steps.value.map((s) => ({ kind: s.kind, refId: s.refId })),
+    steps: steps.value.map(stepInput),
   }
   try {
     let saved: Workflow | undefined
@@ -247,6 +280,11 @@ const inputStyle = (error: string) => ({
   width: '100%', height: '40px', padding: '0 13px', borderRadius: '11px',
   border: `1px solid ${error ? 'var(--err)' : 'var(--line)'}`,
   background: 'var(--surface-2)', color: 'var(--ink)', fontFamily: 'inherit', fontSize: '14px', outline: 'none',
+})
+const numberStyle = (error: boolean) => ({
+  width: '64px', height: '34px', padding: '0 9px', borderRadius: '9px',
+  border: `1px solid ${error ? 'var(--err)' : 'var(--line)'}`,
+  background: 'var(--surface)', color: 'var(--ink)', fontFamily: 'inherit', fontSize: '13px', outline: 'none',
 })
 const iconBtn = (disabled: boolean) => ({
   width: '28px', height: '28px', border: 'none', borderRadius: '8px', background: 'transparent',
@@ -368,6 +406,67 @@ const iconBtn = (disabled: boolean) => ({
               <Icon name="x" :size="15" />
             </button>
           </div>
+
+          <!-- Failure options: what happens when this step fails. -->
+          <div
+            data-testid="workflow-step-options"
+            style="display:flex; align-items:flex-start; flex-wrap:wrap; gap:10px 18px; margin:8px 0 0 30px;"
+          >
+            <label style="display:flex; flex-direction:column; gap:4px;">
+              <span style="font-size:11.5px; font-weight:700; color:var(--ink-3);">{{ t('workflowsUi.form.retries') }}</span>
+              <input
+                type="number"
+                min="0"
+                :max="MAX_STEP_RETRIES"
+                step="1"
+                inputmode="numeric"
+                data-testid="workflow-step-retries"
+                :value="Number.isNaN(step.retries) ? '' : step.retries"
+                :aria-invalid="!!stepOptionErrors(step).retries"
+                :style="numberStyle(!!stepOptionErrors(step).retries)"
+                @input="setNumber(i, 'retries', ($event.target as HTMLInputElement).value)"
+              />
+            </label>
+            <label style="display:flex; flex-direction:column; gap:4px;">
+              <span style="font-size:11.5px; font-weight:700; color:var(--ink-3);">{{ t('workflowsUi.form.retryDelay') }}</span>
+              <span style="display:flex; align-items:center; gap:6px;">
+                <input
+                  type="number"
+                  min="0"
+                  :max="MAX_RETRY_DELAY_SECONDS"
+                  step="1"
+                  inputmode="numeric"
+                  data-testid="workflow-step-retry-delay"
+                  :value="Number.isNaN(step.retryDelaySeconds) ? '' : step.retryDelaySeconds"
+                  :disabled="step.retries === 0"
+                  :aria-invalid="!!stepOptionErrors(step).retryDelaySeconds"
+                  :style="{ ...numberStyle(!!stepOptionErrors(step).retryDelaySeconds), width: '84px', opacity: step.retries === 0 ? 0.55 : 1 }"
+                  @input="setNumber(i, 'retryDelaySeconds', ($event.target as HTMLInputElement).value)"
+                />
+                <span style="font-size:12px; color:var(--ink-3);">{{ t('workflowsUi.form.seconds') }}</span>
+              </span>
+            </label>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              <span style="font-size:11.5px; font-weight:700; color:var(--ink-3);">{{ t('workflowsUi.form.onFailure') }}</span>
+              <Segmented
+                :model-value="step.onFailure"
+                :options="onFailureOptions"
+                data-testid="workflow-step-on-failure"
+                @update:model-value="(v: OnFailure) => setOnFailure(i, v)"
+              />
+            </div>
+          </div>
+          <div
+            v-if="stepOptionErrors(step).retries || stepOptionErrors(step).retryDelaySeconds"
+            data-testid="workflow-step-options-error"
+            role="alert"
+            style="margin:6px 0 0 30px; font-size:12px; color:var(--err);"
+          >{{ stepOptionErrors(step).retries ? t('workflowsUi.form.retriesInvalid', { max: MAX_STEP_RETRIES }) : t('workflowsUi.form.retryDelayInvalid', { max: MAX_RETRY_DELAY_SECONDS }) }}</div>
+          <div
+            v-else-if="delayHint(step) || step.onFailure === 'continue'"
+            data-testid="workflow-step-options-hint"
+            style="margin:6px 0 0 30px; font-size:12px; color:var(--ink-3); line-height:1.5;"
+          >{{ [delayHint(step), step.onFailure === 'continue' ? t('workflowsUi.form.onFailureContinueHint') : ''].filter(Boolean).join(' ') }}</div>
 
           <div v-if="stepErrors[i]" style="margin:6px 0 0 30px; font-size:12px; color:var(--err);">{{ stepErrors[i] }}</div>
 

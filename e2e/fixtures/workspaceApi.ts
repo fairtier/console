@@ -155,11 +155,16 @@ export const TRANSFORMATIONS: Json[] = [
 const [orders, customers, webEvents] = PIPELINES as [Json, Json, Json, ...Json[]]
 const [stgOrders, marts] = TRANSFORMATIONS as [Json, Json, ...Json[]]
 
-const step = (kind: 'pipeline' | 'transformation', target: Json, position: number) => ({
+// A read always sets a step's failure options (workspace-api from workflow Phase 2).
+const step = (kind: 'pipeline' | 'transformation', target: Json, position: number, options: Json = {}) => ({
     kind,
     refId: target.id,
     name: target.name,
     position,
+    retries: 0,
+    retryDelaySeconds: 0,
+    onFailure: 'stop',
+    ...options,
 })
 
 // --- Workflows --------------------------------------------------------------
@@ -181,7 +186,14 @@ function initialWorkflows(): Json[] {
             description: 'Load orders and customers, then rebuild the order models and marts.',
             schedule: '0 5 * * *',
             enabled: true,
-            steps: [step('pipeline', orders, 0), step('pipeline', customers, 1), step('transformation', stgOrders, 2), step('transformation', marts, 3)],
+            // stg_orders is retried twice, a minute apart at first; customers
+            // does not hold the run up when it fails.
+            steps: [
+                step('pipeline', orders, 0),
+                step('pipeline', customers, 1, { onFailure: 'continue' }),
+                step('transformation', stgOrders, 2, { retries: 2, retryDelaySeconds: 60 }),
+                step('transformation', marts, 3),
+            ],
             lastRunAt: ago(125),
             lastRunStatus: 'failed',
             // workspace-api's failure summary (first line, failed step).
@@ -252,20 +264,36 @@ export const SCRATCH_PIPELINE: Json = {
     version: '2',
 }
 
-/** A finished run of nightly_orders; `fail` stops it at stg_orders. */
-function nightlyRun(id: string, startedMin: number, fail: boolean, trigger = 'schedule'): Json {
+/**
+ * A finished run of nightly_orders; `fail` stops it at stg_orders after its
+ * two retries (attempt 3), `cancel` stops it during customers.
+ */
+function nightlyRun(id: string, startedMin: number, fail: boolean, trigger = 'schedule', cancel = false): Json {
     const at = (m: number) => ago(startedMin - m)
     const ok = (target: Json, kind: 'pipeline' | 'transformation', pos: number, from: number, to: number) => ({
-        position: pos, kind, refId: target.id, name: target.name, status: 'success',
+        position: pos, kind, refId: target.id, name: target.name, status: 'success', attempt: 1,
         pipelineRunId: kind === 'pipeline' ? `${id}-p${pos}` : '',
         transformationRunId: kind === 'transformation' ? `${id}-t${pos}` : '',
         startedAt: at(from), completedAt: at(to),
     })
+    const skipped = (target: Json, pos: number) => ({ position: pos, kind: 'transformation', refId: target.id, name: target.name, status: 'skipped' })
+    if (cancel) {
+        return {
+            id, workflowId: NIGHTLY, status: 'cancelled', trigger,
+            startedAt: at(0), completedAt: at(2.9), createdAt: at(0), cancelRequestedAt: at(2.8),
+            stepRuns: [
+                ok(orders, 'pipeline', 0, 0, 2.4),
+                { ...ok(customers, 'pipeline', 1, 2.4, 2.9), status: 'cancelled', errorMessage: 'cancelled' },
+                skipped(stgOrders, 2),
+                skipped(marts, 3),
+            ],
+        }
+    }
     const steps: Json[] = [ok(orders, 'pipeline', 0, 0, 2.4), ok(customers, 'pipeline', 1, 2.4, 3.1)]
     if (fail) {
         steps.push(
-            { ...ok(stgOrders, 'transformation', 2, 3.1, 3.6), status: 'failed', errorMessage: DBT_ERROR },
-            { position: 3, kind: 'transformation', refId: marts.id, name: marts.name, status: 'skipped' },
+            { ...ok(stgOrders, 'transformation', 2, 3.1, 3.6), status: 'failed', errorMessage: DBT_ERROR, attempt: 3 },
+            skipped(marts, 3),
         )
     } else {
         steps.push(ok(stgOrders, 'transformation', 2, 3.1, 3.9), ok(marts, 'transformation', 3, 3.9, 4.6))
@@ -280,7 +308,7 @@ function nightlyRun(id: string, startedMin: number, fail: boolean, trigger = 'sc
 
 function initialRuns(): Record<string, Json[]> {
     const nightly: Json[] = [nightlyRun('run-n-1', 125, true)]
-    for (let d = 1; d <= 14; d++) nightly.push(nightlyRun(`run-n-${d + 1}`, 125 + d * 1440, d === 6, d === 3 ? 'manual' : 'schedule'))
+    for (let d = 1; d <= 14; d++) nightly.push(nightlyRun(`run-n-${d + 1}`, 125 + d * 1440, d === 6, d === 3 ? 'manual' : 'schedule', d === 4))
     // The failed run and the one before it (which succeeded): their orders
     // step loaded a single page only, so the step run carries that pipeline
     // run's warning.
@@ -294,7 +322,7 @@ function initialRuns(): Record<string, Json[]> {
             {
                 id: 'run-e-1', workflowId: EVENTS, status: 'running', trigger: 'schedule', startedAt: ago(2), createdAt: ago(2),
                 stepRuns: [
-                    { position: 0, kind: 'pipeline', refId: webEvents.id, name: webEvents.name, status: 'running', startedAt: ago(2), pipelineRunId: 'run-e-1-p0' },
+                    { position: 0, kind: 'pipeline', refId: webEvents.id, name: webEvents.name, status: 'running', startedAt: ago(2), pipelineRunId: 'run-e-1-p0', attempt: 1 },
                     { position: 1, kind: 'transformation', refId: marts.id, name: marts.name, status: 'pending' },
                 ],
             },
@@ -670,6 +698,11 @@ export interface FakeOptions {
     mcpOAuthClients?: string[]
     /** Answer as a workspace-api from before SetWorkflowEnabled (Unimplemented). */
     legacyWorkflows?: boolean
+    /**
+     * CancelWorkflowRun finds the run already finished (it ended between the
+     * page's last poll and the click): FAILED_PRECONDITION.
+     */
+    cancelTooLate?: boolean
     /** Answer as a workspace-api from before workflow.v1: no WorkflowService at all. */
     noWorkflowService?: boolean
     /** What NotificationService/ListNotifications returns (default: none). */
@@ -787,6 +820,40 @@ export const MACHINE_STATUS: Json = {
 /** The commit PutFile reports, as a Gitea that returns one does. */
 export const PUT_COMMIT = 'e2e-commit'
 
+/** A step run's own run, as GetPipelineRun / GetTransformationRun serve it. */
+function stepRunAsRun(runs: Record<string, Json[]>, kind: 'pipeline' | 'transformation', id: string): Json | undefined {
+    for (const run of Object.values(runs).flat()) {
+        for (const s of (run.stepRuns as Json[] | undefined) ?? []) {
+            const own = kind === 'pipeline' ? s.pipelineRunId : s.transformationRunId
+            if (s.kind !== kind || own !== id) continue
+            const common = { id, status: s.status, startedAt: s.startedAt ?? '', completedAt: s.completedAt ?? '', errorMessage: s.errorMessage ?? '' }
+            return kind === 'pipeline'
+                ? { ...common, pipelineId: s.refId, rowsLoaded: s.status === 'success' ? '120' : '0', warnings: s.warnings ?? [] }
+                : { ...common, transformationId: s.refId, commitSha: 'a1b2c3d4e5f6', modelsTotal: 3, modelsFailed: s.status === 'failed' ? 1 : 0 }
+        }
+    }
+    return undefined
+}
+
+/** What the worker does with a cancelled running run: the step in flight cancelled, the rest skipped. */
+function stopRun(api: FakeApi, run: Json) {
+    const stoppedAt = new Date().toISOString()
+    let stopped = false
+    for (const s of (run.stepRuns as Json[] | undefined) ?? []) {
+        if (s.status === 'running') {
+            s.status = 'cancelled'
+            s.completedAt = stoppedAt
+            stopped = true
+        } else if (stopped || s.status === 'pending') {
+            s.status = 'skipped'
+        }
+    }
+    run.status = 'cancelled'
+    run.completedAt = stoppedAt
+    const wf = api.workflows.find((w) => w.id === run.workflowId)
+    if (wf && (api.runs[String(wf.id)] ?? [])[0] === run) wf.lastRunStatus = 'cancelled'
+}
+
 export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Promise<FakeApi> {
     const tokensServed = !!opts.mcp || !!opts.tokens
     const api: FakeApi = {
@@ -800,6 +867,8 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
         bodies: {},
     }
     if (opts.workflowChangedMeanwhile) for (const w of api.workflows) w.version = '5'
+    // Running runs whose cancel was asked for, stopped on the next read.
+    const stopping = new Set<Json>()
     let changedMeanwhile = !!opts.workflowChangedMeanwhile
     const settings = {
         users: opts.settings ? [{ id: 'sa-1', name: 'etl-bot', role: 'writer', warehouse: 'default', clientId: 'etl-bot', version: '7' }] : [],
@@ -1034,6 +1103,8 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
 
             case 'WorkflowService/ListWorkflowRuns': {
                 const all = api.runs[String(body.workflowId)] ?? []
+                // The worker has acted on the cancels asked for since.
+                for (const run of all) if (stopping.delete(run)) stopRun(api, run)
                 const start = body.pageToken ? Number(body.pageToken) : 0
                 const size = Number(body.pageSize) || 20
                 const slice = all.slice(start, start + size)
@@ -1099,6 +1170,39 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 wf.lastRunAt = run.createdAt
                 wf.lastRunWarnedSteps = 0
                 wf.lastRunWarningCodes = []
+                return ok(route, { run })
+            }
+
+            // A pending run is cancelled at once; a running one is marked, and
+            // the "worker" stops it before the next ListWorkflowRuns answers.
+            case 'WorkflowService/CancelWorkflowRun': {
+                const run = (api.runs[String(body.workflowId)] ?? []).find((r) => r.id === body.runId)
+                if (!run) return fail(route, 'not_found', 'workflow run not found')
+                if (opts.cancelTooLate || !['pending', 'running'].includes(String(run.status))) {
+                    return fail(route, 'failed_precondition', `workflow run ${String(body.runId)} has already finished (${String(run.status)})`)
+                }
+                run.cancelRequestedAt ||= new Date().toISOString()
+                if (run.status === 'pending') {
+                    run.status = 'cancelled'
+                    run.completedAt = run.cancelRequestedAt
+                    const wf = api.workflows.find((w) => w.id === body.workflowId)
+                    if (wf && (api.runs[String(wf.id)] ?? [])[0] === run) wf.lastRunStatus = 'cancelled'
+                } else {
+                    stopping.add(run)
+                }
+                return ok(route, { run })
+            }
+
+            // The run a step produced, by id: any pipeline run this fake
+            // knows, recent or one a workflow step names.
+            case 'PipelineService/GetPipelineRun': {
+                const run = Object.values(PIPELINE_RUNS).flat().find((r) => r.id === body.id) ?? stepRunAsRun(api.runs, 'pipeline', String(body.id))
+                if (!run) return fail(route, 'not_found', 'pipeline run not found')
+                return ok(route, { run })
+            }
+            case 'TransformationService/GetTransformationRun': {
+                const run = stepRunAsRun(api.runs, 'transformation', String(body.id))
+                if (!run) return fail(route, 'not_found', 'transformation run not found')
                 return ok(route, { run })
             }
 

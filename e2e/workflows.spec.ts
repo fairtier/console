@@ -9,7 +9,7 @@
 
 import { join } from 'node:path'
 import { test, expect, type Page } from '@playwright/test'
-import { BACKFILL, NIGHTLY, fakeWorkspaceApi } from './fixtures/workspaceApi'
+import { BACKFILL, EVENTS, NIGHTLY, fakeWorkspaceApi } from './fixtures/workspaceApi'
 
 const SHOTS = process.env.FT_E2E_SCREENSHOTS
 
@@ -175,7 +175,9 @@ test('the editor builds a step list and warns about double runs', async ({ page 
     await expect(stepRows.nth(1)).toContainText('also runs on its own schedule “0 6 * * *”')
     await expect(stepRows.nth(0)).toContainText('also set to run after pipeline “orders” (step 2 here)')
 
-    // A target already used is offered disabled.
+    // A target already used is offered disabled. (Scrolled to first: the
+    // steps' options make the form taller, and the list closes on a scroll.)
+    await picker.scrollIntoViewIfNeeded()
     await picker.click()
     await expect(page.getByRole('option', { name: /^orders/ })).toHaveAttribute('aria-disabled', 'true')
     await page.keyboard.press('Escape')
@@ -202,7 +204,11 @@ test('the editor builds a step list and warns about double runs', async ({ page 
         slug: 'orders-every-day',
         schedule: '0 7 * * *',
         enabled: false,
-        steps: [{ kind: 'pipeline' }, { kind: 'transformation' }],
+        // Every step says all three failure options, defaults included.
+        steps: [
+            { kind: 'pipeline', retries: 0, retryDelaySeconds: 0, onFailure: 'stop' },
+            { kind: 'transformation', retries: 0, retryDelaySeconds: 0, onFailure: 'stop' },
+        ],
     })
 })
 
@@ -301,4 +307,136 @@ test('a workspace-api without WorkflowService: a calm state, the rest of the app
     await page.getByRole('link', { name: 'Pipelines' }).first().click()
     await expect(page).toHaveURL(/\/pipelines$/)
     await expect(page.getByText('raw_orders').first()).toBeVisible()
+})
+
+// --- Phase 2: failure options, cancel, attempts, links to a step's run --------
+
+test("the editor sets a step's retries, delay and on-failure, checks them, and sends all of them", async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto(`/workflows?workflow=${NIGHTLY}`)
+    const detail = page.getByTestId('workflow-detail')
+    // The detail names the options that are not the defaults.
+    await expect(detail.getByTestId('workflow-step-options-summary')).toHaveText(['· continues on failure', '· 2 retries from 1m'])
+
+    await detail.getByRole('button', { name: 'Edit' }).click()
+    const editor = page.getByTestId('workflow-editor')
+    const rows = editor.getByTestId('workflow-step')
+    await expect(rows).toHaveCount(4)
+    // The stored options, read back.
+    await expect(rows.nth(2).getByTestId('workflow-step-retries')).toHaveValue('2')
+    await expect(rows.nth(2).getByTestId('workflow-step-retry-delay')).toHaveValue('60')
+    await expect(rows.nth(2)).toContainText('Waits 1m, 2m before the retries.')
+    await expect(rows.nth(1)).toContainText('Later steps run anyway; the run still ends failed.')
+    // No retries: the delay has nothing to wait for.
+    await expect(rows.nth(0).getByTestId('workflow-step-retry-delay')).toBeDisabled()
+
+    // Out of the server's bounds: said on the step, and nothing is sent.
+    await rows.nth(0).getByTestId('workflow-step-retries').fill('9')
+    await expect(rows.nth(0).getByTestId('workflow-step-options-error')).toHaveText('Retries must be a whole number from 0 to 5.')
+    await expect(editor.getByRole('button', { name: 'Save changes' })).toBeDisabled()
+    await rows.nth(0).getByTestId('workflow-step-retries').fill('1')
+    await rows.nth(0).getByTestId('workflow-step-retry-delay').fill('4000')
+    await expect(rows.nth(0).getByTestId('workflow-step-options-error')).toHaveText('The delay must be a whole number of seconds from 0 to 3600.')
+    // Back to no retries with the delay still out of bounds: the disabled
+    // delay goes back to none rather than blocking the save.
+    await rows.nth(0).getByTestId('workflow-step-retries').fill('0')
+    await expect(rows.nth(0).getByTestId('workflow-step-options-error')).toHaveCount(0)
+    await expect(rows.nth(0).getByTestId('workflow-step-retry-delay')).toHaveValue('0')
+    await expect(editor.getByRole('button', { name: 'Save changes' })).toBeEnabled()
+    await rows.nth(0).getByTestId('workflow-step-retries').fill('1')
+    await rows.nth(0).getByTestId('workflow-step-retry-delay').fill('90')
+    await expect(rows.nth(0)).toContainText('Waits 1m 30s before the retries.')
+    await rows.nth(3).getByTestId('workflow-step-on-failure').getByRole('button', { name: 'Continue' }).click()
+    await shot(page, 'workflows-editor-options')
+
+    await editor.getByRole('button', { name: 'Save changes' }).click()
+    await expect(editor).toHaveCount(0)
+    const sent = api.bodies['WorkflowService/UpdateWorkflow']!.at(-1)!
+    expect(sent.steps).toEqual([
+        expect.objectContaining({ kind: 'pipeline', retries: 1, retryDelaySeconds: 90, onFailure: 'stop' }),
+        expect.objectContaining({ kind: 'pipeline', retries: 0, retryDelaySeconds: 0, onFailure: 'continue' }),
+        expect.objectContaining({ kind: 'transformation', retries: 2, retryDelaySeconds: 60, onFailure: 'stop' }),
+        expect.objectContaining({ kind: 'transformation', retries: 0, retryDelaySeconds: 0, onFailure: 'continue' }),
+    ])
+})
+
+test('a failed step says which attempt it ended on; a step without a run has no link to one', async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto(`/workflows?workflow=${NIGHTLY}`)
+    const steps = page.getByTestId('workflow-detail').getByTestId('workflow-run').first().getByTestId('workflow-step-run')
+    await expect(steps).toHaveCount(4)
+    await expect(steps.nth(2).getByTestId('step-run-attempt')).toHaveText('attempt 3 of 3')
+    // A first attempt of a step without retries says nothing about attempts.
+    await expect(steps.nth(0).getByTestId('step-run-attempt')).toHaveCount(0)
+    await expect(steps.nth(0).getByTestId('step-run-link')).toHaveText('Open pipeline run')
+    await expect(steps.nth(2).getByTestId('step-run-link')).toHaveText('Open transformation run')
+    // marts was skipped: no run, no link.
+    await expect(steps.nth(3).getByTestId('step-run-link')).toHaveCount(0)
+})
+
+test('a cancelled run reads as cancelled, not failed, and says where it stopped', async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto(`/workflows?workflow=${NIGHTLY}`)
+    const run = page.getByTestId('workflow-detail').locator('[data-testid="workflow-run"][data-status="cancelled"]')
+    await expect(run).toHaveCount(1)
+    await expect(run).toContainText('Cancelled')
+    await expect(run).toContainText('Cancelled during step 2 · customers')
+    await expect(run).not.toContainText('Failed')
+    await expect(run.getByTestId('step-progress-segment').nth(1)).toHaveAttribute('data-state', 'cancelled')
+    await expect(run.getByTestId('workflow-run-cancel')).toHaveCount(0)
+})
+
+test('cancelling a running run: Cancelling… until the worker stops it, then Cancelled', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto(`/workflows?workflow=${EVENTS}`)
+    const run = page.getByTestId('workflow-detail').getByTestId('workflow-run').first()
+    await expect(run).toContainText('Running step 1 · web_events')
+
+    // Asked first; keeping it running sends nothing.
+    await run.getByTestId('workflow-run-cancel').click()
+    await page.getByRole('button', { name: "Don't cancel" }).click()
+    expect(api.bodies['WorkflowService/CancelWorkflowRun']).toBeUndefined()
+
+    await run.getByTestId('workflow-run-cancel').click()
+    await expect(page.getByText('The step that is running now is stopped')).toBeVisible()
+    await page.getByRole('button', { name: 'Cancel run', exact: true }).last().click()
+    expect(api.bodies['WorkflowService/CancelWorkflowRun']!.at(-1)).toEqual({ workflowId: EVENTS, runId: 'run-e-1' })
+    await expect(run).toContainText('Cancelling…')
+    await expect(run).toContainText('Cancelling — step 1 · web_events is being stopped')
+    await expect(run.getByTestId('workflow-run-cancel')).toHaveCount(0)
+    await shot(page, 'workflows-cancelling')
+
+    // The next poll (every 4 s) finds it stopped.
+    await expect(run).toContainText('Cancelled during step 1 · web_events', { timeout: 10_000 })
+    const steps = run.getByTestId('workflow-step-run')
+    await expect(steps.nth(0)).toContainText('Cancelled')
+    await expect(steps.nth(1)).toContainText('Skipped')
+    // The list row follows.
+    await expect(page.getByTestId('workflow-row').filter({ hasText: 'hourly_events' })).toContainText('Cancelled', { timeout: 10_000 })
+})
+
+test('cancelling a queued run ends it at once', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto(`/workflows?workflow=${BACKFILL}`)
+    const detail = page.getByTestId('workflow-detail')
+    await detail.getByTestId('workflow-detail-run').click()
+    const run = detail.getByTestId('workflow-run').first()
+    await expect(run).toContainText('Pending')
+    await run.getByTestId('workflow-run-cancel').click()
+    await expect(page.getByText('The run has not started yet.')).toBeVisible()
+    await page.getByRole('button', { name: 'Cancel run', exact: true }).last().click()
+    await expect(run).toContainText('Cancelled before it started')
+    await expect(page.getByText('Run cancelled')).toBeVisible()
+    expect(api.bodies['WorkflowService/CancelWorkflowRun']!.at(-1)).toMatchObject({ workflowId: BACKFILL })
+})
+
+test('a cancel that comes too late says why and shows the run as it is', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { cancelTooLate: true })
+    await page.goto(`/workflows?workflow=${EVENTS}`)
+    const run = page.getByTestId('workflow-detail').getByTestId('workflow-run').first()
+    await run.getByTestId('workflow-run-cancel').click()
+    await page.getByRole('button', { name: 'Cancel run', exact: true }).last().click()
+    await expect(page.getByText('workflow run run-e-1 has already finished (running)')).toBeVisible()
+    // Read again rather than guessed.
+    await expect.poll(() => api.bodies['WorkflowService/ListWorkflowRuns']?.length ?? 0).toBeGreaterThan(1)
 })

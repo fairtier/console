@@ -5,6 +5,11 @@ export interface ConfirmOptions {
     body: string
     /** Confirm button label. */
     confirmLabel: string
+    /**
+     * Dismiss button label (default "Cancel"). For a confirm whose action is
+     * itself a cancel, where "Cancel" would read as the action.
+     */
+    cancelLabel?: string
     /** When true, the confirm button is styled destructively (default true). */
     danger?: boolean
     /**

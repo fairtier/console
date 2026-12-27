@@ -24,6 +24,7 @@ import { definitionPath, hasDependants, hasDrift, type Dependants } from '../lib
 import { loadDependants, useInUse } from '../composables/useDependants'
 import { Code, ConnectError } from '@connectrpc/connect'
 import { useRoleStore } from '../stores/role'
+import { useLinkedRun } from '../composables/useLinkedRun'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -150,13 +151,32 @@ function closeMenus() {
 
 // Toggle a pipeline's run-history row, loading its recent runs on open.
 // The URL names the open row (?pipeline=<id>), so a deep link to the row that is
-// already open is a no-op and one to another row is a query change.
+// already open is a no-op and one to another row is a query change. A run
+// named with it (&run=<id>, a workflow step's link) belongs to that row only.
 function syncQuery(id: string | null) {
   if ((route.query.pipeline ?? null) === id) return
   const query = { ...route.query }
   if (id) query.pipeline = id
   else delete query.pipeline
+  delete query.run
   router.replace({ query }).catch(() => {})
+}
+
+// The run the URL names (&run=<id>): highlighted in the open row's runs, and
+// fetched by id when it is older than the recent runs GetPipeline serves.
+const linkedRunId = computed(() => (typeof route.query.run === 'string' ? route.query.run : ''))
+const linkedRun = useLinkedRun<PipelineRun>({
+  runId: () => linkedRunId.value,
+  fetch: async (id) => (await pipelineClient.getPipelineRun({ id })).run,
+  belongsTo: (run, pipelineId) => run.pipelineId === pipelineId,
+  notFoundText: () => t('pipelinesUi.runs.linkedNotFound'),
+  failedText: () => t('pipelinesUi.toast.loadRunsFailed'),
+})
+async function showLinkedRun(id: string) {
+  const placed = await linkedRun.place(() => runs.value, id)
+  if (expandedId.value !== id) return
+  runs.value = placed
+  await linkedRun.reveal()
 }
 
 // Opens the row the URL names: on mount, and when a notification (or a
@@ -164,9 +184,13 @@ function syncQuery(id: string | null) {
 // route, new query, so the component is reused and onMounted does not run.
 function openFromQuery() {
   const target = route.query.pipeline
-  if (typeof target === 'string' && target && expandedId.value !== target) void toggleExpand(target)
+  if (typeof target !== 'string' || !target) return
+  if (expandedId.value !== target) void toggleExpand(target)
+  // Another run of the row already open: no reload, just that run.
+  else if (!runsLoading.value) void showLinkedRun(target)
 }
-watch(() => route.query.pipeline, openFromQuery)
+// Two sources, compared one by one: only these keys reopen anything.
+watch([() => route.query.pipeline, () => route.query.run], openFromQuery)
 
 // A live pipeline waiting for a connection its file names. An archived one
 // keeps the name of a connection deleted under it, but it does not run, so
@@ -190,6 +214,7 @@ async function toggleExpand(id: string) {
     const resp = await pipelineClient.getPipeline({ id })
     if (expandedId.value !== id) return
     runs.value = resp.recentRuns
+    void showLinkedRun(id)
     if (resp.pipeline?.deletionPending && resp.pipeline.deletionRefused) {
       void loadDependants({ kind: 'pipeline', id }).then((d) => {
         if (expandedId.value === id) expandedDependants.value = d
@@ -623,7 +648,12 @@ async function deletePipeline(p: Pipeline) {
           <div
             v-for="run in runs"
             :key="run.id"
-            style="display:grid; grid-template-columns:.9fr 1fr .8fr 2.5fr; gap:12px; align-items:start; padding:8px 0; border-top:1px solid var(--line-2); font-size:12.5px;"
+            data-testid="pipeline-run"
+            :data-run-id="run.id"
+            :data-linked="run.id === linkedRunId ? 'true' : undefined"
+            :aria-current="run.id === linkedRunId ? 'true' : undefined"
+            :style="run.id === linkedRunId ? { background: 'var(--accent-soft)', boxShadow: 'inset 3px 0 0 var(--accent)', margin: '0 -10px', padding: '8px 10px' } : {}"
+            style="display:grid; grid-template-columns:.9fr 1fr .8fr 2.5fr; gap:12px; align-items:start; padding:8px 0; border-top:1px solid var(--line-2); font-size:12.5px; scroll-margin:80px;"
           >
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <StatusChip :status="run.status" />
@@ -640,12 +670,12 @@ async function deletePipeline(p: Pipeline) {
             <div style="color:var(--ink-2);">{{ formatRelative(run.startedAt) }}</div>
             <div style="color:var(--ink-2);">{{ run.rowsLoaded }}</div>
             <div style="min-width:0;">
-              <div style="color:var(--err); white-space:pre-line; word-break:break-word;" :title="run.errorMessage">{{ run.errorMessage }}</div>
+              <div :style="{ color: run.status === 'cancelled' ? 'var(--ink-3)' : 'var(--err)' }" style="white-space:pre-line; word-break:break-word;" :title="run.errorMessage">{{ run.errorMessage }}</div>
               <ul v-if="run.warnings.length" data-testid="run-warnings" style="margin:0; padding:0; list-style:none; color:var(--warn-ink); word-break:break-word;">
                 <li v-for="(w, i) in run.warnings" :key="i" :data-code="w.code">{{ runWarningText(w, t) }}</li>
               </ul>
               <button
-                v-if="run.errorMessage"
+                v-if="run.errorMessage && run.status !== 'cancelled'"
                 :disabled="explaining"
                 style="display:inline-flex; align-items:center; gap:6px; margin-top:4px; padding:3px 8px; border:1px solid var(--line); border-radius:7px; background:var(--surface); cursor:pointer; font-family:inherit; font-size:11.5px; font-weight:600; color:var(--ink-2);"
                 @click="explainRun(p.id, run.id)"

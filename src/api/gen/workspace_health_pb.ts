@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workspace_health.proto.
  */
 export const file_workspace_health: GenFile = /*@__PURE__*/
-  fileDesc("ChZ3b3Jrc3BhY2VfaGVhbHRoLnByb3RvEhN3b3Jrc3BhY2VfaGVhbHRoLnYxIg4KDENoZWNrUmVxdWVzdCJCCg1DaGVja1Jlc3BvbnNlEg8KB2hlYWx0aHkYASABKAgSDwoHbWVzc2FnZRgCIAEoCRIPCgd2ZXJzaW9uGAMgASgJMmEKDUhlYWx0aFNlcnZpY2USUAoFQ2hlY2sSIS53b3Jrc3BhY2VfaGVhbHRoLnYxLkNoZWNrUmVxdWVzdBoiLndvcmtzcGFjZV9oZWFsdGgudjEuQ2hlY2tSZXNwb25zZSIAQk9aTWdpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by93b3Jrc3BhY2VfaGVhbHRoL3YxO3dvcmtzcGFjZWhlYWx0aHYxYgZwcm90bzM");
+  fileDesc("ChZ3b3Jrc3BhY2VfaGVhbHRoLnByb3RvEhN3b3Jrc3BhY2VfaGVhbHRoLnYxIg4KDENoZWNrUmVxdWVzdCJyCg1DaGVja1Jlc3BvbnNlEg8KB2hlYWx0aHkYASABKAgSDwoHbWVzc2FnZRgCIAEoCRIPCgd2ZXJzaW9uGAMgASgJEhsKDnNjaGVtYV92ZXJzaW9uGAQgASgDSACIAQFCEQoPX3NjaGVtYV92ZXJzaW9uMmEKDUhlYWx0aFNlcnZpY2USUAoFQ2hlY2sSIS53b3Jrc3BhY2VfaGVhbHRoLnYxLkNoZWNrUmVxdWVzdBoiLndvcmtzcGFjZV9oZWFsdGgudjEuQ2hlY2tSZXNwb25zZSIAQk9aTWdpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by93b3Jrc3BhY2VfaGVhbHRoL3YxO3dvcmtzcGFjZWhlYWx0aHYxYgZwcm90bzM");
 
 /**
  * @generated from message workspace_health.v1.CheckRequest
@@ -50,6 +50,26 @@ export type CheckResponse = Message<"workspace_health.v1.CheckResponse"> & {
    * @generated from field: string version = 3;
    */
   version: string;
+
+  /**
+   * The schema version of the workspace plane's database: the newest
+   * migration applied (golang-migrate's schema_migrations.version, the number
+   * in postgres/migrations/NNNNNN_*.up.sql).
+   *
+   * Absent when it is not known: the database did not answer, a migration
+   * failed part-way (a dirty version is neither schema), or this deployment
+   * does not report it. Absent is never "safe to roll back": a caller that
+   * compares schemas treats it as unknown.
+   *
+   * A binary refuses to start on a database migrated past its own newest
+   * migration, so whoever moves a workspace to an older release compares this
+   * with the schema that release migrates to before moving it (a release
+   * plane reads it on the machine and reports it; it is never asked here
+   * for permission). Public: it says no more than version does.
+   *
+   * @generated from field: optional int64 schema_version = 4;
+   */
+  schemaVersion?: bigint | undefined;
 };
 
 /**

@@ -31,6 +31,8 @@ export default {
         tearingDown: 'Tearing down',
         destroyed: 'Destroyed',
         skipped: 'Skipped',
+        cancelled: 'Cancelled',
+        cancelling: 'Cancelling…',
     },
     shell: {
         noWorkspace: 'No workspace',

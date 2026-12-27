@@ -1,22 +1,45 @@
 // The logic behind the Workflows view, kept out of the SFCs so it is testable:
 // the step builder's list operations, the one-line chain summary, the editor's
-// double-run warnings, run-status helpers and where a server FieldViolation
-// belongs on the form.
+// double-run warnings, a step's failure options (retries, delay, on failure),
+// run-status helpers (cancel included), the links from a step run to the run
+// it produced, and where a server FieldViolation belongs on the form.
 //
 // A workflow is a linear list of steps, each running an existing pipeline or
 // transformation (workspace-api `workflow.v1`): 1..MAX_WORKFLOW_STEPS steps, a
-// target at most once, first failure stops the run and skips the rest.
+// target at most once. A failed step is retried `retries` times; after that
+// it stops the run (later steps skipped) unless its on_failure is "continue".
 
 export type StepKind = 'pipeline' | 'transformation'
 
 /** Mirrors the server's MaxWorkflowSteps. */
 export const MAX_WORKFLOW_STEPS = 20
 
-/** One step as the editor holds it — what Create/UpdateWorkflow read. */
-export interface StepDraft {
+/** What a step runs: its identity in the list (a target appears once). */
+export interface StepTarget {
     kind: StepKind
     refId: string
 }
+
+/** What a failed step does to the run once its retries are spent. */
+export type OnFailure = 'stop' | 'continue'
+
+/** A step's failure policy (workspace-api WorkflowStep.retries & co.). */
+export interface StepOptions {
+    retries: number
+    retryDelaySeconds: number
+    onFailure: OnFailure
+}
+
+/** One step as the editor holds it — what Create/UpdateWorkflow read. */
+export interface StepDraft extends StepTarget, StepOptions {}
+
+/** Mirrors the server's bounds on WorkflowStep.retries. */
+export const MAX_STEP_RETRIES = 5
+/** Mirrors the server's bounds on WorkflowStep.retry_delay_seconds. */
+export const MAX_RETRY_DELAY_SECONDS = 3600
+
+/** A new step's options: the server's defaults. */
+export const DEFAULT_STEP_OPTIONS: Readonly<StepOptions> = Object.freeze({ retries: 0, retryDelaySeconds: 0, onFailure: 'stop' })
 
 /** The fields of a pipeline the editor needs (a subset of `Pipeline`). */
 export interface PipelineRef {
@@ -34,12 +57,12 @@ export interface TransformationRef extends PipelineRef {
 // --- Step builder --------------------------------------------------------------
 
 /** Stable identity of a step target: a target may appear once per workflow. */
-export function stepKey(step: StepDraft): string {
+export function stepKey(step: StepTarget): string {
     return `${step.kind}:${step.refId}`
 }
 
 /** Parses a picker value produced by stepKey back into a draft. */
-export function parseStepKey(key: string): StepDraft | null {
+export function parseStepKey(key: string): StepTarget | null {
     const i = key.indexOf(':')
     if (i < 0) return null
     const kind = key.slice(0, i)
@@ -49,21 +72,22 @@ export function parseStepKey(key: string): StepDraft | null {
 }
 
 /** The step keys already in the list — the picker disables these. */
-export function usedStepKeys(steps: readonly StepDraft[]): Set<string> {
+export function usedStepKeys(steps: readonly StepTarget[]): Set<string> {
     return new Set(steps.map(stepKey))
 }
 
-export function canAddStep(steps: readonly StepDraft[]): boolean {
+export function canAddStep(steps: readonly StepTarget[]): boolean {
     return steps.length < MAX_WORKFLOW_STEPS
 }
 
 /**
- * Appends a step. A target already present, or a full list, returns the list
- * unchanged — the server would refuse either, so the builder never builds it.
+ * Appends a step, with the default options unless it brings its own. A target
+ * already present, or a full list, returns the list unchanged — the server
+ * would refuse either, so the builder never builds it.
  */
-export function addStep(steps: readonly StepDraft[], step: StepDraft): StepDraft[] {
+export function addStep(steps: readonly StepDraft[], step: StepTarget & Partial<StepOptions>): StepDraft[] {
     if (!canAddStep(steps) || usedStepKeys(steps).has(stepKey(step))) return [...steps]
-    return [...steps, { ...step }]
+    return [...steps, { ...DEFAULT_STEP_OPTIONS, ...step }]
 }
 
 /** Removes the step at index; an out-of-range index is a no-op. */
@@ -84,6 +108,88 @@ export function moveStep(steps: readonly StepDraft[], index: number, delta: -1 |
     next[index] = next[target]!
     next[target] = a
     return next
+}
+
+// --- Step options --------------------------------------------------------------
+
+/** The fields of a stored step the editor reads (a subset of `WorkflowStep`). */
+export interface StoredStep {
+    kind: string
+    refId: string
+    retries?: number
+    retryDelaySeconds?: number
+    onFailure?: string
+}
+
+/**
+ * A stored step as the editor holds it. A read always sets the options; an
+ * API that predates them leaves them absent, which reads as the defaults.
+ */
+export function draftFromStep(s: StoredStep): StepDraft {
+    return {
+        kind: s.kind === 'transformation' ? 'transformation' : 'pipeline',
+        refId: s.refId,
+        retries: s.retries ?? DEFAULT_STEP_OPTIONS.retries,
+        retryDelaySeconds: s.retryDelaySeconds ?? DEFAULT_STEP_OPTIONS.retryDelaySeconds,
+        onFailure: s.onFailure === 'continue' ? 'continue' : 'stop',
+    }
+}
+
+/**
+ * The step as Create/UpdateWorkflow take it. All three options always go: on
+ * update an absent one keeps the stored step's value, so leaving one out
+ * would make the form's value not the one saved.
+ */
+export function stepInput(s: StepDraft): { kind: StepKind; refId: string; retries: number; retryDelaySeconds: number; onFailure: OnFailure } {
+    return { kind: s.kind, refId: s.refId, retries: s.retries, retryDelaySeconds: s.retryDelaySeconds, onFailure: s.onFailure }
+}
+
+export interface StepOptionErrors {
+    retries?: true
+    retryDelaySeconds?: true
+}
+
+function inRange(n: number, max: number): boolean {
+    return Number.isInteger(n) && n >= 0 && n <= max
+}
+
+/** The server's bounds, checked before it is asked: whole numbers in range. */
+export function stepOptionErrors(o: StepOptions): StepOptionErrors {
+    const out: StepOptionErrors = {}
+    if (!inRange(o.retries, MAX_STEP_RETRIES)) out.retries = true
+    if (!inRange(o.retryDelaySeconds, MAX_RETRY_DELAY_SECONDS)) out.retryDelaySeconds = true
+    return out
+}
+
+export function stepOptionsValid(steps: readonly StepOptions[]): boolean {
+    return steps.every((s) => Object.keys(stepOptionErrors(s)).length === 0)
+}
+
+/**
+ * The waits before each retry: the delay, doubled before each further one
+ * (60 with 3 retries: 60, 120, 240), as the worker does it.
+ */
+export function retryDelays(delaySeconds: number, retries: number): number[] {
+    if (!inRange(retries, MAX_STEP_RETRIES) || delaySeconds < 0) return []
+    return Array.from({ length: retries }, (_, i) => delaySeconds * 2 ** i)
+}
+
+/** A span of seconds, compact: `0s`, `45s`, `1m 30s`, `2m`, `1h`, `1h 05m`. */
+export function formatSeconds(total: number): string {
+    if (!Number.isFinite(total) || total < 0) return ''
+    const sec = Math.floor(total)
+    if (sec < 60) return `${sec}s`
+    const min = Math.floor(sec / 60)
+    const s = sec % 60
+    if (min < 60) return s ? `${min}m ${String(s).padStart(2, '0')}s` : `${min}m`
+    const hr = Math.floor(min / 60)
+    const m = min % 60
+    return m ? `${hr}h ${String(m).padStart(2, '0')}m` : `${hr}h`
+}
+
+/** Whether a step's options differ from the defaults: the detail names those. */
+export function hasCustomOptions(o: { retries?: number; onFailure?: string }): boolean {
+    return (o.retries ?? 0) > 0 || o.onFailure === 'continue'
 }
 
 // --- Chain summary -----------------------------------------------------------
@@ -120,7 +226,7 @@ export type StepWarning =
  * next to the step.
  */
 export function stepWarnings(
-    steps: readonly StepDraft[],
+    steps: readonly StepTarget[],
     pipelines: readonly PipelineRef[],
     transformations: readonly TransformationRef[],
 ): StepWarning[][] {
@@ -160,6 +266,30 @@ export function isActiveStatus(status: string): boolean {
     return status === 'pending' || status === 'running'
 }
 
+/** The fields of a workflow run the cancel helpers read. */
+export interface RunLike {
+    status: string
+    cancelRequestedAt: string
+}
+
+/**
+ * A running run whose cancel was asked for: the worker has not stopped it
+ * yet. It stays "running" until the worker (or the stuck-run sweep) does.
+ */
+export function isCancelling(run: RunLike): boolean {
+    return run.status === 'running' && !!run.cancelRequestedAt
+}
+
+/** A run the Cancel button is offered on: not finished, not already being cancelled. */
+export function canCancel(run: RunLike): boolean {
+    return isActiveStatus(run.status) && !run.cancelRequestedAt
+}
+
+/** The status a run's chip shows: `cancelling` while a cancel is under way. */
+export function runChipStatus(run: RunLike): string {
+    return isCancelling(run) ? 'cancelling' : run.status
+}
+
 /** The fields of a step run the helpers below read (a subset of `WorkflowStepRun`). */
 export interface StepRunLike {
     position: number
@@ -173,17 +303,94 @@ export interface StepRunLike {
  * step that succeeded with warnings (its pipeline run loaded with a warning,
  * such as only the first page of an API) is `warned`, not a plain success.
  */
-export type StepState = 'success' | 'warned' | 'failed' | 'running' | 'pending' | 'skipped'
+export type StepState = 'success' | 'warned' | 'failed' | 'running' | 'pending' | 'skipped' | 'cancelled'
 
 export function stepState(s: { status: string; warnings: readonly unknown[] }): StepState {
     if (s.status === 'success') return s.warnings.length > 0 ? 'warned' : 'success'
-    if (s.status === 'failed' || s.status === 'running' || s.status === 'skipped') return s.status
+    if (s.status === 'failed' || s.status === 'running' || s.status === 'skipped' || s.status === 'cancelled') return s.status
     return 'pending'
 }
 
 /** The step that failed a run, if any — the one thing a failed row must say. */
 export function failedStep<T extends StepRunLike>(stepRuns: readonly T[]): T | undefined {
     return stepRuns.find((s) => s.status === 'failed')
+}
+
+/** Every step that failed: more than one when a failed step continues the run. */
+export function failedSteps<T extends StepRunLike>(stepRuns: readonly T[]): T[] {
+    return stepRuns.filter((s) => s.status === 'failed')
+}
+
+/**
+ * Where a cancelled run stopped: in a step (the one that ran when the worker
+ * stopped it), after the last step that finished, or before any step ran.
+ */
+export type CancelPoint<T> = { at: 'during'; step: T } | { at: 'after'; step: T } | { at: 'before' }
+
+export function cancelPoint<T extends StepRunLike>(stepRuns: readonly T[]): CancelPoint<T> {
+    const during = stepRuns.find((s) => s.status === 'cancelled')
+    if (during) return { at: 'during', step: during }
+    const finished = stepRuns.filter((s) => s.status === 'success' || s.status === 'failed')
+    const last = finished[finished.length - 1]
+    return last ? { at: 'after', step: last } : { at: 'before' }
+}
+
+// --- Attempts and links to a step's own run ---------------------------------
+
+/**
+ * What a step run says about its attempts: `attempt N of M` when it was
+ * retried or may be (M = 1 + the step's retries), `attempt N` when the
+ * step's retries are not known or no longer cover it (the definition changed
+ * since the run), nothing for a first attempt of a step without retries or
+ * one that has not started (attempt 0).
+ */
+export function attemptLabel(attempt: number, retries: number | undefined): { attempt: number; of?: number } | null {
+    if (attempt <= 0) return null
+    const of = retries === undefined ? undefined : retries + 1
+    if (attempt === 1 && !retries) return null
+    if (of !== undefined && attempt <= of) return { attempt, of }
+    return attempt > 1 ? { attempt } : null
+}
+
+/** The fields of a step run the link reads (a subset of `WorkflowStepRun`). */
+export interface StepRunRef {
+    kind: string
+    refId: string
+    pipelineRunId: string
+    transformationRunId: string
+}
+
+/** The run a step produced, by id: empty while it has none. */
+export function stepRunId(s: StepRunRef): string {
+    return s.kind === 'transformation' ? s.transformationRunId : s.pipelineRunId
+}
+
+/**
+ * The route to the exact run a step produced, on its pipeline's or
+ * transformation's page (`/pipelines?pipeline=<id>&run=<run id>`, the shape
+ * of the failure notifications' links plus the run). Null while the step has
+ * no run.
+ */
+export function stepRunLink(s: StepRunRef): { name: 'pipelines' | 'transformations'; query: Record<string, string> } | null {
+    const run = stepRunId(s)
+    if (!run || !s.refId) return null
+    return s.kind === 'transformation'
+        ? { name: 'transformations', query: { transformation: s.refId, run } }
+        : { name: 'pipelines', query: { pipeline: s.refId, run } }
+}
+
+/**
+ * The runs a pipeline's or transformation's page lists, with a linked run
+ * that was not among them put where its start time places it (newest first).
+ * A run already listed leaves the list as it is.
+ */
+export function withLinkedRun<T extends { id: string; startedAt: string }>(runs: readonly T[], linked: T): T[] {
+    if (runs.some((r) => r.id === linked.id)) return [...runs]
+    const at = Date.parse(linked.startedAt)
+    const i = Number.isNaN(at) ? -1 : runs.findIndex((r) => Date.parse(r.startedAt) < at)
+    const next = [...runs]
+    next.splice(i < 0 ? next.length : i, 0, linked)
+    return next
 }
 
 /** First line of an error, for a one-line row; the expanded view shows all of it. */

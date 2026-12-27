@@ -2,10 +2,12 @@
 // The expanded row of one workflow: its steps, actions, and run history
 // (paginated through ListWorkflowRuns). A failed run says which step failed
 // and why on its collapsed row; expanding it shows the whole step timeline.
+// A pending or running run can be cancelled from its row.
 // Polling is the parent's: it calls refresh() while anything is in flight,
 // and this component reports whether it has an active run.
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { Code, ConnectError } from '@connectrpc/connect'
 import { workflowClient } from '../../api'
 import { errorMessage } from '../../api/errors'
 import type { Workflow, WorkflowRun, WorkflowStepRun } from '../../api/gen/workflow_pb.js'
@@ -21,7 +23,22 @@ import ActivityFeed from '../activity/ActivityFeed.vue'
 import { definitionPath, hasDrift } from '../../lib/drift'
 import { useToast } from '../../composables/useToast'
 import { useExplain } from '../../composables/useExplain'
-import { failedStep, firstLine, formatDuration, formatRelative, isActiveStatus, mergeRuns } from '../../lib/workflow'
+import { useConfirm } from '../../composables/useConfirm'
+import {
+  canCancel,
+  cancelPoint,
+  failedStep,
+  failedSteps,
+  firstLine,
+  formatDuration,
+  formatRelative,
+  formatSeconds,
+  hasCustomOptions,
+  isActiveStatus,
+  isCancelling,
+  mergeRuns,
+  runChipStatus,
+} from '../../lib/workflow'
 
 const PAGE_SIZE = 10
 
@@ -34,10 +51,13 @@ const emit = defineEmits<{
   edit: []
   delete: []
   'active-change': [active: boolean]
+  /** A run was cancelled or marked: the list's last-run status may have moved. */
+  cancelled: []
 }>()
 
 const { t, locale } = useI18n()
 const toast = useToast()
+const { confirm } = useConfirm()
 
 const runs = ref<WorkflowRun[]>([])
 const nextPageToken = ref('')
@@ -97,6 +117,62 @@ async function loadMore() {
 onMounted(() => loadFirstPage(true))
 defineExpose({ refresh: () => loadFirstPage(false) })
 
+// --- Cancel ---------------------------------------------------------------------
+// A pending run comes back cancelled at once; a running one comes back still
+// running with cancel_requested_at set ("Cancelling…") and the poll, which
+// keeps going while it is active, shows how it ends.
+const cancelling = ref<Set<string>>(new Set())
+const cancelUnsupported = ref(false)
+async function cancelRun(run: WorkflowRun) {
+  if (cancelling.value.has(run.id)) return
+  const ok = await confirm({
+    title: t('workflowsUi.cancelConfirm.title'),
+    body: t(run.status === 'pending' ? 'workflowsUi.cancelConfirm.bodyPending' : 'workflowsUi.cancelConfirm.bodyRunning'),
+    confirmLabel: t('workflowsUi.cancelConfirm.confirm'),
+    cancelLabel: t('workflowsUi.cancelConfirm.keep'),
+    danger: true,
+  })
+  if (!ok) return
+  cancelling.value = new Set([...cancelling.value, run.id])
+  try {
+    const resp = await workflowClient.cancelWorkflowRun({ workflowId: props.workflow.id, runId: run.id })
+    if (resp.run) runs.value = mergeRuns(runs.value, [resp.run]).sort(byNewest)
+    toast.success(t(resp.run?.status === 'cancelled' ? 'workflowsUi.toast.cancelled' : 'workflowsUi.toast.cancelRequested'))
+    emit('cancelled')
+  } catch (err) {
+    toast.error(errorMessage(err, t('workflowsUi.toast.cancelFailed')))
+    // A workspace-api from before cancel: the button goes, it cannot work.
+    if (err instanceof ConnectError && err.code === Code.Unimplemented) cancelUnsupported.value = true
+    // Refused as finished (FAILED_PRECONDITION) or anything else: show the
+    // run as it is now.
+    void loadFirstPage(false)
+  } finally {
+    const next = new Set(cancelling.value)
+    next.delete(run.id)
+    cancelling.value = next
+  }
+}
+// mergeRuns puts the answered run on top; it keeps its place instead.
+function byNewest(a: WorkflowRun, b: WorkflowRun): number {
+  const at = (r: WorkflowRun) => Date.parse(r.createdAt || r.startedAt) || 0
+  return at(b) - at(a)
+}
+
+// --- A step's non-default failure options, for the step chips ---------------
+function stepOptionsText(s: { retries?: number; retryDelaySeconds?: number; onFailure?: string }): string {
+  const parts: string[] = []
+  const retries = s.retries ?? 0
+  if (retries > 0) {
+    parts.push(
+      s.retryDelaySeconds
+        ? t('workflowsUi.detail.retriesWithDelay', { n: retries, delay: formatSeconds(s.retryDelaySeconds) }, retries)
+        : t('workflowsUi.detail.retries', { n: retries }, retries),
+    )
+  }
+  if (s.onFailure === 'continue') parts.push(t('workflowsUi.detail.continuesOnFailure'))
+  return parts.join(' · ')
+}
+
 function toggleRun(id: string) {
   const next = new Set(expanded.value)
   if (next.has(id)) next.delete(id)
@@ -114,8 +190,24 @@ function summary(run: WorkflowRun): Summary {
   if (run.status === 'failed') {
     const step = failedStep(run.stepRuns)
     const why = firstLine(step?.errorMessage || run.errorMessage)
+    // Steps set to continue on failure: more than one may have failed.
+    const more = failedSteps(run.stepRuns).length - 1
+    if (step && more > 0) {
+      return { text: t('workflowsUi.detail.failedAtAndMore', { step: step.position + 1, name: step.name, n: more }, more), detail: why, tone: 'err' }
+    }
     if (step) return { text: t('workflowsUi.detail.failedAt', { step: step.position + 1, name: step.name }), detail: why, tone: 'err' }
     return { text: why, detail: '', tone: 'err' }
+  }
+  if (run.status === 'cancelled') {
+    const at = cancelPoint(run.stepRuns)
+    if (at.at === 'during') return { text: t('workflowsUi.detail.cancelledDuring', { step: at.step.position + 1, name: at.step.name }), detail: '', tone: 'muted' }
+    if (at.at === 'after') return { text: t('workflowsUi.detail.cancelledAfter', { step: at.step.position + 1, name: at.step.name }), detail: '', tone: 'muted' }
+    return { text: t('workflowsUi.detail.cancelledBefore'), detail: '', tone: 'muted' }
+  }
+  if (isCancelling(run)) {
+    const step = run.stepRuns.find((s) => s.status === 'running')
+    if (step) return { text: t('workflowsUi.detail.cancellingStep', { step: step.position + 1, name: step.name }), detail: '', tone: 'muted' }
+    return { text: t('status.cancelling'), detail: '', tone: 'muted' }
   }
   if (run.status === 'running') {
     const step = run.stepRuns.find((s) => s.status === 'running')
@@ -195,6 +287,11 @@ const btn = 'display:inline-flex; align-items:center; gap:7px; height:34px; padd
               style="display:inline-flex; align-items:center; gap:7px; padding:4px 10px 4px 5px; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--ink); text-decoration:none; font-size:12.5px; font-weight:600;"
             >
               <StepKindBadge :kind="s.kind" :size="20" />{{ s.name }}
+              <span
+                v-if="hasCustomOptions(s)"
+                data-testid="workflow-step-options-summary"
+                style="font-size:11.5px; font-weight:600; color:var(--ink-3);"
+              >· {{ stepOptionsText(s) }}</span>
             </RouterLink>
             <Icon v-if="i < workflow.steps.length - 1" name="arrowRight" :size="13" :style="{ color: 'var(--ink-3)' }" />
           </template>
@@ -230,14 +327,15 @@ const btn = 'display:inline-flex; align-items:center; gap:7px; height:34px; padd
     <div v-if="loading" style="display:flex; justify-content:center; padding:18px 0;"><Spinner :size="18" /></div>
     <div v-else-if="runs.length === 0" style="padding:10px 0; font-size:13px; color:var(--ink-3);">{{ t('workflowsUi.detail.runsEmpty') }}</div>
     <div v-else style="border:1px solid var(--line); border-radius:12px; background:var(--surface); overflow:hidden;">
-      <div v-for="(run, ri) in runs" :key="run.id" data-testid="workflow-run" :style="{ borderTop: ri === 0 ? 'none' : '1px solid var(--line-2)' }">
+      <div v-for="(run, ri) in runs" :key="run.id" data-testid="workflow-run" :data-status="run.status" :style="{ borderTop: ri === 0 ? 'none' : '1px solid var(--line-2)' }">
+        <div style="display:flex; align-items:center;">
         <button
           type="button"
           :aria-expanded="expanded.has(run.id)"
-          style="display:grid; grid-template-columns:92px 132px 64px 120px minmax(0,1fr) 16px; gap:14px; align-items:center; width:100%; padding:10px 14px; border:none; background:transparent; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink);"
+          style="flex:1; min-width:0; display:grid; grid-template-columns:104px 132px 64px 120px minmax(0,1fr) 16px; gap:14px; align-items:center; padding:10px 14px; border:none; background:transparent; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink);"
           @click="toggleRun(run.id)"
         >
-          <span><StatusChip :status="run.status" /></span>
+          <span><StatusChip :status="runChipStatus(run)" /></span>
           <span style="min-width:0;">
             <span style="display:block; font-size:12.5px; color:var(--ink-2); white-space:nowrap;" :title="absolute(run.startedAt || run.createdAt)">{{ formatRelative(run.startedAt || run.createdAt, Date.now(), locale) }}</span>
             <span style="display:block; font-size:11px; color:var(--ink-3);">{{ run.trigger === 'manual' ? t('workflowsUi.trigger.manual') : t('workflowsUi.trigger.schedule') }}</span>
@@ -257,11 +355,23 @@ const btn = 'display:inline-flex; align-items:center; gap:7px; height:34px; padd
           </span>
           <Icon name="chevronDown" :size="15" :style="{ color: 'var(--ink-3)', transform: expanded.has(run.id) ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }" />
         </button>
+        <button
+          v-if="canCancel(run) && !cancelUnsupported"
+          type="button"
+          data-testid="workflow-run-cancel"
+          :disabled="cancelling.has(run.id)"
+          :style="btn + 'height:30px; padding:0 10px; margin-right:12px; flex:none; font-size:12.5px; color:var(--ink-2);' + (cancelling.has(run.id) ? 'opacity:.55; cursor:not-allowed;' : '')"
+          @click="cancelRun(run)"
+        >
+          <Spinner v-if="cancelling.has(run.id)" :size="12" /><Icon v-else name="x" :size="13" />{{ t('workflowsUi.detail.cancelRun') }}
+        </button>
+        </div>
         <div v-if="expanded.has(run.id)" style="padding:2px 16px 8px 18px; border-top:1px dashed var(--line-2); background:var(--surface-2);">
           <div v-if="run.stepRuns.length === 0" style="padding:10px 0; font-size:12.5px; color:var(--ink-3);">{{ t('workflowsUi.detail.queued') }}</div>
           <RunSteps
             v-else
             :step-runs="run.stepRuns"
+            :steps="workflow.steps"
             :explaining-position="explainingPosition"
             :explain-busy="explaining"
             @explain="explainStep"

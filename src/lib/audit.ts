@@ -237,6 +237,8 @@ const VERBS = [
     'delete',
     'purge',
     'trigger',
+    // workflow.cancel_run (CancelWorkflowRun)
+    'cancel_run',
     'restore_version',
     'delete_file',
     'revoke',

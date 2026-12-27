@@ -5,7 +5,7 @@
  */
 
 import { test, expect } from '@playwright/test'
-import { PIPELINES, TRANSFORMATIONS, fakeWorkspaceApi } from './fixtures/workspaceApi'
+import { NIGHTLY, PIPELINES, TRANSFORMATIONS, fakeWorkspaceApi } from './fixtures/workspaceApi'
 
 const [orders, customers] = PIPELINES as [{ id: string }, { id: string }]
 const [stgOrders, marts] = TRANSFORMATIONS as [{ id: string }, { id: string }]
@@ -65,4 +65,65 @@ test('collapsing a row drops it from the URL, so the same link opens it again', 
     await page.getByRole('button', { name: 'Notifications' }).click()
     await page.getByRole('button', { name: /orders failed/ }).click()
     await expect(page.getByTestId('pipeline-runs')).toHaveAttribute('data-pipeline-id', orders.id)
+})
+
+test("a workflow step's link opens the exact pipeline run, fetched by id when it is not a recent one", async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto(`/workflows?workflow=${NIGHTLY}`)
+    const steps = page.getByTestId('workflow-detail').getByTestId('workflow-run').first().getByTestId('workflow-step-run')
+    await steps.nth(0).getByTestId('step-run-link').click()
+
+    await expect(page).toHaveURL(new RegExp(`/pipelines\\?pipeline=${orders.id}&run=run-n-1-p0$`))
+    const open = page.getByTestId('pipeline-runs')
+    await expect(open).toHaveAttribute('data-pipeline-id', orders.id)
+    // Not among GetPipeline's recent runs: looked up, listed by its start, marked.
+    const linked = open.locator('[data-run-id="run-n-1-p0"]')
+    await expect(linked).toHaveAttribute('data-linked', 'true')
+    await expect(open.getByTestId('pipeline-run')).toHaveCount(3)
+    expect(api.bodies['PipelineService/GetPipelineRun']!.at(-1)).toEqual({ id: 'run-n-1-p0' })
+    // A recent run is not looked up again.
+    await page.goto(`/pipelines?pipeline=${orders.id}&run=prun-2`)
+    await expect(page.locator('[data-run-id="prun-2"]')).toHaveAttribute('data-linked', 'true')
+    expect(api.bodies['PipelineService/GetPipelineRun']).toHaveLength(1)
+})
+
+test("a workflow step's link opens the exact transformation run", async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto(`/workflows?workflow=${NIGHTLY}`)
+    const steps = page.getByTestId('workflow-detail').getByTestId('workflow-run').first().getByTestId('workflow-step-run')
+    await steps.nth(2).getByTestId('step-run-link').click()
+
+    const open = page.getByTestId('transformation-runs')
+    await expect(open).toHaveAttribute('data-transformation-id', stgOrders.id)
+    const linked = open.locator('[data-run-id="run-n-1-t2"]')
+    await expect(linked).toHaveAttribute('data-linked', 'true')
+    await expect(linked).toContainText('Failed')
+    expect(api.bodies['TransformationService/GetTransformationRun']!.at(-1)).toEqual({ id: 'run-n-1-t2' })
+})
+
+test('another run of the row already open is shown without reopening it; collapsing drops the run from the URL', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, {
+        notifications: [note('n1', 'an older orders run', `/pipelines?pipeline=${orders.id}&run=run-n-1-p0`)],
+    })
+    await page.goto(`/pipelines?pipeline=${orders.id}&run=prun-2`)
+    await expect(page.locator('[data-run-id="prun-2"]')).toHaveAttribute('data-linked', 'true')
+    const opened = api.bodies['PipelineService/GetPipeline']!.length
+    // Same row, another run: a link followed while the row is open.
+    await page.getByRole('button', { name: 'Notifications' }).click()
+    await page.getByRole('button', { name: /an older orders run/ }).click()
+    await expect(page.locator('[data-run-id="run-n-1-p0"]')).toHaveAttribute('data-linked', 'true')
+    await expect(page.locator('[data-run-id="prun-2"]')).not.toHaveAttribute('data-linked', 'true')
+    expect(api.bodies['PipelineService/GetPipeline']!.length).toBe(opened)
+
+    await page.getByText('orders', { exact: true }).first().click()
+    await expect(page.getByTestId('pipeline-runs')).toHaveCount(0)
+    await expect(page).not.toHaveURL(/run=/)
+})
+
+test('a link to a run that does not exist says so and still opens the history', async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto(`/pipelines?pipeline=${orders.id}&run=no-such-run`)
+    await expect(page.getByTestId('pipeline-runs')).toHaveAttribute('data-pipeline-id', orders.id)
+    await expect(page.getByText('The linked run of this pipeline was not found.')).toBeVisible()
+    await expect(page.getByTestId('pipeline-run')).toHaveCount(2)
 })
