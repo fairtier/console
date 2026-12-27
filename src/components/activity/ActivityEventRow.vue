@@ -134,6 +134,9 @@ const rows = computed<Row[]>(() => {
     if (d?.expiresAt) out.push({ key: 'expires', label: t('activityUi.detail.expires'), value: d.expiresAt, mono: true })
     if (d?.mintedBy) out.push({ key: 'minted', label: t('activityUi.detail.mintedBy'), value: d.mintedBy })
     if (d?.claimedAuthor) out.push({ key: 'author', label: t('activityUi.detail.claimedAuthor'), value: d.claimedAuthor })
+    // Who pushed, as the workspace's Gitea reported it: shown beside the
+    // claimed author on every git event, "not recorded" included.
+    if (d?.claimedAuthor || d?.pusherSource) out.push({ key: 'pusher', label: t('activityUi.detail.pusher'), value: pusherText(d.pusher, d.pusherSource) })
     if (e.errorCode) out.push({ key: 'error', label: t('activityUi.detail.errorCode'), value: e.errorCode, mono: true })
     if (d?.errorField) out.push({ key: 'errorField', label: t('activityUi.detail.errorField'), value: d.errorField, mono: true })
     if (a?.userAgent) out.push({ key: 'ua', label: t('activityUi.detail.userAgent'), value: a.userAgent, mono: true })
@@ -143,6 +146,13 @@ const rows = computed<Row[]>(() => {
     if (e.traceId) out.push({ key: 'trace', label: t('activityUi.detail.trace'), value: e.traceId, mono: true })
     return out
 })
+
+// pusherText says who pushed and how that is known: a signed delivery names
+// the account, the activity feed fills in a missed one and may hide it.
+function pusherText(pusher: string, source: string): string {
+    if (source === 'feed') return pusher ? t('activityUi.detail.pusherFeed', { login: pusher }) : t('activityUi.detail.pusherHidden')
+    return pusher || t('activityUi.detail.pusherUnknown')
+}
 
 // Enter or Space on the row toggles it; on a button or link inside it, that
 // control's own action runs instead.

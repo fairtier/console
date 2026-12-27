@@ -500,6 +500,13 @@ on (up to five pages a step) until a page's worth matched, and says so.
 Clicking a person, a credential or a resource's filter icon in a row
 narrows to it.
 
+An edit pushed to git shows the author its commit claims and, beside it,
+"Pushed by": the Gitea account that pushed it (workspace-api 0.101.0 and
+later). Where the activity feed filled in a missed delivery it says so,
+and where the feed hides the account it says unverified; where no push
+is known (an older API, or a push the workspace never saw) the row says
+"not recorded".
+
 What a caller sees is workspace-api's rule, not the Console's: an
 administrator sees every event; anyone else the change and system events
 plus their own (their sign-ins' and their tokens'), which a member is told.
