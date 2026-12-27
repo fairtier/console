@@ -22,7 +22,7 @@ export default {
       result: {
         title: 'Account created — copy the secret now',
         warning:
-          "This secret is shown once. We can't recover it — if you lose it you'll have to rotate the account.",
+          "This secret is shown once. We can't recover it — if you lose it you'll have to rotate it.",
         activation:
           'On dedicated workspaces the credentials become active within a few minutes (the workspace picks up the new account on its next sync).',
         clientId: 'Client ID',
@@ -62,7 +62,7 @@ export default {
         created: 'Service account created.',
         deleted: 'Service account deleted.',
         rotated: 'Secret rotated.',
-        rotateError: 'Could not rotate the secret.',
+        rotateError: 'Could not rotate the secret. If it was replaced anyway, rotate it again.',
         createError: 'Could not create the service account.',
         deleteError: 'Could not delete the service account.',
         loadError: 'Could not load service accounts.',
@@ -92,7 +92,7 @@ export default {
       result: {
         title: 'Účet vytvořen — zkopírujte tajný klíč hned teď',
         warning:
-          'Tento tajný klíč zobrazujeme pouze jednou. Nelze jej obnovit — pokud jej ztratíte, budete muset účet rotovat.',
+          'Tento tajný klíč zobrazujeme pouze jednou. Nelze jej obnovit — pokud jej ztratíte, budete ho muset vyměnit.',
         activation:
           'Na dedikovaných workspace se přihlašovací údaje aktivují během několika minut (workspace nový účet převezme při příští synchronizaci).',
         clientId: 'Client ID',
@@ -132,7 +132,7 @@ export default {
         created: 'Servisní účet vytvořen.',
         deleted: 'Servisní účet smazán.',
         rotated: 'Tajný klíč vyměněn.',
-        rotateError: 'Tajný klíč se nepodařilo vyměnit.',
+        rotateError: 'Tajný klíč se nepodařilo vyměnit. Pokud byl přesto vyměněn, vyměňte ho znovu.',
         createError: 'Servisní účet se nepodařilo vytvořit.',
         deleteError: 'Servisní účet se nepodařilo smazat.',
         loadError: 'Servisní účty se nepodařilo načíst.',

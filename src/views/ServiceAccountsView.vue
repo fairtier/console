@@ -49,6 +49,10 @@ const deletingId = ref<string | null>(null)
 const rotatingId = ref<string | null>(null)
 const formError = ref('')
 const result = ref<CreatedCredentials | null>(null)
+// While a secret is on screen, or a create or rotation is under way, no
+// other one may start: its answer would replace a secret nobody has saved
+// yet, whose predecessor (on a rotation) no longer works.
+const secretPending = computed(() => result.value !== null || submitting.value || rotatingId.value !== null)
 
 const form = reactive({
   name: '',
@@ -99,7 +103,7 @@ onMounted(() => {
 })
 
 function startCreate() {
-  result.value = null
+  if (secretPending.value) return
   formError.value = ''
   form.name = ''
   form.role = 'writer'
@@ -152,24 +156,27 @@ function dismissResult() {
 }
 
 async function rotateSecret(account: ServiceAccount) {
+  if (secretPending.value) return
   const ok = await confirm({
     title: t('serviceAccounts.confirmRotate.title'),
     body: t('serviceAccounts.confirmRotate.body', { name: account.name }),
     confirmLabel: t('serviceAccounts.confirmRotate.confirm'),
     danger: true,
   })
-  if (!ok) return
+  if (!ok || secretPending.value) return
 
   rotatingId.value = account.id
   try {
     const resp = await lakekeeperUserClient.rotateUserSecret({ userId: account.id, expectedVersion: account.version })
-    creating.value = false
     result.value = { kind: 'rotated', name: account.name, clientId: resp.clientId, clientSecret: resp.clientSecret }
+    // The answer's version is the account's now, should the reload fail.
+    if (resp.user) account.version = resp.user.version
     toast.success(t('serviceAccounts.toast.rotated'))
     await loadAccounts()
   } catch (err) {
-    // Changed meanwhile (rotated by someone else, too): list it as it is now.
-    if (versionConflict(err)) await loadAccounts()
+    // Changed meanwhile, or perhaps rotated with the answer lost: list it
+    // as it is now, so a retry is made against its current version.
+    await loadAccounts()
     toast.error(errorMessage(err, t('serviceAccounts.toast.rotateError')))
   } finally {
     rotatingId.value = null
@@ -213,6 +220,7 @@ async function deleteAccount(account: ServiceAccount) {
       <button
         class="flex h-10 cursor-pointer items-center gap-[7px] rounded-[10px] border-none px-4 text-[13.5px] font-semibold"
         style="background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow)"
+        :disabled="secretPending"
         @click="startCreate"
       >
         <Icon name="plus" :size="16" />
@@ -414,11 +422,12 @@ async function deleteAccount(account: ServiceAccount) {
           <div class="flex items-center justify-end gap-[4px]">
             <button
               class="flex h-[30px] w-[30px] items-center justify-center rounded-lg border-none bg-transparent disabled:opacity-50"
-              :class="rotatingId === s.id ? '' : 'cursor-pointer'"
+              :class="secretPending || deletingId === s.id ? '' : 'cursor-pointer'"
               style="color: var(--ink-3)"
               :title="t('serviceAccounts.table.rotate')"
               :aria-label="t('serviceAccounts.table.rotate')"
-              :disabled="rotatingId === s.id || deletingId === s.id"
+              :aria-busy="rotatingId === s.id"
+              :disabled="secretPending || deletingId === s.id"
               @click="rotateSecret(s)"
             >
               <Spinner v-if="rotatingId === s.id" :size="15" />
@@ -430,6 +439,7 @@ async function deleteAccount(account: ServiceAccount) {
               style="color: var(--ink-3)"
               :title="t('serviceAccounts.table.delete')"
               :aria-label="t('serviceAccounts.table.delete')"
+              :aria-busy="deletingId === s.id"
               :disabled="deletingId === s.id || rotatingId === s.id"
               @click="deleteAccount(s)"
             >

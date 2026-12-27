@@ -18,8 +18,13 @@ test('a rotation shows the new secret once', async ({ page }) => {
     await expect(page.getByText('Secret of "etl-bot" rotated — copy the new secret now')).toBeVisible()
     await expect(page.getByText('rotated-secret-17')).toBeVisible()
     await expect(page.getByText('The old secret no longer works.', { exact: false })).toBeVisible()
+    // While it is on screen nothing may replace it.
+    await expect(page.getByTitle('Rotate secret')).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'New account' })).toBeDisabled()
     await page.getByRole('button', { name: "I've saved the secret" }).click()
     await expect(page.getByText('rotated-secret-17')).toHaveCount(0)
+    await expect(page.getByTitle('Rotate secret')).toBeEnabled()
+    expect(api.bodies['LakekeeperUserService/RotateUserSecret']).toHaveLength(1)
 })
 
 test('a rotation against a changed account is refused, reloaded, and goes through next', async ({ page }) => {
