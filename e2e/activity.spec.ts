@@ -173,7 +173,8 @@ test('a pipeline, a transformation and a workflow show their own activity', asyn
     await page.goto(`/pipelines?pipeline=${ORDERS}`)
     const feed = page.getByTestId('pipeline-runs').getByTestId('activity-feed')
     await expect(feed.getByTestId('activity-event')).toHaveCount(2)
-    expect(listBodies(api).at(-1)).toMatchObject({ resourceKind: 'pipeline', resourceName: 'orders', pageSize: 5 })
+    // Its changes only: an agent's reads of it would push them out.
+    expect(listBodies(api).at(-1)).toMatchObject({ resourceKind: 'pipeline', resourceName: 'orders', pageSize: 5, categories: ['change', 'system'] })
     await feed.getByTestId('activity-feed-all').click()
     await expect(page).toHaveURL(/\/activity\?kind=pipeline&resource=orders$/)
     await expect(page.getByTestId('activity-list').getByTestId('activity-event')).toHaveCount(2)
@@ -218,12 +219,16 @@ test("a token's events show beside it", async ({ page }) => {
     await expect(feed.getByTestId('activity-event')).toHaveCount(1)
     await expect(feed).toContainText('Agent called run_query')
     expect(listBodies(api).at(-1)).toMatchObject({ credentialId: 'tok-1' })
+    // Every category: its reads too (an empty list is not sent).
+    expect(listBodies(api).at(-1)?.categories ?? []).toEqual([])
 
     // The administrator's list of everyone's tokens has the same.
     const bob = page.getByTestId('agents-workspace-token-row').filter({ hasText: "bob's notebook" })
     await bob.getByTestId('token-activity-toggle').click()
     await expect(bob.getByTestId('activity-feed').getByTestId('activity-event')).toHaveCount(1)
     expect(listBodies(api).at(-1)).toMatchObject({ credentialId: 'tok-b1' })
+    // Beside a token, each event says what it changed.
+    await expect(bob.getByTestId('activity-feed')).toContainText('nightly_orders')
     await bob.getByTestId('activity-feed-all').click()
     await expect(page).toHaveURL(/\/activity\?credential=tok-b1$/)
 })
