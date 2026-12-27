@@ -351,7 +351,10 @@ async function submit() {
         schedule: form.schedule.trim(),
         writeDisposition: form.writeDisposition,
         mergeStrategy: form.writeDisposition === 'merge' ? form.mergeStrategy : '',
-        enabled: true,
+        // The proto field is a plain bool, so the edit says it: as stored. The
+        // form has no switch for it; a paused pipeline stays paused (and a
+        // scheduled one does not start running) because someone edited it.
+        enabled: editEnabled.value,
       })
       toast.success(t('pipelinesUi.toast.updated'))
     } else {
@@ -423,6 +426,8 @@ const editDependants = ref<Dependants | null>(null)
 // The version the form was filled from: a save over a change made since
 // (another tab, MCP, a git push) is refused instead of overwriting it.
 const editVersion = ref('')
+// The pipeline's enabled flag as read with editVersion; the save sends it back.
+const editEnabled = ref(true)
 
 // The form's own upload or delete moves the pipeline's version and its
 // files list. Before each, the version is read: still the one the form was
@@ -449,6 +454,7 @@ async function afterFilesWrite() {
     const p = (await pipelineClient.getPipeline({ id: editId.value })).pipeline
     if (!p) return
     editVersion.value = p.version
+    editEnabled.value = p.enabled
     if (p.sourceType === source.value.id) applySourceConfig(p.sourceType, p.sourceConfig)
   } catch {
     // The save stays against the version read; a conflict says so then.
@@ -467,6 +473,7 @@ async function loadForEdit() {
     editDependants.value = null
     if (p.deletionPending && p.deletionRefused) void loadDependants({ kind: 'pipeline', id: p.id }).then((d) => (editDependants.value = d))
     editVersion.value = p.version
+    editEnabled.value = p.enabled
     form.name = p.displayName || p.name
     form.slug = p.slug
     form.datasetName = p.datasetName

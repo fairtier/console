@@ -261,6 +261,16 @@ reads the version, and only if nobody else moved it does it take the new
 version and files list afterwards, so its save is not refused for its own
 upload but still is for someone else's change. A workspace-api older than 0.62 ignores the field.
 
+Pausing and resuming is the list's job: a pipeline's or a transformation's
+Enable/Disable (row menu) and a workflow's switch send the flag alone
+(`SetPipelineEnabled`, `SetTransformationEnabled`, `SetWorkflowEnabled`,
+workspace-api 0.88.0 for the first two) with the listed version; an API
+older than that answers `Unimplemented`, and the Console falls back to the
+full update against the same version. The pipeline and transformation
+edit forms have no enabled control and send the stored value back unchanged
+(the field is a plain bool), so editing a paused pipeline never resumes it. The list marks a
+paused pipeline's schedule as not running.
+
 A repository's push mirror, the workspace's Google OAuth client and a
 catalog service account's removal send theirs too (workspace-api 0.64+,
 where `"0"` means "none is set yet"). Their forms always ask for the token

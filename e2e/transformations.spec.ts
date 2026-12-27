@@ -57,8 +57,44 @@ test('an edit sends the list, an empty field clears it, a pause sends the flag a
     // SetTransformationEnabled: no definition is resent, so neither is a name
     // stored before the workspace refused spaces around one.
     await expect.poll(() => api.bodies['TransformationService/SetTransformationEnabled']?.length ?? 0).toBe(1)
-    expect(api.bodies['TransformationService/SetTransformationEnabled']![0]!).toEqual({ id: marts.id })
+    // Against the version the edit left it at: the list was read again.
+    expect(api.bodies['TransformationService/SetTransformationEnabled']![0]!).toEqual({ id: marts.id, expectedVersion: String(Number(marts.version) + 1) })
     expect(api.bodies['TransformationService/UpdateTransformation']).toHaveLength(1)
+})
+
+test('a transformation changed since it was listed is not switched: the list reloads and the next try goes through', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { enabledChangedMeanwhile: true })
+    await page.goto('/transformations')
+    const stgOrders = TRANSFORMATIONS[0]!
+
+    await page.getByTestId('transformation-menu').nth(0).click()
+    await page.getByRole('button', { name: 'Disable', exact: true }).click()
+    await expect(page.getByText('This was changed since it was loaded, so nothing was saved.')).toBeVisible()
+    await expect.poll(() => api.calls.filter((c) => c === 'TransformationService/ListTransformations').length).toBe(2)
+
+    await page.getByTestId('transformation-menu').nth(0).click()
+    await page.getByRole('button', { name: 'Disable', exact: true }).click()
+    await expect.poll(() => api.bodies['TransformationService/SetTransformationEnabled']?.length ?? 0).toBe(2)
+    await page.getByTestId('transformation-menu').nth(0).click()
+    await expect(page.getByRole('button', { name: 'Enable', exact: true })).toBeVisible()
+    const sent = api.bodies['TransformationService/SetTransformationEnabled']!
+    expect(sent.map((b) => b.expectedVersion)).toEqual([stgOrders.version, String(Number(stgOrders.version) + 1)])
+})
+
+test('an API before SetTransformationEnabled gets the full update, against the listed version', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { noSetEnabled: true })
+    await page.goto('/transformations')
+    const stgOrders = TRANSFORMATIONS[0]!
+
+    await page.getByTestId('transformation-menu').nth(0).click()
+    await page.getByRole('button', { name: 'Disable', exact: true }).click()
+    await expect.poll(() => api.bodies['TransformationService/UpdateTransformation']?.length ?? 0).toBe(1)
+    const update = api.bodies['TransformationService/UpdateTransformation']![0]!
+    expect(update.id).toBe(stgOrders.id)
+    expect(update.expectedVersion).toBe(stgOrders.version)
+    expect(update.enabled ?? false).toBe(false)
+    await page.getByTestId('transformation-menu').nth(0).click()
+    await expect(page.getByRole('button', { name: 'Enable', exact: true })).toBeVisible()
 })
 
 test('the dbt files editor still toasts a save, keeps the editor, and asks Rill nothing', async ({ page }) => {

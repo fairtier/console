@@ -241,6 +241,59 @@ async function runNow(id: string) {
   }
 }
 
+// The flag alone, against the version listed: an update would resend the
+// whole definition, and with it a name stored before a rule that now refuses
+// it. A workspace-api older than SetPipelineEnabled (0.88.0, also after a
+// rollback across it) answers Unimplemented: then the full update, from the
+// stored pipeline as GetPipeline reads it.
+async function setPipelineEnabled(p: Pipeline, enabled: boolean) {
+  try {
+    await pipelineClient.setPipelineEnabled({ id: p.id, expectedVersion: p.version, enabled })
+    return
+  } catch (err) {
+    if (!(err instanceof ConnectError && err.code === Code.Unimplemented)) throw err
+  }
+  const stored = (await pipelineClient.getPipeline({ id: p.id })).pipeline
+  if (!stored) throw new ConnectError('pipeline not found', Code.NotFound)
+  // The list's version, not the one just read: a change made after the list
+  // was shown is refused rather than switched over unseen.
+  // Empty source_credentials keeps the stored ones.
+  await pipelineClient.updatePipeline({
+    id: p.id,
+    expectedVersion: p.version,
+    name: stored.displayName || stored.name,
+    displayName: stored.displayName || stored.name,
+    slug: stored.slug,
+    sourceType: stored.sourceType,
+    sourceConfig: stored.sourceConfig,
+    sourceCredentials: '',
+    datasetName: stored.datasetName,
+    schedule: stored.schedule,
+    writeDisposition: stored.writeDisposition,
+    mergeStrategy: stored.mergeStrategy,
+    enabled,
+  })
+}
+
+async function toggleEnabled(p: Pipeline) {
+  closeMenus()
+  const enabled = !p.enabled
+  try {
+    await setPipelineEnabled(p, enabled)
+    toast.success(enabled ? t('pipelinesUi.toast.enabled') : t('pipelinesUi.toast.paused'))
+    await loadPipelines(true)
+  } catch (err) {
+    // Changed meanwhile: show it as it is now, to decide again.
+    if (versionConflict(err)) loadPipelines(true).catch(() => {})
+    toast.error(errorMessage(err, t('pipelinesUi.toast.enableFailed')))
+  }
+}
+
+// A paused pipeline keeps its schedule, which does not fire meanwhile.
+function pausedSchedule(p: Pipeline): boolean {
+  return !p.archivedAt && !p.enabled && !!p.schedule.trim()
+}
+
 function editPipeline(id: string) {
   closeMenus()
   router.push({ name: 'pipeline-new', query: { id } })
@@ -424,8 +477,11 @@ async function deletePipeline(p: Pipeline) {
 
         <!-- Schedule -->
         <div
-          :title="p.archivedAt ? undefined : scheduleTooltip(p.schedule)"
-          style="font-size:13px; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+          :title="p.archivedAt ? undefined : pausedSchedule(p) ? `${t('pipelinesUi.pausedSchedule')} ${scheduleTooltip(p.schedule)}` : scheduleTooltip(p.schedule)"
+          :data-paused="pausedSchedule(p) || undefined"
+          data-testid="pipeline-schedule"
+          style="font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+          :style="pausedSchedule(p) ? { color: 'var(--ink-3)', textDecoration: 'line-through' } : { color: 'var(--ink-2)' }"
         >{{ p.archivedAt ? '—' : humanizeSchedule(p.schedule) }}</div>
 
         <!-- State (enabled, or when it was deleted) -->
@@ -433,7 +489,7 @@ async function deletePipeline(p: Pipeline) {
           <StatusChip status="off" :label="t('pipelinesUi.state.deleted')" />
           <div style="font-size:11.5px; color:var(--ink-3); margin-top:3px;">{{ formatRelative(p.archivedAt) }}</div>
         </div>
-        <div v-else>
+        <div v-else data-testid="pipeline-state">
           <StatusChip
             :status="p.enabled ? 'active' : 'off'"
             :label="p.enabled ? t('pipelinesUi.state.on') : t('pipelinesUi.state.paused')"
@@ -494,6 +550,13 @@ async function deletePipeline(p: Pipeline) {
                 style="display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border:none; border-radius:8px; background:transparent; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600; color:var(--ink); text-align:left;"
               >
                 <Icon name="play" :size="15" />{{ t('pipelinesUi.menu.runNow') }}
+              </button>
+              <button
+                data-testid="pipeline-toggle-enabled"
+                @click="toggleEnabled(p)"
+                style="display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border:none; border-radius:8px; background:transparent; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600; color:var(--ink); text-align:left;"
+              >
+                <Icon :name="p.enabled ? 'x' : 'check'" :size="15" />{{ p.enabled ? t('pipelinesUi.menu.disable') : t('pipelinesUi.menu.enable') }}
               </button>
               <button
                 @click="editPipeline(p.id)"

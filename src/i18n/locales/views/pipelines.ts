@@ -36,6 +36,8 @@ export default {
         empty: 'No deleted pipelines. A deleted pipeline is kept here with its run history.',
       },
       manualOnly: 'Manual only',
+      // The schedule cell's tooltip on a paused pipeline, before the schedule.
+      pausedSchedule: 'Paused: does not run on this schedule until enabled.',
       neverRun: 'Never run',
       // Run warnings by code (src/lib/runWarnings.ts). An unknown code shows
       // the box's own message instead.
@@ -60,6 +62,8 @@ export default {
       },
       menu: {
         runNow: 'Run now',
+        enable: 'Enable',
+        disable: 'Disable',
         edit: 'Edit',
         delete: 'Delete',
         purge: 'Delete permanently',
@@ -73,6 +77,9 @@ export default {
       toast: {
         triggered: 'Run started',
         triggerFailed: 'Could not start the run',
+        enabled: 'Pipeline enabled',
+        paused: 'Pipeline paused',
+        enableFailed: 'Could not change the pipeline',
         deleted: 'Pipeline deleted',
         deleteFailed: 'Could not delete the pipeline',
         purged: 'Pipeline deleted permanently',
@@ -415,6 +422,7 @@ export default {
         empty: 'Žádné smazané pipelines. Smazaný pipeline tu zůstává i s historií běhů.',
       },
       manualOnly: 'Jen ručně',
+      pausedSchedule: 'Pozastaveno: podle tohoto plánu se nespustí, dokud ho nezapnete.',
       neverRun: 'Zatím nespuštěno',
       runWarnings: {
         codes: {
@@ -436,6 +444,8 @@ export default {
       },
       menu: {
         runNow: 'Spustit nyní',
+        enable: 'Zapnout',
+        disable: 'Pozastavit',
         edit: 'Upravit',
         delete: 'Smazat',
         purge: 'Smazat natrvalo',
@@ -449,6 +459,9 @@ export default {
       toast: {
         triggered: 'Běh spuštěn',
         triggerFailed: 'Běh se nepodařilo spustit',
+        enabled: 'Pipeline zapnut',
+        paused: 'Pipeline pozastaven',
+        enableFailed: 'Pipeline se nepodařilo změnit',
         deleted: 'Pipeline smazán',
         deleteFailed: 'Pipeline se nepodařilo smazat',
         purged: 'Pipeline smazán natrvalo',
