@@ -14,6 +14,7 @@ import {
     matchesOutcome,
     mcpTool,
     outcomeTone,
+    refName,
     refusalOf,
     resourceRoute,
     sameResource,
@@ -146,6 +147,9 @@ describe('how an event reads', () => {
         expect(shortSha('0123456789abcdef0123456789abcdef01234567')).toBe('01234567')
         expect(formatSize(512)).toBe('512 B')
         expect(formatSize(1536)).toBe('1.5 KB')
+        expect(refName('refs/heads/main')).toBe('main')
+        expect(refName('refs/tags/v1')).toBe('v1')
+        expect(refName('refs/pull/1/head')).toBe('refs/pull/1/head')
     })
 })
 

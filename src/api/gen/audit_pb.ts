@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file audit.proto.
  */
 export const file_audit: GenFile = /*@__PURE__*/
-  fileDesc("CgthdWRpdC5wcm90bxIIYXVkaXQudjEi3gEKFkxpc3RBdWRpdEV2ZW50c1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkSFQoNcmVzb3VyY2Vfa2luZBgDIAEoCRIVCg1yZXNvdXJjZV9uYW1lGAQgASgJEhQKDHJlc291cmNlX3VpZBgFIAEoCRIQCghhY3Rvcl9pZBgGIAEoCRIVCg1jcmVkZW50aWFsX2lkGAcgASgJEhIKCmNhdGVnb3JpZXMYCCADKAkSDQoFc2luY2UYCSABKAkSDQoFdW50aWwYCiABKAkiWAoXTGlzdEF1ZGl0RXZlbnRzUmVzcG9uc2USJAoGZXZlbnRzGAEgAygLMhQuYXVkaXQudjEuQXVkaXRFdmVudBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiNgoUR2V0QXVkaXRFdmVudFJlcXVlc3QSCgoCaWQYASABKAkSEgoKY29tbWl0X3NoYRgCIAEoCSI8ChVHZXRBdWRpdEV2ZW50UmVzcG9uc2USIwoFZXZlbnQYASABKAsyFC5hdWRpdC52MS5BdWRpdEV2ZW50IukCCgpBdWRpdEV2ZW50EgoKAmlkGAEgASgJEhEKCXBhcmVudF9pZBgCIAEoCRITCgtvY2N1cnJlZF9hdBgDIAEoCRITCgtmaW5pc2hlZF9hdBgEIAEoCRIQCghjYXRlZ29yeRgFIAEoCRIOCgZhY3Rpb24YBiABKAkSEQoJcHJvY2VkdXJlGAcgASgJEg8KB291dGNvbWUYCCABKAkSEgoKZXJyb3JfY29kZRgJIAEoCRIeCgVhY3RvchgKIAEoCzIPLmF1ZGl0LnYxLkFjdG9yEiQKCHJlc291cmNlGAsgASgLMhIuYXVkaXQudjEuUmVzb3VyY2USFgoOdmVyc2lvbl9iZWZvcmUYDCABKAkSFQoNdmVyc2lvbl9hZnRlchgNIAEoCRIPCgdjb21taXRzGA4gAygJEiAKBmRldGFpbBgPIAEoCzIQLmF1ZGl0LnYxLkRldGFpbBIQCgh0cmFjZV9pZBgQIAEoCSLJAQoFQWN0b3ISDAoEa2luZBgBIAEoCRIKCgJpZBgCIAEoCRINCgVsYWJlbBgDIAEoCRIXCg9jcmVkZW50aWFsX2tpbmQYBCABKAkSFQoNY3JlZGVudGlhbF9pZBgFIAEoCRIYChBjcmVkZW50aWFsX2xhYmVsGAYgASgJEg4KBmNsaWVudBgHIAEoCRISCgp1c2VyX2FnZW50GAggASgJEhEKCWNsaWVudF9pcBgJIAEoCRIWCg5jb3JyZWxhdGlvbl9pZBgKIAEoCSIzCghSZXNvdXJjZRIMCgRraW5kGAEgASgJEgwKBG5hbWUYAiABKAkSCwoDdWlkGAMgASgJIvgCCgZEZXRhaWwSDgoGZmllbGRzGAEgAygJEiYKB3NlY3JldHMYAiADKAsyFS5hdWRpdC52MS5TZWNyZXRGaWVsZBIjCgVmaWxlcxgDIAMoCzIULmF1ZGl0LnYxLkZpbGVDaGFuZ2USIwoDc3FsGAQgASgLMhYuYXVkaXQudjEuU3FsU3RhdGVtZW50Eg4KBnJ1bl9pZBgFIAEoCRIRCgltaW50ZWRfYnkYBiABKAkSDgoGc2NvcGVzGAcgAygJEhIKCmV4cGlyZXNfYXQYCCABKAkSFgoOY2xhaW1lZF9hdXRob3IYCSABKAkSFQoNY29tbWl0c190b3RhbBgKIAEoBRIZChFjb21taXRzX3RydW5jYXRlZBgLIAEoCBITCgtlcnJvcl9maWVsZBgMIAEoCRIMCgR0b29sGA0gASgJEhEKCXRydW5jYXRlZBgOIAEoCBIOCgZwdXNoZXIYDyABKAkSFQoNcHVzaGVyX3NvdXJjZRgQIAEoCSIxCgtTZWNyZXRGaWVsZBINCgVmaWVsZBgBIAEoCRITCgtmaW5nZXJwcmludBgCIAEoCSKCAQoKRmlsZUNoYW5nZRIMCgRyZXBvGAEgASgJEgwKBHBhdGgYAiABKAkSEwoLYmxvYl9iZWZvcmUYAyABKAkSEgoKYmxvYl9hZnRlchgEIAEoCRIOCgZjb21taXQYBSABKAkSDwoHZGVsZXRlZBgGIAEoCBIOCgZicmFuY2gYByABKAkiKwoMU3FsU3RhdGVtZW50EgwKBGtpbmQYASABKAkSDQoFYnl0ZXMYAiABKAUyvAEKDEF1ZGl0U2VydmljZRJYCg9MaXN0QXVkaXRFdmVudHMSIC5hdWRpdC52MS5MaXN0QXVkaXRFdmVudHNSZXF1ZXN0GiEuYXVkaXQudjEuTGlzdEF1ZGl0RXZlbnRzUmVzcG9uc2UiABJSCg1HZXRBdWRpdEV2ZW50Eh4uYXVkaXQudjEuR2V0QXVkaXRFdmVudFJlcXVlc3QaHy5hdWRpdC52MS5HZXRBdWRpdEV2ZW50UmVzcG9uc2UiAEI6WjhnaXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vYXVkaXQvdjE7YXVkaXR2MWIGcHJvdG8z");
+  fileDesc("CgthdWRpdC5wcm90bxIIYXVkaXQudjEi3gEKFkxpc3RBdWRpdEV2ZW50c1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkSFQoNcmVzb3VyY2Vfa2luZBgDIAEoCRIVCg1yZXNvdXJjZV9uYW1lGAQgASgJEhQKDHJlc291cmNlX3VpZBgFIAEoCRIQCghhY3Rvcl9pZBgGIAEoCRIVCg1jcmVkZW50aWFsX2lkGAcgASgJEhIKCmNhdGVnb3JpZXMYCCADKAkSDQoFc2luY2UYCSABKAkSDQoFdW50aWwYCiABKAkiWAoXTGlzdEF1ZGl0RXZlbnRzUmVzcG9uc2USJAoGZXZlbnRzGAEgAygLMhQuYXVkaXQudjEuQXVkaXRFdmVudBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiNgoUR2V0QXVkaXRFdmVudFJlcXVlc3QSCgoCaWQYASABKAkSEgoKY29tbWl0X3NoYRgCIAEoCSI8ChVHZXRBdWRpdEV2ZW50UmVzcG9uc2USIwoFZXZlbnQYASABKAsyFC5hdWRpdC52MS5BdWRpdEV2ZW50IukCCgpBdWRpdEV2ZW50EgoKAmlkGAEgASgJEhEKCXBhcmVudF9pZBgCIAEoCRITCgtvY2N1cnJlZF9hdBgDIAEoCRITCgtmaW5pc2hlZF9hdBgEIAEoCRIQCghjYXRlZ29yeRgFIAEoCRIOCgZhY3Rpb24YBiABKAkSEQoJcHJvY2VkdXJlGAcgASgJEg8KB291dGNvbWUYCCABKAkSEgoKZXJyb3JfY29kZRgJIAEoCRIeCgVhY3RvchgKIAEoCzIPLmF1ZGl0LnYxLkFjdG9yEiQKCHJlc291cmNlGAsgASgLMhIuYXVkaXQudjEuUmVzb3VyY2USFgoOdmVyc2lvbl9iZWZvcmUYDCABKAkSFQoNdmVyc2lvbl9hZnRlchgNIAEoCRIPCgdjb21taXRzGA4gAygJEiAKBmRldGFpbBgPIAEoCzIQLmF1ZGl0LnYxLkRldGFpbBIQCgh0cmFjZV9pZBgQIAEoCSLJAQoFQWN0b3ISDAoEa2luZBgBIAEoCRIKCgJpZBgCIAEoCRINCgVsYWJlbBgDIAEoCRIXCg9jcmVkZW50aWFsX2tpbmQYBCABKAkSFQoNY3JlZGVudGlhbF9pZBgFIAEoCRIYChBjcmVkZW50aWFsX2xhYmVsGAYgASgJEg4KBmNsaWVudBgHIAEoCRISCgp1c2VyX2FnZW50GAggASgJEhEKCWNsaWVudF9pcBgJIAEoCRIWCg5jb3JyZWxhdGlvbl9pZBgKIAEoCSIzCghSZXNvdXJjZRIMCgRraW5kGAEgASgJEgwKBG5hbWUYAiABKAkSCwoDdWlkGAMgASgJIrIDCgZEZXRhaWwSDgoGZmllbGRzGAEgAygJEiYKB3NlY3JldHMYAiADKAsyFS5hdWRpdC52MS5TZWNyZXRGaWVsZBIjCgVmaWxlcxgDIAMoCzIULmF1ZGl0LnYxLkZpbGVDaGFuZ2USIwoDc3FsGAQgASgLMhYuYXVkaXQudjEuU3FsU3RhdGVtZW50Eg4KBnJ1bl9pZBgFIAEoCRIRCgltaW50ZWRfYnkYBiABKAkSDgoGc2NvcGVzGAcgAygJEhIKCmV4cGlyZXNfYXQYCCABKAkSFgoOY2xhaW1lZF9hdXRob3IYCSABKAkSFQoNY29tbWl0c190b3RhbBgKIAEoBRIZChFjb21taXRzX3RydW5jYXRlZBgLIAEoCBITCgtlcnJvcl9maWVsZBgMIAEoCRIMCgR0b29sGA0gASgJEhEKCXRydW5jYXRlZBgOIAEoCBIOCgZwdXNoZXIYDyABKAkSFQoNcHVzaGVyX3NvdXJjZRgQIAEoCRIeCgZwdXNoZXMYESADKAsyDi5hdWRpdC52MS5QdXNoEhgKEHB1c2hlc190cnVuY2F0ZWQYEiABKAgiSAoEUHVzaBIOCgZwdXNoZXIYASABKAkSDgoGc291cmNlGAIgASgJEgsKA3JlZhgDIAEoCRITCgtyZWNlaXZlZF9hdBgEIAEoCSIxCgtTZWNyZXRGaWVsZBINCgVmaWVsZBgBIAEoCRITCgtmaW5nZXJwcmludBgCIAEoCSKCAQoKRmlsZUNoYW5nZRIMCgRyZXBvGAEgASgJEgwKBHBhdGgYAiABKAkSEwoLYmxvYl9iZWZvcmUYAyABKAkSEgoKYmxvYl9hZnRlchgEIAEoCRIOCgZjb21taXQYBSABKAkSDwoHZGVsZXRlZBgGIAEoCBIOCgZicmFuY2gYByABKAkiKwoMU3FsU3RhdGVtZW50EgwKBGtpbmQYASABKAkSDQoFYnl0ZXMYAiABKAUyvAEKDEF1ZGl0U2VydmljZRJYCg9MaXN0QXVkaXRFdmVudHMSIC5hdWRpdC52MS5MaXN0QXVkaXRFdmVudHNSZXF1ZXN0GiEuYXVkaXQudjEuTGlzdEF1ZGl0RXZlbnRzUmVzcG9uc2UiABJSCg1HZXRBdWRpdEV2ZW50Eh4uYXVkaXQudjEuR2V0QXVkaXRFdmVudFJlcXVlc3QaHy5hdWRpdC52MS5HZXRBdWRpdEV2ZW50UmVzcG9uc2UiAEI6WjhnaXRodWIuY29tL2ZhaXJ0aWVyL3dvcmtzcGFjZS1hcGkvcHJvdG8vYXVkaXQvdjE7YXVkaXR2MWIGcHJvdG8z");
 
 /**
  * @generated from message audit.v1.ListAuditEventsRequest
@@ -509,6 +509,23 @@ export type Detail = Message<"audit.v1.Detail"> & {
    * @generated from field: string pusher_source = 16;
    */
   pusherSource: string;
+
+  /**
+   * Every push known to have brought the newest listed commit, oldest
+   * first, pusher's among them: a push repeated after it was undone (A to
+   * B, B to A, A to B again, perhaps by another account) is one of its own,
+   * as is a push of the commit to another branch. At most 20, the newest;
+   * pushes_truncated when there were more. Empty when no push of the commit
+   * is known.
+   *
+   * @generated from field: repeated audit.v1.Push pushes = 17;
+   */
+  pushes: Push[];
+
+  /**
+   * @generated from field: bool pushes_truncated = 18;
+   */
+  pushesTruncated: boolean;
 };
 
 /**
@@ -517,6 +534,51 @@ export type Detail = Message<"audit.v1.Detail"> & {
  */
 export const DetailSchema: GenMessage<Detail> = /*@__PURE__*/
   messageDesc(file_audit, 7);
+
+/**
+ * One push of a commit, as the workspace's Gitea reported it.
+ *
+ * @generated from message audit.v1.Push
+ */
+export type Push = Message<"audit.v1.Push"> & {
+  /**
+   * The Gitea account that pushed; empty when the record does not name it
+   * (a feed entry that hid the account: unverified).
+   *
+   * @generated from field: string pusher = 1;
+   */
+  pusher: string;
+
+  /**
+   * "webhook" (a signed delivery) or "feed" (a missed delivery filled in
+   * from the repository's activity feed).
+   *
+   * @generated from field: string source = 2;
+   */
+  source: string;
+
+  /**
+   * The ref the push moved, for example refs/heads/main.
+   *
+   * @generated from field: string ref = 3;
+   */
+  ref: string;
+
+  /**
+   * When the workspace took the push in (RFC 3339): its delivery, or, for a
+   * push filled in from the feed, the next delivery to the ref.
+   *
+   * @generated from field: string received_at = 4;
+   */
+  receivedAt: string;
+};
+
+/**
+ * Describes the message audit.v1.Push.
+ * Use `create(PushSchema)` to create a new message.
+ */
+export const PushSchema: GenMessage<Push> = /*@__PURE__*/
+  messageDesc(file_audit, 8);
 
 /**
  * @generated from message audit.v1.SecretField
@@ -541,7 +603,7 @@ export type SecretField = Message<"audit.v1.SecretField"> & {
  * Use `create(SecretFieldSchema)` to create a new message.
  */
 export const SecretFieldSchema: GenMessage<SecretField> = /*@__PURE__*/
-  messageDesc(file_audit, 8);
+  messageDesc(file_audit, 9);
 
 /**
  * @generated from message audit.v1.FileChange
@@ -591,7 +653,7 @@ export type FileChange = Message<"audit.v1.FileChange"> & {
  * Use `create(FileChangeSchema)` to create a new message.
  */
 export const FileChangeSchema: GenMessage<FileChange> = /*@__PURE__*/
-  messageDesc(file_audit, 9);
+  messageDesc(file_audit, 10);
 
 /**
  * @generated from message audit.v1.SqlStatement
@@ -615,7 +677,7 @@ export type SqlStatement = Message<"audit.v1.SqlStatement"> & {
  * Use `create(SqlStatementSchema)` to create a new message.
  */
 export const SqlStatementSchema: GenMessage<SqlStatement> = /*@__PURE__*/
-  messageDesc(file_audit, 10);
+  messageDesc(file_audit, 11);
 
 /**
  * AuditService reads the workspace's audit trail: every change to the

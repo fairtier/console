@@ -11,7 +11,7 @@
 // Activity page turns into a filter; the sections ignore it.
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { AuditEvent } from '../../api/gen/audit_pb.js'
+import type { AuditEvent, Push } from '../../api/gen/audit_pb.js'
 import {
     TONE_STYLE,
     actionVerb,
@@ -21,6 +21,7 @@ import {
     knownOutcome,
     mcpTool,
     outcomeTone,
+    refName,
     resourceRoute,
 } from '../../lib/audit'
 import { commitRepo } from '../../lib/gitLinks'
@@ -137,6 +138,10 @@ const rows = computed<Row[]>(() => {
     // Who pushed, as the workspace's Gitea reported it: shown beside the
     // claimed author on every git event, "not recorded" included.
     if (d?.claimedAuthor || d?.pusherSource) out.push({ key: 'pusher', label: t('activityUi.detail.pusher'), value: pusherText(d.pusher, d.pusherSource) })
+    // Every push of that commit when there was more than one: a push
+    // repeated after it was undone (perhaps by someone else), or one to
+    // another branch first.
+    if (d && d.pushes.length > 1) out.push({ key: 'pushes', label: t('activityUi.detail.pushes'), value: pushesText(d.pushes, d.pushesTruncated) })
     if (e.errorCode) out.push({ key: 'error', label: t('activityUi.detail.errorCode'), value: e.errorCode, mono: true })
     if (d?.errorField) out.push({ key: 'errorField', label: t('activityUi.detail.errorField'), value: d.errorField, mono: true })
     if (a?.userAgent) out.push({ key: 'ua', label: t('activityUi.detail.userAgent'), value: a.userAgent, mono: true })
@@ -152,6 +157,18 @@ const rows = computed<Row[]>(() => {
 function pusherText(pusher: string, source: string): string {
     if (source === 'feed') return pusher ? t('activityUi.detail.pusherFeed', { login: pusher }) : t('activityUi.detail.pusherHidden')
     return pusher || t('activityUi.detail.pusherUnknown')
+}
+
+// pushesText lists the pushes oldest first: who, to which branch, when.
+function pushesText(pushes: readonly Push[], truncated: boolean): string {
+    const listed = pushes.map((p) => {
+        const at = new Date(p.receivedAt)
+        const when = Number.isNaN(at.getTime()) ? p.receivedAt : at.toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' })
+        const where = p.ref ? ` → ${refName(p.ref)}` : ''
+        return `${pusherText(p.pusher, p.source)}${where}${when ? ` · ${when}` : ''}`
+    })
+    if (truncated) listed.unshift(t('activityUi.detail.pushesEarlier'))
+    return listed.join('; ')
 }
 
 // Enter or Space on the row toggles it; on a button or link inside it, that
