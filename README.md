@@ -503,8 +503,9 @@ narrows to it.
 An edit pushed to git shows the author its commit claims and, beside it,
 "Pushed by": the Gitea account that pushed it (workspace-api 0.101.0 and
 later). Where the activity feed filled in a missed delivery it says so,
-and where the feed hides the account it says unverified; an older API
-sends no pusher and the row says "not recorded".
+and where the feed hides the account it says unverified; where no push
+is known (an older API, or a push the workspace never saw) the row says
+"not recorded".
 
 What a caller sees is workspace-api's rule, not the Console's: an
 administrator sees every event; anyone else the change and system events

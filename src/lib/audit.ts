@@ -34,7 +34,7 @@ export const RESOURCE_KINDS = [
     'oauth_client',
     'push_mirror',
     // push_webhook.create / .replace: the workspace keeping its push webhook
-    // on a repository (workspace-api 0.100.0).
+    // on a repository (workspace-api 0.101.0).
     'push_webhook',
     'alert_webhook',
     'query',
