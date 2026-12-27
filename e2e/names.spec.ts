@@ -124,3 +124,15 @@ test('a new connection whose name would be refused opens no consent popup', asyn
     expect(popups).toBe(0)
     expect(api.bodies['ConnectionService/CreateConnection']).toBeUndefined()
 })
+
+test('a new connection name is sent without the spaces typed around it', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto('/integrations')
+    await page.getByTestId('connection-display-name').fill(' Finance')
+    const popup = page.waitForEvent('popup')
+    await page.getByRole('button', { name: 'Connect Google', exact: true }).click()
+    // The trimmed name passes the check: the consent popup opens.
+    await (await popup).close()
+    await expect(page.getByTestId('connection-display-name-error')).toHaveCount(0)
+    expect(api.bodies['ConnectionService/CreateConnection']).toBeUndefined()
+})

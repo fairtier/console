@@ -75,7 +75,9 @@ async function connect() {
   if (busy.value || slugInvalid.value) return
   // Checked by the server's rule before the consent popup opens: refused
   // after it, the sign-in would have to be given again.
-  if (displayNameRefusedLocally(newDisplayName.value)) {
+  // The value the store sends (trimmed).
+  const displayName = newDisplayName.value.trim()
+  if (displayNameRefusedLocally(displayName)) {
     displayNameError.value = t('common.displayNameSpaces')
     return
   }
@@ -92,7 +94,7 @@ async function connect() {
     // refuse. A Drive pipeline widens it from the wizard, on the same account.
     const grant = await connectGoogle()
     await store.createFromGoogleGrant(grant.grant_id, {
-      displayName: newDisplayName.value,
+      displayName,
       // Sent only when typed: a derived preview is the server's to derive
       // (and to make free).
       slug: slugTouched.value ? newSlug.value : '',

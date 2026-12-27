@@ -295,7 +295,7 @@ const iconBtn = (disabled: boolean) => ({
             @input="onSlugInput(($event.target as HTMLInputElement).value)"
           />
         </label>
-        <span v-if="fieldErrors.slug || slugInvalid" id="workflow-slug-error" role="alert" style="display:block; margin-top:6px; font-size:12px; color:var(--err);">{{ fieldErrors.slug || t('workflowsUi.form.slugInvalid') }}</span>
+        <span v-if="fieldErrors.slug || slugInvalid" id="workflow-slug-error" style="display:block; margin-top:6px; font-size:12px; color:var(--err);">{{ fieldErrors.slug || t('workflowsUi.form.slugInvalid') }}</span>
         <span v-else style="display:block; margin-top:6px; font-size:12px; color:var(--ink-3);">{{ workflow ? (form.slug ? t('workflowsUi.form.slugFixed', { path: `workflows/${form.slug}.yaml` }) : '') : t('workflowsUi.form.slugHint', { path: `workflows/${form.slug || '…'}.yaml` }) }}</span>
       </div>
       <div>

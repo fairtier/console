@@ -407,16 +407,38 @@ async function triggerNow(id: string) {
   }
 }
 
+// A workspace-api older than SetTransformationEnabled (0.88.0, also after a
+// rollback across it) answers Unimplemented: then the full update, as before.
+async function setTransformationEnabled(tr: Transformation, enabled: boolean) {
+  try {
+    await transformationClient.setTransformationEnabled({ id: tr.id, expectedVersion: tr.version, enabled })
+    return
+  } catch (err) {
+    if (!(err instanceof ConnectError && err.code === Code.Unimplemented)) throw err
+  }
+  // git_credentials "" = keep existing.
+  await transformationClient.updateTransformation({
+    id: tr.id,
+    expectedVersion: tr.version,
+    name: tr.displayName || tr.name,
+    displayName: tr.displayName || tr.name,
+    slug: tr.slug,
+    repoUrl: tr.repoUrl,
+    repoRef: tr.repoRef,
+    gitCredentials: '',
+    schedule: tr.schedule,
+    triggerAfterPipelineId: tr.triggerAfterPipelineId,
+    dbtSelector: tr.dbtSelector,
+    enabled,
+  })
+}
+
 async function toggleEnabled(tr: Transformation) {
   closeMenus()
   try {
     // The flag alone: an update would resend the whole definition, and with
     // it a name stored before a rule that now refuses it.
-    await transformationClient.setTransformationEnabled({
-      id: tr.id,
-      expectedVersion: tr.version,
-      enabled: !tr.enabled,
-    })
+    await setTransformationEnabled(tr, !tr.enabled)
     await loadTransformations()
   } catch (err) {
     // Changed meanwhile: show it as it is now, to decide again.
