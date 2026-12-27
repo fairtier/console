@@ -288,6 +288,8 @@ a create or a rotation is under way) neither Rotate secret nor New account
 starts another, since its answer would replace a secret nobody has saved
 yet, whose predecessor no longer works. Any failed rotation reloads the
 list: a conflict, or an answer lost after the secret was already replaced.
+A create runs once: Enter pressed again while one is under way is ignored,
+as the disabled button is.
 A new account's name is checked as workspace-api checks it, a DNS label
 (lowercase letters, digits and hyphens, at most 63), before it is sent.
 
@@ -420,14 +422,18 @@ outage, so there a *member* answer is asked again by the next view (an
 
 Gated this way: **Delete permanently** on a deleted pipeline
 (`PurgePipeline`), which a member sees as a note instead, and the **Failure
-webhook** card's Set, Send test, Replace and Remove (below). The AI agents
+webhook** card's Set, Send test, Replace and Remove (below), and on
+**Service accounts** New account, Rotate secret and Delete account
+(workspace-api 0.98+: each hands out catalog credentials, an admin-role
+account's included), which a member sees as a note under the title while
+the list stays readable. The AI agents
 page's administrator section (above) reads `can_administer` from its own
 token list. A WhoAmI *administrator* or *member* answer is kept until the
 page is reloaded (someone promoted meanwhile reloads to see the action); an
 *unknown* one is asked again by the next view that needs it. Every other destructive action in the
 Console is open to every member server-side (deleting a pipeline,
 transformation, workflow, Google connection, uploaded file or repo file;
-removing or rotating the secret of a catalog service account, the Google OAuth client, a push mirror
+the Google OAuth client, a push mirror
 or the demo project; revoking one's own access token), so the Console offers
 it to every member.
 

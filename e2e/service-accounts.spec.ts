@@ -10,7 +10,7 @@ const STALE = 'This was changed since it was loaded, so nothing was saved.'
 const confirmWith = (page: Page, label: string) => page.getByRole('button', { name: label, exact: true }).last().click()
 
 test('a rotation shows the new secret once', async ({ page }) => {
-    const api = await fakeWorkspaceApi(page, { settings: true })
+    const api = await fakeWorkspaceApi(page, { settings: true, admin: true })
     await page.goto('/service-accounts')
     await page.getByTitle('Rotate secret').click()
     await confirmWith(page, 'Rotate secret')
@@ -28,7 +28,7 @@ test('a rotation shows the new secret once', async ({ page }) => {
 })
 
 test('a create form left open cannot replace a rotated secret', async ({ page }) => {
-    const api = await fakeWorkspaceApi(page, { settings: true })
+    const api = await fakeWorkspaceApi(page, { settings: true, admin: true })
     await page.goto('/service-accounts')
     await page.getByRole('button', { name: 'New account' }).click()
     await page.getByPlaceholder('etl-bot').fill('new-bot')
@@ -42,7 +42,7 @@ test('a create form left open cannot replace a rotated secret', async ({ page })
 })
 
 test('a rotation against a changed account is refused, reloaded, and goes through next', async ({ page }) => {
-    const api = await fakeWorkspaceApi(page, { settings: true, settingsChangedMeanwhile: true })
+    const api = await fakeWorkspaceApi(page, { settings: true, settingsChangedMeanwhile: true, admin: true })
     await page.goto('/service-accounts')
     await page.getByTitle('Rotate secret').click()
     await confirmWith(page, 'Rotate secret')
@@ -56,11 +56,68 @@ test('a rotation against a changed account is refused, reloaded, and goes throug
 })
 
 test('a name that is no DNS label is refused before it is sent', async ({ page }) => {
-    const api = await fakeWorkspaceApi(page, { settings: true })
+    const api = await fakeWorkspaceApi(page, { settings: true, admin: true })
     await page.goto('/service-accounts')
     await page.getByRole('button', { name: 'New account' }).click()
     await page.getByPlaceholder('etl-bot').fill('ETL_bot')
     await page.getByRole('button', { name: 'Create account' }).click()
     await expect(page.getByText('Use lowercase letters, digits and hyphens', { exact: false })).toBeVisible()
     expect(api.bodies['LakekeeperUserService/AddUser']).toBeUndefined()
+})
+
+// workspace-api 0.98+: adding, rotating and deleting are an administrator's.
+test('a member sees the accounts but is offered no change to them', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { settings: true })
+    await page.goto('/service-accounts')
+    await expect(page.getByText('etl-bot')).toBeVisible()
+    await expect(page.getByTestId('service-accounts-admin-only')).toHaveText('Only an administrator can create, rotate or delete service accounts.')
+    await expect(page.getByRole('button', { name: 'New account' })).toHaveCount(0)
+    await expect(page.getByTitle('Rotate secret')).toHaveCount(0)
+    await expect(page.getByTitle('Delete account')).toHaveCount(0)
+    for (const rpc of ['AddUser', 'RotateUserSecret', 'RemoveUser']) expect(api.bodies[`LakekeeperUserService/${rpc}`]).toBeUndefined()
+})
+
+// The role could not be asked: the actions stay on offer, and the server's
+// refusal is what the person sees.
+test('with the role unknown the actions stay offered and the server refusal is shown', async ({ page }) => {
+    await fakeWorkspaceApi(page, { settings: true, members: 'unavailable' })
+    const whoAmI = page.waitForResponse((r) => r.url().endsWith('MemberService/WhoAmI'))
+    await page.goto('/service-accounts')
+    await whoAmI
+    await expect(page.getByText('etl-bot')).toBeVisible()
+    await expect(page.getByTestId('service-accounts-admin-only')).toHaveCount(0)
+    await page.getByTitle('Rotate secret').click()
+    await confirmWith(page, 'Rotate secret')
+    await expect(page.getByText("the workspace's member list is unavailable")).toBeVisible()
+    await expect(page.getByText('rotated-secret', { exact: false })).toHaveCount(0)
+})
+
+// The role answered "member" after the form was opened: the form closes.
+test('a create form opened before the role answered closes for a member', async ({ page }) => {
+    let release: () => void = () => {}
+    const held = new Promise<void>((r) => (release = r))
+    await fakeWorkspaceApi(page, { settings: true })
+    await page.route('**/*MemberService/WhoAmI', async (route) => {
+        await held
+        await route.fallback()
+    })
+    await page.goto('/service-accounts')
+    await page.getByRole('button', { name: 'New account' }).click()
+    await expect(page.getByPlaceholder('etl-bot')).toBeVisible()
+    release()
+    await expect(page.getByPlaceholder('etl-bot')).toHaveCount(0)
+    await expect(page.getByTestId('service-accounts-admin-only')).toBeVisible()
+})
+
+test('Enter pressed again during a create makes one account', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { settings: true, admin: true })
+    await page.goto('/service-accounts')
+    await page.getByRole('button', { name: 'New account' }).click()
+    const name = page.getByPlaceholder('etl-bot')
+    await name.fill('new-bot')
+    await name.press('Enter')
+    await name.press('Enter')
+    await name.press('Enter')
+    await expect(page.getByText('new-secret-new-bot')).toBeVisible()
+    expect(api.bodies['LakekeeperUserService/AddUser']).toHaveLength(1)
 })

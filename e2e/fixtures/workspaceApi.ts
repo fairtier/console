@@ -905,6 +905,13 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
         oauth: { configured: !!opts.settings, clientId: opts.settings ? 'app.apps.googleusercontent.com' : '', version: opts.settings ? '3' : '0' },
         mirrors: {} as Record<string, { configured: boolean; version: string }>,
     }
+    // workspace-api 0.98+: a change to a service account is an
+    // administrator's, asked of the member directory as WhoAmI is.
+    const refuseServiceAccountChange = (route: Route) => {
+        if (opts.members === 'unavailable') return fail(route, 'unavailable', "the workspace's member list is unavailable")
+        if (!opts.admin) return fail(route, 'permission_denied', 'only a workspace administrator can add, change, remove or rotate a catalog service account')
+        return null
+    }
     const staleOnce = new Set(opts.settingsChangedMeanwhile ? ['user', 'user-rotate', 'oauth', 'mirror', 'oauth-set'] : [])
     // The first removal of each kind finds it changed (its version moved).
     const changedFirst = (kind: string, bump: () => void) => {
@@ -1361,6 +1368,10 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 return ok(route, { users: settings.users })
             case 'LakekeeperUserService/RotateUserSecret': {
                 if (!opts.settings) break
+                {
+                    const refused = refuseServiceAccountChange(route)
+                    if (refused) return refused
+                }
                 const u = settings.users.find((x) => x.id === body.userId)
                 if (!u) return fail(route, 'not_found', 'service account not found')
                 changedFirst('user-rotate', () => (u.version = '9'))
@@ -1368,11 +1379,23 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 u.version = String(Number(u.version) + 10)
                 return ok(route, { user: u, clientId: u.clientId, clientSecret: 'rotated-secret-' + u.version })
             }
-            case 'LakekeeperUserService/AddUser':
+            case 'LakekeeperUserService/AddUser': {
                 if (!opts.settings) break
-                return fail(route, 'invalid_argument', 'the fake takes no new service accounts')
+                const refused = refuseServiceAccountChange(route)
+                if (refused) return refused
+                // Slow enough that a second Enter lands while it is under way.
+                await new Promise((r) => setTimeout(r, 400))
+                const name = String(body.name)
+                const u = { id: 'sa-' + name, name, role: String(body.role), warehouse: String(body.warehouseName), clientId: name, version: '1' }
+                settings.users.push(u)
+                return ok(route, { user: u, clientId: u.clientId, clientSecret: 'new-secret-' + name })
+            }
             case 'LakekeeperUserService/RemoveUser': {
                 if (!opts.settings) break
+                {
+                    const refused = refuseServiceAccountChange(route)
+                    if (refused) return refused
+                }
                 const u = settings.users.find((x) => x.id === body.userId)
                 if (!u) return fail(route, 'not_found', 'service account not found')
                 changedFirst('user', () => (u.version = '8'))
