@@ -350,7 +350,10 @@ export function auditEvents(): Json[] {
             id: 'ev-001', occurredAt: ago(5), finishedAt: ago(5), category: 'change', action: 'pipeline.update',
             procedure: '/pipeline.v1.PipelineService/UpdatePipeline', outcome: 'ok', actor: person(ME, 'Test User'),
             resource: { kind: 'pipeline', name: 'orders', uid: orders.id }, versionBefore: '3', versionAfter: '4', commits: [AUDIT_COMMIT],
-            detail: { fields: ['display_name', 'schedule', 'source_credentials'], secrets: [{ field: 'source_credentials', fingerprint: 'a1b2c3d4e5f60718293a4b5c' }] },
+            detail: {
+                fields: ['display_name', 'schedule', 'source_credentials'], secrets: [{ field: 'source_credentials', fingerprint: 'a1b2c3d4e5f60718293a4b5c' }],
+                files: [{ repo: 'pipelines', path: 'pipelines/orders.yaml', commit: AUDIT_COMMIT }],
+            },
             traceId: '4bf92f3577b34da6a3ce929d0e0e4736',
         },
         {
@@ -747,6 +750,12 @@ export interface FakeOptions {
      * Unset: Unimplemented, as an API older than the trail answers.
      */
     audit?: true | Json[] | 'denied' | 'unavailable'
+    /**
+     * The bootstrap document's `gitea_web_url` and `gitea_owner`
+     * (workspace-api 0.90.0+), for commit links. Unset: neither is sent, as
+     * an older API does.
+     */
+    gitWeb?: { url: string; owner: string }
 }
 
 /**
@@ -856,6 +865,10 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 if (opts.mcp) doc.mcp_url = opts.mcpUrl ?? `${API}/mcp`
                 capabilities.mcp_oauth = !!opts.mcp && !!opts.mcpOAuthClients
                 if (opts.mcp && opts.mcpOAuthClients) doc.mcp_oauth_clients = opts.mcpOAuthClients
+            }
+            if (opts.gitWeb) {
+                doc.gitea_web_url = opts.gitWeb.url
+                doc.gitea_owner = opts.gitWeb.owner
             }
             return ok(route, doc)
         }

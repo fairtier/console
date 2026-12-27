@@ -72,11 +72,19 @@ function oneOf<T extends string>(v: string, allowed: readonly T[]): T | '' {
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 
+/**
+ * Whether a yyyy-mm-dd names a day of the calendar. 2026-02-31 does not, and
+ * is refused rather than read as the 3rd of March, as Date would.
+ */
+export function isCalendarDay(day: string): boolean {
+    return localDay(day) !== null
+}
+
 /** The filter a URL names (a deep link from a resource, a token, a reload). */
 export function filterFromQuery(q: Query): ActivityFilter {
     const range = oneOf(str(q.range), RANGES) || 'all'
-    const from = DATE.test(str(q.from)) ? str(q.from) : ''
-    const to = DATE.test(str(q.to)) ? str(q.to) : ''
+    const from = isCalendarDay(str(q.from)) ? str(q.from) : ''
+    const to = isCalendarDay(str(q.to)) ? str(q.to) : ''
     return {
         category: oneOf(str(q.category), CATEGORIES),
         kind: str(q.kind),
@@ -110,12 +118,18 @@ export function filterToQuery(f: ActivityFilter): Record<string, string> {
 const HOUR = 3_600_000
 const RANGE_MS: Record<'24h' | '7d' | '30d', number> = { '24h': 24 * HOUR, '7d': 7 * 24 * HOUR, '30d': 30 * 24 * HOUR }
 
-/** A local yyyy-mm-dd as the start of that day, or null for none / nonsense. */
+/**
+ * A local yyyy-mm-dd as the start of that day, or null for none / nonsense.
+ * A day the month does not have is nonsense: Date rolls it over into the next
+ * month, so the parts are checked against what it made of them.
+ */
 function localDay(day: string): Date | null {
     if (!DATE.test(day)) return null
     const [y, m, d] = day.split('-').map(Number) as [number, number, number]
     const date = new Date(y, m - 1, d)
-    return Number.isNaN(date.getTime()) ? null : date
+    if (Number.isNaN(date.getTime())) return null
+    if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d) return null
+    return date
 }
 
 /** The RFC 3339 bounds of a filter's window: since inclusive, until exclusive. */
@@ -321,4 +335,30 @@ export function formatSize(bytes: number): string {
  */
 export function matchesOutcome(outcome: string, wanted: string): boolean {
     return !wanted || outcome === wanted
+}
+
+/**
+ * Whether an event is about the resource with this uid. A slug can name two
+ * resources in turn (a pipeline archived, then one re-created under its slug),
+ * so where the event carries a uid it decides; an event without one (a file
+ * git changed before the workspace took it in) is matched by its slug alone,
+ * which the list request already did. No uid to match: every event is kept.
+ */
+export function sameResource(ev: { resource?: { uid: string } }, uid: string): boolean {
+    if (!uid) return true
+    const evUid = ev.resource?.uid ?? ''
+    return !evUid || evUid === uid
+}
+
+/**
+ * Whether the trail's controls beside a resource or a token (the clock
+ * buttons) are worth showing, after a first read of the trail: not on an API
+ * without it, nor to a caller it refuses, since they would open nothing. A
+ * read that failed for another reason may work next time, and the section
+ * then says so with a retry, so the controls stay.
+ */
+export function trailShownAfter(err: unknown): boolean {
+    if (err === null || err === undefined) return true
+    const r = refusalOf(err)
+    return r !== 'unserved' && r !== 'denied'
 }

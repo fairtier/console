@@ -82,6 +82,14 @@ export interface WorkspaceBootstrap {
     /** Present only while the app is enabled. */
     cube_url?: string
     duckflight_url?: string
+    /**
+     * The browser-facing address of the workspace's Gitea and the user its
+     * repositories belong to (workspace-api 0.90.0+), for links to
+     * `<gitea_web_url>/<gitea_owner>/<repo>/commit/<sha>`. An older API omits
+     * both, and a commit then reads as its sha (lib/gitLinks.ts).
+     */
+    gitea_web_url?: string
+    gitea_owner?: string
     /** The MCP endpoint; present only while `capabilities.mcp` is true. */
     mcp_url?: string
     /**

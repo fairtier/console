@@ -657,7 +657,7 @@ async function deletePipeline(p: Pipeline) {
             </div>
           </div>
         </div>
-        <ActivityFeed v-if="p.slug" kind="pipeline" :name="p.slug" />
+        <ActivityFeed v-if="p.slug" kind="pipeline" :name="p.slug" :uid="p.id" />
       </div>
       </template>
     </div>

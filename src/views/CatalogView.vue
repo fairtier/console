@@ -16,6 +16,7 @@ import SecretField from '../components/ui/SecretField.vue'
 import CodeSnippet from '../components/ui/CodeSnippet.vue'
 import Spinner from '../components/ui/Spinner.vue'
 import ActivityFeed from '../components/activity/ActivityFeed.vue'
+import { useAuditTrail } from '../composables/useAuditTrail'
 import { ConnectError, Code } from '@connectrpc/connect'
 import { deriveResourceName, isValidResourceName } from '../lib/pipelineName'
 
@@ -67,6 +68,8 @@ const whRenaming = ref(false)
 const canRenameWarehouses = computed(() => warehouses.value.some((w) => !!w.slug))
 // The warehouse whose activity is shown under its row (audit trail, by slug).
 const whActivityId = ref('')
+// The clock buttons only where the trail is served (useAuditTrail).
+const trail = useAuditTrail()
 // The version the rename started from (see GoogleConnectionsCard).
 const whRenameVersion = ref('')
 // The server's refusal of a name (spaces around it), shown under its input.
@@ -579,7 +582,7 @@ onMounted(async () => {
                             style="background:var(--accent-soft); color:var(--accent-soft-ink)"
                         >default</span>
                         <button
-                            v-if="w.slug && whRenamingId !== w.id"
+                            v-if="trail.shown.value && w.slug && whRenamingId !== w.id"
                             type="button"
                             data-testid="warehouse-activity-toggle"
                             class="flex h-[28px] w-[28px] items-center justify-center rounded-lg border bg-transparent text-ink-2 hover:border-accent hover:text-accent"
@@ -590,7 +593,7 @@ onMounted(async () => {
                             @click="whActivityId = whActivityId === w.id ? '' : w.id"
                         ><Icon name="clock" :size="13" /></button>
                     </div>
-                    <ActivityFeed v-if="whActivityId === w.id" kind="warehouse" :name="w.slug" :heading="false" class="mt-1.5 border-t border-dashed pt-1" style="border-color:var(--line)" />
+                    <ActivityFeed v-if="whActivityId === w.id" kind="warehouse" :name="w.slug" :uid="w.id" :heading="false" class="mt-1.5 border-t border-dashed pt-1" style="border-color:var(--line)" />
                     </div>
                 </div>
 

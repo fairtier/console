@@ -401,8 +401,13 @@ shows the rest the event carries: the action and the call, the version
 before and after, the fields sent, the commits, the statement's kind and
 size. The trail never holds a value, and the page shows none: a field sent
 is its name, a secret field its name and a fingerprint ("name only, value
-not recorded"). A commit is its short sha with a copy button, not a link:
-the workspace does not advertise a web address for its git server.
+not recorded"). A commit is its short sha with a copy button, linked to
+`<gitea_web_url>/<gitea_owner>/<repo>/commit/<sha>` when the bootstrap
+document advertises both (workspace-api 0.90.0+, `src/lib/gitLinks.ts`); the
+repository is the one of the file the commit wrote, or of a git event's one
+file. Without the two fields, or with no repository to name, the sha stays
+plain text. The pipeline version history and the repository editors' file
+history (Dashboards, the dbt project) link their commits the same way.
 
 Filters live in the URL (`src/lib/audit.ts`), so a reload keeps them and
 other pages link in: type (`category`: change, credentials, agent read,
@@ -410,7 +415,8 @@ system), resource type and name (`kind`, `resource`, the slug as the trail
 records it), who (`actor`, a person's subject or `ftw-token:<id>`), the
 credential (`credential`, a token's or OAuth client's id), the time
 (`range`: 24 hours, 7 or 30 days, or `from`/`to` dates, the "to" day
-included) and the outcome. ListAuditEvents has no outcome field, so the
+included; a day the month does not have, such as `2026-02-31`, is
+dropped, not rolled over) and the outcome. ListAuditEvents has no outcome field, so the
 outcome filter is the Console's: it matches among the pages read, reading
 on (up to five pages a step) until a page's worth matched, and says so.
 Clicking a person, a credential or a resource's filter icon in a row
@@ -429,10 +435,16 @@ The same list, five events and a link to the page filtered the same way
 pipeline's, a transformation's and a workflow's open row, and under a Google
 connection's and a warehouse's row (the clock button), all by kind and slug,
 which also catches an edit pushed to git (a resource's section lists its change
-and system events, so an agent polling it does not push its changes out); and beside each access token on
-the AI agents page, in the person's list and the administrator's, by the
-token's id (`credential_id`). There an API without the trail, or a refusal,
-hides the section rather than taking the page with it.
+and system events, so an agent polling it does not push its changes out). An
+event that carries a resource id must carry this resource's: a slug can name
+an archived pipeline and one re-created under it, and each sees its own
+(`sameResource`); an event without an id is matched by the slug alone. Beside
+each access token on the AI agents page, in the person's list and the
+administrator's, the list is by the token's id (`credential_id`). An API
+without the trail, or a refusal, hides the section rather than taking the
+page with it, and the clock buttons stay hidden until one small read
+(`src/composables/useAuditTrail.ts`, once a session) says the trail is
+served to the caller: on an older API they would open nothing.
 
 ## Server routes
 

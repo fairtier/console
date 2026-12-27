@@ -18,6 +18,7 @@ export default {
         backendToFollow: 'Backend bude doplněn',
         versionConflict: 'Mezitím to někdo změnil, a tak se nic neuložilo. Načtěte to znovu, podívejte se na změnu a svou změnu udělejte ještě jednou.',
         displayNameSpaces: 'Název nesmí začínat ani končit mezerou.',
+        openCommit: 'Otevřít commit v Gitu',
     },
     status: {
         active: 'Aktivní',

@@ -13,6 +13,7 @@ import { boxRepoClient } from '../api'
 import { errorMessage } from '../api/errors'
 import type { FileEntry, FileCommit } from '../api/gen/boxrepo_pb.js'
 import type { DraftFile } from '../api/gen/assist_pb.js'
+import CommitRef from './ui/CommitRef.vue'
 import Icon from './ui/Icon.vue'
 import Spinner from './ui/Spinner.vue'
 import { useToast } from '../composables/useToast'
@@ -802,7 +803,7 @@ onBeforeUnmount(() => {
             >
               <span style="color:var(--ink-2); flex:none; min-width:92px;">{{ formatRelative(c.date) }}</span>
               <span style="font-weight:600; flex:none; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ c.authorName }}</span>
-              <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--ink-3); flex:none;">{{ c.sha.slice(0, 8) }}</span>
+              <span style="font-size:11.5px; color:var(--ink-3); flex:none;"><CommitRef :sha="c.sha" :repo="repo" /></span>
               <span style="flex:1; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ commitSummary(c.message) }}</span>
               <button
                 @click="loadVersion(c)"

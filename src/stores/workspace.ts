@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { loadWorkspaceBootstrap } from '../api/workspaceBootstrap'
+import { gitWebFrom, type GitWeb } from '../lib/gitLinks'
 
 /**
  * Endpoints of the workspace's sibling services, for the pages that link out
@@ -66,6 +67,11 @@ export const useWorkspaceStore = defineStore('workspace', () => {
      */
     const mcpOAuth = ref(false)
     const mcpOAuthClients = ref<string[]>([])
+    /**
+     * Where the workspace's repositories are browsed, for commit links; null
+     * when the workspace does not say (the Console then shows the sha).
+     */
+    const gitWeb = ref<GitWeb | null>(null)
     const connectionDetails = ref<ConnectionDetails | null>(null)
     const isLoading = ref(false)
     const error = ref<string | null>(null)
@@ -112,6 +118,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
             mcpUrl.value = doc.mcp_url ?? ''
             mcpOAuth.value = doc.capabilities.mcp_oauth ?? false
             mcpOAuthClients.value = doc.mcp_oauth_clients ?? []
+            gitWeb.value = gitWebFrom(doc.gitea_web_url, doc.gitea_owner)
             dltEnabled.value = true
             connectionDetails.value = {
                 lakekeeperUrl: doc.lakekeeper_url ?? '',
@@ -143,6 +150,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         mcpUrl,
         mcpOAuth,
         mcpOAuthClients,
+        gitWeb,
         connectionDetails,
         isLoading,
         error,

@@ -22,9 +22,10 @@ import {
     mcpTool,
     outcomeTone,
     resourceRoute,
-    shortSha,
 } from '../../lib/audit'
+import { commitRepo } from '../../lib/gitLinks'
 import { formatRelative } from '../../lib/workflow'
+import CommitRef from '../ui/CommitRef.vue'
 import CopyButton from '../ui/CopyButton.vue'
 import Icon from '../ui/Icon.vue'
 import type { IconName } from '../ui/icons'
@@ -292,8 +293,7 @@ const COLS = computed(() => (props.compact ? '110px minmax(0,1.1fr) minmax(0,1.6
                 :data-sha="c"
                 class="inline-flex items-center gap-1 rounded-md py-[1px] pl-1.5 pr-[2px] font-mono text-[11.5px]"
                 style="background: var(--surface); border: 1px solid var(--line)"
-                :title="c"
-              >{{ shortSha(c) }}<CopyButton :value="c" :size="20" :aria-label="t('activityUi.detail.copyCommit')" /></span>
+              ><CommitRef :sha="c" :repo="commitRepo(ev, c)" /><CopyButton :value="c" :size="20" :aria-label="t('activityUi.detail.copyCommit')" /></span>
               <span v-if="commitsMore" style="color: var(--ink-3)">{{ t('activityUi.detail.commitsMore', { n: commitsMore }) }}</span>
             </div>
           </dd>

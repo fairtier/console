@@ -5,7 +5,8 @@
 // must not show the old filter's events. The outcome filter is applied here,
 // to the pages read (the RPC has no outcome field): with one set, a step
 // reads on until it has `want` matches, the trail ends, or `maxPages` pages
-// were read, so one click never walks the whole trail.
+// were read, so one click never walks the whole trail. A `keep` predicate
+// reads the same way.
 import { ref, shallowRef } from 'vue'
 import { auditClient } from '../api'
 import type { AuditEvent } from '../api/gen/audit_pb.js'
@@ -14,6 +15,11 @@ import { matchesOutcome, refusalOf, type ListFilter, type Refusal } from '../lib
 export interface AuditRead {
     filter: ListFilter
     outcome?: string
+    /**
+     * Keep only the events this says to, applied to the pages read like the
+     * outcome (the Activity section's own resource: lib/audit sameResource).
+     */
+    keep?: (e: AuditEvent) => boolean
 }
 
 export function useAuditEvents(opts: { pageSize: number; maxPages?: number }) {
@@ -31,13 +37,14 @@ export function useAuditEvents(opts: { pageSize: number; maxPages?: number }) {
 
     async function readPages(read: AuditRead, token: string, mySeq: number): Promise<void> {
         const want = opts.pageSize
-        const maxPages = read.outcome ? (opts.maxPages ?? 5) : 1
+        const maxPages = read.outcome || read.keep ? (opts.maxPages ?? 5) : 1
+        const keep = read.keep ?? (() => true)
         const found: AuditEvent[] = []
         let next = token
         for (let page = 0; page < maxPages; page++) {
             const resp = await auditClient.listAuditEvents({ ...read.filter, pageSize: opts.pageSize, pageToken: next })
             if (mySeq !== seq) return
-            found.push(...resp.events.filter((e) => matchesOutcome(e.outcome, read.outcome ?? '')))
+            found.push(...resp.events.filter((e) => matchesOutcome(e.outcome, read.outcome ?? '') && keep(e)))
             next = resp.nextPageToken
             if (!next || found.length >= want) break
         }

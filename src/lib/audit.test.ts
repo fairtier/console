@@ -7,14 +7,17 @@ import {
     filterToQuery,
     formatSize,
     fromGit,
+    isCalendarDay,
     listRequest,
     matchesOutcome,
     mcpTool,
     outcomeTone,
     refusalOf,
     resourceRoute,
+    sameResource,
     shortSha,
     timeBounds,
+    trailShownAfter,
 } from './audit'
 
 describe('the filter in the URL', () => {
@@ -57,6 +60,16 @@ describe('the request a filter sends', () => {
         const { since, until } = timeBounds({ ...emptyFilter(), range: 'custom', from: '2026-12-01', to: '2026-12-02' }, now)
         expect(new Date(since).getTime()).toBe(new Date(2026, 11, 1).getTime())
         expect(new Date(until).getTime()).toBe(new Date(2026, 11, 3).getTime())
+    })
+
+    test('a day the month does not have is refused, not rolled over', () => {
+        const f = filterFromQuery({ range: 'custom', from: '2026-02-31', to: '2026-13-01' })
+        expect(f.from).toBe('')
+        expect(f.to).toBe('')
+        expect(filterFromQuery({ range: 'custom', from: '2028-02-29' }).from).toBe('2028-02-29')
+        expect(isCalendarDay('2027-02-29')).toBe(false)
+        // Typed into the filter rather than read from the URL: no bound at all.
+        expect(timeBounds({ ...emptyFilter(), range: 'custom', from: '2026-02-31', to: '2026-04-31' }, now)).toEqual({ since: '', until: '' })
     })
 
     test('the outcome is not a request field; the category is a one-item list', () => {
@@ -119,5 +132,25 @@ describe('how an event reads', () => {
         expect(shortSha('0123456789abcdef0123456789abcdef01234567')).toBe('01234567')
         expect(formatSize(512)).toBe('512 B')
         expect(formatSize(1536)).toBe('1.5 KB')
+    })
+})
+
+describe("a resource's own events", () => {
+    test('an event carrying a uid must carry this one; one without is kept by its slug', () => {
+        expect(sameResource({ resource: { uid: 'p-1' } }, 'p-1')).toBe(true)
+        expect(sameResource({ resource: { uid: 'p-2' } }, 'p-1')).toBe(false)
+        expect(sameResource({ resource: { uid: '' } }, 'p-1')).toBe(true)
+        expect(sameResource({}, 'p-1')).toBe(true)
+        expect(sameResource({ resource: { uid: 'p-2' } }, '')).toBe(true)
+    })
+})
+
+describe('the clock buttons', () => {
+    test('stay away from an API without the trail and from a caller it refuses', () => {
+        expect(trailShownAfter(null)).toBe(true)
+        expect(trailShownAfter(new ConnectError('', Code.Unimplemented))).toBe(false)
+        expect(trailShownAfter(new ConnectError('', Code.PermissionDenied))).toBe(false)
+        // Worth another try: the section says so.
+        expect(trailShownAfter(new ConnectError('', Code.Unavailable))).toBe(true)
     })
 })
