@@ -199,6 +199,29 @@ test('a split PostgreSQL pipeline opens filled in and asks for the password only
     expect(body.sourceCredentials ?? '').toBe('')
 })
 
+test('an edit keeps the pipeline paused or on as it was, against the version it was read at', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { testable: ['sql_database'] })
+
+    // Paused (and scheduled): the save says so, rather than switching it on.
+    await page.goto(`/pipelines/new?id=${String(POSTGRES_SPLIT_PIPELINE.id)}`)
+    await expect(page.getByLabel('Host')).toHaveValue('db.example.com')
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect.poll(() => api.bodies['PipelineService/UpdatePipeline']?.length ?? 0).toBe(1)
+    const paused = api.bodies['PipelineService/UpdatePipeline']![0]! as { enabled?: boolean; expectedVersion?: string }
+    // A plain bool: false is the default, absent on the wire.
+    expect(paused.enabled ?? false).toBe(false)
+    expect(paused.expectedVersion).toBe(POSTGRES_SPLIT_PIPELINE.version)
+
+    // On: stays on.
+    await page.goto(`/pipelines/new?id=${String(POSTGRES_PIPELINE.id)}`)
+    await expect(page.getByTestId('pg-stored-url')).toBeVisible()
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect.poll(() => api.bodies['PipelineService/UpdatePipeline']?.length ?? 0).toBe(2)
+    const on = api.bodies['PipelineService/UpdatePipeline']![1]! as { enabled?: boolean; expectedVersion?: string }
+    expect(on.enabled).toBe(true)
+    expect(on.expectedVersion).toBe(POSTGRES_PIPELINE.version)
+})
+
 test('a PostgreSQL pipeline with a stored connection string keeps it, and converts to fields only when asked', async ({ page }) => {
     const api = await fakeWorkspaceApi(page, { testable: ['sql_database'] })
     await page.goto(`/pipelines/new?id=${String(POSTGRES_PIPELINE.id)}`)
@@ -236,7 +259,8 @@ test('a PostgreSQL pipeline with a stored connection string keeps it, and conver
     expect(kept.sourceCredentials ?? '').toBe('')
 
     // Converting for real needs everything, password included. (The save
-    // went back to the list; the fake keeps the pipeline as it was.)
+    // went back to the list; the fake keeps the definition as it was, at a
+    // new version the form reads again.)
     await page.goto(`/pipelines/new?id=${String(POSTGRES_PIPELINE.id)}`)
     await expect(page.getByTestId('pg-stored-url')).toBeVisible()
     await page.getByRole('button', { name: 'Convert to fields' }).click()
@@ -590,4 +614,81 @@ test('a password typed for one database type does not follow a switch to another
     await expect(page.getByLabel('Password')).toHaveValue('')
     await page.getByRole('button', { name: 'Advanced JSON' }).click()
     await expect(page.getByLabel('Source Credentials (JSON)')).toHaveValue('')
+})
+
+test('the list pauses and resumes a pipeline with the flag alone, against the version listed', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto('/pipelines')
+    const [orders, , webEvents] = PIPELINES as [(typeof PIPELINES)[number], unknown, (typeof PIPELINES)[number]]
+
+    // A paused pipeline says so, and its schedule reads as not running.
+    await expect(page.getByTestId('pipeline-state').nth(2)).toHaveText('Paused')
+    await expect(page.getByTestId('pipeline-schedule').nth(2)).toHaveAttribute('data-paused', 'true')
+    await expect(page.getByTestId('pipeline-schedule').nth(2)).toHaveAttribute('title', /^Paused: does not run on this schedule until enabled\./)
+    await expect(page.getByTestId('pipeline-state').nth(0)).toHaveText('On')
+    await expect(page.getByTestId('pipeline-schedule').nth(0)).not.toHaveAttribute('data-paused')
+
+    await page.getByTestId('pipeline-menu').nth(0).click()
+    await page.getByRole('button', { name: 'Disable', exact: true }).click()
+    await expect(page.getByText('Pipeline paused')).toBeVisible()
+    await expect(page.getByTestId('pipeline-state').nth(0)).toHaveText('Paused')
+    await expect(page.getByTestId('pipeline-schedule').nth(0)).toHaveAttribute('data-paused', 'true')
+    // enabled false is the proto default, absent on the wire.
+    expect(api.bodies['PipelineService/SetPipelineEnabled']![0]!).toEqual({ id: orders.id, expectedVersion: orders.version })
+
+    // Again, against the version the pause left it at.
+    await page.getByTestId('pipeline-menu').nth(0).click()
+    await page.getByRole('button', { name: 'Enable', exact: true }).click()
+    await expect(page.getByTestId('pipeline-state').nth(0)).toHaveText('On')
+    expect(api.bodies['PipelineService/SetPipelineEnabled']![1]!).toEqual({ id: orders.id, enabled: true, expectedVersion: String(Number(orders.version) + 1) })
+
+    await page.getByTestId('pipeline-menu').nth(2).click()
+    await page.getByRole('button', { name: 'Enable', exact: true }).click()
+    await expect(page.getByTestId('pipeline-state').nth(2)).toHaveText('On')
+    expect(api.bodies['PipelineService/SetPipelineEnabled']![2]!).toEqual({ id: webEvents.id, enabled: true, expectedVersion: webEvents.version })
+    // No definition resent.
+    expect(api.calls).not.toContain('PipelineService/UpdatePipeline')
+})
+
+test('a pipeline changed since it was listed is not switched: the list reloads and the next try goes through', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { enabledChangedMeanwhile: true })
+    await page.goto('/pipelines')
+    const orders = PIPELINES[0]!
+
+    await page.getByTestId('pipeline-menu').nth(0).click()
+    await page.getByRole('button', { name: 'Disable', exact: true }).click()
+    await expect(page.getByText('This was changed since it was loaded, so nothing was saved.')).toBeVisible()
+    await expect(page.getByTestId('pipeline-state').nth(0)).toHaveText('On')
+    await expect.poll(() => api.calls.filter((c) => c === 'PipelineService/ListPipelines').length).toBe(2)
+
+    await page.getByTestId('pipeline-menu').nth(0).click()
+    await page.getByRole('button', { name: 'Disable', exact: true }).click()
+    await expect(page.getByTestId('pipeline-state').nth(0)).toHaveText('Paused')
+    const sent = api.bodies['PipelineService/SetPipelineEnabled']!
+    expect(sent.map((b) => b.expectedVersion)).toEqual([orders.version, String(Number(orders.version) + 1)])
+})
+
+test('an API before SetPipelineEnabled gets the full update, with the stored definition and the listed version', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { noSetEnabled: true })
+    await page.goto('/pipelines')
+    const customers = PIPELINES[1]!
+
+    await page.getByTestId('pipeline-menu').nth(1).click()
+    await page.getByRole('button', { name: 'Disable', exact: true }).click()
+    await expect(page.getByTestId('pipeline-state').nth(1)).toHaveText('Paused')
+    const update = api.bodies['PipelineService/UpdatePipeline']![0]! as Record<string, unknown>
+    expect(update.id).toBe(customers.id)
+    expect(update.expectedVersion).toBe(customers.version)
+    expect(update.enabled ?? false).toBe(false)
+    expect(update.sourceType).toBe(customers.sourceType)
+    expect(update.sourceConfig).toBe(customers.sourceConfig)
+    expect(update.datasetName).toBe(customers.datasetName)
+    expect(update.schedule ?? '').toBe(customers.schedule)
+    // How it writes is kept: merge, upsert.
+    expect(update.writeDisposition).toBe(customers.writeDisposition)
+    expect(update.mergeStrategy).toBe(customers.mergeStrategy)
+    expect(update.name).toBe(customers.name)
+    expect(update.displayName).toBe(customers.name)
+    // Empty = keep the stored credentials.
+    expect(update.sourceCredentials ?? '').toBe('')
 })

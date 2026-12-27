@@ -29,9 +29,9 @@ const ORDERS_WARNINGS: Json[] = [
 
 export const PIPELINES: Json[] = [
     // Its last run (PIPELINE_RUNS) succeeded with two warnings; the list says so.
-    { id: '11111111-0000-4000-8000-000000000001', name: 'orders', sourceType: 'rest_api', sourceConfig: '{}', datasetName: 'raw_orders', schedule: '0 6 * * *', enabled: true, lastRunStatus: 'success', lastRunAt: ago(300), lastRunWarnings: ORDERS_WARNINGS },
-    { id: '11111111-0000-4000-8000-000000000002', name: 'customers', sourceType: 'rest_api', sourceConfig: '{}', datasetName: 'raw_customers', schedule: '', enabled: true, lastRunStatus: 'success', lastRunAt: ago(130) },
-    { id: '11111111-0000-4000-8000-000000000003', name: 'web_events', sourceType: 'duckdb', sourceConfig: '{}', datasetName: 'raw_events', schedule: '', enabled: false },
+    { id: '11111111-0000-4000-8000-000000000001', name: 'orders', sourceType: 'rest_api', sourceConfig: '{}', datasetName: 'raw_orders', schedule: '0 6 * * *', enabled: true, version: '3', lastRunStatus: 'success', lastRunAt: ago(300), lastRunWarnings: ORDERS_WARNINGS },
+    { id: '11111111-0000-4000-8000-000000000002', name: 'customers', sourceType: 'rest_api', sourceConfig: '{}', datasetName: 'raw_customers', schedule: '', writeDisposition: 'merge', mergeStrategy: 'upsert', enabled: true, version: '7', lastRunStatus: 'success', lastRunAt: ago(130) },
+    { id: '11111111-0000-4000-8000-000000000003', name: 'web_events', sourceType: 'duckdb', sourceConfig: '{}', datasetName: 'raw_events', schedule: '0 * * * *', enabled: false, version: '12' },
 ]
 /**
  * Recent runs by pipeline id, as GetPipeline serves them. The orders pipeline's
@@ -79,6 +79,7 @@ export const ARCHIVED_PIPELINE: Json = {
     lastRunStatus: 'success',
     lastRunAt: ago(90000),
     archivedAt: ago(3600),
+    version: '9',
 }
 
 /**
@@ -119,9 +120,10 @@ export const POSTGRES_SPLIT_PIPELINE: Json = {
         tables: ['payments'],
     }),
     datasetName: 'raw_shop',
-    schedule: '',
+    // Paused on a schedule: an edit must leave it paused, not start it.
+    schedule: '0 5 * * *',
     writeDisposition: 'append',
-    enabled: true,
+    enabled: false,
     version: '2',
 }
 
@@ -143,11 +145,12 @@ export const OLD_REST_PIPELINE: Json = {
     schedule: '',
     writeDisposition: 'replace',
     enabled: true,
+    version: '5',
 }
 
 export const TRANSFORMATIONS: Json[] = [
-    { id: '22222222-0000-4000-8000-000000000001', name: 'stg_orders', repoRef: 'main', dbtSelector: 'stg_orders', schedule: '', enabled: true, triggerAfterPipelineId: PIPELINES[0]!.id },
-    { id: '22222222-0000-4000-8000-000000000002', name: 'marts', repoRef: 'main', dbtSelector: 'marts', schedule: '', enabled: true, triggerAfterPipelineId: '', schemas: ['staging', 'marts'] },
+    { id: '22222222-0000-4000-8000-000000000001', name: 'stg_orders', repoRef: 'main', dbtSelector: 'stg_orders', schedule: '', enabled: true, version: '6', triggerAfterPipelineId: PIPELINES[0]!.id },
+    { id: '22222222-0000-4000-8000-000000000002', name: 'marts', repoRef: 'main', dbtSelector: 'marts', schedule: '', enabled: true, version: '8', triggerAfterPipelineId: '', schemas: ['staging', 'marts'] },
 ]
 const [orders, customers, webEvents] = PIPELINES as [Json, Json, Json, ...Json[]]
 const [stgOrders, marts] = TRANSFORMATIONS as [Json, Json, ...Json[]]
@@ -246,6 +249,7 @@ export const SCRATCH_PIPELINE: Json = {
     datasetName: 'raw_scratch',
     schedule: '',
     enabled: true,
+    version: '2',
 }
 
 /** A finished run of nightly_orders; `fail` stops it at stg_orders. */
@@ -435,6 +439,17 @@ function encodeVersionConflict(current: string, kind: string): string {
     return Buffer.from([...str(0x0a, current), ...str(0x12, kind)]).toString('base64').replace(/=+$/, '')
 }
 
+/**
+ * A write's expected_version checked as workspace-api checks it: empty is
+ * refused (INVALID_ARGUMENT), an older one is stale (ABORTED). Null when it
+ * goes through.
+ */
+function refuseVersion(route: Route, expected: unknown, current: Json, kind: string) {
+    if (!expected) return fail(route, 'invalid_argument', 'expected_version is required: read the resource and send its version')
+    if (String(expected) !== String(current.version)) return failStale(route, String(current.version), kind)
+    return null
+}
+
 /** A write against an older version, refused as workspace-api does. */
 function failStale(route: Route, current: string, kind: string) {
     const body = {
@@ -608,6 +623,18 @@ export interface FakeOptions {
     /** With `settings`: the repos start with no push mirror (version "0"). */
     noMirrors?: boolean
     /**
+     * Answer as a workspace-api from before 0.88.0: no SetPipelineEnabled or
+     * SetTransformationEnabled (a 404, read as Unimplemented).
+     */
+    noSetEnabled?: boolean
+    /**
+     * A pipeline and a transformation are changed by someone else just before
+     * the Console's first SetPipelineEnabled / SetTransformationEnabled: that
+     * write is refused as stale, the next one, made against what a reload
+     * lists, goes through.
+     */
+    enabledChangedMeanwhile?: boolean
+    /**
      * machine.v1 GetMachineStatus's answer (workspace-api 0.71+). Unset:
      * Unimplemented, as an older API answers.
      */
@@ -676,7 +703,24 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
         const drift = DRIFT[String(x.id)]
         return { slug: x.name, ...x, ...drift, ...(opts.driftHeld && drift?.deletionRefused ? { deletionRefused: false } : {}) }
     }
-    const livePipelines = () => [...PIPELINES, ...(opts.deleteRace ? [SCRATCH_PIPELINE] : [])].map(served)
+    // Pipelines and transformations as this fake stores them after a write
+    // (enabled, version), by id; the fixtures themselves are never changed,
+    // so one test's write is not the next one's starting point.
+    const written = new Map<string, Json>()
+    const stored = (x: Json): Json => written.get(String(x.id)) ?? x
+    const write = (x: Json, change: Json): Json => {
+        const next = { ...stored(x), ...change, version: String(Number(stored(x).version ?? 0) + 1) }
+        written.set(String(x.id), next)
+        return next
+    }
+    const staleEnabled = new Set(opts.enabledChangedMeanwhile ? ['pipeline', 'transformation'] : [])
+    // Someone else's change: the version moves, nothing the Console sees else.
+    const changedEnabledFirst = (kind: string, x: Json) => {
+        if (staleEnabled.delete(kind)) write(x, {})
+    }
+    const livePipelines = () => [...PIPELINES, ...(opts.deleteRace ? [SCRATCH_PIPELINE] : [])].map(stored).map(served)
+    const liveTransformations = () => TRANSFORMATIONS.map(stored).map(served)
+    const anyPipeline = (id: unknown) => [...livePipelines(), ...[OLD_REST_PIPELINE, ARCHIVED_PIPELINE, POSTGRES_PIPELINE, POSTGRES_SPLIT_PIPELINE].map(stored)].find((p) => p.id === id)
 
     await page.addInitScript(() => {
         localStorage.setItem('ft_access_token', 'e2e-token')
@@ -723,6 +767,9 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
         if (!opts.mcp && rpc.startsWith('AccessTokenService/')) {
             return route.fulfill({ status: 404, headers: { ...CORS, 'content-type': 'text/plain' }, body: '404 page not found\n' })
         }
+        if (opts.noSetEnabled && (rpc === 'PipelineService/SetPipelineEnabled' || rpc === 'TransformationService/SetTransformationEnabled')) {
+            return route.fulfill({ status: 404, headers: { ...CORS, 'content-type': 'text/plain' }, body: '404 page not found\n' })
+        }
         if (opts.members === 'legacy' && rpc.startsWith('MemberService/')) {
             return route.fulfill({ status: 404, headers: { ...CORS, 'content-type': 'text/plain' }, body: '404 page not found\n' })
         }
@@ -748,7 +795,7 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 if (!opts.machine) break
                 return ok(route, opts.machine)
             case 'TransformationService/ListTransformations':
-                return ok(route, { transformations: TRANSFORMATIONS.map(served) })
+                return ok(route, { transformations: liveTransformations() })
             case 'PipelineService/DeletePipeline': {
                 if (opts.deleteRace && body.id === SCRATCH_PIPELINE.id) {
                     const late = 'late_loader'
@@ -770,18 +817,33 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 return ok(route, { notifications, unreadCount: notifications.filter((n) => !n.read).length })
             }
             case 'PipelineService/GetPipeline': {
-                const pipeline = [...livePipelines(), OLD_REST_PIPELINE, ARCHIVED_PIPELINE, POSTGRES_PIPELINE, POSTGRES_SPLIT_PIPELINE].find((p) => p.id === body.id)
+                const pipeline = anyPipeline(body.id)
                 if (!pipeline) return fail(route, 'not_found', 'pipeline not found')
                 return ok(route, {
                     pipeline,
                     recentRuns: PIPELINE_RUNS[String(pipeline.id)] ?? [],
-                    ...(pipeline === POSTGRES_PIPELINE || pipeline === POSTGRES_SPLIT_PIPELINE ? { hasCredentials: true } : {}),
+                    ...(pipeline.id === POSTGRES_PIPELINE.id || pipeline.id === POSTGRES_SPLIT_PIPELINE.id ? { hasCredentials: true } : {}),
                 })
             }
             case 'PipelineService/CreatePipeline':
                 return refuseDisplayName(route, body.displayName) ?? ok(route, { pipeline: { id: '11111111-0000-4000-8000-0000000000ff', ...body } })
-            case 'PipelineService/UpdatePipeline':
-                return refuseDisplayName(route, body.displayName) ?? ok(route, { pipeline: { ...body } })
+            case 'PipelineService/UpdatePipeline': {
+                const pipeline = anyPipeline(body.id)
+                if (!pipeline) return fail(route, 'not_found', 'pipeline not found')
+                const refused = refuseDisplayName(route, body.displayName) ?? refuseVersion(route, body.expectedVersion, pipeline, 'pipeline')
+                if (refused) return refused
+                // enabled is a plain bool: absent in the JSON means false.
+                const saved = write(pipeline, { enabled: !!body.enabled })
+                return ok(route, { pipeline: { ...body, enabled: saved.enabled, version: saved.version } })
+            }
+            case 'PipelineService/SetPipelineEnabled': {
+                const pipeline = livePipelines().find((x) => x.id === body.id)
+                if (!pipeline) return fail(route, 'not_found', 'pipeline not found')
+                changedEnabledFirst('pipeline', pipeline)
+                const refused = refuseVersion(route, body.expectedVersion, stored(pipeline), 'pipeline')
+                if (refused) return refused
+                return ok(route, { pipeline: served(write(pipeline, { enabled: !!body.enabled })) })
+            }
             // The worker answers at once: the first poll finds it done.
             case 'PipelineService/TestSourceConnection':
                 return ok(route, { test: { id: 'st-1', sourceType: body.sourceType, status: 'pending' } })
@@ -790,24 +852,30 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                     test: { id: body.id, status: 'success', message: 'Connected. All 2 configured table(s) found', details: ['orders: found', 'customers: found'] },
                 })
             case 'TransformationService/GetTransformation': {
-                const transformation = TRANSFORMATIONS.map(served).find((x) => x.id === body.id)
+                const transformation = liveTransformations().find((x) => x.id === body.id)
                 if (!transformation) return fail(route, 'not_found', 'transformation not found')
                 return ok(route, { transformation, recentRuns: [] })
             }
             case 'TransformationService/CreateTransformation':
                 return refuseDisplayName(route, body.displayName) ?? ok(route, { transformation: { id: '22222222-0000-4000-8000-0000000000ff', ...body } })
             case 'TransformationService/UpdateTransformation': {
-                const refused = refuseDisplayName(route, body.displayName)
+                const transformation = liveTransformations().find((x) => x.id === body.id)
+                if (!transformation) return fail(route, 'not_found', 'transformation not found')
+                const refused = refuseDisplayName(route, body.displayName) ?? refuseVersion(route, body.expectedVersion, transformation, 'transformation')
                 if (refused) return refused
+                const saved = write(transformation, { enabled: !!body.enabled })
                 // The request wraps the list in SchemaList; the message is a plain list.
                 const { schemas, ...rest } = body as Json & { schemas?: { names?: string[] } }
-                return ok(route, { transformation: { ...rest, schemas: schemas?.names ?? [] } })
+                return ok(route, { transformation: { ...rest, enabled: saved.enabled, version: saved.version, schemas: schemas?.names ?? [] } })
             }
             case 'TransformationService/SetTransformationEnabled': {
                 // The flag alone: no name is sent, so none is checked.
-                const transformation = TRANSFORMATIONS.map(served).find((x) => x.id === body.id)
+                const transformation = liveTransformations().find((x) => x.id === body.id)
                 if (!transformation) return fail(route, 'not_found', 'transformation not found')
-                return ok(route, { transformation: { ...transformation, enabled: !!body.enabled } })
+                changedEnabledFirst('transformation', transformation)
+                const refused = refuseVersion(route, body.expectedVersion, stored(transformation), 'transformation')
+                if (refused) return refused
+                return ok(route, { transformation: served(write(transformation, { enabled: !!body.enabled })) })
             }
             case 'BoxRepoService/ListFiles': {
                 const repoFiles = repoFilesOf(String(body.repo))
