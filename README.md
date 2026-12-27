@@ -281,6 +281,16 @@ ignores the field. Since 0.65 workspace-api refuses an update or delete of
 a pipeline, transformation, workflow, connection or warehouse that sends
 none, and the release after this Console refuses these too.
 
+A catalog service account's **Rotate secret** (workspace-api 0.96+,
+`RotateUserSecret`) sends the version listed too. The new secret is shown
+once, in the same panel a new account's is, and while that panel is up (or
+a create or a rotation is under way) neither Rotate secret nor New account
+starts another, since its answer would replace a secret nobody has saved
+yet, whose predecessor no longer works. Any failed rotation reloads the
+list: a conflict, or an answer lost after the secret was already replaced.
+A new account's name is checked as workspace-api checks it, a DNS label
+(lowercase letters, digits and hyphens, at most 63), before it is sent.
+
 ## Workflow runs: cancel, retries, links to a step's run
 
 A workflow's open row lists its runs (`ListWorkflowRuns`, polled every 4 s
@@ -417,7 +427,7 @@ page is reloaded (someone promoted meanwhile reloads to see the action); an
 *unknown* one is asked again by the next view that needs it. Every other destructive action in the
 Console is open to every member server-side (deleting a pipeline,
 transformation, workflow, Google connection, uploaded file or repo file;
-removing a catalog service account, the Google OAuth client, a push mirror
+removing or rotating the secret of a catalog service account, the Google OAuth client, a push mirror
 or the demo project; revoking one's own access token), so the Console offers
 it to every member.
 

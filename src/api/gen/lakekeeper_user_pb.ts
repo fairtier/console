@@ -10,14 +10,18 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file lakekeeper_user.proto.
  */
 export const file_lakekeeper_user: GenFile = /*@__PURE__*/
-  fileDesc("ChVsYWtla2VlcGVyX3VzZXIucHJvdG8SEmxha2VrZWVwZXJfdXNlci52MSJECg5BZGRVc2VyUmVxdWVzdBIMCgRuYW1lGAEgASgJEgwKBHJvbGUYAiABKAkSFgoOd2FyZWhvdXNlX25hbWUYAyABKAkicgoPQWRkVXNlclJlc3BvbnNlEjAKBHVzZXIYASABKAsyIi5sYWtla2VlcGVyX3VzZXIudjEuTGFrZWtlZXBlclVzZXISEQoJY2xpZW50X2lkGAIgASgJEhoKDWNsaWVudF9zZWNyZXQYAyABKAlCA4ABASI+ChFSZW1vdmVVc2VyUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhgKEGV4cGVjdGVkX3ZlcnNpb24YAiABKAkiKgoOR2V0VXNlclJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSJDCg9HZXRVc2VyUmVzcG9uc2USMAoEdXNlchgBIAEoCzIiLmxha2VrZWVwZXJfdXNlci52MS5MYWtla2VlcGVyVXNlciJkChFVcGRhdGVVc2VyUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEgwKBHJvbGUYAiABKAkSFgoOd2FyZWhvdXNlX25hbWUYAyABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgEIAEoCSJGChJVcGRhdGVVc2VyUmVzcG9uc2USMAoEdXNlchgBIAEoCzIiLmxha2VrZWVwZXJfdXNlci52MS5MYWtla2VlcGVyVXNlciIUChJSZW1vdmVVc2VyUmVzcG9uc2UiEgoQTGlzdFVzZXJzUmVxdWVzdCJGChFMaXN0VXNlcnNSZXNwb25zZRIxCgV1c2VycxgBIAMoCzIiLmxha2VrZWVwZXJfdXNlci52MS5MYWtla2VlcGVyVXNlciJvCg5MYWtla2VlcGVyVXNlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBHJvbGUYAyABKAkSEQoJd2FyZWhvdXNlGAQgASgJEhEKCWNsaWVudF9pZBgFIAEoCRIPCgd2ZXJzaW9uGAYgASgJMt0DChVMYWtla2VlcGVyVXNlclNlcnZpY2USVAoHQWRkVXNlchIiLmxha2VrZWVwZXJfdXNlci52MS5BZGRVc2VyUmVxdWVzdBojLmxha2VrZWVwZXJfdXNlci52MS5BZGRVc2VyUmVzcG9uc2UiABJdCgpSZW1vdmVVc2VyEiUubGFrZWtlZXBlcl91c2VyLnYxLlJlbW92ZVVzZXJSZXF1ZXN0GiYubGFrZWtlZXBlcl91c2VyLnYxLlJlbW92ZVVzZXJSZXNwb25zZSIAEloKCUxpc3RVc2VycxIkLmxha2VrZWVwZXJfdXNlci52MS5MaXN0VXNlcnNSZXF1ZXN0GiUubGFrZWtlZXBlcl91c2VyLnYxLkxpc3RVc2Vyc1Jlc3BvbnNlIgASVAoHR2V0VXNlchIiLmxha2VrZWVwZXJfdXNlci52MS5HZXRVc2VyUmVxdWVzdBojLmxha2VrZWVwZXJfdXNlci52MS5HZXRVc2VyUmVzcG9uc2UiABJdCgpVcGRhdGVVc2VyEiUubGFrZWtlZXBlcl91c2VyLnYxLlVwZGF0ZVVzZXJSZXF1ZXN0GiYubGFrZWtlZXBlcl91c2VyLnYxLlVwZGF0ZVVzZXJSZXNwb25zZSIAQk1aS2dpdGh1Yi5jb20vZmFpcnRpZXIvd29ya3NwYWNlLWFwaS9wcm90by9sYWtla2VlcGVyX3VzZXIvdjE7bGFrZWtlZXBlcnVzZXJ2MWIGcHJvdG8z");
+  fileDesc("ChVsYWtla2VlcGVyX3VzZXIucHJvdG8SEmxha2VrZWVwZXJfdXNlci52MSJECg5BZGRVc2VyUmVxdWVzdBIMCgRuYW1lGAEgASgJEgwKBHJvbGUYAiABKAkSFgoOd2FyZWhvdXNlX25hbWUYAyABKAkicgoPQWRkVXNlclJlc3BvbnNlEjAKBHVzZXIYASABKAsyIi5sYWtla2VlcGVyX3VzZXIudjEuTGFrZWtlZXBlclVzZXISEQoJY2xpZW50X2lkGAIgASgJEhoKDWNsaWVudF9zZWNyZXQYAyABKAlCA4ABASI+ChFSZW1vdmVVc2VyUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhgKEGV4cGVjdGVkX3ZlcnNpb24YAiABKAkiKgoOR2V0VXNlclJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSJDCg9HZXRVc2VyUmVzcG9uc2USMAoEdXNlchgBIAEoCzIiLmxha2VrZWVwZXJfdXNlci52MS5MYWtla2VlcGVyVXNlciJkChFVcGRhdGVVc2VyUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEgwKBHJvbGUYAiABKAkSFgoOd2FyZWhvdXNlX25hbWUYAyABKAkSGAoQZXhwZWN0ZWRfdmVyc2lvbhgEIAEoCSJGChJVcGRhdGVVc2VyUmVzcG9uc2USMAoEdXNlchgBIAEoCzIiLmxha2VrZWVwZXJfdXNlci52MS5MYWtla2VlcGVyVXNlciJEChdSb3RhdGVVc2VyU2VjcmV0UmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhgKEGV4cGVjdGVkX3ZlcnNpb24YAiABKAkiewoYUm90YXRlVXNlclNlY3JldFJlc3BvbnNlEjAKBHVzZXIYASABKAsyIi5sYWtla2VlcGVyX3VzZXIudjEuTGFrZWtlZXBlclVzZXISEQoJY2xpZW50X2lkGAIgASgJEhoKDWNsaWVudF9zZWNyZXQYAyABKAlCA4ABASIUChJSZW1vdmVVc2VyUmVzcG9uc2UiEgoQTGlzdFVzZXJzUmVxdWVzdCJGChFMaXN0VXNlcnNSZXNwb25zZRIxCgV1c2VycxgBIAMoCzIiLmxha2VrZWVwZXJfdXNlci52MS5MYWtla2VlcGVyVXNlciJvCg5MYWtla2VlcGVyVXNlchIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEgwKBHJvbGUYAyABKAkSEQoJd2FyZWhvdXNlGAQgASgJEhEKCWNsaWVudF9pZBgFIAEoCRIPCgd2ZXJzaW9uGAYgASgJMs4EChVMYWtla2VlcGVyVXNlclNlcnZpY2USVAoHQWRkVXNlchIiLmxha2VrZWVwZXJfdXNlci52MS5BZGRVc2VyUmVxdWVzdBojLmxha2VrZWVwZXJfdXNlci52MS5BZGRVc2VyUmVzcG9uc2UiABJdCgpSZW1vdmVVc2VyEiUubGFrZWtlZXBlcl91c2VyLnYxLlJlbW92ZVVzZXJSZXF1ZXN0GiYubGFrZWtlZXBlcl91c2VyLnYxLlJlbW92ZVVzZXJSZXNwb25zZSIAEloKCUxpc3RVc2VycxIkLmxha2VrZWVwZXJfdXNlci52MS5MaXN0VXNlcnNSZXF1ZXN0GiUubGFrZWtlZXBlcl91c2VyLnYxLkxpc3RVc2Vyc1Jlc3BvbnNlIgASVAoHR2V0VXNlchIiLmxha2VrZWVwZXJfdXNlci52MS5HZXRVc2VyUmVxdWVzdBojLmxha2VrZWVwZXJfdXNlci52MS5HZXRVc2VyUmVzcG9uc2UiABJdCgpVcGRhdGVVc2VyEiUubGFrZWtlZXBlcl91c2VyLnYxLlVwZGF0ZVVzZXJSZXF1ZXN0GiYubGFrZWtlZXBlcl91c2VyLnYxLlVwZGF0ZVVzZXJSZXNwb25zZSIAEm8KEFJvdGF0ZVVzZXJTZWNyZXQSKy5sYWtla2VlcGVyX3VzZXIudjEuUm90YXRlVXNlclNlY3JldFJlcXVlc3QaLC5sYWtla2VlcGVyX3VzZXIudjEuUm90YXRlVXNlclNlY3JldFJlc3BvbnNlIgBCTVpLZ2l0aHViLmNvbS9mYWlydGllci93b3Jrc3BhY2UtYXBpL3Byb3RvL2xha2VrZWVwZXJfdXNlci92MTtsYWtla2VlcGVydXNlcnYxYgZwcm90bzM");
 
 /**
  * @generated from message lakekeeper_user.v1.AddUserRequest
  */
 export type AddUserRequest = Message<"lakekeeper_user.v1.AddUserRequest"> & {
   /**
-   * Human-readable name for the service account.
+   * Name of the service account: a DNS-1123 label (lowercase letters,
+   * digits and hyphens, starting and ending with a letter or digit, at most
+   * 63 characters), unique in the workspace. Refused with INVALID_ARGUMENT
+   * and a pipeline.v1.ValidationErrors detail on field "name" otherwise
+   * (since workspace-api 0.96.0; accounts added before keep their names).
    *
    * @generated from field: string name = 1;
    */
@@ -215,6 +219,68 @@ export const UpdateUserResponseSchema: GenMessage<UpdateUserResponse> = /*@__PUR
   messageDesc(file_lakekeeper_user, 6);
 
 /**
+ * @generated from message lakekeeper_user.v1.RotateUserSecretRequest
+ */
+export type RotateUserSecretRequest = Message<"lakekeeper_user.v1.RotateUserSecretRequest"> & {
+  /**
+   * ID of the service account (LakekeeperUser.id).
+   *
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * Required: the version (LakekeeperUser.version) this rotation was made
+   * against. When the account has changed since (another rotation
+   * included), nothing is rotated and the call fails with ABORTED and a
+   * pipeline.v1.VersionConflict detail carrying the current version.
+   *
+   * @generated from field: string expected_version = 2;
+   */
+  expectedVersion: string;
+};
+
+/**
+ * Describes the message lakekeeper_user.v1.RotateUserSecretRequest.
+ * Use `create(RotateUserSecretRequestSchema)` to create a new message.
+ */
+export const RotateUserSecretRequestSchema: GenMessage<RotateUserSecretRequest> = /*@__PURE__*/
+  messageDesc(file_lakekeeper_user, 7);
+
+/**
+ * @generated from message lakekeeper_user.v1.RotateUserSecretResponse
+ */
+export type RotateUserSecretResponse = Message<"lakekeeper_user.v1.RotateUserSecretResponse"> & {
+  /**
+   * The service account, at its new version.
+   *
+   * @generated from field: lakekeeper_user.v1.LakekeeperUser user = 1;
+   */
+  user?: LakekeeperUser | undefined;
+
+  /**
+   * OAuth2 client ID (unchanged).
+   *
+   * @generated from field: string client_id = 2;
+   */
+  clientId: string;
+
+  /**
+   * The new OAuth2 client secret. Shown only once — store it securely.
+   *
+   * @generated from field: string client_secret = 3;
+   */
+  clientSecret: string;
+};
+
+/**
+ * Describes the message lakekeeper_user.v1.RotateUserSecretResponse.
+ * Use `create(RotateUserSecretResponseSchema)` to create a new message.
+ */
+export const RotateUserSecretResponseSchema: GenMessage<RotateUserSecretResponse> = /*@__PURE__*/
+  messageDesc(file_lakekeeper_user, 8);
+
+/**
  * @generated from message lakekeeper_user.v1.RemoveUserResponse
  */
 export type RemoveUserResponse = Message<"lakekeeper_user.v1.RemoveUserResponse"> & {
@@ -225,7 +291,7 @@ export type RemoveUserResponse = Message<"lakekeeper_user.v1.RemoveUserResponse"
  * Use `create(RemoveUserResponseSchema)` to create a new message.
  */
 export const RemoveUserResponseSchema: GenMessage<RemoveUserResponse> = /*@__PURE__*/
-  messageDesc(file_lakekeeper_user, 7);
+  messageDesc(file_lakekeeper_user, 9);
 
 /**
  * @generated from message lakekeeper_user.v1.ListUsersRequest
@@ -238,7 +304,7 @@ export type ListUsersRequest = Message<"lakekeeper_user.v1.ListUsersRequest"> & 
  * Use `create(ListUsersRequestSchema)` to create a new message.
  */
 export const ListUsersRequestSchema: GenMessage<ListUsersRequest> = /*@__PURE__*/
-  messageDesc(file_lakekeeper_user, 8);
+  messageDesc(file_lakekeeper_user, 10);
 
 /**
  * @generated from message lakekeeper_user.v1.ListUsersResponse
@@ -255,7 +321,7 @@ export type ListUsersResponse = Message<"lakekeeper_user.v1.ListUsersResponse"> 
  * Use `create(ListUsersResponseSchema)` to create a new message.
  */
 export const ListUsersResponseSchema: GenMessage<ListUsersResponse> = /*@__PURE__*/
-  messageDesc(file_lakekeeper_user, 9);
+  messageDesc(file_lakekeeper_user, 11);
 
 /**
  * LakekeeperUser represents a data platform service account.
@@ -294,18 +360,19 @@ export type LakekeeperUser = Message<"lakekeeper_user.v1.LakekeeperUser"> & {
 
   /**
    * OAuth2 client ID it signs in with (not a secret; the secret is shown
-   * only by AddUser).
+   * only by AddUser and RotateUserSecret).
    *
    * @generated from field: string client_id = 5;
    */
   clientId: string;
 
   /**
-   * The account's version: it changes when its role, its warehouse or its
-   * client changes, through any client. It is derived from that state, which
-   * the identity provider and the catalog keep, not from a counter: an
-   * account changed and changed back is at its old version again. Opaque:
-   * compare it for equality only, and send it back as expected_version.
+   * The account's version: it changes when its role, its warehouse, its
+   * client or its client secret changes, through any client. It is derived
+   * from that state, which the identity provider and the catalog keep, not
+   * from a counter: an account changed and changed back is at its old
+   * version again. Opaque: compare it for equality only, and send it back
+   * as expected_version.
    *
    * @generated from field: string version = 6;
    */
@@ -317,7 +384,7 @@ export type LakekeeperUser = Message<"lakekeeper_user.v1.LakekeeperUser"> & {
  * Use `create(LakekeeperUserSchema)` to create a new message.
  */
 export const LakekeeperUserSchema: GenMessage<LakekeeperUser> = /*@__PURE__*/
-  messageDesc(file_lakekeeper_user, 10);
+  messageDesc(file_lakekeeper_user, 12);
 
 /**
  * LakekeeperUserService manages data platform service accounts. Each service
@@ -384,6 +451,22 @@ export const LakekeeperUserService: GenService<{
     methodKind: "unary";
     input: typeof UpdateUserRequestSchema;
     output: typeof UpdateUserResponseSchema;
+  },
+  /**
+   * RotateUserSecret replaces a service account's OAuth2 client secret in
+   * place: a new secret is generated by the server and returned once, and
+   * the old one stops working when the new one is stored (the identity
+   * provider keeps one secret per client, so there is no overlap). The id,
+   * the client id, the role and the warehouse stay. Access tokens already
+   * issued with the old secret stay valid until they expire. Moves the
+   * account's version.
+   *
+   * @generated from rpc lakekeeper_user.v1.LakekeeperUserService.RotateUserSecret
+   */
+  rotateUserSecret: {
+    methodKind: "unary";
+    input: typeof RotateUserSecretRequestSchema;
+    output: typeof RotateUserSecretResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_lakekeeper_user, 0);
