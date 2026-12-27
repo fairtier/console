@@ -340,11 +340,13 @@ function ok(route: Route, body: Json) {
 const DISPLAY_NAME_SPACE = '[\\t\\n\\v\\f\\r \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]'
 const PADDED_DISPLAY_NAME = new RegExp(`^${DISPLAY_NAME_SPACE}|${DISPLAY_NAME_SPACE}$`)
 
-/** workspace-api's refusal of a display name with whitespace around it (0.86.0), or null. */
+/** workspace-api's refusal of a display name with whitespace around it (0.87.0), or null. */
 function refuseDisplayName(route: Route, displayName: unknown) {
     const v = String(displayName ?? '')
     if (!PADDED_DISPLAY_NAME.test(v)) return null
-    const msg = `display name ${JSON.stringify(v)} starts or ends with a space: remove it`
+    const msg = new RegExp(`^${DISPLAY_NAME_SPACE}+$`).test(v)
+        ? 'a display name cannot be only spaces: write a name, or leave it empty for the default'
+        : `display name ${JSON.stringify(v)} starts or ends with a space: remove it`
     return fail(route, 'invalid_argument', msg, [{ field: 'display_name', description: msg }])
 }
 
@@ -777,9 +779,9 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 })
             }
             case 'PipelineService/CreatePipeline':
-                return ok(route, { pipeline: { id: '11111111-0000-4000-8000-0000000000ff', ...body } })
+                return refuseDisplayName(route, body.displayName) ?? ok(route, { pipeline: { id: '11111111-0000-4000-8000-0000000000ff', ...body } })
             case 'PipelineService/UpdatePipeline':
-                return ok(route, { pipeline: { ...body } })
+                return refuseDisplayName(route, body.displayName) ?? ok(route, { pipeline: { ...body } })
             // The worker answers at once: the first poll finds it done.
             case 'PipelineService/TestSourceConnection':
                 return ok(route, { test: { id: 'st-1', sourceType: body.sourceType, status: 'pending' } })
@@ -843,6 +845,8 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
 
             case 'WorkflowService/CreateWorkflow':
             case 'WorkflowService/UpdateWorkflow': {
+                const refused = refuseDisplayName(route, body.displayName)
+                if (refused) return refused
                 const name = String(body.name ?? '').trim()
                 const steps = (body.steps as Json[] | undefined) ?? []
                 if (api.workflows.some((w) => w.name === name && w.id !== body.id)) {
@@ -960,6 +964,8 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 return ok(route, { warehouses: api.warehouses })
 
             case 'WarehouseService/CreateWarehouse': {
+                const refusedName = refuseDisplayName(route, body.displayName)
+                if (refusedName) return refusedName
                 // As workspace-api: the slug given (`name` for older
                 // clients), else derived from the display name and made free.
                 const display = String(body.displayName ?? '').trim()

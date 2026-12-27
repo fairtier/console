@@ -3,7 +3,7 @@ import { create } from '@bufbuild/protobuf'
 import { Code, ConnectError } from '@connectrpc/connect'
 import { ValidationErrorsSchema, VersionConflictSchema } from './gen/pipeline_pb.js'
 import { createI18n } from 'vue-i18n'
-import { displayNameRefused, errorMessage, explainVersionConflicts, versionConflict } from './errors'
+import { displayNameRefused, errorMessage, explainDisplayNames, explainVersionConflicts, versionConflict } from './errors'
 import en from '../i18n/locales/en'
 import cs from '../i18n/locales/cs'
 
@@ -59,8 +59,13 @@ describe('displayNameRefused', () => {
         expect(displayNameRefused(new Error('display_name'))).toBe(false)
     })
 
-    test('has a short label in both languages', () => {
-        expect(en.common.displayNameSpaces).toBeTruthy()
-        expect(cs.common.displayNameSpaces).toBeTruthy()
+    test("errorMessage says it in the UI's language", () => {
+        explainDisplayNames(() => i18n.global.t('common.displayNameSpaces'))
+        expect(errorMessage(invalid('display_name'), 'fallback')).toBe(en.common.displayNameSpaces)
+        i18n.global.locale.value = 'cs'
+        expect(errorMessage(invalid('display_name'), 'fallback')).toBe(cs.common.displayNameSpaces)
+        i18n.global.locale.value = 'en'
+        // Another field keeps the server's text.
+        expect(errorMessage(invalid('slug'), 'fallback')).toBe('display name "Orders " starts or ends with a space')
     })
 })

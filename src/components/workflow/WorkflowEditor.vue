@@ -6,7 +6,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ConnectError, Code } from '@connectrpc/connect'
 import { workflowClient } from '../../api'
-import { errorMessage, fieldViolations } from '../../api/errors'
+import { displayNameRefused, errorMessage, fieldViolations } from '../../api/errors'
 import type { Workflow } from '../../api/gen/workflow_pb.js'
 import type { Pipeline } from '../../api/gen/pipeline_pb.js'
 import type { Transformation } from '../../api/gen/transformation_pb.js'
@@ -230,7 +230,8 @@ async function submit() {
     if (saved) emit('saved', saved)
   } catch (err) {
     applyServerErrors(err)
-    toast.error(errorMessage(err, t('workflowsUi.toast.saveFailed')))
+    // A refused name is said on its input alone.
+    if (!displayNameRefused(err)) toast.error(errorMessage(err, t('workflowsUi.toast.saveFailed')))
   } finally {
     saving.value = false
   }

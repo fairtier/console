@@ -80,11 +80,23 @@ test('a warehouse or connection name the workspace refuses for its spaces is sai
     await page.getByRole('button', { name: 'Rename' }).nth(1).click()
     await page.getByTestId('warehouse-rename').fill('Sales\u0085')
     await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await expect(page.getByTestId('warehouse-rename-error')).toHaveText('Remove the spaces at the start or end of the name.')
+    await expect(page.getByTestId('warehouse-rename-error')).toHaveText("The name can't start or end with a space.")
 
     await page.goto('/integrations')
     await page.getByRole('button', { name: 'Rename' }).click()
     await page.getByTestId('connection-rename').fill('Finance\u0085')
     await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await expect(page.getByTestId('connection-rename-error')).toHaveText('Remove the spaces at the start or end of the name.')
+    await expect(page.getByTestId('connection-rename-error')).toHaveText("The name can't start or end with a space.")
+    // While renaming, the row shows the input, not the old name too.
+    await page.getByTestId('connection-rename').fill('Finance')
+    await expect(page.getByTestId('connection-rename-error')).toHaveCount(0)
+})
+
+test('a new warehouse whose name the workspace refuses for its spaces is said at the field', async ({ page }) => {
+    await fakeWorkspaceApi(page)
+    await page.goto('/catalog')
+    await page.getByRole('button', { name: 'Create', exact: true }).click()
+    await page.getByTestId('warehouse-display-name').fill('Sales\u0085')
+    await page.getByRole('button', { name: 'Create warehouse' }).click()
+    await expect(page.getByTestId('warehouse-display-name-error')).toHaveText("The name can't start or end with a space.")
 })

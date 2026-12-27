@@ -229,7 +229,6 @@ onMounted(loadStatus)
           :style="displayNameError ? 'border-color:var(--err)' : ''"
           @input="onDisplayNameInput(($event.target as HTMLInputElement).value)"
         />
-        <span v-if="displayNameError" data-testid="connection-display-name-error" style="display:block; margin-top:5px; font-size:11.5px; color:var(--err);">{{ displayNameError }}</span>
       </label>
       <label style="display:block;">
         <span style="display:block; font-size:12px; font-weight:600; color:var(--ink-2); margin-bottom:5px;">{{ t('connections.names.slug') }}</span>
@@ -243,6 +242,7 @@ onMounted(loadStatus)
         />
       </label>
     </div>
+    <div v-if="displayNameError" data-testid="connection-display-name-error" style="margin-top:6px; font-size:11.5px; line-height:1.5; color:var(--err);">{{ displayNameError }}</div>
     <div style="margin-top:6px; font-size:11.5px; line-height:1.5;" :style="slugInvalid || slugError ? 'color:var(--err)' : 'color:var(--ink-3)'">
       {{ slugError || (slugInvalid ? t('connections.names.slugInvalid') : t('connections.names.slugHint')) }}
     </div>
@@ -264,7 +264,8 @@ onMounted(loadStatus)
         style="display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2); padding:10px 13px;"
       >
         <div style="min-width:0; flex:1;">
-          <div v-if="renamingId === c.id" style="display:flex; gap:6px; align-items:center;">
+          <div v-if="renamingId === c.id">
+          <div style="display:flex; gap:6px; align-items:center;">
             <input
               v-model="renameValue"
               data-testid="connection-rename"
@@ -284,7 +285,8 @@ onMounted(loadStatus)
               @click="cancelRename"
             >{{ t('common.cancel') }}</button>
           </div>
-          <div v-if="renamingId === c.id && renameError" data-testid="connection-rename-error" style="margin-top:4px; font-size:12px; color:var(--err);">{{ renameError }}</div>
+          <div v-if="renameError" data-testid="connection-rename-error" style="margin-top:4px; font-size:12px; color:var(--err);">{{ renameError }}</div>
+          </div>
           <div v-else style="font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ connectionLabel(c) }}</div>
           <div style="margin-top:2px; font-size:12px; color:var(--ink-3);">
             <span v-if="c.slug" :title="t('connections.names.slugInFiles')" data-testid="connection-slug-shown"><code>connection: {{ c.slug }}</code> · </span>

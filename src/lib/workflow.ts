@@ -246,7 +246,7 @@ export type FormField = 'name' | 'slug' | 'description' | 'schedule' | 'steps'
  * Where a server FieldViolation goes on the form. The server names fields in
  * proto terms: `name`, `slug`, `description`, `schedule`, `steps`, and
  * `steps[<i>].ref_id` / `steps[<i>].kind` for one step. `display_name` (a
- * name with spaces around it, refused since workspace-api 0.86.0) is the
+ * name with spaces around it, refused since workspace-api 0.87.0) is the
  * form's name input too.
  */
 export function violationTarget(field: string): { field: FormField } | { step: number } | null {

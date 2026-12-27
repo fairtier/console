@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { Code, ConnectError } from '@connectrpc/connect'
 import { pipelineClient } from '../api'
-import { errorMessage, fieldViolations } from '../api/errors'
+import { displayNameRefused, errorMessage, fieldViolations } from '../api/errors'
 import Icon from '../components/ui/Icon.vue'
 import Stepper from '../components/ui/Stepper.vue'
 import Spinner from '../components/ui/Spinner.vue'
@@ -240,6 +240,11 @@ watch(
   },
   { immediate: true },
 )
+// A refused name (spaces around it) is cleared as soon as it is edited.
+watch(
+  () => form.name,
+  () => delete fieldErrors.name,
+)
 function onSlugInput(value: string) {
   // Emptied: proposed again from the next change of the name, so the
   // field does not refill under a backspace.
@@ -374,7 +379,8 @@ async function submit() {
       const key = formFieldFor(v.field)
       if (key && !fieldErrors[key]) fieldErrors[key] = v.description
     }
-    toast.error(errorMessage(err, t('pipelinesUi.toast.saveFailed')))
+    // A refused name is said on its input alone.
+    if (!displayNameRefused(err)) toast.error(errorMessage(err, t('pipelinesUi.toast.saveFailed')))
   } finally {
     submitting.value = false
   }

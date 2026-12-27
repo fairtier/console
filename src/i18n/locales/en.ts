@@ -17,7 +17,7 @@ export default {
         comingSoon: 'Coming soon',
         backendToFollow: 'Backend to follow',
         versionConflict: 'This was changed since it was loaded, so nothing was saved. Load it again to see the change, then redo yours.',
-        displayNameSpaces: 'Remove the spaces at the start or end of the name.',
+        displayNameSpaces: "The name can't start or end with a space.",
     },
     status: {
         active: 'Active',

@@ -15,6 +15,11 @@ export function errorMessage(err: unknown, fallback: string): string {
     if (conflict) {
         return conflict
     }
+    // A refused display name, likewise (see displayNameRefused).
+    const spaces = displayNameRefused(err) ? displayNameText() : ""
+    if (spaces) {
+        return spaces
+    }
     if (err instanceof ConnectError) {
         return err.rawMessage || fallback
     }
@@ -38,10 +43,21 @@ export function fieldViolations(err: unknown): FieldViolation[] {
 // displayNameRefused reports whether a save was refused for the display name
 // it sent (INVALID_ARGUMENT with a violation on display_name): one that
 // starts or ends with whitespace, or is only whitespace, which workspace-api
-// refuses for every kind of resource since 0.86.0. The server's text is
-// English; a form shows common.displayNameSpaces on its name input instead.
+// refuses for every kind of resource since 0.87.0. The server's text is
+// English: a form shows common.displayNameSpaces on its name input instead
+// of a toast, and errorMessage says it in the UI's language too (a save
+// that resends a name stored before the rule, a pause from a list).
 export function displayNameRefused(err: unknown): boolean {
     return fieldViolations(err).some((v) => v.field === 'display_name')
+}
+
+let displayNameText: () => string = () => ""
+
+// explainDisplayNames sets what errorMessage says for a refused display name;
+// src/i18n registers it, as explainVersionConflicts. Unset, the server's
+// message is used.
+export function explainDisplayNames(text: () => string): void {
+    displayNameText = text
 }
 
 // versionConflict reports whether a write was refused because the resource
