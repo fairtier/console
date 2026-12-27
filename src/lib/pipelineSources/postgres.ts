@@ -85,7 +85,9 @@ function sameConnection(a: SqlConnection, b: SqlConnection): boolean {
  * instead of the fields, and sends no connection and no credentials.
  */
 export function keepsConnectionString(form: PipelineForm, ctx?: FormContext): boolean {
-    return !!ctx?.keepCredentials && form.sqlStoredConnection === null && !form.sqlConvert
+    // A host from the JSON editor's way back is a conversion too: the save
+    // would write it, so the fields and the password they need are shown.
+    return !!ctx?.keepCredentials && form.sqlStoredConnection === null && !form.sqlConvert && form.dbHost.trim() === ''
 }
 
 /**
@@ -102,7 +104,11 @@ export function passwordRequired(form: PipelineForm, ctx?: FormContext): boolean
 
 /** The stored connection of a config, or null when it names none (a connection_string credential). */
 function storedConnection(parsed: Record<string, unknown>): SqlConnection | null {
-    if (!CONNECTION_KEYS.some((k) => parsed[k] !== undefined)) return null
+    // The server's split(): a non-empty string, or a port that is not null.
+    const named = CONNECTION_KEYS.some((k) =>
+        k === 'port' ? parsed.port !== undefined && parsed.port !== null : typeof parsed[k] === 'string' && parsed[k] !== '',
+    )
+    if (!named) return null
     return {
         host: typeof parsed.host === 'string' ? parsed.host : '',
         port: typeof parsed.port === 'number' ? parsed.port : 0,

@@ -232,6 +232,22 @@ describe('PostgreSQL (sql_database)', () => {
         expect(keepsConnectionString(form, { keepCredentials: true })).toBe(false)
     })
 
+    test('a host added in the JSON editor to a connection_string pipeline is a conversion', () => {
+        const form = loaded({ tables: ['orders'] })
+        const keep = { keepCredentials: true }
+        form.sourceConfigRaw = JSON.stringify({ host: 'db.example.com', username: 'readonly', tables: ['orders'] })
+        Object.assign(form, guidedFieldsFromText(form))
+        expect(keepsConnectionString(form, keep)).toBe(false)
+        expect(pg.formErrors?.(form, keep)).toEqual(['pipelines.validation.passwordRequired'])
+    })
+
+    test('empty connection keys beside a connection_string are no connection, as on the server', () => {
+        for (const extra of [{ sslmode: '' }, { port: null }, { host: '' }]) {
+            const form = loaded({ tables: ['orders'], ...extra })
+            expect(form.sqlStoredConnection).toBeNull()
+        }
+    })
+
     test('a connection_string pipeline opens as that and keeps working untouched', () => {
         const form = loaded({ backend: 'pyarrow', tables: ['orders', 'customers'] })
         const keep = { keepCredentials: true }
