@@ -290,6 +290,69 @@ export function runChipStatus(run: RunLike): string {
     return isCancelling(run) ? 'cancelling' : run.status
 }
 
+/** The fields of a workflow its latest-run helpers read (a subset of `Workflow`). */
+export interface LatestRunLike {
+    lastRunId: string
+    lastRunStatus: string
+    lastRunCancelRequestedAt: string
+}
+
+/** A workflow's latest run as the cancel helpers read a run. */
+export function latestRun(w: LatestRunLike): RunLike {
+    return { status: w.lastRunStatus, cancelRequestedAt: w.lastRunCancelRequestedAt }
+}
+
+/**
+ * Whether the workflow's row offers Cancel run: its latest run is pending or
+ * running, nothing asked to cancel it yet, and the API names it (an API
+ * older than workspace-api 0.94.0 leaves last_run_id empty).
+ */
+export function canCancelLatest(w: LatestRunLike): boolean {
+    return !!w.lastRunId && canCancel(latestRun(w))
+}
+
+/**
+ * Puts what a CancelWorkflowRun answered into the workflow's last-run fields,
+ * when that run is its latest one. Returns whether it did.
+ */
+export function applyRunToWorkflow(w: LatestRunLike, run: { id: string } & RunLike): boolean {
+    if (!run.id || run.id !== w.lastRunId) return false
+    w.lastRunStatus = run.status
+    w.lastRunCancelRequestedAt = run.cancelRequestedAt
+    return true
+}
+
+/**
+ * Orders the answers of reads that overlap a local write. A read is issued
+ * (`issue()`), and its answer applied only if `accept(token)` says so: not
+ * when a newer read's answer was applied already, and not when the state was
+ * written locally since the read was sent (`supersede()`, called when, say,
+ * CancelWorkflowRun answered). Without it a poll sent before a cancel and
+ * answered after it would show the run as it was before, Cancel button and
+ * all, until the next poll.
+ */
+export interface ResponseGuard {
+    issue(): number
+    accept(token: number): boolean
+    supersede(): void
+}
+
+export function createResponseGuard(): ResponseGuard {
+    let issued = 0
+    let floor = 0
+    return {
+        issue: () => ++issued,
+        accept(token) {
+            if (token <= floor) return false
+            floor = token
+            return true
+        },
+        supersede() {
+            floor = issued
+        },
+    }
+}
+
 /** The fields of a step run the helpers below read (a subset of `WorkflowStepRun`). */
 export interface StepRunLike {
     position: number
@@ -338,17 +401,20 @@ export function cancelPoint<T extends StepRunLike>(stepRuns: readonly T[]): Canc
 // --- Attempts and links to a step's own run ---------------------------------
 
 /**
- * What a step run says about its attempts: `attempt N of M` when it was
- * retried or may be (M = 1 + the step's retries), `attempt N` when the
- * step's retries are not known or no longer cover it (the definition changed
- * since the run), nothing for a first attempt of a step without retries or
- * one that has not started (attempt 0).
+ * What a step run says about its attempts: `attempt N of M` when the step was
+ * allowed more than one attempt or was retried, M being the attempts the run
+ * allowed it (`WorkflowStepRun.max_attempts`, a snapshot taken when the run
+ * executed). A run that does not know it (0: recorded before workspace-api
+ * 0.94.0) shows `attempt N` alone once it was retried, never an M read from
+ * the definition as it is now, which may have changed since. Nothing for a
+ * single first attempt, or a step that has not started (attempt 0).
  */
-export function attemptLabel(attempt: number, retries: number | undefined): { attempt: number; of?: number } | null {
+export function attemptLabel(attempt: number, maxAttempts: number): { attempt: number; of?: number } | null {
     if (attempt <= 0) return null
-    const of = retries === undefined ? undefined : retries + 1
-    if (attempt === 1 && !retries) return null
-    if (of !== undefined && attempt <= of) return { attempt, of }
+    if (maxAttempts > 0) {
+        if (attempt === 1 && maxAttempts === 1) return null
+        return attempt <= maxAttempts ? { attempt, of: maxAttempts } : { attempt }
+    }
     return attempt > 1 ? { attempt } : null
 }
 

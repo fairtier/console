@@ -7,7 +7,6 @@
 // and this component reports whether it has an active run.
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Code, ConnectError } from '@connectrpc/connect'
 import { workflowClient } from '../../api'
 import { errorMessage } from '../../api/errors'
 import type { Workflow, WorkflowRun, WorkflowStepRun } from '../../api/gen/workflow_pb.js'
@@ -23,10 +22,11 @@ import ActivityFeed from '../activity/ActivityFeed.vue'
 import { definitionPath, hasDrift } from '../../lib/drift'
 import { useToast } from '../../composables/useToast'
 import { useExplain } from '../../composables/useExplain'
-import { useConfirm } from '../../composables/useConfirm'
+import { useInjectedWorkflowCancel } from '../../composables/useWorkflowCancel'
 import {
   canCancel,
   cancelPoint,
+  createResponseGuard,
   failedStep,
   failedSteps,
   firstLine,
@@ -51,13 +51,15 @@ const emit = defineEmits<{
   edit: []
   delete: []
   'active-change': [active: boolean]
-  /** A run was cancelled or marked: the list's last-run status may have moved. */
-  cancelled: []
+  /**
+   * A run was cancelled or marked (the run as CancelWorkflowRun answered it,
+   * when it did): the list's last-run status may have moved.
+   */
+  cancelled: [run: WorkflowRun | undefined]
 }>()
 
 const { t, locale } = useI18n()
 const toast = useToast()
-const { confirm } = useConfirm()
 
 const runs = ref<WorkflowRun[]>([])
 const nextPageToken = ref('')
@@ -68,12 +70,24 @@ const expanded = ref<Set<string>>(new Set())
 const active = computed(() => runs.value.some((r) => isActiveStatus(r.status)))
 watch(active, (a) => emit('active-change', a), { immediate: true })
 
+// A poll sent before a cancel answered must not undo what the answer showed
+// (the run back to running, with its Cancel button): see createResponseGuard.
+const reads = createResponseGuard()
+
 async function loadFirstPage(initial: boolean) {
+  const token = reads.issue()
   try {
     const resp = await workflowClient.listWorkflowRuns({ workflowId: props.workflow.id, pageSize: PAGE_SIZE })
+    // An answer older than one already shown is dropped. The first read
+    // still opens the newest run when it is the interesting one; its runs
+    // give way to the newer answer.
+    const stale = !reads.accept(token)
+    if (stale && !initial) return
     if (initial) {
-      runs.value = resp.runs
-      nextPageToken.value = resp.nextPageToken
+      if (!stale) {
+        runs.value = resp.runs
+        nextPageToken.value = resp.nextPageToken
+      }
       // Open the newest run straight away when it is the interesting one: a
       // failure (the notification deep link lands here) or one in flight.
       const newest = resp.runs[0]
@@ -115,42 +129,35 @@ async function loadMore() {
 }
 
 onMounted(() => loadFirstPage(true))
-defineExpose({ refresh: () => loadFirstPage(false) })
+defineExpose({ refresh: () => loadFirstPage(false), applyRun })
 
 // --- Cancel ---------------------------------------------------------------------
-// A pending run comes back cancelled at once; a running one comes back still
-// running with cancel_requested_at set ("Cancelling…") and the poll, which
-// keeps going while it is active, shows how it ends.
-const cancelling = ref<Set<string>>(new Set())
-const cancelUnsupported = ref(false)
+// The confirm, the call and its toasts are useWorkflowCancel's, shared with the
+// workflow list's row button.
+const { cancelling, unsupported: cancelUnsupported, cancel } = useInjectedWorkflowCancel()
 async function cancelRun(run: WorkflowRun) {
-  if (cancelling.value.has(run.id)) return
-  const ok = await confirm({
-    title: t('workflowsUi.cancelConfirm.title'),
-    body: t(run.status === 'pending' ? 'workflowsUi.cancelConfirm.bodyPending' : 'workflowsUi.cancelConfirm.bodyRunning'),
-    confirmLabel: t('workflowsUi.cancelConfirm.confirm'),
-    cancelLabel: t('workflowsUi.cancelConfirm.keep'),
-    danger: true,
-  })
-  if (!ok) return
-  cancelling.value = new Set([...cancelling.value, run.id])
-  try {
-    const resp = await workflowClient.cancelWorkflowRun({ workflowId: props.workflow.id, runId: run.id })
-    if (resp.run) runs.value = mergeRuns(runs.value, [resp.run]).sort(byNewest)
-    toast.success(t(resp.run?.status === 'cancelled' ? 'workflowsUi.toast.cancelled' : 'workflowsUi.toast.cancelRequested'))
-    emit('cancelled')
-  } catch (err) {
-    toast.error(errorMessage(err, t('workflowsUi.toast.cancelFailed')))
-    // A workspace-api from before cancel: the button goes, it cannot work.
-    if (err instanceof ConnectError && err.code === Code.Unimplemented) cancelUnsupported.value = true
-    // Refused as finished (FAILED_PRECONDITION) or anything else: show the
-    // run as it is now.
+  const out = await cancel(props.workflow.id, run)
+  if (out.kind === 'skipped') return
+  if (out.kind === 'done') {
+    if (out.run) applyRun(out.run)
+    emit('cancelled', out.run)
+  } else {
     void loadFirstPage(false)
-  } finally {
-    const next = new Set(cancelling.value)
-    next.delete(run.id)
-    cancelling.value = next
   }
+}
+/**
+ * Shows a run as a write (CancelWorkflowRun) answered it, newer than any
+ * read in flight: those answers are dropped when they land.
+ */
+function applyRun(run: WorkflowRun) {
+  // The first read is still out: read once more after it, rather than drop
+  // it and be left without the list.
+  if (loading.value) {
+    void loadFirstPage(false)
+    return
+  }
+  reads.supersede()
+  runs.value = mergeRuns(runs.value, [run]).sort(byNewest)
 }
 // mergeRuns puts the answered run on top; it keeps its place instead.
 function byNewest(a: WorkflowRun, b: WorkflowRun): number {
@@ -371,7 +378,6 @@ const btn = 'display:inline-flex; align-items:center; gap:7px; height:34px; padd
           <RunSteps
             v-else
             :step-runs="run.stepRuns"
-            :steps="workflow.steps"
             :explaining-position="explainingPosition"
             :explain-busy="explaining"
             @explain="explainStep"

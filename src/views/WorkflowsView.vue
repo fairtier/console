@@ -5,13 +5,13 @@
 // history — with the editor opening above the table like the transformation
 // form. `?workflow=<id>` opens that workflow's detail; the "workflow failed"
 // notification links there.
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Code, ConnectError } from '@connectrpc/connect'
 import { useRoute, useRouter } from 'vue-router'
 import { workflowClient, pipelineClient, transformationClient } from '../api'
 import { errorMessage, versionConflict } from '../api/errors'
-import type { Workflow } from '../api/gen/workflow_pb.js'
+import type { Workflow, WorkflowRun } from '../api/gen/workflow_pb.js'
 import type { Pipeline } from '../api/gen/pipeline_pb.js'
 import type { Transformation } from '../api/gen/transformation_pb.js'
 import Icon from '../components/ui/Icon.vue'
@@ -25,7 +25,19 @@ import { definitionPath, hasDrift } from '../lib/drift'
 import { useToast } from '../composables/useToast'
 import { useConfirm } from '../composables/useConfirm'
 import { useCronText } from '../composables/useCronText'
-import { chainSummary, draftFromStep, formatRelative, isActiveStatus, stepInput } from '../lib/workflow'
+import { WORKFLOW_CANCEL, useWorkflowCancel } from '../composables/useWorkflowCancel'
+import {
+  applyRunToWorkflow,
+  canCancelLatest,
+  chainSummary,
+  createResponseGuard,
+  draftFromStep,
+  formatRelative,
+  isActiveStatus,
+  latestRun,
+  runChipStatus,
+  stepInput,
+} from '../lib/workflow'
 import { runWarningCodeLabel } from '../lib/runWarnings'
 
 const { t, locale } = useI18n()
@@ -47,11 +59,18 @@ const loading = ref(true)
 // whose image is older than this Console's, not an error — say so calmly.
 const unavailable = ref(false)
 
+// A poll sent before a local write (a cancel, a run started) answered must not
+// undo what that answer showed: see createResponseGuard.
+const reads = createResponseGuard()
+
 // silent skips the full-section loading state — polls refresh in place.
 async function loadWorkflows(silent = false) {
   if (!silent) loading.value = true
+  const token = reads.issue()
   try {
     const resp = await workflowClient.listWorkflows({})
+    // Only a poll is dropped: the page's first read always shows.
+    if (!reads.accept(token) && silent) return
     workflows.value = resp.workflows
     unavailable.value = false
   } catch (err) {
@@ -103,11 +122,15 @@ function scheduleTooltip(cron: string): string {
 
 // --- Detail (expanded row) + deep link ----------------------------------------
 const expandedId = ref<string | null>(null)
-const detailRef = ref<{ refresh: () => Promise<void> } | null>(null)
+interface DetailHandle {
+  refresh: () => Promise<void>
+  applyRun: (run: WorkflowRun) => void
+}
+const detailRef = ref<DetailHandle | null>(null)
 const detailActive = ref(false)
 // A function ref: a plain `ref="…"` inside v-for collects an array.
 function setDetailRef(el: unknown) {
-  detailRef.value = (el as { refresh: () => Promise<void> } | null) ?? null
+  detailRef.value = (el as DetailHandle | null) ?? null
 }
 
 function setQuery(id: string | null) {
@@ -204,12 +227,17 @@ async function runNow(w: Workflow) {
     toast.success(t('workflowsUi.toast.triggered'))
     // Show it queued now; the poll that this starts takes it from there.
     const run = resp.run
-    if (run) {
-      w.lastRunStatus = run.status
-      w.lastRunAt = run.createdAt || run.startedAt
+    // The row as it is now: a poll may have replaced the object clicked.
+    const cur = shownWorkflow(w.id)
+    if (run && cur) {
+      reads.supersede()
+      cur.lastRunId = run.id
+      cur.lastRunCancelRequestedAt = run.cancelRequestedAt
+      cur.lastRunStatus = run.status
+      cur.lastRunAt = run.createdAt || run.startedAt
       // The queued run is the last run now, and it has no warnings yet.
-      w.lastRunWarnedSteps = 0
-      w.lastRunWarningCodes = []
+      cur.lastRunWarnedSteps = 0
+      cur.lastRunWarningCodes = []
     }
     if (expandedId.value === w.id) await detailRef.value?.refresh()
   } catch (err) {
@@ -268,6 +296,7 @@ async function setWorkflowEnabled(w: Workflow, enabled: boolean): Promise<Workfl
 }
 
 function replaceWorkflow(w: Workflow) {
+  reads.supersede()
   const i = workflows.value.findIndex((x) => x.id === w.id)
   if (i >= 0) workflows.value.splice(i, 1, w)
   else workflows.value = [...workflows.value, w].sort((a, b) => a.name.localeCompare(b.name))
@@ -291,6 +320,43 @@ async function deleteWorkflow(w: Workflow) {
     if (versionConflict(err)) void loadWorkflows(true)
     toast.error(errorMessage(err, t('workflowsUi.toast.deleteFailed')))
   }
+}
+
+// --- Cancel the latest run, from its row ------------------------------------
+// The same confirm and refusal handling as the run list's button (one
+// instance for the page, so an Unimplemented hides both).
+const workflowCancel = useWorkflowCancel()
+provide(WORKFLOW_CANCEL, workflowCancel)
+const { cancelling, unsupported: cancelUnsupported } = workflowCancel
+
+async function cancelLatest(w: Workflow) {
+  if (!canCancelLatest(w)) return
+  const out = await workflowCancel.cancel(w.id, { id: w.lastRunId, status: w.lastRunStatus })
+  if (out.kind === 'skipped') return
+  if (out.kind === 'done' && out.run) {
+    onRunAnswered(w, out.run)
+    if (expandedId.value === w.id) detailRef.value?.applyRun(out.run)
+  } else if (expandedId.value === w.id) {
+    // Refused, or answered without the run: the open row reads it again.
+    void detailRef.value?.refresh()
+  }
+  void loadWorkflows(true)
+}
+
+// The row object shown now, by id: a poll replaces them all, so one held
+// across an await (the confirm, a call) may no longer be the one rendered.
+function shownWorkflow(id: string): Workflow | undefined {
+  return workflows.value.find((x) => x.id === id)
+}
+
+// A run as CancelWorkflowRun answered it: newer than any list read in flight.
+function onRunAnswered(w: Workflow, run: WorkflowRun) {
+  const cur = shownWorkflow(w.id)
+  if (cur && applyRunToWorkflow(cur, run)) reads.supersede()
+}
+function onDetailCancelled(w: Workflow, run: WorkflowRun | undefined) {
+  if (run) onRunAnswered(w, run)
+  void loadWorkflows(true)
 }
 
 // --- Editor -------------------------------------------------------------------
@@ -456,7 +522,7 @@ function onSaved(w: Workflow) {
           <!-- Last run -->
           <div v-if="w.lastRunStatus" style="min-width:0;">
             <div style="display:flex; align-items:center; gap:8px; min-width:0; flex-wrap:wrap; row-gap:3px;">
-              <StatusChip :status="w.lastRunStatus" />
+              <StatusChip :status="runChipStatus(latestRun(w))" />
               <!-- Steps whose pipeline run loaded with a warning (one page of
                    a paginated API, say): the run may have succeeded with
                    incomplete tables. -->
@@ -467,6 +533,20 @@ function onSaved(w: Workflow) {
                 style="display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:20px; background:var(--warn-soft); color:var(--warn-ink); font-size:11px; font-weight:700; white-space:nowrap;"
               ><Icon name="info" :size="11" />{{ t('workflowsUi.warnedSteps', { n: w.lastRunWarnedSteps }, w.lastRunWarnedSteps) }}</span>
               <span v-if="w.lastRunAt" :title="w.lastRunAt" style="font-size:12px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ formatRelative(w.lastRunAt, Date.now(), locale) }}</span>
+              <!-- The latest run, pending or running: cancel it without
+                   opening the row. -->
+              <button
+                v-if="canCancelLatest(w) && !cancelUnsupported"
+                type="button"
+                data-testid="workflow-row-cancel"
+                :aria-label="t('workflowsUi.rowCancelLabel', { name: w.displayName || w.name })"
+                :disabled="cancelling.has(w.lastRunId)"
+                style="display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 8px; border:1px solid var(--line); border-radius:7px; background:var(--surface); font-family:inherit; font-size:12px; font-weight:600; color:var(--ink-2); white-space:nowrap;"
+                :style="{ cursor: cancelling.has(w.lastRunId) ? 'not-allowed' : 'pointer', opacity: cancelling.has(w.lastRunId) ? 0.55 : 1 }"
+                @click.stop="cancelLatest(w)"
+              >
+                <Spinner v-if="cancelling.has(w.lastRunId)" :size="11" /><Icon v-else name="x" :size="12" />{{ t('workflowsUi.detail.cancelRun') }}
+              </button>
             </div>
             <div
               v-if="failureSummary(w)"
@@ -552,7 +632,7 @@ function onSaved(w: Workflow) {
           @edit="openEditor(w)"
           @delete="deleteWorkflow(w)"
           @active-change="(a: boolean) => (detailActive = a)"
-          @cancelled="loadWorkflows(true)"
+          @cancelled="(run: WorkflowRun | undefined) => onDetailCancelled(w, run)"
         />
       </template>
     </div>

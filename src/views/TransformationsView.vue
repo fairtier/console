@@ -1337,6 +1337,7 @@ async function copyFile(f: DraftFile) {
               :data-run-id="run.id"
               :data-linked="run.id === linkedRunId ? 'true' : undefined"
               :aria-current="run.id === linkedRunId ? 'true' : undefined"
+              :tabindex="run.id === linkedRunId ? -1 : undefined"
               :style="run.id === linkedRunId ? { background: 'var(--accent-soft)', boxShadow: 'inset 3px 0 0 var(--accent)', margin: '0 -10px', padding: '8px 10px' } : {}"
               style="display:grid; grid-template-columns:.9fr 1fr 1fr 1fr 2fr; gap:12px; align-items:center; padding:8px 0; border-top:1px solid var(--line-2); font-size:12.5px; scroll-margin:80px;"
             >

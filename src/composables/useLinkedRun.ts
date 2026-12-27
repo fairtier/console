@@ -55,12 +55,19 @@ export function useLinkedRun<T extends LinkedRun>(opts: LinkedRunOptions<T>) {
         return runs()
     }
 
-    /** Scrolls the linked run's row into view once it is rendered. */
+    /**
+     * Scrolls the linked run's row into view once it is rendered, and moves
+     * focus to it (the row is focusable with tabindex="-1"), so a screen
+     * reader says where the link landed, not only the highlight shows it.
+     */
     async function reveal() {
         const id = opts.runId()
         if (!id) return
         await nextTick()
-        document.querySelector(`[data-run-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+        const row = document.querySelector<HTMLElement>(`[data-run-id="${CSS.escape(id)}"]`)
+        if (!row) return
+        row.focus({ preventScroll: true })
+        row.scrollIntoView({ block: 'center', behavior: 'smooth' })
     }
 
     return { place, reveal }

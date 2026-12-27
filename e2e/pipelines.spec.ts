@@ -323,7 +323,7 @@ test('deleted pipelines are listed apart, keep their runs, and only purge from t
     await expect(page.getByText('orders', { exact: true })).toBeVisible()
     await expect(page.getByText('Old orders')).toHaveCount(0)
 
-    await page.getByRole('button', { name: 'Deleted', exact: true }).click()
+    await page.getByRole('radio', { name: 'Deleted', exact: true }).click()
     await expect(page.getByText('Old orders')).toBeVisible()
     await expect(page.getByText('orders', { exact: true })).toHaveCount(0)
     await expect(page.getByTestId('pipeline-archived-at')).toContainText('Deleted')
@@ -347,7 +347,7 @@ test('deleted pipelines are listed apart, keep their runs, and only purge from t
     await expect(page.getByTestId('pipelines-archived-empty')).toBeVisible()
 
     // Back to the live ones.
-    await page.getByRole('button', { name: 'Active', exact: true }).click()
+    await page.getByRole('radio', { name: 'Active', exact: true }).click()
     await expect(page.getByText('orders', { exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'New pipeline' })).toBeVisible()
 })
@@ -356,7 +356,7 @@ test('a member who is not an administrator is not offered the permanent delete',
     // No MCP: WhoAmI answers whatever the workspace serves.
     const api = await fakeWorkspaceApi(page)
     await page.goto('/pipelines')
-    await page.getByRole('button', { name: 'Deleted', exact: true }).click()
+    await page.getByRole('radio', { name: 'Deleted', exact: true }).click()
     await expect(page.getByText('Old orders')).toBeVisible()
     await expect.poll(() => api.calls).toContain('MemberService/WhoAmI')
 
@@ -377,7 +377,7 @@ test('a member who is not an administrator is not offered the permanent delete',
 test('an administrator is offered the permanent delete', async ({ page }) => {
     const api = await fakeWorkspaceApi(page, { admin: true })
     await page.goto('/pipelines')
-    await page.getByRole('button', { name: 'Deleted', exact: true }).click()
+    await page.getByRole('radio', { name: 'Deleted', exact: true }).click()
     await expect(page.getByText('Old orders')).toBeVisible()
     await expect.poll(() => api.calls).toContain('MemberService/WhoAmI')
 
@@ -393,7 +393,7 @@ test('while the member directory cannot be asked, the permanent delete stays on 
     // decides on the call itself (here: a member, while it cannot tell).
     const api = await fakeWorkspaceApi(page, { members: 'unavailable' })
     await page.goto('/pipelines')
-    await page.getByRole('button', { name: 'Deleted', exact: true }).click()
+    await page.getByRole('radio', { name: 'Deleted', exact: true }).click()
     await expect(page.getByText('Old orders')).toBeVisible()
     await expect.poll(() => api.calls).toContain('MemberService/WhoAmI')
 
@@ -416,7 +416,7 @@ test('an API older than WhoAmI falls back to can_administer', async ({ page }) =
     // MCP on, so ListAccessTokens answers can_administer: false.
     const api = await fakeWorkspaceApi(page, { mcp: true, members: 'legacy' })
     await page.goto('/pipelines')
-    await page.getByRole('button', { name: 'Deleted', exact: true }).click()
+    await page.getByRole('radio', { name: 'Deleted', exact: true }).click()
     await expect(page.getByText('Old orders')).toBeVisible()
     await expect.poll(() => api.calls).toContain('AccessTokenService/ListAccessTokens')
     expect(api.calls).toContain('MemberService/WhoAmI')
@@ -431,14 +431,14 @@ test('a link to a deleted pipeline opens it in the Deleted list', async ({ page 
     await page.goto(`/pipelines?pipeline=${String(ARCHIVED_PIPELINE.id)}`)
     await expect(page.getByText('Old orders')).toBeVisible()
     await expect(page.getByTestId('pipeline-runs')).toContainText('4242')
-    await expect(page.getByRole('button', { name: 'Deleted', exact: true })).toBeVisible()
+    await expect(page.getByRole('radio', { name: 'Deleted', exact: true })).toBeVisible()
     await expect(page.getByText('orders', { exact: true })).toHaveCount(0)
 })
 
 test('an API older than WhoAmI still offers an administrator the permanent delete', async ({ page }) => {
     const api = await fakeWorkspaceApi(page, { mcp: true, admin: true, members: 'legacy' })
     await page.goto('/pipelines')
-    await page.getByRole('button', { name: 'Deleted', exact: true }).click()
+    await page.getByRole('radio', { name: 'Deleted', exact: true }).click()
     await expect(page.getByText('Old orders')).toBeVisible()
     await expect.poll(() => api.calls).toContain('AccessTokenService/ListAccessTokens')
 

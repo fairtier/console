@@ -170,14 +170,14 @@ function closeMenus() {
                         <!-- display preferences: shared with the account
                              Console through the ft_prefs cookie -->
                         <div class="px-2.5 pb-1.5 pt-1">
-                            <div class="mb-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-ink-3">
+                            <div id="shell-language-label" class="mb-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-ink-3">
                                 {{ t('shell.language') }}
                             </div>
-                            <Segmented v-model="language" :options="languageOptions" block />
-                            <div class="mb-1.5 mt-2.5 text-[11px] font-bold uppercase tracking-[0.06em] text-ink-3">
+                            <Segmented v-model="language" :options="languageOptions" aria-labelledby="shell-language-label" block />
+                            <div id="shell-theme-label" class="mb-1.5 mt-2.5 text-[11px] font-bold uppercase tracking-[0.06em] text-ink-3">
                                 {{ t('shell.theme') }}
                             </div>
-                            <Segmented v-model="themeChoice" :options="themeOptions" block />
+                            <Segmented v-model="themeChoice" :options="themeOptions" aria-labelledby="shell-theme-label" block />
                         </div>
                         <div class="mx-1.5 my-[5px] h-px" style="background: var(--line-2)" />
 

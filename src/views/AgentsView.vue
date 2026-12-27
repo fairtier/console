@@ -264,9 +264,9 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
         class="mb-[18px] rounded-2xl p-[22px]"
         style="background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow)"
       >
-        <h2 class="m-0 mb-3 text-[16px] font-bold">{{ t('agentsUi.connect.title') }}</h2>
+        <h2 id="agents-connect-title" class="m-0 mb-3 text-[16px] font-bold">{{ t('agentsUi.connect.title') }}</h2>
         <div class="mb-2 flex">
-          <Segmented v-model="client" :options="clientOptions" />
+          <Segmented v-model="client" :options="clientOptions" aria-labelledby="agents-connect-title" />
         </div>
         <div class="mb-5 text-[12.5px]" style="color: var(--ink-3)">{{ t(`agentsUi.connect.for.${client}`) }}</div>
 

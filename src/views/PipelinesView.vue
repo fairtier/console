@@ -414,7 +414,7 @@ async function deletePipeline(p: Pipeline) {
         <div style="font-size:13.5px; color:var(--ink-2);">{{ t('pipelinesUi.subtitle') }}</div>
       </div>
       <div style="display:flex; align-items:center; gap:12px; flex:none;">
-      <Segmented v-model="listShown" :options="listOptions" data-testid="pipelines-filter" />
+      <Segmented v-model="listShown" :options="listOptions" :aria-label="t('pipelinesUi.filter.label')" data-testid="pipelines-filter" />
       <button
         v-if="!loading && pipelines.length > 0 && !showArchived"
         @click="router.push({ name: 'pipeline-new' })"
@@ -652,6 +652,7 @@ async function deletePipeline(p: Pipeline) {
             :data-run-id="run.id"
             :data-linked="run.id === linkedRunId ? 'true' : undefined"
             :aria-current="run.id === linkedRunId ? 'true' : undefined"
+            :tabindex="run.id === linkedRunId ? -1 : undefined"
             :style="run.id === linkedRunId ? { background: 'var(--accent-soft)', boxShadow: 'inset 3px 0 0 var(--accent)', margin: '0 -10px', padding: '8px 10px' } : {}"
             style="display:grid; grid-template-columns:.9fr 1fr .8fr 2.5fr; gap:12px; align-items:start; padding:8px 0; border-top:1px solid var(--line-2); font-size:12.5px; scroll-margin:80px;"
           >
