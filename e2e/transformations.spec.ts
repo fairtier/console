@@ -77,3 +77,34 @@ test('the dbt files editor still toasts a save, keeps the editor, and asks Rill 
     await expect(page.locator('.cm-content')).toContainText('select 1')
     expect(api.calls).not.toContain('DashboardService/GetChangeStatus')
 })
+
+test("a name the workspace refuses for its spaces is said at the name input, not in a toast", async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto('/transformations')
+
+    await page.getByTestId('transformation-menu').nth(1).click()
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
+    // The form trims; JavaScript's trim() keeps U+0085, which the workspace
+    // counts as whitespace.
+    await page.getByTestId('transformation-name').fill('Marts\u0085')
+    await page.getByRole('button', { name: 'Save changes' }).click()
+
+    await expect.poll(() => api.bodies['TransformationService/UpdateTransformation']?.length ?? 0).toBe(1)
+    await expect(page.getByTestId('transformation-name-error')).toHaveText("The name can't start or end with a space.")
+    await expect(page.getByTestId('transformation-name')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.getByText('starts or ends with a space: remove it')).toHaveCount(0)
+    // Typing clears it.
+    await page.getByTestId('transformation-name').fill('Marts')
+    await expect(page.getByTestId('transformation-name-error')).toHaveCount(0)
+})
+
+test('a name is sent without the spaces typed around it', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto('/transformations')
+    await page.getByTestId('transformation-menu').nth(1).click()
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
+    await page.getByTestId('transformation-name').fill('  Marts ')
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect.poll(() => api.bodies['TransformationService/UpdateTransformation']?.length ?? 0).toBe(1)
+    expect(api.bodies['TransformationService/UpdateTransformation']![0]!).toMatchObject({ name: 'Marts', displayName: 'Marts' })
+})

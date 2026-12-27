@@ -6,7 +6,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ConnectError, Code } from '@connectrpc/connect'
 import { workflowClient } from '../../api'
-import { errorMessage, fieldViolations } from '../../api/errors'
+import { displayNameRefused, errorMessage, fieldViolations } from '../../api/errors'
 import type { Workflow } from '../../api/gen/workflow_pb.js'
 import type { Pipeline } from '../../api/gen/pipeline_pb.js'
 import type { Transformation } from '../../api/gen/transformation_pb.js'
@@ -187,8 +187,10 @@ function applyServerErrors(err: unknown) {
     const target = violationTarget(v.field)
     if (!target) continue
     placed = true
-    if ('step' in target) stepErrors.value = { ...stepErrors.value, [target.step]: v.description }
-    else if (!fieldErrors[target.field]) fieldErrors[target.field] = v.description
+    // The server's text is English; a refused display name has its own.
+    const text = v.field === 'display_name' ? t('common.displayNameSpaces') : v.description
+    if ('step' in target) stepErrors.value = { ...stepErrors.value, [target.step]: text }
+    else if (!fieldErrors[target.field]) fieldErrors[target.field] = text
   }
   // A duplicate comes back as AlreadyExists without a field: the name, or the
   // name in files when the user typed one.
@@ -228,7 +230,8 @@ async function submit() {
     if (saved) emit('saved', saved)
   } catch (err) {
     applyServerErrors(err)
-    toast.error(errorMessage(err, t('workflowsUi.toast.saveFailed')))
+    // A refused name is said on its input alone.
+    if (!displayNameRefused(err)) toast.error(errorMessage(err, t('workflowsUi.toast.saveFailed')))
   } finally {
     saving.value = false
   }

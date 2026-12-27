@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { ConnectError, Code } from '@connectrpc/connect'
 import { transformationClient, assistClient, pipelineClient, boxRepoClient } from '../api'
-import { errorMessage, versionConflict } from '../api/errors'
+import { displayNameRefused, errorMessage, versionConflict } from '../api/errors'
 import type { Transformation, TransformationRun } from '../api/gen/transformation_pb.js'
 import type { FileEntry } from '../api/gen/boxrepo_pb.js'
 import type { DraftFile } from '../api/gen/assist_pb.js'
@@ -193,6 +193,7 @@ watch(modelSql, () => {
 watch(() => form.name, () => {
   modelError.value = ''
   slugError.value = ''
+  nameError.value = ''
 })
 
 // As in the pipeline wizard: the name in files follows the name while
@@ -200,6 +201,8 @@ watch(() => form.name, () => {
 // emptying it hands it back.
 const slugTouched = ref(false)
 const slugError = ref('')
+// The server's refusal of the name (spaces around it), shown on its input.
+const nameError = ref('')
 watch(
   () => form.name,
   (name) => {
@@ -445,6 +448,7 @@ function startCreate() {
   form.slug = ''
   slugTouched.value = false
   slugError.value = ''
+  nameError.value = ''
   form.hosted = true
   form.repoUrl = ''
   form.gitCredentials = ''
@@ -470,6 +474,7 @@ function startEdit(tr: Transformation) {
   form.slug = tr.slug
   slugTouched.value = false
   slugError.value = ''
+  nameError.value = ''
   form.hosted = !tr.repoUrl
   form.repoUrl = tr.repoUrl
   form.gitCredentials = ''
@@ -598,8 +603,10 @@ async function submitForm() {
         expectedVersion: editingVersion.value,
         // A rename changes the display name only; name is the same label for
         // an API that predates display_name, and the slug is a precondition.
-        name: form.name,
-        displayName: form.name,
+        // Trimmed, as every form's name is: the workspace refuses spaces
+        // around a name.
+        name: form.name.trim(),
+        displayName: form.name.trim(),
         slug: form.slug,
         repoUrl: form.hosted ? '' : form.repoUrl,
         repoRef: form.repoRef,
@@ -635,8 +642,8 @@ async function submitForm() {
         }
       }
       await transformationClient.createTransformation({
-        name: form.name,
-        displayName: form.name,
+        name: form.name.trim(),
+        displayName: form.name.trim(),
         // Only a name the user typed: a proposed one is the server's to
         // derive, which also makes it free (-2, -3 …) when it is taken.
         slug: slugTouched.value ? form.slug : '',
@@ -657,6 +664,7 @@ async function submitForm() {
     if (!editingId.value && slugTouched.value && err instanceof ConnectError && err.code === Code.AlreadyExists) {
       slugError.value = t('transformationsUi.form.slugTaken')
     }
+    if (displayNameRefused(err)) nameError.value = t('common.displayNameSpaces')
     if (!editingId.value && inlineMode.value && modelFileCommitted.value) {
       // The model file is already committed — keep that context and append
       // the server's reason for the failed create.
@@ -666,7 +674,8 @@ async function submitForm() {
       )
     } else if (modelSavedThisSubmit && versionConflict(err)) {
       toast.error(t('transformationsUi.toast.fileSavedUpdateConflict'))
-    } else {
+    } else if (!displayNameRefused(err)) {
+      // A refused name is said on its input alone.
       toast.error(errorMessage(err, t('transformationsUi.toast.saveFailed')))
     }
   } finally {
@@ -904,8 +913,9 @@ async function copyFile(f: DraftFile) {
         <div>
         <label style="display:block;">
           <span style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-2); margin-bottom:6px;">{{ t('transformationsUi.form.name') }}</span>
-          <input v-model="form.name" type="text" style="width:100%; height:40px; padding:0 13px; border:1px solid var(--line); border-radius:11px; background:var(--surface-2); color:var(--ink); font-family:inherit; font-size:14px; outline:none;" />
+          <input v-model="form.name" type="text" data-testid="transformation-name" :aria-invalid="!!nameError" :style="{ width: '100%', height: '40px', padding: '0 13px', border: `1px solid ${nameError ? 'var(--err)' : 'var(--line)'}`, borderRadius: '11px', background: 'var(--surface-2)', color: 'var(--ink)', fontFamily: 'inherit', fontSize: '14px', outline: 'none' }" />
         </label>
+        <span v-if="nameError" data-testid="transformation-name-error" style="display:block; margin-top:6px; font-size:12px; color:var(--err);">{{ nameError }}</span>
         <label style="display:block;">
           <span style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-2); margin:12px 0 6px;">{{ t('transformationsUi.form.slug') }}</span>
           <input
