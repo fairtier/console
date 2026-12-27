@@ -302,7 +302,9 @@ workspace-api's `workflow.v1` (see its `docs/workflows.md`):
   while it is running with one asked. It is the same action as the run
   list's (`src/composables/useWorkflowCancel.ts`, one per page): the same
   confirm and refusals, and an `Unimplemented` answer (an API before cancel)
-  hides every Cancel button on the page. After it the list is read again.
+  hides every Cancel button on the page. The answer goes to the row as it
+  is rendered then (a poll during the confirm replaces the rows), and the
+  list is read again.
 - **Polls that overlap a cancel.** A poll sent before `CancelWorkflowRun`
   answered can land after it, with the run as it was. Its answer is dropped
   (`createResponseGuard` in `src/lib/workflow.ts`), as is any answer older

@@ -138,8 +138,8 @@ export default {
         upload: 'Uploaded',
         upload_file: 'File uploaded',
         // A file the demo project wrote (demo.load) or removed (demo.remove).
-        seed_file: 'Added with the demo project',
-        prune_file: 'Removed with the demo project',
+        seed_file: 'Added by the demo project',
+        prune_file: 'Removed by the demo project',
       },
       mcpCall: 'Agent called {tool}',
       detail: {
@@ -313,8 +313,8 @@ export default {
         load: 'Načteno',
         upload: 'Nahráno',
         upload_file: 'Soubor nahrán',
-        seed_file: 'Přidáno s demo projektem',
-        prune_file: 'Odebráno s demo projektem',
+        seed_file: 'Přidáno demo projektem',
+        prune_file: 'Odebráno demo projektem',
       },
       mcpCall: 'Agent volal {tool}',
       detail: {

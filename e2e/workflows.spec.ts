@@ -592,6 +592,31 @@ test('a poll of the list sent before a row cancel and answered after it does not
     await expect(row).toContainText('Cancelling…')
 })
 
+test('a poll that lands while the row cancel is being confirmed does not lose its answer', async ({ page }) => {
+    const rpc = 'WorkflowService/ListWorkflows'
+    const hold = holdNext(rpc)
+    const api = await fakeWorkspaceApi(page, { holdRead: hold.holdRead })
+    await page.clock.install()
+    await page.goto('/workflows')
+    const row = page.getByTestId('workflow-row').filter({ hasText: 'hourly_events' })
+    await expect(row.getByTestId('workflow-row-cancel')).toHaveAccessibleName('Cancel the run of hourly_events')
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 50))
+
+    await row.getByTestId('workflow-row-cancel').click()
+    await expect(page.getByText('The step that is running now is stopped')).toBeVisible()
+    // A poll answers while the confirm is open: every row object is replaced.
+    const before = api.answered[rpc] ?? 0
+    await page.clock.runFor(4_000)
+    await expect.poll(() => api.answered[rpc] ?? 0).toBeGreaterThan(before)
+
+    // The read after the cancel is held: what shows is the answer's doing.
+    hold.arm()
+    await page.getByRole('button', { name: 'Cancel run', exact: true }).last().click()
+    await expect(row).toContainText('Cancelling…')
+    await expect(row.getByTestId('workflow-row-cancel')).toHaveCount(0)
+    hold.release()
+})
+
 test('the on-failure choice is a labelled radio group that moves with the arrow keys', async ({ page }) => {
     await fakeWorkspaceApi(page)
     await page.goto(`/workflows?workflow=${NIGHTLY}`)

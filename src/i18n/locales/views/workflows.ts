@@ -11,6 +11,7 @@ export default {
       failedAtStep: 'Step {step} · {name}',
       warnedSteps: '{n} step with warnings | {n} steps with warnings',
       warnedStepsHint: 'Tables they loaded may be incomplete. Open the workflow to see the steps.',
+      rowCancelLabel: 'Cancel the run of {name}',
       noSteps: 'No steps',
       cols: {
         workflow: 'Workflow',
@@ -164,6 +165,7 @@ export default {
       failedAtStep: 'Krok {step} · {name}',
       warnedSteps: '{n} krok s varováním | {n} kroky s varováním | {n} kroků s varováním',
       warnedStepsHint: 'Jejich tabulky nemusí být úplné. Kroky uvidíte po otevření workflow.',
+      rowCancelLabel: 'Přerušit běh workflow {name}',
       noSteps: 'Žádné kroky',
       cols: {
         workflow: 'Workflow',

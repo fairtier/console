@@ -227,15 +227,17 @@ async function runNow(w: Workflow) {
     toast.success(t('workflowsUi.toast.triggered'))
     // Show it queued now; the poll that this starts takes it from there.
     const run = resp.run
-    if (run) {
+    // The row as it is now: a poll may have replaced the object clicked.
+    const cur = shownWorkflow(w.id)
+    if (run && cur) {
       reads.supersede()
-      w.lastRunId = run.id
-      w.lastRunCancelRequestedAt = run.cancelRequestedAt
-      w.lastRunStatus = run.status
-      w.lastRunAt = run.createdAt || run.startedAt
+      cur.lastRunId = run.id
+      cur.lastRunCancelRequestedAt = run.cancelRequestedAt
+      cur.lastRunStatus = run.status
+      cur.lastRunAt = run.createdAt || run.startedAt
       // The queued run is the last run now, and it has no warnings yet.
-      w.lastRunWarnedSteps = 0
-      w.lastRunWarningCodes = []
+      cur.lastRunWarnedSteps = 0
+      cur.lastRunWarningCodes = []
     }
     if (expandedId.value === w.id) await detailRef.value?.refresh()
   } catch (err) {
@@ -334,15 +336,23 @@ async function cancelLatest(w: Workflow) {
   if (out.kind === 'done' && out.run) {
     onRunAnswered(w, out.run)
     if (expandedId.value === w.id) detailRef.value?.applyRun(out.run)
-  } else if (out.kind === 'failed' && expandedId.value === w.id) {
+  } else if (expandedId.value === w.id) {
+    // Refused, or answered without the run: the open row reads it again.
     void detailRef.value?.refresh()
   }
   void loadWorkflows(true)
 }
 
+// The row object shown now, by id: a poll replaces them all, so one held
+// across an await (the confirm, a call) may no longer be the one rendered.
+function shownWorkflow(id: string): Workflow | undefined {
+  return workflows.value.find((x) => x.id === id)
+}
+
 // A run as CancelWorkflowRun answered it: newer than any list read in flight.
 function onRunAnswered(w: Workflow, run: WorkflowRun) {
-  if (applyRunToWorkflow(w, run)) reads.supersede()
+  const cur = shownWorkflow(w.id)
+  if (cur && applyRunToWorkflow(cur, run)) reads.supersede()
 }
 function onDetailCancelled(w: Workflow, run: WorkflowRun | undefined) {
   if (run) onRunAnswered(w, run)
@@ -529,6 +539,7 @@ function onSaved(w: Workflow) {
                 v-if="canCancelLatest(w) && !cancelUnsupported"
                 type="button"
                 data-testid="workflow-row-cancel"
+                :aria-label="t('workflowsUi.rowCancelLabel', { name: w.displayName || w.name })"
                 :disabled="cancelling.has(w.lastRunId)"
                 style="display:inline-flex; align-items:center; gap:5px; height:24px; padding:0 8px; border:1px solid var(--line); border-radius:7px; background:var(--surface); font-family:inherit; font-size:12px; font-weight:600; color:var(--ink-2); white-space:nowrap;"
                 :style="{ cursor: cancelling.has(w.lastRunId) ? 'not-allowed' : 'pointer', opacity: cancelling.has(w.lastRunId) ? 0.55 : 1 }"

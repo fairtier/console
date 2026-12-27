@@ -78,7 +78,9 @@ async function loadFirstPage(initial: boolean) {
   const token = reads.issue()
   try {
     const resp = await workflowClient.listWorkflowRuns({ workflowId: props.workflow.id, pageSize: PAGE_SIZE })
-    if (!reads.accept(token)) return
+    // Only a poll is dropped: the first read always shows (and opens the
+    // newest run when it is the interesting one).
+    if (!reads.accept(token) && !initial) return
     if (initial) {
       runs.value = resp.runs
       nextPageToken.value = resp.nextPageToken
