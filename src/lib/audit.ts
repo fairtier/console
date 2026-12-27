@@ -33,6 +33,9 @@ export const RESOURCE_KINDS = [
     'lakekeeper_user',
     'oauth_client',
     'push_mirror',
+    // push_webhook.create / .replace: the workspace keeping its push webhook
+    // on a repository (workspace-api 0.100.0).
+    'push_webhook',
     'alert_webhook',
     'query',
 ] as const
@@ -265,6 +268,7 @@ export const VERBS = [
     // writes and RemoveDemoProject removes, under its demo.load / demo.remove.
     'seed_file',
     'prune_file',
+    'replace',
 ] as const
 export type Verb = (typeof VERBS)[number]
 

@@ -70,6 +70,9 @@ test('details carry field names and never a value; a git edit lists its commits'
     await expect(adopt.getByTestId('activity-commit')).toHaveCount(2)
     await expect(adopt.getByTestId('activity-commits')).toContainText('1 more')
     await expect(adopt.getByTestId('activity-detail')).toContainText('Dana Developer <dana@example.com>')
+    // Who pushed is the account Gitea names, not the commit's claim.
+    await expect(adopt.getByTestId('activity-detail')).toContainText('Pushed by')
+    await expect(adopt.getByTestId('activity-detail')).toContainText('mallory')
     await expect(adopt.getByTestId('activity-detail')).toContainText('pipelines:pipelines/orders.yaml')
 
     // A statement is its kind and size.
