@@ -89,10 +89,12 @@ const form = reactive<PipelineForm>({
   dbDatabase: '',
   dbUser: '',
   dbPassword: '',
-  // sql_database (PostgreSQL): the connection above plus an sslmode is one
-  // connection_string credential, all of it write-only; tables and backend
-  // are the config.
+  // sql_database (PostgreSQL): the connection above plus an sslmode, in the
+  // config; only the password is a credential. sqlStoredConnection is what
+  // the stored password is bound to (null: a whole connection_string).
   dbSslMode: '',
+  sqlStoredConnection: null,
+  sqlConvert: false,
   sqlTables: [] as string[],
   sqlBackend: '',
   tables: [] as DuckTable[],
@@ -382,6 +384,9 @@ function applySourceConfig(sourceType: string, sourceConfig: string) {
   // opens on MySQL, not on the advanced JSON entry.
   form.sourceKey = unpacked.key
   Object.assign(form, unpacked.fields)
+  // What the stored credentials are bound to (sql_database's connection):
+  // from the config as loaded, never from the JSON editor's way back.
+  Object.assign(form, unpacked.stored)
   form.sourceConfigRaw = unpacked.raw
   advancedJson.value = unpacked.advanced
 }

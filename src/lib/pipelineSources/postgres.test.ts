@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import Ajv2020 from 'ajv/dist/2020'
-import { buildCredentials, buildSourceConfig, credentialsProvided, unpackSourceConfig } from '../pipelineConfig'
-import { emptyRestForm, pgConnectionString, sourceFor, sourceForKey } from './index'
+import { buildCredentials, buildSourceConfig, credentialsProvided, guidedFieldsFromText, guidedConfigText, unpackSourceConfig } from '../pipelineConfig'
+import { emptyRestForm, keepsConnectionString, passwordRequired, sourceFor, sourceForKey } from './index'
 import type { PipelineForm } from './types'
 
 /** A blank wizard form, as the view initializes it. */
@@ -20,6 +20,8 @@ function blankForm(over: Partial<PipelineForm> = {}): PipelineForm {
         dbUser: '',
         dbPassword: '',
         dbSslMode: '',
+        sqlStoredConnection: null,
+        sqlConvert: false,
         sqlTables: [],
         sqlBackend: '',
         tables: [],
@@ -57,6 +59,12 @@ const filled = (over: Partial<PipelineForm> = {}) =>
         ...over,
     })
 
+/** An edit of a saved pipeline, the way the wizard loads one (applySourceConfig). */
+function loaded(cfg: Record<string, unknown>): PipelineForm {
+    const unpacked = unpackSourceConfig('sql_database', JSON.stringify(cfg))
+    return blankForm({ sourceKey: 'sql_database', ...unpacked.fields, ...unpacked.stored, sourceConfigRaw: unpacked.raw })
+}
+
 // The published schema of a pipeline file (workspace-api schemas/), copied
 // from the pinned tag by `make proto` and drift-checked with the stubs.
 const schema = (await Bun.file(new URL('../../api/gen/pipeline.schema.json', import.meta.url)).json()) as object
@@ -90,6 +98,9 @@ describe('PostgreSQL (sql_database)', () => {
             filled({ sqlTables: [] }),
             filled({ sqlBackend: 'sqlalchemy' }),
             filled({ sqlBackend: '' }),
+            filled({ dbPort: '', dbDatabase: '', dbSslMode: 'verify-full' }),
+            filled({ dbHost: '2001:db8::1' }),
+            filled({ dbHost: '10.0.0.5', dbPort: '6543' }),
         ]) {
             const file = fileFor(form)
             const ok = validateFile(file)
@@ -98,72 +109,187 @@ describe('PostgreSQL (sql_database)', () => {
         }
     })
 
-    test('the schema check is real: it refuses a key the form never writes', () => {
-        const file = fileFor(filled())
-        ;(file.source_config as Record<string, unknown>).host = 'db.example.com'
-        expect(validateFile(file)).toBe(false)
+    test('the schema accepts a stored connection_string pipeline the form keeps', () => {
+        // An edit that keeps a connection_string writes no connection key.
+        const form = loaded({ backend: 'pyarrow', tables: ['orders'] })
+        const file = fileFor(form)
+        expect(validateFile(file)).toBe(true)
+        expect(file.source_config).toEqual({ backend: 'pyarrow', tables: ['orders'] })
     })
 
-    test('the config holds tables and backend, nothing of the connection', () => {
-        const cfg = buildSourceConfig(filled(), false)
-        expect(cfg).toEqual({ backend: 'pyarrow', tables: ['orders', 'customers'] })
-        const text = JSON.stringify(cfg)
-        for (const part of ['db.example.com', 'shop', 'readonly', 's3cret']) expect(text).not.toContain(part)
+    test('the schema check is real: it refuses a connection the server would', () => {
+        // A host with no username: the password would go out as whatever
+        // user the worker runs as.
+        const file = fileFor(filled())
+        delete (file.source_config as Record<string, unknown>).username
+        expect(validateFile(file)).toBe(false)
+        const listed = fileFor(filled())
+        ;(listed.source_config as Record<string, unknown>).host = 'a.example.com,b.example.com'
+        expect(validateFile(listed)).toBe(false)
+    })
+
+    test('the config holds the connection, the credentials the password alone', () => {
+        const form = filled({ dbSslMode: 'require' })
+        expect(buildSourceConfig(form, false)).toEqual({
+            host: 'db.example.com',
+            port: 5432,
+            database: 'shop',
+            username: 'readonly',
+            sslmode: 'require',
+            backend: 'pyarrow',
+            tables: ['orders', 'customers'],
+        })
+        expect(JSON.stringify(buildSourceConfig(form, false))).not.toContain('s3cret')
+        expect(buildCredentials(form, false)).toEqual({ password: 's3cret' })
+    })
+
+    test('the password is taken as typed; the names are trimmed', () => {
+        const form = filled({ dbHost: ' db.example.com ', dbUser: ' readonly ', dbPassword: 'p@ss:w/o#rd ' })
+        expect(buildSourceConfig(form, false)).toMatchObject({ host: 'db.example.com', username: 'readonly' })
+        expect(buildCredentials(form, false)).toEqual({ password: 'p@ss:w/o#rd ' })
+    })
+
+    test('a blank port, database or sslmode is left out, never written as a default', () => {
+        const cfg = buildSourceConfig(filled({ dbPort: '', dbDatabase: '', dbSslMode: '' }), false)
+        expect(cfg).toEqual({ host: 'db.example.com', username: 'readonly', backend: 'pyarrow', tables: ['orders', 'customers'] })
     })
 
     test('no tables means every table: the key is left out, never []', () => {
-        expect(buildSourceConfig(filled({ sqlTables: [] }), false)).toEqual({ backend: 'pyarrow' })
+        expect(buildSourceConfig(filled({ sqlTables: [] }), false)).not.toHaveProperty('tables')
     })
 
-    test('the whole connection goes into the credentials, as one URL', () => {
-        expect(buildCredentials(filled(), false)).toEqual({
-            connection_string: 'postgresql://readonly:s3cret@db.example.com:5432/shop',
-        })
-        expect(buildCredentials(filled({ dbSslMode: 'require', dbPort: '6543' }), false)).toEqual({
-            connection_string: 'postgresql://readonly:s3cret@db.example.com:6543/shop?sslmode=require',
-        })
-    })
-
-    test('the URL survives the characters a password has', () => {
-        // SQLAlchemy percent-decodes user, password and database; unencoded,
-        // an @ or a / in a password would move the host.
-        const url = pgConnectionString({
-            host: '::1',
-            port: '',
-            database: 'my db',
-            user: 'r@der',
-            password: 'p@ss:w/o#rd ',
-            sslmode: '',
-        })
-        expect(url).toBe('postgresql://r%40der:p%40ss%3Aw%2Fo%23rd%20@[::1]/my%20db')
-    })
-
-    test('nothing typed on an edit keeps the stored connection', () => {
-        // Opening an existing pipeline: the connection fields are blank.
-        const fields = pg.toForm({ backend: 'pyarrow', tables: ['orders'] })
-        const form = blankForm({ sourceKey: 'sql_database', ...fields })
+    test('a split pipeline opens with its connection filled in and the password blank', () => {
+        const stored = { host: 'db.example.com', port: 6543, database: 'shop', username: 'readonly', sslmode: 'require', backend: 'pyarrow', tables: ['orders'] }
+        expect(unpackSourceConfig('sql_database', JSON.stringify(stored)).advanced).toBe(false)
+        const form = loaded(stored)
+        expect([form.dbHost, form.dbPort, form.dbDatabase, form.dbUser, form.dbSslMode, form.dbPassword]).toEqual([
+            'db.example.com', '6543', 'shop', 'readonly', 'require', '',
+        ])
+        const keep = { keepCredentials: true }
+        // Untouched: nothing to send, nothing missing, and the file unchanged.
         expect(credentialsProvided(form, false)).toBe(false)
-        expect(pg.formErrors?.(form, { keepCredentials: true })).toEqual([])
+        expect(passwordRequired(form, keep)).toBe(false)
+        expect(pg.formErrors?.(form, keep)).toEqual([])
+        expect(buildSourceConfig(form, false)).toEqual(stored)
+        // A table or backend change does not touch the binding.
+        form.sqlTables.push('customers')
+        form.sqlBackend = 'sqlalchemy'
+        expect(pg.formErrors?.(form, keep)).toEqual([])
+        // A new password alone is a password change.
+        form.dbPassword = 'n3w'
+        expect(buildCredentials(form, false)).toEqual({ password: 'n3w' })
     })
 
-    test('typing any part of the connection replaces it, so all of it is asked for', () => {
-        const form = blankForm({ sourceKey: 'sql_database', dbHost: 'db2.example.com' })
-        expect(credentialsProvided(form, false)).toBe(true)
-        expect(pg.formErrors?.(form, { keepCredentials: true })).toEqual([
-            'pipelines.validation.databaseRequired',
+    test('changing any bound field asks for the password again, exactly as the server binds it', () => {
+        const stored = { host: 'db.example.com', database: 'shop', username: 'readonly' }
+        const keep = { keepCredentials: true }
+        const open = () => loaded(stored)
+        const changes: Partial<PipelineForm>[] = [
+            { dbHost: 'db2.example.com' },
+            // No port was stored (it binds as 0): writing 5432 in is a change.
+            { dbPort: '5432' },
+            { dbDatabase: 'other' },
+            { dbDatabase: '' },
+            { dbUser: 'admin' },
+            { dbSslMode: 'require' },
+        ]
+        for (const change of changes) {
+            const form = Object.assign(open(), change)
+            expect(passwordRequired(form, keep)).toBe(true)
+            expect(pg.formErrors?.(form, keep)).toEqual(['pipelines.validation.passwordRequired'])
+            form.dbPassword = 's3cret'
+            expect(pg.formErrors?.(form, keep)).toEqual([])
+        }
+        // Whitespace the save trims away is no change.
+        const padded = Object.assign(open(), { dbHost: ' db.example.com ', dbUser: 'readonly ' })
+        expect(passwordRequired(padded, keep)).toBe(false)
+        // Changed and changed back: nothing to ask for.
+        const back = open()
+        back.dbHost = 'x.example.com'
+        back.dbHost = 'db.example.com'
+        expect(passwordRequired(back, keep)).toBe(false)
+    })
+
+    test('a look at the JSON editor does not move what the password is bound to', () => {
+        const form = loaded({ host: 'db.example.com', username: 'readonly', tables: ['orders'] })
+        const keep = { keepCredentials: true }
+        form.dbHost = 'db2.example.com'
+        // Guided -> JSON -> guided, the way SourceCard's toggle does it.
+        form.sourceConfigRaw = guidedConfigText(form)
+        const back = guidedFieldsFromText(form)
+        expect(back).not.toBeNull()
+        expect(back).not.toHaveProperty('sqlStoredConnection')
+        Object.assign(form, back)
+        expect(form.dbHost).toBe('db2.example.com')
+        expect(passwordRequired(form, keep)).toBe(true)
+    })
+
+    test('a saved connection the form cannot show is still what the password is bound to', () => {
+        // chunk_size opens the JSON editor; the binding is known all the same,
+        // so the form reached from there does not claim a connection_string.
+        const form = loaded({ host: 'db.example.com', username: 'readonly', chunk_size: 500 })
+        expect(form.sqlStoredConnection).toEqual({ host: 'db.example.com', port: 0, database: '', username: 'readonly', sslmode: '' })
+        expect(keepsConnectionString(form, { keepCredentials: true })).toBe(false)
+    })
+
+    test('a host added in the JSON editor to a connection_string pipeline is a conversion', () => {
+        const form = loaded({ tables: ['orders'] })
+        const keep = { keepCredentials: true }
+        form.sourceConfigRaw = JSON.stringify({ host: 'db.example.com', username: 'readonly', tables: ['orders'] })
+        Object.assign(form, guidedFieldsFromText(form))
+        expect(keepsConnectionString(form, keep)).toBe(false)
+        expect(pg.formErrors?.(form, keep)).toEqual(['pipelines.validation.passwordRequired'])
+        // Clearing the host to retype it does not flip back to the kept string.
+        form.dbHost = ''
+        expect(keepsConnectionString(form, keep)).toBe(false)
+    })
+
+    test('empty connection keys beside a connection_string are no connection, as on the server', () => {
+        for (const extra of [{ sslmode: '' }, { port: null }, { host: '' }]) {
+            const form = loaded({ tables: ['orders'], ...extra })
+            expect(form.sqlStoredConnection).toBeNull()
+        }
+    })
+
+    test('a connection_string pipeline opens as that and keeps working untouched', () => {
+        const form = loaded({ backend: 'pyarrow', tables: ['orders', 'customers'] })
+        const keep = { keepCredentials: true }
+        expect(form.sqlStoredConnection).toBeNull()
+        expect(keepsConnectionString(form, keep)).toBe(true)
+        expect(pg.formErrors?.(form, keep)).toEqual([])
+        expect(credentialsProvided(form, false)).toBe(false)
+        expect(buildSourceConfig(form, false)).toEqual({ backend: 'pyarrow', tables: ['orders', 'customers'] })
+    })
+
+    test('converting a connection_string pipeline asks for everything, password included', () => {
+        const form = loaded({ tables: ['orders'] })
+        const keep = { keepCredentials: true }
+        Object.assign(form, { sqlConvert: true, dbPort: '5432' })
+        expect(keepsConnectionString(form, keep)).toBe(false)
+        expect(pg.formErrors?.(form, keep)).toEqual([
+            'pipelines.validation.hostRequired',
             'pipelines.validation.userRequired',
             'pipelines.validation.passwordRequired',
         ])
+        Object.assign(form, { dbHost: 'db.example.com', dbUser: 'readonly' })
+        // The binding moves from the string to the fields: the server wants it.
+        expect(pg.formErrors?.(form, keep)).toEqual(['pipelines.validation.passwordRequired'])
+        form.dbPassword = 's3cret'
+        expect(pg.formErrors?.(form, keep)).toEqual([])
+        expect(buildSourceConfig(form, false)).toEqual({ host: 'db.example.com', port: 5432, username: 'readonly', tables: ['orders'] })
+        expect(buildCredentials(form, false)).toEqual({ password: 's3cret' })
+        // Never a connection_string from the form.
+        expect(JSON.stringify(buildCredentials(form, false))).not.toContain('connection_string')
     })
 
-    test('a new port alone on an edit is a change, not ignored', () => {
-        const form = blankForm({ sourceKey: 'sql_database', dbPort: '6543' })
-        expect(credentialsProvided(form, false)).toBe(true)
-        expect(pg.formErrors?.(form, { keepCredentials: true })).toContain('pipelines.validation.hostRequired')
+    test('without stored credentials there is nothing to keep: the fields are asked for', () => {
+        const form = loaded({ tables: ['orders'] })
+        expect(keepsConnectionString(form, { keepCredentials: false })).toBe(false)
+        expect(pg.formErrors?.(form, { keepCredentials: false })).toContain('pipelines.validation.hostRequired')
     })
 
-    test('a host with a port or a scheme in it, and a port that is no number, are refused', () => {
-        for (const dbHost of ['db.example.com:5433', 'postgres://db.example.com', 'user@db', 'db x']) {
+    test('a host with a port, a scheme or a second host in it, and a port that is no number, are refused', () => {
+        for (const dbHost of ['db.example.com:5433', 'postgres://db.example.com', 'user@db', 'db x', 'a,b', 'db_1.example.com']) {
             expect(pg.formErrors?.(filled({ dbHost }), { keepCredentials: false })).toEqual(['pipelines.validation.hostInvalid'])
         }
         expect(pg.formErrors?.(filled({ dbHost: '2001:db8::1' }), { keepCredentials: false })).toEqual([])
@@ -174,14 +300,14 @@ describe('PostgreSQL (sql_database)', () => {
     })
 
     test('a new pipeline names what the save would refuse, before the save', () => {
-        // The prefilled port is not "typed": a fresh form is all missing.
         expect(pg.formErrors?.(picked(), { keepCredentials: false })).toEqual([
             'pipelines.validation.hostRequired',
-            'pipelines.validation.databaseRequired',
             'pipelines.validation.userRequired',
             'pipelines.validation.passwordRequired',
         ])
         expect(pg.formErrors?.(filled(), { keepCredentials: false })).toEqual([])
+        // The database is optional, as on the server: the user's default.
+        expect(pg.formErrors?.(filled({ dbDatabase: '' }), { keepCredentials: false })).toEqual([])
     })
 
     test('a stored config round-trips through the form', () => {
@@ -191,6 +317,8 @@ describe('PostgreSQL (sql_database)', () => {
             // Saved before backends existed: stays without one.
             { tables: ['orders'] },
             {},
+            { host: 'db.example.com', username: 'readonly' },
+            { host: '::1', port: 6543, database: 'my db', username: 'r@der', sslmode: 'disable', tables: ['orders'] },
         ]) {
             const unpacked = unpackSourceConfig('sql_database', JSON.stringify(cfg))
             expect(unpacked.advanced).toBe(false)
@@ -212,6 +340,14 @@ describe('PostgreSQL (sql_database)', () => {
             { tables: [' orders'] },
             { backend: 'connectorx' },
             { tables: ['orders'], schema: 'sales' },
+            // Connections the server would refuse, or the form would rewrite.
+            { host: 'db.example.com' },
+            { port: 5432 },
+            { host: 'db.example.com', username: 'readonly', port: '5432' },
+            { host: 'db.example.com', username: 'readonly', port: 0 },
+            { host: 'db.example.com', username: ' readonly' },
+            { host: 'db.example.com', username: 'readonly', sslmode: 'on' },
+            { host: 'db.example.com:5432', username: 'readonly' },
         ]) {
             const unpacked = unpackSourceConfig('sql_database', JSON.stringify(cfg))
             expect(unpacked.advanced).toBe(true)

@@ -2,10 +2,9 @@
 // The guided sql_database (PostgreSQL) form: which tables to load and which
 // backend reads them. Multi-root, as a direct child of SourceCard's grid.
 //
-// The connection is not here. Host, port, database, user, password and
-// sslmode are all one credential — the connection_string — so they live in
-// CredentialsCard (PostgresConnectionForm), under its "stored encrypted"
-// header, where blank meaning "keep" is said once for all of them.
+// The connection is not here. Host, port, database, user and sslmode are
+// config, but the stored password is bound to them (changing one asks for it
+// again), so they live beside it in CredentialsCard (PostgresConnectionForm).
 //
 // Mirrors postgres.isGuidable (src/lib/pipelineSources/postgres.ts): a config
 // with tables_config, chunk_size or any other key opens in the JSON editor.

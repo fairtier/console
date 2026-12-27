@@ -18,6 +18,8 @@ function blankForm(over: Partial<PipelineForm> = {}): PipelineForm {
         dbUser: '',
         dbPassword: '',
         dbSslMode: '',
+        sqlStoredConnection: null,
+        sqlConvert: false,
         sqlTables: [],
         sqlBackend: '',
         tables: [],
@@ -129,7 +131,8 @@ describe('the registry', () => {
         // JSON editor shows the same placeholder.
         expect(sourceFor('sql_database').configPlaceholder).toContain('tables')
         expect(JSON.parse(sourceFor('sql_database').configPlaceholder).backend).toBe('pyarrow')
-        expect(sourceFor('sql_database').credentialsPlaceholder).toContain('connection_string')
+        expect(JSON.parse(sourceFor('sql_database').configPlaceholder).host).toBe('db.example.com')
+        expect(Object.keys(JSON.parse(sourceFor('sql_database').credentialsPlaceholder.replace(/…/g, 'x')))).toEqual(['password'])
         expect(sourceFor('filesystem').configPlaceholder).toContain('bucket_url')
         expect(sourceFor('filesystem').credentialsPlaceholder).toContain('access_key_id')
         expect(sourceFor('duckdb').configPlaceholder).toContain('extension')
