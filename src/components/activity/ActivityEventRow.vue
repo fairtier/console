@@ -164,7 +164,8 @@ function pushesText(pushes: readonly Push[], truncated: boolean): string {
     const listed = pushes.map((p) => {
         const at = new Date(p.receivedAt)
         const when = Number.isNaN(at.getTime()) ? p.receivedAt : at.toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' })
-        return `${pusherText(p.pusher, p.source)} → ${refName(p.ref)} · ${when}`
+        const where = p.ref ? ` → ${refName(p.ref)}` : ''
+        return `${pusherText(p.pusher, p.source)}${where}${when ? ` · ${when}` : ''}`
     })
     if (truncated) listed.unshift(t('activityUi.detail.pushesEarlier'))
     return listed.join('; ')

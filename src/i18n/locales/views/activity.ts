@@ -351,7 +351,7 @@ export default {
         pusherHidden: 'neověřeno: kanál aktivity skrývá, kdo push provedl',
         pusherUnknown: 'nezaznamenáno',
         pushes: 'Všechny pushe',
-        pushesEarlier: 'starší nejsou zobrazeny',
+        pushesEarlier: 'starší pushe nejsou zobrazeny',
         sql: 'Příkaz',
         run: 'Běh',
         scopes: 'Oprávnění',
