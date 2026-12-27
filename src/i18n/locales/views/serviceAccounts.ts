@@ -28,12 +28,16 @@ export default {
         clientId: 'Client ID',
         clientSecret: 'Client secret',
         dismiss: "I've saved the secret",
+        rotatedTitle: 'Secret of "{name}" rotated — copy the new secret now',
+        rotatedNote:
+          'The old secret no longer works. Tokens already issued with it stay valid until they expire (at most 7 days).',
       },
       table: {
         name: 'Name',
         role: 'Role',
         warehouse: 'Warehouse',
         delete: 'Delete account',
+        rotate: 'Rotate secret',
         unknownWarehouse: '—',
       },
       empty: 'No service accounts yet. Create one to let your tools reach the catalog.',
@@ -41,8 +45,13 @@ export default {
       validation: {
         required: 'Name is required.',
         invalidName:
-          'Name may only contain alphanumeric characters, hyphens, or underscores. No consecutive hyphens or underscores, and it cannot start or end with one.',
+          'Use lowercase letters, digits and hyphens (at most 63), starting and ending with a letter or digit.',
         duplicate: 'A service account with this name already exists.',
+      },
+      confirmRotate: {
+        title: 'Rotate secret',
+        body: 'This replaces the secret of "{name}" with a new one, shown once. The old secret stops working immediately: update every tool that uses it.',
+        confirm: 'Rotate secret',
       },
       confirmDelete: {
         title: 'Delete service account',
@@ -52,6 +61,8 @@ export default {
       toast: {
         created: 'Service account created.',
         deleted: 'Service account deleted.',
+        rotated: 'Secret rotated.',
+        rotateError: 'Could not rotate the secret.',
         createError: 'Could not create the service account.',
         deleteError: 'Could not delete the service account.',
         loadError: 'Could not load service accounts.',
@@ -87,12 +98,16 @@ export default {
         clientId: 'Client ID',
         clientSecret: 'Client secret',
         dismiss: 'Tajný klíč jsem uložil/a',
+        rotatedTitle: 'Tajný klíč účtu „{name}“ vyměněn — zkopírujte nový hned teď',
+        rotatedNote:
+          'Starý tajný klíč už nefunguje. Tokeny, které s ním už byly vydány, platí až do vypršení (nejvýše 7 dní).',
       },
       table: {
         name: 'Název',
         role: 'Role',
         warehouse: 'Sklad',
         delete: 'Smazat účet',
+        rotate: 'Vyměnit tajný klíč',
         unknownWarehouse: '—',
       },
       empty: 'Zatím žádné servisní účty. Vytvořte jeden, aby vaše nástroje dosáhly na katalog.',
@@ -100,8 +115,13 @@ export default {
       validation: {
         required: 'Název je povinný.',
         invalidName:
-          'Název smí obsahovat pouze alfanumerické znaky, pomlčky nebo podtržítka. Bez dvou po sobě jdoucích pomlček či podtržítek a nesmí jimi začínat ani končit.',
+          'Použijte malá písmena, číslice a pomlčky (nejvýše 63), na začátku a na konci písmeno nebo číslici.',
         duplicate: 'Servisní účet s tímto názvem už existuje.',
+      },
+      confirmRotate: {
+        title: 'Vyměnit tajný klíč',
+        body: 'Tajný klíč účtu „{name}“ nahradíte novým, který uvidíte jen jednou. Starý klíč okamžitě přestane fungovat: aktualizujte všechny nástroje, které ho používají.',
+        confirm: 'Vyměnit tajný klíč',
       },
       confirmDelete: {
         title: 'Smazat servisní účet',
@@ -111,6 +131,8 @@ export default {
       toast: {
         created: 'Servisní účet vytvořen.',
         deleted: 'Servisní účet smazán.',
+        rotated: 'Tajný klíč vyměněn.',
+        rotateError: 'Tajný klíč se nepodařilo vyměnit.',
         createError: 'Servisní účet se nepodařilo vytvořit.',
         deleteError: 'Servisní účet se nepodařilo smazat.',
         loadError: 'Servisní účty se nepodařilo načíst.',

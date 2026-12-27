@@ -905,7 +905,7 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
         oauth: { configured: !!opts.settings, clientId: opts.settings ? 'app.apps.googleusercontent.com' : '', version: opts.settings ? '3' : '0' },
         mirrors: {} as Record<string, { configured: boolean; version: string }>,
     }
-    const staleOnce = new Set(opts.settingsChangedMeanwhile ? ['user', 'oauth', 'mirror', 'oauth-set'] : [])
+    const staleOnce = new Set(opts.settingsChangedMeanwhile ? ['user', 'user-rotate', 'oauth', 'mirror', 'oauth-set'] : [])
     // The first removal of each kind finds it changed (its version moved).
     const changedFirst = (kind: string, bump: () => void) => {
         if (staleOnce.delete(kind)) bump()
@@ -1359,6 +1359,18 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
             case 'LakekeeperUserService/ListUsers':
                 if (!opts.settings) break
                 return ok(route, { users: settings.users })
+            case 'LakekeeperUserService/RotateUserSecret': {
+                if (!opts.settings) break
+                const u = settings.users.find((x) => x.id === body.userId)
+                if (!u) return fail(route, 'not_found', 'service account not found')
+                changedFirst('user-rotate', () => (u.version = '9'))
+                if (body.expectedVersion !== u.version) return failStale(route, u.version, 'service_account')
+                u.version = String(Number(u.version) + 10)
+                return ok(route, { user: u, clientId: u.clientId, clientSecret: 'rotated-secret-' + u.version })
+            }
+            case 'LakekeeperUserService/AddUser':
+                if (!opts.settings) break
+                return fail(route, 'invalid_argument', 'the fake takes no new service accounts')
             case 'LakekeeperUserService/RemoveUser': {
                 if (!opts.settings) break
                 const u = settings.users.find((x) => x.id === body.userId)

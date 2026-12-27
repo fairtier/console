@@ -9,6 +9,7 @@ import Select from '../components/ui/Select.vue'
 import Spinner from '../components/ui/Spinner.vue'
 import { useConfirm } from '../composables/useConfirm'
 import { useToast } from '../composables/useToast'
+import { isServiceAccountName } from '../lib/serviceAccountName'
 
 type Role = 'reader' | 'writer' | 'admin'
 
@@ -22,7 +23,10 @@ interface ServiceAccount {
   version: string
 }
 
+// Shown once: after a create, or after a rotation of that account's secret.
 interface CreatedCredentials {
+  kind: 'created' | 'rotated'
+  name: string
   clientId: string
   clientSecret: string
 }
@@ -30,10 +34,6 @@ interface CreatedCredentials {
 const { t } = useI18n()
 const { confirm } = useConfirm()
 const toast = useToast()
-
-// Casdoor username rules (ported from ServiceAccountManager.vue)
-const usernameRegex = /^[a-zA-Z0-9]([a-zA-Z0-9_-]*[a-zA-Z0-9])?$/
-const consecutiveRegex = /[-_]{2}/
 
 const accounts = ref<ServiceAccount[]>([])
 const warehouses = ref<string[]>([])
@@ -46,6 +46,7 @@ const loading = ref(true)
 const creating = ref(false)
 const submitting = ref(false)
 const deletingId = ref<string | null>(null)
+const rotatingId = ref<string | null>(null)
 const formError = ref('')
 const result = ref<CreatedCredentials | null>(null)
 
@@ -119,7 +120,7 @@ async function confirmCreate() {
     formError.value = t('serviceAccounts.validation.required')
     return
   }
-  if (!usernameRegex.test(name) || consecutiveRegex.test(name)) {
+  if (!isServiceAccountName(name)) {
     formError.value = t('serviceAccounts.validation.invalidName')
     return
   }
@@ -135,7 +136,7 @@ async function confirmCreate() {
       role: form.role,
       warehouseName: form.warehouseName,
     })
-    result.value = { clientId: resp.clientId, clientSecret: resp.clientSecret }
+    result.value = { kind: 'created', name, clientId: resp.clientId, clientSecret: resp.clientSecret }
     creating.value = false
     toast.success(t('serviceAccounts.toast.created'))
     await loadAccounts()
@@ -148,6 +149,31 @@ async function confirmCreate() {
 
 function dismissResult() {
   result.value = null
+}
+
+async function rotateSecret(account: ServiceAccount) {
+  const ok = await confirm({
+    title: t('serviceAccounts.confirmRotate.title'),
+    body: t('serviceAccounts.confirmRotate.body', { name: account.name }),
+    confirmLabel: t('serviceAccounts.confirmRotate.confirm'),
+    danger: true,
+  })
+  if (!ok) return
+
+  rotatingId.value = account.id
+  try {
+    const resp = await lakekeeperUserClient.rotateUserSecret({ userId: account.id, expectedVersion: account.version })
+    creating.value = false
+    result.value = { kind: 'rotated', name: account.name, clientId: resp.clientId, clientSecret: resp.clientSecret }
+    toast.success(t('serviceAccounts.toast.rotated'))
+    await loadAccounts()
+  } catch (err) {
+    // Changed meanwhile (rotated by someone else, too): list it as it is now.
+    if (versionConflict(err)) await loadAccounts()
+    toast.error(errorMessage(err, t('serviceAccounts.toast.rotateError')))
+  } finally {
+    rotatingId.value = null
+  }
 }
 
 async function deleteAccount(account: ServiceAccount) {
@@ -211,7 +237,11 @@ async function deleteAccount(account: ServiceAccount) {
         >
           <Icon name="lock" :size="17" />
         </div>
-        <span class="text-[16px] font-bold">{{ t('serviceAccounts.result.title') }}</span>
+        <span class="text-[16px] font-bold">{{
+          result.kind === 'rotated'
+            ? t('serviceAccounts.result.rotatedTitle', { name: result.name })
+            : t('serviceAccounts.result.title')
+        }}</span>
       </div>
       <div
         class="my-[10px] mb-4 flex items-center gap-[9px] rounded-[10px] px-[13px] py-[10px] text-[13px]"
@@ -245,7 +275,7 @@ async function deleteAccount(account: ServiceAccount) {
       </div>
 
       <div class="mt-3 text-[12.5px]" style="color: var(--ink-2)">
-        {{ t('serviceAccounts.result.activation') }}
+        {{ result.kind === 'rotated' ? t('serviceAccounts.result.rotatedNote') : t('serviceAccounts.result.activation') }}
       </div>
 
       <button
@@ -323,7 +353,7 @@ async function deleteAccount(account: ServiceAccount) {
       <div
         class="grid gap-[14px] px-5 py-[11px] text-[11.5px] font-bold uppercase"
         style="
-          grid-template-columns: 2fr 1fr 1fr 40px;
+          grid-template-columns: 2fr 1fr 1fr 70px;
           border-bottom: 1px solid var(--line);
           letter-spacing: 0.04em;
           color: var(--ink-3);
@@ -360,7 +390,7 @@ async function deleteAccount(account: ServiceAccount) {
           v-for="s in accounts"
           :key="s.id"
           class="grid items-center gap-[14px] px-5 py-[13px]"
-          style="grid-template-columns: 2fr 1fr 1fr 40px; border-top: 1px solid var(--line-2)"
+          style="grid-template-columns: 2fr 1fr 1fr 70px; border-top: 1px solid var(--line-2)"
         >
           <div class="flex items-center gap-[10px]">
             <div
@@ -381,17 +411,32 @@ async function deleteAccount(account: ServiceAccount) {
           <div class="font-mono text-[12.5px]" style="color: var(--ink-2)">
             {{ s.warehouse || t('serviceAccounts.table.unknownWarehouse') }}
           </div>
-          <button
-            class="flex h-[30px] w-[30px] items-center justify-center rounded-lg border-none bg-transparent disabled:opacity-50"
-            :class="deletingId === s.id ? '' : 'cursor-pointer'"
-            style="color: var(--ink-3)"
-            :title="t('serviceAccounts.table.delete')"
-            :disabled="deletingId === s.id"
-            @click="deleteAccount(s)"
-          >
-            <Spinner v-if="deletingId === s.id" :size="15" />
-            <Icon v-else name="trash" :size="15" />
-          </button>
+          <div class="flex items-center justify-end gap-[4px]">
+            <button
+              class="flex h-[30px] w-[30px] items-center justify-center rounded-lg border-none bg-transparent disabled:opacity-50"
+              :class="rotatingId === s.id ? '' : 'cursor-pointer'"
+              style="color: var(--ink-3)"
+              :title="t('serviceAccounts.table.rotate')"
+              :aria-label="t('serviceAccounts.table.rotate')"
+              :disabled="rotatingId === s.id || deletingId === s.id"
+              @click="rotateSecret(s)"
+            >
+              <Spinner v-if="rotatingId === s.id" :size="15" />
+              <Icon v-else name="refresh" :size="15" />
+            </button>
+            <button
+              class="flex h-[30px] w-[30px] items-center justify-center rounded-lg border-none bg-transparent disabled:opacity-50"
+              :class="deletingId === s.id ? '' : 'cursor-pointer'"
+              style="color: var(--ink-3)"
+              :title="t('serviceAccounts.table.delete')"
+              :aria-label="t('serviceAccounts.table.delete')"
+              :disabled="deletingId === s.id || rotatingId === s.id"
+              @click="deleteAccount(s)"
+            >
+              <Spinner v-if="deletingId === s.id" :size="15" />
+              <Icon v-else name="trash" :size="15" />
+            </button>
+          </div>
         </div>
       </template>
     </div>
