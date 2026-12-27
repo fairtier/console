@@ -112,10 +112,13 @@ const configNotice = computed(() => {
                 </label>
                 <input
                     v-model="form.name"
+                    data-testid="pipeline-name"
                     :placeholder="t('pipelines.namePlaceholder')"
+                    :aria-invalid="!!fieldErrors.name"
                     class="h-10 w-full rounded-[10px] border px-[13px] font-sans text-sm outline-none"
-                    style="background: var(--surface-2); border-color: var(--line); color: var(--ink)"
+                    :style="{ background: 'var(--surface-2)', borderColor: fieldErrors.name ? 'var(--err)' : 'var(--line)', color: 'var(--ink)' }"
                 />
+                <p v-if="fieldErrors.name" class="mt-1.5 text-xs" style="color: var(--err)">{{ fieldErrors.name }}</p>
             </div>
 
             <div class="col-span-full">

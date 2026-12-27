@@ -335,6 +335,19 @@ function ok(route: Route, body: Json) {
     return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(body) })
 }
 
+// The whitespace workspace-api refuses around a display name (Go's
+// unicode.IsSpace: JavaScript's trim() leaves U+0085 alone).
+const DISPLAY_NAME_SPACE = '[\\t\\n\\v\\f\\r \\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]'
+const PADDED_DISPLAY_NAME = new RegExp(`^${DISPLAY_NAME_SPACE}|${DISPLAY_NAME_SPACE}$`)
+
+/** workspace-api's refusal of a display name with whitespace around it (0.86.0), or null. */
+function refuseDisplayName(route: Route, displayName: unknown) {
+    const v = String(displayName ?? '')
+    if (!PADDED_DISPLAY_NAME.test(v)) return null
+    const msg = `display name ${JSON.stringify(v)} starts or ends with a space: remove it`
+    return fail(route, 'invalid_argument', msg, [{ field: 'display_name', description: msg }])
+}
+
 /**
  * A Connect error; `violations` become a pipeline.v1.ValidationErrors detail,
  * `inUse` a pipeline.v1.InUse detail.
@@ -780,8 +793,10 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 return ok(route, { transformation, recentRuns: [] })
             }
             case 'TransformationService/CreateTransformation':
-                return ok(route, { transformation: { id: '22222222-0000-4000-8000-0000000000ff', ...body } })
+                return refuseDisplayName(route, body.displayName) ?? ok(route, { transformation: { id: '22222222-0000-4000-8000-0000000000ff', ...body } })
             case 'TransformationService/UpdateTransformation': {
+                const refused = refuseDisplayName(route, body.displayName)
+                if (refused) return refused
                 // The request wraps the list in SchemaList; the message is a plain list.
                 const { schemas, ...rest } = body as Json & { schemas?: { names?: string[] } }
                 return ok(route, { transformation: { ...rest, schemas: schemas?.names ?? [] } })
@@ -964,6 +979,8 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 const wh = api.warehouses.find((w) => w.id === body.id)
                 if (!wh) return fail(route, 'not_found', 'warehouse not found')
                 if (body.slug && body.slug !== wh.slug) return fail(route, 'invalid_argument', 'the slug of a warehouse cannot be changed')
+                const refused = refuseDisplayName(route, body.displayName)
+                if (refused) return refused
                 // Empty keeps the current one, as workspace-api does.
                 wh.displayName = String(body.displayName ?? '').trim() || wh.displayName
                 return ok(route, { warehouse: wh })
@@ -976,6 +993,8 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 const c = api.connections.find((x) => x.id === body.id)
                 if (!c) return fail(route, 'not_found', 'connection not found')
                 if (body.slug && body.slug !== c.slug) return fail(route, 'invalid_argument', 'the slug of a connection cannot be changed')
+                const refused = refuseDisplayName(route, body.displayName)
+                if (refused) return refused
                 const display = String(body.displayName ?? '').trim()
                 if (api.connections.some((x) => x !== c && x.displayName === display)) return fail(route, 'already_exists', 'a connection with this name already exists')
                 c.displayName = display

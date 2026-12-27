@@ -35,6 +35,15 @@ export function fieldViolations(err: unknown): FieldViolation[] {
     return []
 }
 
+// displayNameRefused reports whether a save was refused for the display name
+// it sent (INVALID_ARGUMENT with a violation on display_name): one that
+// starts or ends with whitespace, or is only whitespace, which workspace-api
+// refuses for every kind of resource since 0.86.0. The server's text is
+// English; a form shows common.displayNameSpaces on its name input instead.
+export function displayNameRefused(err: unknown): boolean {
+    return fieldViolations(err).some((v) => v.field === 'display_name')
+}
+
 // versionConflict reports whether a write was refused because the resource
 // changed since the version the Console read and sent as expected_version
 // (ABORTED with a VersionConflict detail). Nothing was written; the fix is

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useWorkspaceStore } from '../stores/workspace'
 import { runtimeConfig } from '../config/runtime'
 import { warehouseClient } from '../api'
-import { errorMessage, versionConflict } from '../api/errors'
+import { displayNameRefused, errorMessage, versionConflict } from '../api/errors'
 import type { Warehouse } from '../api/gen/warehouse_pb'
 import type { S3Config } from '../api/gen/warehouse_pb'
 import { StorageProvider, CredentialDelegationMode } from '../api/gen/warehouse_pb'
@@ -35,8 +35,11 @@ const whName = ref('')
 const whNameTouched = ref(false)
 const whNameError = ref('')
 const creating = ref(false)
+// The server's refusal of the display name (spaces around it).
+const whDisplayNameError = ref('')
 function onWhDisplayNameInput(value: string) {
     whDisplayName.value = value
+    whDisplayNameError.value = ''
     if (!whNameTouched.value) whName.value = deriveResourceName(value)
 }
 function onWhNameInput(value: string) {
@@ -62,6 +65,9 @@ const whRenaming = ref(false)
 const canRenameWarehouses = computed(() => warehouses.value.some((w) => !!w.slug))
 // The version the rename started from (see GoogleConnectionsCard).
 const whRenameVersion = ref('')
+// The server's refusal of a name (spaces around it), shown under its input.
+const whRenameError = ref('')
+watch(whRenameValue, () => (whRenameError.value = ''))
 function startWhRename(w: Warehouse) {
     whRenamingId.value = w.id
     whRenameVersion.value = w.version
@@ -91,7 +97,8 @@ async function saveWhRename(w: Warehouse) {
             void warehouseClient.listWarehouses({}).then((r) => (warehouses.value = r.warehouses ?? []), () => {})
             cancelWhRename()
         }
-        toast.error(errorMessage(err, t('catalog.warehouses.renameError')))
+        if (displayNameRefused(err)) whRenameError.value = t('common.displayNameSpaces')
+        else toast.error(errorMessage(err, t('catalog.warehouses.renameError')))
     } finally {
         whRenaming.value = false
     }
@@ -291,6 +298,7 @@ function resetWhNames() {
     whName.value = ''
     whNameTouched.value = false
     whNameError.value = ''
+    whDisplayNameError.value = ''
 }
 
 async function createWarehouse() {
@@ -317,6 +325,10 @@ async function createWarehouse() {
     } catch (err) {
         if (err instanceof ConnectError && err.code === Code.AlreadyExists && whNameTouched.value) {
             whNameError.value = t('catalog.warehouses.nameTaken')
+            return
+        }
+        if (displayNameRefused(err)) {
+            whDisplayNameError.value = t('common.displayNameSpaces')
             return
         }
         toast.error(errorMessage(err, t('catalog.warehouses.createError')))
@@ -395,11 +407,13 @@ onMounted(async () => {
                             :value="whDisplayName"
                             data-testid="warehouse-display-name"
                             :placeholder="t('catalog.warehouses.displayNamePlaceholder')"
+                            :aria-invalid="!!whDisplayNameError"
                             class="h-[38px] w-full rounded-[9px] border px-3 text-[13px] text-ink outline-none focus:border-accent"
-                            style="background:var(--surface); border-color:var(--line)"
+                            :style="{ background: 'var(--surface)', borderColor: whDisplayNameError ? 'var(--err)' : 'var(--line)' }"
                             @input="onWhDisplayNameInput(($event.target as HTMLInputElement).value)"
                             @keyup.enter="createWarehouse"
                         />
+                        <div v-if="whDisplayNameError" data-testid="warehouse-display-name-error" class="mt-[7px] text-[11.5px] text-err">{{ whDisplayNameError }}</div>
                         <label class="mb-1.5 mt-3 block text-[12px] font-semibold text-ink-2">{{ t('catalog.warehouses.nameLabel') }}</label>
                         <input
                             :value="whName"
@@ -500,13 +514,15 @@ onMounted(async () => {
                         style="border-color:var(--line-2)"
                     >
                         <Icon name="database" :size="16" class="text-ink-3" />
-                        <div v-if="whRenamingId === w.id" class="flex flex-1 items-center gap-1.5">
+                        <div v-if="whRenamingId === w.id" class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
                             <input
                                 v-model="whRenameValue"
                                 data-testid="warehouse-rename"
                                 :aria-label="t('catalog.warehouses.displayNameLabel')"
+                                :aria-invalid="!!whRenameError"
                                 class="h-[30px] min-w-0 flex-1 rounded-lg border px-2 text-[13px] text-ink outline-none focus:border-accent"
-                                style="background:var(--surface); border-color:var(--line)"
+                                :style="{ background: 'var(--surface)', borderColor: whRenameError ? 'var(--err)' : 'var(--line)' }"
                                 @keyup.enter="saveWhRename(w)"
                                 @keyup.escape="cancelWhRename"
                             />
@@ -523,6 +539,8 @@ onMounted(async () => {
                                 style="border-color:var(--line)"
                                 @click="cancelWhRename"
                             >{{ t('common.cancel') }}</button>
+                        </div>
+                        <div v-if="whRenameError" data-testid="warehouse-rename-error" class="mt-1 text-[11.5px] text-err">{{ whRenameError }}</div>
                         </div>
                         <div v-else class="min-w-0 flex-1">
                             <div class="truncate text-[13px] font-medium">{{ warehouseLabel(w) }}</div>

@@ -77,3 +77,20 @@ test('the dbt files editor still toasts a save, keeps the editor, and asks Rill 
     await expect(page.locator('.cm-content')).toContainText('select 1')
     expect(api.calls).not.toContain('DashboardService/GetChangeStatus')
 })
+
+test("a name the workspace refuses for its spaces is said at the name input, in the UI's language", async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto('/transformations')
+
+    await page.getByTestId('transformation-menu').nth(1).click()
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
+    await page.getByTestId('transformation-name').fill('Marts ')
+    await page.getByRole('button', { name: 'Save changes' }).click()
+
+    await expect.poll(() => api.bodies['TransformationService/UpdateTransformation']?.length ?? 0).toBe(1)
+    await expect(page.getByText('Remove the spaces at the start or end of the name.')).toBeVisible()
+    await expect(page.getByTestId('transformation-name')).toHaveAttribute('aria-invalid', 'true')
+    // Typing clears it.
+    await page.getByTestId('transformation-name').fill('Marts')
+    await expect(page.getByText('Remove the spaces at the start or end of the name.')).toHaveCount(0)
+})

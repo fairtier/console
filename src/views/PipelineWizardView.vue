@@ -366,6 +366,11 @@ async function submit() {
       fieldErrors.slug = t('pipelines.validation.slugTaken')
     }
     for (const v of fieldViolations(err)) {
+      // A refused display name: under the name input, in the UI's language.
+      if (v.field === 'display_name') {
+        fieldErrors.name = t('common.displayNameSpaces')
+        continue
+      }
       const key = formFieldFor(v.field)
       if (key && !fieldErrors[key]) fieldErrors[key] = v.description
     }

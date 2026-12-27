@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ConnectError, Code } from '@connectrpc/connect'
 import { useConnectionsStore, connectionLabel } from '../stores/connections'
 import { deriveResourceName, isValidResourceName } from '../lib/pipelineName'
 import type { Connection } from '../api'
 import { connectGoogle, OAuthUnavailableError, OAuthClientNotConfiguredError } from '../api/googleOAuth'
-import { errorMessage, versionConflict } from '../api/errors'
+import { displayNameRefused, errorMessage, versionConflict } from '../api/errors'
 import Icon from './ui/Icon.vue'
 import Spinner from './ui/Spinner.vue'
 import { useToast } from '../composables/useToast'
@@ -42,8 +42,11 @@ const newDisplayName = ref('')
 const newSlug = ref('')
 const slugTouched = ref(false)
 const slugError = ref('')
+// The server's refusal of the new connection's name (spaces around it).
+const displayNameError = ref('')
 function onDisplayNameInput(value: string) {
   newDisplayName.value = value
+  displayNameError.value = ''
   if (!slugTouched.value) newSlug.value = deriveResourceName(value)
 }
 function onSlugInput(value: string) {
@@ -72,6 +75,7 @@ async function connect() {
   busy.value = true
   needsApp.value = false
   slugError.value = ''
+  displayNameError.value = ''
   try {
     // Popup must open inside the click gesture; connectGoogle handles that.
     //
@@ -95,6 +99,9 @@ async function connect() {
       // The server does not say which name clashed: either one, or a typed
       // name in files on a reconnect (which keeps the connection's own).
       slugError.value = t('connections.names.slugTaken')
+    } else if (displayNameRefused(err)) {
+      // Refused before the sign-in was spent: fix the name and connect again.
+      displayNameError.value = t('common.displayNameSpaces')
     } else if (err instanceof OAuthClientNotConfiguredError) {
       needsApp.value = true
     } else if (err instanceof OAuthUnavailableError) {
@@ -137,6 +144,9 @@ const renameValue = ref('')
 // The version the rename started from: a rename made meanwhile is not
 // overwritten by one typed over the old name.
 const renameVersion = ref('')
+// The server's refusal of the name (spaces around it), shown under the input.
+const renameError = ref('')
+watch(renameValue, () => (renameError.value = ''))
 function startRename(c: Connection) {
   renamingId.value = c.id
   renameVersion.value = c.version
@@ -163,6 +173,8 @@ async function saveRename(c: Connection) {
     if (versionConflict(err)) cancelRename()
     if (err instanceof ConnectError && err.code === Code.AlreadyExists) {
       toast.error(t('connections.toast.nameTaken'))
+    } else if (displayNameRefused(err)) {
+      renameError.value = t('common.displayNameSpaces')
     } else {
       toast.error(errorMessage(err, t('connections.toast.renameFailed')))
     }
@@ -212,9 +224,12 @@ onMounted(loadStatus)
           :value="newDisplayName"
           data-testid="connection-display-name"
           :placeholder="t('connections.names.displayNamePlaceholder')"
+          :aria-invalid="!!displayNameError"
           style="height:34px; width:100%; box-sizing:border-box; padding:0 10px; border:1px solid var(--line); border-radius:9px; background:var(--surface-2); color:var(--ink); font-family:inherit; font-size:13px;"
+          :style="displayNameError ? 'border-color:var(--err)' : ''"
           @input="onDisplayNameInput(($event.target as HTMLInputElement).value)"
         />
+        <span v-if="displayNameError" data-testid="connection-display-name-error" style="display:block; margin-top:5px; font-size:11.5px; color:var(--err);">{{ displayNameError }}</span>
       </label>
       <label style="display:block;">
         <span style="display:block; font-size:12px; font-weight:600; color:var(--ink-2); margin-bottom:5px;">{{ t('connections.names.slug') }}</span>
@@ -254,7 +269,8 @@ onMounted(loadStatus)
               v-model="renameValue"
               data-testid="connection-rename"
               :aria-label="t('connections.names.displayName')"
-              style="height:30px; flex:1; min-width:0; padding:0 9px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font-family:inherit; font-size:13px;"
+              :aria-invalid="!!renameError"
+              :style="{ height: '30px', flex: 1, minWidth: 0, padding: '0 9px', border: `1px solid ${renameError ? 'var(--err)' : 'var(--line)'}`, borderRadius: '8px', background: 'var(--surface)', color: 'var(--ink)', fontFamily: 'inherit', fontSize: '13px' }"
               @keyup.enter="saveRename(c)"
               @keyup.escape="cancelRename"
             />
@@ -268,6 +284,7 @@ onMounted(loadStatus)
               @click="cancelRename"
             >{{ t('common.cancel') }}</button>
           </div>
+          <div v-if="renamingId === c.id && renameError" data-testid="connection-rename-error" style="margin-top:4px; font-size:12px; color:var(--err);">{{ renameError }}</div>
           <div v-else style="font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ connectionLabel(c) }}</div>
           <div style="margin-top:2px; font-size:12px; color:var(--ink-3);">
             <span v-if="c.slug" :title="t('connections.names.slugInFiles')" data-testid="connection-slug-shown"><code>connection: {{ c.slug }}</code> · </span>

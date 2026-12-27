@@ -187,8 +187,10 @@ function applyServerErrors(err: unknown) {
     const target = violationTarget(v.field)
     if (!target) continue
     placed = true
-    if ('step' in target) stepErrors.value = { ...stepErrors.value, [target.step]: v.description }
-    else if (!fieldErrors[target.field]) fieldErrors[target.field] = v.description
+    // The server's text is English; a refused display name has its own.
+    const text = v.field === 'display_name' ? t('common.displayNameSpaces') : v.description
+    if ('step' in target) stepErrors.value = { ...stepErrors.value, [target.step]: text }
+    else if (!fieldErrors[target.field]) fieldErrors[target.field] = text
   }
   // A duplicate comes back as AlreadyExists without a field: the name, or the
   // name in files when the user typed one.

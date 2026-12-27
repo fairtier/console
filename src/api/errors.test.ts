@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { create } from '@bufbuild/protobuf'
 import { Code, ConnectError } from '@connectrpc/connect'
-import { VersionConflictSchema } from './gen/pipeline_pb.js'
+import { ValidationErrorsSchema, VersionConflictSchema } from './gen/pipeline_pb.js'
 import { createI18n } from 'vue-i18n'
-import { errorMessage, explainVersionConflicts, versionConflict } from './errors'
+import { displayNameRefused, errorMessage, explainVersionConflicts, versionConflict } from './errors'
 import en from '../i18n/locales/en'
 import cs from '../i18n/locales/cs'
 
@@ -39,5 +39,28 @@ describe('errorMessage', () => {
     })
     test('keeps the server message otherwise', () => {
         expect(errorMessage(new ConnectError('bad cron', Code.InvalidArgument), 'fallback')).toBe('bad cron')
+    })
+})
+
+function invalid(field: string): ConnectError {
+    return new ConnectError('display name "Orders " starts or ends with a space', Code.InvalidArgument, undefined, [
+        {
+            desc: ValidationErrorsSchema,
+            value: create(ValidationErrorsSchema, { violations: [{ field, description: 'starts or ends with a space' }] }),
+        },
+    ])
+}
+
+describe('displayNameRefused', () => {
+    test('is a violation on display_name, and nothing else', () => {
+        expect(displayNameRefused(invalid('display_name'))).toBe(true)
+        expect(displayNameRefused(invalid('slug'))).toBe(false)
+        expect(displayNameRefused(conflict())).toBe(false)
+        expect(displayNameRefused(new Error('display_name'))).toBe(false)
+    })
+
+    test('has a short label in both languages', () => {
+        expect(en.common.displayNameSpaces).toBeTruthy()
+        expect(cs.common.displayNameSpaces).toBeTruthy()
     })
 })
