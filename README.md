@@ -505,7 +505,10 @@ An edit pushed to git shows the author its commit claims and, beside it,
 later). Where the activity feed filled in a missed delivery it says so,
 and where the feed hides the account it says unverified; where no push
 is known (an older API, or a push the workspace never saw) the row says
-"not recorded".
+"not recorded". When the commit was pushed more than once (a push repeated
+after it was undone, perhaps by someone else, or a push to another branch
+first), "Every push" lists each one oldest first, with its account, its
+branch and when the workspace received it (workspace-api 0.104.0 and later).
 
 What a caller sees is workspace-api's rule, not the Console's: an
 administrator sees every event; anyone else the change and system events

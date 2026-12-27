@@ -73,6 +73,9 @@ test('details carry field names and never a value; a git edit lists its commits'
     // Who pushed is the account Gitea names, not the commit's claim.
     await expect(adopt.getByTestId('activity-detail')).toContainText('Pushed by')
     await expect(adopt.getByTestId('activity-detail')).toContainText('mallory')
+    // Every push of the commit, a repeat by someone else too.
+    await expect(adopt.getByTestId('activity-detail')).toContainText('Every push')
+    await expect(adopt.getByTestId('activity-detail')).toContainText('erin → main')
     await expect(adopt.getByTestId('activity-detail')).toContainText('pipelines:pipelines/orders.yaml')
 
     // A statement is its kind and size.

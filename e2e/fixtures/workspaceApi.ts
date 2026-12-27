@@ -393,7 +393,10 @@ export function auditEvents(): Json[] {
             id: 'ev-002', occurredAt: ago(40), category: 'system', action: 'git.adopt', procedure: 'adopt', outcome: 'ok',
             actor: { kind: 'git', id: 'git', label: 'git push', credentialKind: 'git_push', client: 'git' },
             resource: { kind: 'pipeline', name: 'orders', uid: orders.id }, versionBefore: '2', versionAfter: '3', commits: GIT_COMMITS,
-            detail: { claimedAuthor: 'Dana Developer <dana@example.com>', pusher: 'mallory', pusherSource: 'webhook', commitsTotal: 3, files: [{ repo: 'pipelines', path: 'pipelines/orders.yaml' }] },
+            detail: { claimedAuthor: 'Dana Developer <dana@example.com>', pusher: 'mallory', pusherSource: 'webhook',
+                // mallory's push, undone, then pushed again by erin.
+                pushes: [{ pusher: 'mallory', source: 'webhook', ref: 'refs/heads/main', receivedAt: ago(45) }, { pusher: 'erin', source: 'webhook', ref: 'refs/heads/main', receivedAt: ago(41) }],
+                commitsTotal: 3, files: [{ repo: 'pipelines', path: 'pipelines/orders.yaml' }] },
         },
         {
             id: 'ev-003', occurredAt: ago(60), category: 'access', action: 'mcp.run_query', procedure: 'run_query', outcome: 'ok',

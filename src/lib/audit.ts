@@ -320,6 +320,11 @@ export function shortSha(sha: string): string {
     return sha.slice(0, 8)
 }
 
+/** A ref's short name, as git shows it: refs/heads/main is main. */
+export function refName(ref: string): string {
+    return ref.replace(/^refs\/(heads|tags)\//, '')
+}
+
 /**
  * Whether an event came from git: a commit pushed to the workspace's
  * repository and taken in, rather than a change made through the API.
