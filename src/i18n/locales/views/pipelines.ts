@@ -281,8 +281,12 @@ export default {
               'Not set: PyArrow for a new pipeline, SQLAlchemy for a saved one. Changing it on a pipeline that has loaded data can change column types.',
             sslmode: 'SSL mode',
             sslDefault: 'Default (prefer)',
-            connectionHint:
-              'The whole connection is stored encrypted. To change any part of it, enter all of it again.',
+            storedUrl: 'Stored connection string',
+            storedUrlHint: 'Converting asks for every field, password included.',
+            convert: 'Convert to fields',
+            converting: 'Replacing the stored connection string',
+            keepUrl: 'Keep the connection string',
+            passwordAgain: 'The connection changed: enter the password again.',
           },
           test: {
             title: 'Test connection',
@@ -642,8 +646,12 @@ export default {
               'Nenastaveno: nová pipeline dostane PyArrow, uložená zůstává u SQLAlchemy. Změna u pipeline s načtenými daty může změnit typy sloupců.',
             sslmode: 'Režim SSL',
             sslDefault: 'Výchozí (prefer)',
-            connectionHint:
-              'Celé připojení se ukládá šifrovaně. Chcete-li změnit kteroukoli jeho část, zadejte ho celé znovu.',
+            storedUrl: 'Uložený připojovací řetězec',
+            storedUrlHint: 'Převod vyžaduje všechna pole včetně hesla.',
+            convert: 'Převést na pole',
+            converting: 'Nahrazuje uložený připojovací řetězec',
+            keepUrl: 'Ponechat připojovací řetězec',
+            passwordAgain: 'Připojení se změnilo, zadejte heslo znovu.',
           },
           test: {
             title: 'Test připojení',

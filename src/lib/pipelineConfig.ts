@@ -123,7 +123,8 @@ export function buildCredentials(form: PipelineForm, advancedJson = false): unkn
     }
     // A guided source that names its credentials (a database's password) packs
     // them by path — `attach_params.password`, the shape the worker fills the
-    // ATTACH template from — or composes them (PostgreSQL's connection_string). Advanced JSON hands the whole card back to the
+    // ATTACH template from — or composes them (PostgreSQL's password, needed or not
+    // by the connection beside it). Advanced JSON hands the whole card back to the
     // textarea, config and credentials together: a hand-written template can
     // carry placeholders no named field knows about.
     const named = namedCredentials(form, advancedJson)
@@ -141,8 +142,8 @@ export function buildCredentials(form: PipelineForm, advancedJson = false): unkn
 function namedCredentials(form: PipelineForm, advancedJson: boolean): Record<string, unknown> | null {
     const source = sourceForForm(form)
     if (advancedJson || !source.guided) return null
-    // One credential built from several fields (a PostgreSQL connection
-    // string): the source composes it, and says null for "nothing typed".
+    // A credential the source composes itself (PostgreSQL's password), null
+    // for "nothing typed".
     if (source.packCredentials) return source.packCredentials(form)
     if (source.credentialFields.length === 0) return null
     const out: Record<string, unknown> = {}
@@ -240,6 +241,13 @@ export interface UnpackedConfig {
     raw: string
     /** True when the config cannot be shown in a guided form. */
     advanced: boolean
+    /**
+     * What the config says about the credentials stored for it (the source's
+     * `storedFields`), whether or not it is guidable. Only a load of a saved
+     * pipeline applies it: the JSON editor's way back to the form must not
+     * move it, or an edited host would become the one the password is bound to.
+     */
+    stored: Partial<PipelineForm>
 }
 
 /**
@@ -261,12 +269,14 @@ export function unpackSourceConfig(sourceType: string, sourceConfig: string): Un
     // config would land in the JSON box and the guided forms would be
     // invisible to everyone who did not pick the tile by hand first.
     const source = sourceFor(sourceType, parsed)
+    const stored = source.storedFields?.(parsed ?? {}) ?? {}
     if (source.guided && parsed && source.isGuidable(parsed)) {
         return {
             key: source.key,
             fields: source.toForm(parsed),
             raw: JSON.stringify(parsed, null, 2),
             advanced: false,
+            stored,
         }
     }
     return {
@@ -274,6 +284,7 @@ export function unpackSourceConfig(sourceType: string, sourceConfig: string): Un
         fields: {},
         raw: sourceConfig ? JSON.stringify(parsed ?? {}, null, 2) : '',
         advanced: !source.fileDrop,
+        stored,
     }
 }
 
@@ -319,6 +330,14 @@ export function formFieldFor(path: string): string {
         case 'slug':
             return 'slug'
         case 'connection_string':
+        // sql_database's connection and its password: one form, in the
+        // Credentials card, whose error line this is.
+        case 'host':
+        case 'port':
+        case 'database':
+        case 'username':
+        case 'sslmode':
+        case 'password':
         case 'access_key_id':
         case 'secret_access_key':
         case 'service_account_key':

@@ -25,6 +25,8 @@ function blankForm(over: Partial<PipelineForm> = {}): PipelineForm {
         dbUser: '',
         dbPassword: '',
         dbSslMode: '',
+        sqlStoredConnection: null,
+        sqlConvert: false,
         sqlTables: [],
         sqlBackend: '',
         tables: [],
@@ -351,7 +353,11 @@ describe('formFieldFor', () => {
     })
 
     test('routes every credential path to the one credentials box', () => {
-        for (const p of ['connection_string', 'access_key_id', 'secret_access_key', 'service_account_key']) {
+        for (const p of [
+            'connection_string', 'access_key_id', 'secret_access_key', 'service_account_key',
+            // sql_database's connection and password, shown in the same card
+            'host', 'port', 'database', 'username', 'sslmode', 'password',
+        ]) {
             expect(formFieldFor(p)).toBe('credentialsRaw')
         }
     })
@@ -398,7 +404,7 @@ describe('formFieldFor', () => {
             'secret_access_key', 'service_account_key', 'oauth', 'dataset_name', 'bucket_url',
             'extension', 'attach', 'tables', 'tables[0].name', 'tables[0].query',
             'tables[0].cursor_column', 'tables[0].primary_key', 'attach_params',
-            'attach_params.password',
+            'attach_params.password', 'host', 'port', 'database', 'username', 'sslmode', 'password',
         ]
         for (const p of paths) expect(known.has(formFieldFor(p))).toBe(true)
     })

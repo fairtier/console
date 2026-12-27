@@ -82,8 +82,9 @@ export const ARCHIVED_PIPELINE: Json = {
 }
 
 /**
- * A PostgreSQL pipeline with stored credentials. Served by GetPipeline only,
- * like OLD_REST_PIPELINE, so no list assertion moves.
+ * A PostgreSQL pipeline saved before the split form: no connection in the
+ * config, a whole connection_string as its stored credential. Served by
+ * GetPipeline only, like OLD_REST_PIPELINE, so no list assertion moves.
  */
 export const POSTGRES_PIPELINE: Json = {
     id: '11111111-0000-4000-8000-00000000000a',
@@ -97,6 +98,31 @@ export const POSTGRES_PIPELINE: Json = {
     writeDisposition: 'append',
     enabled: true,
     version: '4',
+}
+
+/**
+ * A PostgreSQL pipeline in the split form: the connection in the config, the
+ * password its stored credential. GetPipeline only.
+ */
+export const POSTGRES_SPLIT_PIPELINE: Json = {
+    id: '11111111-0000-4000-8000-00000000000b',
+    name: 'shop-payments',
+    displayName: 'Shop payments',
+    slug: 'shop-payments',
+    sourceType: 'sql_database',
+    sourceConfig: JSON.stringify({
+        host: 'db.example.com',
+        database: 'shop',
+        username: 'readonly',
+        sslmode: 'require',
+        backend: 'pyarrow',
+        tables: ['payments'],
+    }),
+    datasetName: 'raw_shop',
+    schedule: '',
+    writeDisposition: 'append',
+    enabled: true,
+    version: '2',
 }
 
 /**
@@ -729,12 +755,12 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 return ok(route, { notifications, unreadCount: notifications.filter((n) => !n.read).length })
             }
             case 'PipelineService/GetPipeline': {
-                const pipeline = [...livePipelines(), OLD_REST_PIPELINE, ARCHIVED_PIPELINE, POSTGRES_PIPELINE].find((p) => p.id === body.id)
+                const pipeline = [...livePipelines(), OLD_REST_PIPELINE, ARCHIVED_PIPELINE, POSTGRES_PIPELINE, POSTGRES_SPLIT_PIPELINE].find((p) => p.id === body.id)
                 if (!pipeline) return fail(route, 'not_found', 'pipeline not found')
                 return ok(route, {
                     pipeline,
                     recentRuns: PIPELINE_RUNS[String(pipeline.id)] ?? [],
-                    ...(pipeline === POSTGRES_PIPELINE ? { hasCredentials: true } : {}),
+                    ...(pipeline === POSTGRES_PIPELINE || pipeline === POSTGRES_SPLIT_PIPELINE ? { hasCredentials: true } : {}),
                 })
             }
             case 'PipelineService/CreatePipeline':

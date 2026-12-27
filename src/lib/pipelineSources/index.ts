@@ -39,6 +39,7 @@ export type {
     RestResource,
     SourceBadge,
     SourceGroup,
+    SqlConnection,
 } from './types'
 export {
     DEFAULT_AUTH_SECRET,
@@ -50,7 +51,7 @@ export {
     type PaginatorField,
 } from './restApi'
 export { toDriveId } from './duckDbReader'
-export { connectionTyped, PG_SSL_MODES, POSTGRES_DEFAULT_PORT, SQL_BACKENDS, pgConnectionString } from './postgres'
+export { connectionOf, keepsConnectionString, passwordRequired, PG_SSL_MODES, POSTGRES_DEFAULT_PORT, SQL_BACKENDS } from './postgres'
 
 /** Every source the wizard offers, in the order it offers them. */
 export const SOURCES: PipelineSource[] = [

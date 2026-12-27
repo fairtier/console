@@ -82,6 +82,19 @@ export interface DuckTable {
 }
 
 /**
+ * A sql_database connection as the server binds the password to it
+ * (workspace-api sqlDatabaseDestination): every key present, an absent port
+ * 0, an absent database or sslmode ''.
+ */
+export interface SqlConnection {
+    host: string
+    port: number
+    database: string
+    username: string
+    sslmode: string
+}
+
+/**
  * The wizard's form, in full. Source modules read and write it through
  * `toConfig`/`toForm`/`defaults`, which is why it is declared here rather
  * than in the view: the registry's interface is defined over this shape.
@@ -122,12 +135,19 @@ export interface PipelineForm {
     dbDatabase: string
     dbUser: string
     dbPassword: string
-    // sql_database (PostgreSQL). Unlike the duckdb databases above, the host,
-    // port, database, user and sslmode share the password's fate: the whole
-    // connection is one `connection_string` credential (the config's schema
-    // has no key for any of it), so on edit they are blank and mean "keep".
-    /** libpq's sslmode; '' leaves it out of the URL (libpq: prefer). */
+    // sql_database (PostgreSQL): the fields above plus an sslmode, in the
+    // config like the duckdb databases', and only the password a credential.
+    /** libpq's sslmode; '' leaves the key out (the driver's prefer). */
     dbSslMode: string
+    /**
+     * The connection of the config as loaded, which the stored password is
+     * bound to; null when that config names none (a whole connection_string
+     * credential, or nothing loaded). See postgres.passwordRequired.
+     */
+    sqlStoredConnection: SqlConnection | null
+    /** Editing a connection_string pipeline: the user chose to enter the
+     *  connection as fields instead. */
+    sqlConvert: boolean
     /** `tables`: plain names, full load. Empty = every table. */
     sqlTables: string[]
     /** `backend`; '' = absent, which the server reads (create: pyarrow; a
@@ -352,12 +372,20 @@ export interface PipelineSource {
 
     /**
      * Credentials composed from the guided form, for a source whose
-     * credential is one value built from several fields (sql_database's
-     * connection string). Null when nothing was typed — on update, how the
+     * credential needs more than packing by path (sql_database's password,
+     * required or not by the connection beside it). Null when nothing was typed — on update, how the
      * user says "keep what is stored". Takes precedence over
      * `credentialFields`' path packing.
      */
     packCredentials?(form: PipelineForm): Record<string, unknown> | null
+
+    /**
+     * Form fields describing what the stored credentials of this config are
+     * bound to — sql_database's connection, which decides whether a save
+     * needs the password again. Read from every loaded config, guidable or
+     * not, and only from a loaded one: never from the JSON editor's text.
+     */
+    storedFields?(parsed: Record<string, unknown>): Partial<PipelineForm>
 
     /** Fields forced when the user selects this type while creating. */
     defaults?: Partial<PipelineForm>

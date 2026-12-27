@@ -22,9 +22,10 @@
 //
 // A source that names its credentials — a database's one password — gets those
 // fields instead of the textarea: `source.credentialFields`, packed into
-// `attach_params.password` by buildCredentials. One whose credential is built
-// from several fields (PostgreSQL: the whole connection is the
-// connection_string) gets its own form from CREDENTIAL_FORMS. And a source that needs none at
+// `attach_params.password` by buildCredentials. One whose credential depends
+// on the fields beside it (PostgreSQL: the password is bound to the host,
+// port, database, user and sslmode) gets its own form from CREDENTIAL_FORMS,
+// connection included. And a source that needs none at
 // all (a PDF at a public URL) is not shown this card at all, which is the
 // wizard's decision, made from `source.credentials`.
 //
@@ -70,8 +71,8 @@ const namedFields = computed(() =>
     props.source.guided && !props.advancedJson ? props.source.credentialFields : [],
 )
 
-// A source whose one credential is composed from several fields (PostgreSQL's
-// connection string) brings its own form, when the guided form is on screen.
+// A source whose credential depends on the fields beside it (PostgreSQL's
+// password) brings its own form, when the guided form is on screen.
 const credentialForm = computed(() =>
     props.source.guided && !props.advancedJson ? CREDENTIAL_FORMS[props.source.key] : undefined,
 )
@@ -326,7 +327,7 @@ watch(
             </p>
         </template>
 
-        <!-- A source whose credential is built from several fields. -->
+        <!-- A source whose credential depends on the fields beside it. -->
         <component
             :is="credentialForm"
             v-else-if="credentialForm"

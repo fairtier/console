@@ -7,7 +7,7 @@
  */
 
 import { test, expect } from '@playwright/test'
-import { ARCHIVED_PIPELINE, OLD_REST_PIPELINE, PIPELINES, POSTGRES_PIPELINE, fakeWorkspaceApi } from './fixtures/workspaceApi'
+import { ARCHIVED_PIPELINE, OLD_REST_PIPELINE, PIPELINES, POSTGRES_PIPELINE, POSTGRES_SPLIT_PIPELINE, fakeWorkspaceApi } from './fixtures/workspaceApi'
 
 test.use({ viewport: { width: 1360, height: 1400 } })
 
@@ -102,7 +102,7 @@ test('looking at a half-filled guided form as JSON does not trap it there', asyn
     await expect(page.getByText("The guided form can't show this configuration")).toHaveCount(0)
 })
 
-test('a guided PostgreSQL pipeline tests its connection and keeps it out of the config', async ({ page }) => {
+test('a guided PostgreSQL pipeline saves its connection in the config and only the password as the credential', async ({ page }) => {
     const api = await fakeWorkspaceApi(page, { testable: ['duckdb', 'sql_database', 'rest_api'] })
     await page.goto('/pipelines/new')
     await page.getByRole('button', { name: 'Set it up manually instead' }).click()
@@ -116,7 +116,7 @@ test('a guided PostgreSQL pipeline tests its connection and keeps it out of the 
     await page.getByRole('button', { name: '+ Add' }).click()
     await page.getByPlaceholder('raw_github').fill('raw_shop')
 
-    // Nothing of the connection yet: the save names all of it.
+    // Nothing of the connection yet: the save names what is missing.
     await page.getByRole('button', { name: 'Create pipeline' }).click()
     await expect(page.getByText('Host is required.')).toBeVisible()
     await expect(page.getByText('Password is required.')).toBeVisible()
@@ -132,7 +132,15 @@ test('a guided PostgreSQL pipeline tests its connection and keeps it out of the 
     await page.getByRole('combobox', { name: 'SSL mode' }).click()
     await page.getByRole('option', { name: 'require', exact: true }).click()
 
-    const connection = 'postgresql://readonly:pg-e2e%40VALUE@db.example.com:5432/shop?sslmode=require'
+    const config = {
+        host: 'db.example.com',
+        port: 5432,
+        database: 'shop',
+        username: 'readonly',
+        sslmode: 'require',
+        backend: 'pyarrow',
+        tables: ['orders', 'customers'],
+    }
 
     // "Test connection" probes with exactly what the save would send.
     await page.getByRole('button', { name: 'Test connection' }).click()
@@ -140,38 +148,116 @@ test('a guided PostgreSQL pipeline tests its connection and keeps it out of the 
     await expect(page.getByText('orders: found')).toBeVisible()
     const probe = api.bodies['PipelineService/TestSourceConnection']!.at(-1) as { sourceType: string; sourceConfig: string; sourceCredentials: string }
     expect(probe.sourceType).toBe('sql_database')
-    expect(JSON.parse(probe.sourceConfig)).toEqual({ backend: 'pyarrow', tables: ['orders', 'customers'] })
-    expect(JSON.parse(probe.sourceCredentials)).toEqual({ connection_string: connection })
+    expect(JSON.parse(probe.sourceConfig)).toEqual(config)
+    expect(JSON.parse(probe.sourceCredentials)).toEqual({ password: 'pg-e2e@VALUE' })
 
     await page.getByRole('button', { name: 'Create pipeline' }).click()
     await expect.poll(() => api.calls).toContain('PipelineService/CreatePipeline')
     const body = api.bodies['PipelineService/CreatePipeline']!.at(-1) as { sourceType: string; sourceConfig: string; sourceCredentials: string }
     expect(body.sourceType).toBe('sql_database')
-    expect(JSON.parse(body.sourceConfig)).toEqual({ backend: 'pyarrow', tables: ['orders', 'customers'] })
-    for (const part of ['pg-e2e', 'db.example.com', 'readonly']) expect(body.sourceConfig).not.toContain(part)
-    expect(JSON.parse(body.sourceCredentials)).toEqual({ connection_string: connection })
+    expect(JSON.parse(body.sourceConfig)).toEqual(config)
+    expect(body.sourceConfig).not.toContain('pg-e2e')
+    expect(JSON.parse(body.sourceCredentials)).toEqual({ password: 'pg-e2e@VALUE' })
 })
 
-test('an existing PostgreSQL pipeline opens in the form and keeps its stored connection', async ({ page }) => {
-    const api = await fakeWorkspaceApi(page)
+test('a split PostgreSQL pipeline opens filled in and asks for the password only when the connection changes', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { testable: ['sql_database'] })
+    await page.goto(`/pipelines/new?id=${String(POSTGRES_SPLIT_PIPELINE.id)}`)
+
+    await expect(page.getByLabel('Host')).toHaveValue('db.example.com')
+    await expect(page.getByLabel('Database', { exact: true })).toHaveValue('shop')
+    await expect(page.getByLabel('User', { exact: true })).toHaveValue('readonly')
+    // No port was saved: blank (5432), not written in on save.
+    await expect(page.getByLabel('Port')).toHaveValue('')
+    await expect(page.getByRole('combobox', { name: 'SSL mode' })).toContainText('require')
+    await expect(page.getByLabel('Password')).toHaveValue('')
+    await expect(page.getByLabel('Password')).toHaveAttribute('placeholder', 'unchanged')
+
+    // Test connection on an untouched edit: the stored password, by pipeline.
+    await page.getByRole('button', { name: 'Test connection' }).click()
+    await expect(page.getByText('It works')).toBeVisible()
+    const probe = api.bodies['PipelineService/TestSourceConnection']!.at(-1) as { sourceConfig: string; sourceCredentials?: string; pipelineId: string }
+    expect(probe.pipelineId).toBe(POSTGRES_SPLIT_PIPELINE.id)
+    expect(probe.sourceCredentials ?? '').toBe('')
+    expect(JSON.parse(probe.sourceConfig)).toEqual(JSON.parse(String(POSTGRES_SPLIT_PIPELINE.sourceConfig)))
+
+    // A bound field moves: the password is asked for again.
+    await page.getByLabel('Host').fill('db2.example.com')
+    await expect(page.getByTestId('pg-password-again')).toBeVisible()
+    await expect(page.getByLabel('Password')).toHaveAttribute('placeholder', '')
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect(page.getByText('Password is required.')).toBeVisible()
+    expect(api.calls).not.toContain('PipelineService/UpdatePipeline')
+
+    // Back as it was: nothing to ask for, and the save keeps the password.
+    await page.getByLabel('Host').fill('db.example.com')
+    await expect(page.getByTestId('pg-password-again')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect.poll(() => api.calls).toContain('PipelineService/UpdatePipeline')
+    const body = api.bodies['PipelineService/UpdatePipeline']!.at(-1) as { sourceConfig: string; sourceCredentials?: string }
+    expect(JSON.parse(body.sourceConfig)).toEqual(JSON.parse(String(POSTGRES_SPLIT_PIPELINE.sourceConfig)))
+    expect(body.sourceCredentials ?? '').toBe('')
+})
+
+test('a PostgreSQL pipeline with a stored connection string keeps it, and converts to fields only when asked', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { testable: ['sql_database'] })
     await page.goto(`/pipelines/new?id=${String(POSTGRES_PIPELINE.id)}`)
 
-    // Tables and backend come back; the connection is a credential and does not.
+    // Tables and backend come back; the string is write-only and says so.
     await expect(page.getByText('customers', { exact: true })).toBeVisible()
     await expect(page.getByRole('combobox', { name: 'Read rows with' })).toContainText('PyArrow')
-    await expect(page.getByLabel('Host')).toHaveValue('')
-    await expect(page.getByLabel('Host')).toHaveAttribute('placeholder', 'unchanged')
+    await expect(page.getByTestId('pg-stored-url')).toBeVisible()
+    await expect(page.getByLabel('Host')).toHaveCount(0)
+
+    // Test connection with the stored string: no connection in the config,
+    // no credentials sent, the pipeline named.
+    await page.getByRole('button', { name: 'Test connection' }).click()
+    await expect(page.getByText('It works')).toBeVisible()
+    const probe = api.bodies['PipelineService/TestSourceConnection']!.at(-1) as { sourceConfig: string; sourceCredentials?: string; pipelineId: string }
+    expect(probe.pipelineId).toBe(POSTGRES_PIPELINE.id)
+    expect(JSON.parse(probe.sourceConfig)).toEqual({ backend: 'pyarrow', tables: ['orders', 'customers'] })
+    expect(probe.sourceCredentials ?? '').toBe('')
 
     await page.getByRole('button', { name: 'Delete customers' }).click()
     await page.getByPlaceholder('add a table…').fill('payments')
     await page.getByPlaceholder('add a table…').press('Enter')
 
+    // Converting, then changing one's mind: back to the stored string.
+    await page.getByRole('button', { name: 'Convert to fields' }).click()
+    await page.getByLabel('Host').fill('db.example.com')
+    await page.getByRole('button', { name: 'Keep the connection string' }).click()
+    await expect(page.getByTestId('pg-stored-url')).toBeVisible()
+
     await page.getByRole('button', { name: 'Save changes' }).click()
     await expect.poll(() => api.calls).toContain('PipelineService/UpdatePipeline')
-    const body = api.bodies['PipelineService/UpdatePipeline']!.at(-1) as { sourceConfig: string; sourceCredentials?: string }
-    expect(JSON.parse(body.sourceConfig)).toEqual({ backend: 'pyarrow', tables: ['orders', 'payments'] })
+    const kept = api.bodies['PipelineService/UpdatePipeline']!.at(-1) as { sourceConfig: string; sourceCredentials?: string }
+    expect(JSON.parse(kept.sourceConfig)).toEqual({ backend: 'pyarrow', tables: ['orders', 'payments'] })
     // Empty = keep (the proto default, so absent on the wire).
-    expect(body.sourceCredentials ?? '').toBe('')
+    expect(kept.sourceCredentials ?? '').toBe('')
+
+    // Converting for real needs everything, password included. (The save
+    // went back to the list; the fake keeps the pipeline as it was.)
+    await page.goto(`/pipelines/new?id=${String(POSTGRES_PIPELINE.id)}`)
+    await expect(page.getByTestId('pg-stored-url')).toBeVisible()
+    await page.getByRole('button', { name: 'Convert to fields' }).click()
+    await expect(page.getByLabel('Password')).toHaveAttribute('placeholder', '')
+    await page.getByLabel('Host').fill('db.example.com')
+    await page.getByLabel('User', { exact: true }).fill('readonly')
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect(page.getByText('Password is required.')).toBeVisible()
+    await page.getByLabel('Password').fill('pg-e2e@VALUE')
+    const before = api.bodies['PipelineService/UpdatePipeline']!.length
+    await page.getByRole('button', { name: 'Save changes' }).click()
+    await expect.poll(() => api.bodies['PipelineService/UpdatePipeline']!.length).toBe(before + 1)
+    const converted = api.bodies['PipelineService/UpdatePipeline']!.at(-1) as { sourceConfig: string; sourceCredentials: string }
+    expect(JSON.parse(converted.sourceConfig)).toEqual({
+        host: 'db.example.com',
+        port: 5432,
+        username: 'readonly',
+        backend: 'pyarrow',
+        tables: ['orders', 'customers'],
+    })
+    expect(JSON.parse(converted.sourceCredentials)).toEqual({ password: 'pg-e2e@VALUE' })
 })
 
 test('a run that succeeded with warnings says so, translated by code', async ({ page }) => {

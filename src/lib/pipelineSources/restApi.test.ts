@@ -30,6 +30,8 @@ function blankForm(over: Partial<PipelineForm> = {}): PipelineForm {
         dbUser: '',
         dbPassword: '',
         dbSslMode: '',
+        sqlStoredConnection: null,
+        sqlConvert: false,
         sqlTables: [],
         sqlBackend: '',
         tables: [],

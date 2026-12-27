@@ -36,11 +36,11 @@ export const SOURCE_FORMS: Record<string, Component> = {
 
 /**
  * source variant key -> the guided credentials form CredentialsCard renders in
- * place of its JSON textarea, for a source whose credential is one value built
- * from several fields (the registry's `packCredentials`). Props: form,
+ * place of its JSON textarea, for a source whose credential the registry's
+ * `packCredentials` composes. Props: form,
  * fieldErrors, isEdit, hasStoredCredentials.
  */
 export const CREDENTIAL_FORMS: Record<string, Component> = {
-    // host, port, database, user, password, sslmode -> connection_string
+    // host, port, database, user, sslmode -> config; the password -> credentials
     sql_database: PostgresConnectionForm,
 }
