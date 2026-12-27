@@ -19,6 +19,7 @@ import { WorkflowService } from "./gen/workflow_pb.js"
 import { AccessTokenService } from "./gen/access_token_pb.js"
 import { MachineService } from "./gen/machine_pb.js"
 import { MemberService } from "./gen/member_pb.js"
+import { AlertWebhookService } from "./gen/alertwebhook_pb.js"
 
 // One plane, one transport: everything here is served by the workspace's own
 // API (see ./transport). Identity, billing and provisioning are not product
@@ -55,6 +56,8 @@ export const machineClient = createClient(MachineService, transport)
 // Who the signed-in person is and whether they administer the workspace
 // (workspace-api 0.74+, MCP or not; older APIs answer Unimplemented).
 export const memberClient = createClient(MemberService, transport)
+// The failure webhook (Integrations page): where failed runs are POSTed.
+export const alertWebhookClient = createClient(AlertWebhookService, transport)
 export const workspaceHealthClient = createClient(WorkspaceHealthService, transport)
 
 // Re-export generated types for convenience

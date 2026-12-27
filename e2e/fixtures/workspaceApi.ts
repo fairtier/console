@@ -466,6 +466,13 @@ export interface FakeOptions {
     /** Start with no workflows (the empty state). */
     empty?: boolean
     /**
+     * Serve alertwebhook.v1 (the failure webhook), starting with none set;
+     * TestAlertWebhook answers `alertWebhookTest` (default: delivered).
+     * Off, the service answers unimplemented, as an older box does.
+     */
+    alertWebhook?: boolean
+    alertWebhookTest?: Json
+    /**
      * capabilities.testable_source_types: the source types this box's worker
      * can probe, which is what puts the "Test connection" card on screen.
      * Absent: a box too old to say, so no card.
@@ -618,6 +625,7 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
     const changedFirst = (kind: string, bump: () => void) => {
         if (staleOnce.delete(kind)) bump()
     }
+    let hook: Json = { configured: false, version: '0' }
     const mirrorOf = (repo: string) => (settings.mirrors[repo] ??= { configured: !!opts.settings && !opts.noMirrors, version: opts.settings && !opts.noMirrors ? '11' : '0' })
 
     // Every item as served: with `drift`, the fields DRIFT gives it, and a
@@ -961,6 +969,25 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 settings.users = settings.users.filter((x) => x !== u)
                 return ok(route, {})
             }
+            case 'AlertWebhookService/GetAlertWebhook':
+                if (!opts.alertWebhook) break
+                return ok(route, hook)
+            case 'AlertWebhookService/SetAlertWebhook': {
+                if (!opts.alertWebhook) break
+                if (!opts.admin) return fail(route, 'permission_denied', 'only a workspace administrator can change or test the failure webhook')
+                if (body.expectedVersion !== hook.version) return failStale(route, String(hook.version), 'alert_webhook')
+                const origin = new URL(String(body.url)).origin
+                hook = { configured: true, urlOrigin: origin, urlFingerprint: 'fp', version: String(Number(hook.version) + 5), updatedAt: new Date(now).toISOString() }
+                return ok(route, { webhook: hook })
+            }
+            case 'AlertWebhookService/DeleteAlertWebhook':
+                if (!opts.alertWebhook) break
+                if (body.expectedVersion !== hook.version) return failStale(route, String(hook.version), 'alert_webhook')
+                hook = { configured: false, version: '0' }
+                return ok(route, {})
+            case 'AlertWebhookService/TestAlertWebhook':
+                if (!opts.alertWebhook) break
+                return ok(route, opts.alertWebhookTest ?? { delivered: true, httpStatus: 200 })
             case 'OAuthClientService/GetOAuthClient':
                 if (!opts.settings) break
                 return ok(route, { ...settings.oauth, redirectUri: `${API}/oauth/google/callback`, requiredScopes: [], flowAvailable: settings.oauth.configured })
