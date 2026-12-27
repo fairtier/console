@@ -599,7 +599,7 @@ test('a poll that lands while the row cancel is being confirmed does not lose it
     await page.clock.install()
     await page.goto('/workflows')
     const row = page.getByTestId('workflow-row').filter({ hasText: 'hourly_events' })
-    await expect(row.getByTestId('workflow-row-cancel')).toHaveAccessibleName('Cancel the run of hourly_events')
+    await expect(row.getByTestId('workflow-row-cancel')).toHaveAccessibleName('Cancel run: hourly_events')
     await page.clock.pauseAt(await page.evaluate(() => Date.now() + 50))
 
     await row.getByTestId('workflow-row-cancel').click()

@@ -11,7 +11,7 @@ export default {
       failedAtStep: 'Step {step} · {name}',
       warnedSteps: '{n} step with warnings | {n} steps with warnings',
       warnedStepsHint: 'Tables they loaded may be incomplete. Open the workflow to see the steps.',
-      rowCancelLabel: 'Cancel the run of {name}',
+      rowCancelLabel: 'Cancel run: {name}',
       noSteps: 'No steps',
       cols: {
         workflow: 'Workflow',

@@ -78,12 +78,16 @@ async function loadFirstPage(initial: boolean) {
   const token = reads.issue()
   try {
     const resp = await workflowClient.listWorkflowRuns({ workflowId: props.workflow.id, pageSize: PAGE_SIZE })
-    // Only a poll is dropped: the first read always shows (and opens the
-    // newest run when it is the interesting one).
-    if (!reads.accept(token) && !initial) return
+    // An answer older than one already shown is dropped. The first read
+    // still opens the newest run when it is the interesting one; its runs
+    // give way to the newer answer.
+    const stale = !reads.accept(token)
+    if (stale && !initial) return
     if (initial) {
-      runs.value = resp.runs
-      nextPageToken.value = resp.nextPageToken
+      if (!stale) {
+        runs.value = resp.runs
+        nextPageToken.value = resp.nextPageToken
+      }
       // Open the newest run straight away when it is the interesting one: a
       // failure (the notification deep link lands here) or one in flight.
       const newest = resp.runs[0]
