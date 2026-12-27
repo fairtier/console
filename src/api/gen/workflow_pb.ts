@@ -105,7 +105,8 @@ export type Workflow = Message<"workflow.v1.Workflow"> & {
 
   /**
    * Five-field cron expression (UTC), or empty for manual runs only. @macros
-   * such as "@daily" are rejected, as the Console rejects them.
+   * such as "@daily" are rejected, as the Console rejects them. A save drops
+   * the spaces and tabs around it.
    *
    * @generated from field: string schedule = 5;
    */
@@ -176,7 +177,13 @@ export type Workflow = Message<"workflow.v1.Workflow"> & {
   lastFailedStepName: string;
 
   /**
-   * What the Console shows and renames. Mutable, unique per workspace.
+   * What the Console shows and renames. Mutable, unique per workspace. Kept
+   * exactly as written, as a pipeline's and a transformation's are (since
+   * workspace-api 0.85.0; before, a workflow's was trimmed).
+   * No spaces or other whitespace at its start or end, and not whitespace
+   * only: a save that sends such a name is refused with INVALID_ARGUMENT and a
+   * ValidationErrors violation on "display_name" (since workspace-api 0.87.0;
+   * a name stored before still reads, and the next save must fix it).
    *
    * @generated from field: string display_name = 15;
    */
@@ -489,6 +496,10 @@ export const CreateWorkflowRequestSchema: GenMessage<CreateWorkflowRequest> = /*
  */
 export type CreateWorkflowResponse = Message<"workflow.v1.CreateWorkflowResponse"> & {
   /**
+   * The workflow as stored, read back after the write: field for field what
+   * GetWorkflow by id then answers (since workspace-api 0.85.0; before, parts of it
+   * echoed the request or were unset).
+   *
    * @generated from field: workflow.v1.Workflow workflow = 1;
    */
   workflow?: Workflow | undefined;
@@ -661,6 +672,10 @@ export const UpdateWorkflowRequestSchema: GenMessage<UpdateWorkflowRequest> = /*
  */
 export type UpdateWorkflowResponse = Message<"workflow.v1.UpdateWorkflowResponse"> & {
   /**
+   * The workflow as stored, read back after the write: field for field what
+   * GetWorkflow by id then answers (since workspace-api 0.85.0; before, parts of it
+   * echoed the request or were unset).
+   *
    * @generated from field: workflow.v1.Workflow workflow = 1;
    */
   workflow?: Workflow | undefined;
@@ -712,6 +727,10 @@ export const SetWorkflowEnabledRequestSchema: GenMessage<SetWorkflowEnabledReque
  */
 export type SetWorkflowEnabledResponse = Message<"workflow.v1.SetWorkflowEnabledResponse"> & {
   /**
+   * The workflow as stored, read back after the write: field for field what
+   * GetWorkflow by id then answers (since workspace-api 0.85.0; before, parts of it
+   * echoed the request or were unset).
+   *
    * @generated from field: workflow.v1.Workflow workflow = 1;
    */
   workflow?: Workflow | undefined;

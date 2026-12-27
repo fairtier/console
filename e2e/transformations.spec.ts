@@ -34,7 +34,7 @@ test('a new hosted transformation writes its model to marts and lists marts', as
     expect(created.slug ?? '').toBe('')
 })
 
-test('an edit sends the list, an empty field clears it, a pause keeps it', async ({ page }) => {
+test('an edit sends the list, an empty field clears it, a pause sends the flag alone', async ({ page }) => {
     const api = await fakeWorkspaceApi(page)
     await page.goto('/transformations')
 
@@ -54,9 +54,11 @@ test('an edit sends the list, an empty field clears it, a pause keeps it', async
 
     await page.getByTestId('transformation-menu').nth(1).click()
     await page.getByRole('button', { name: 'Disable', exact: true }).click()
-    await expect.poll(() => api.bodies['TransformationService/UpdateTransformation']?.length ?? 0).toBe(2)
-    // Not sent: the server keeps the list.
-    expect(api.bodies['TransformationService/UpdateTransformation']![1]!).not.toHaveProperty('schemas')
+    // SetTransformationEnabled: no definition is resent, so neither is a name
+    // stored before the workspace refused spaces around one.
+    await expect.poll(() => api.bodies['TransformationService/SetTransformationEnabled']?.length ?? 0).toBe(1)
+    expect(api.bodies['TransformationService/SetTransformationEnabled']![0]!).toEqual({ id: marts.id })
+    expect(api.bodies['TransformationService/UpdateTransformation']).toHaveLength(1)
 })
 
 test('the dbt files editor still toasts a save, keeps the editor, and asks Rill nothing', async ({ page }) => {
@@ -89,9 +91,12 @@ test("a name the workspace refuses for its spaces is said at the name input, not
     await page.getByTestId('transformation-name').fill('Marts\u0085')
     await page.getByRole('button', { name: 'Save changes' }).click()
 
-    await expect.poll(() => api.bodies['TransformationService/UpdateTransformation']?.length ?? 0).toBe(1)
+    // Refused in the browser, by the workspace's own rule: nothing is sent.
     await expect(page.getByTestId('transformation-name-error')).toHaveText("The name can't start or end with a space.")
+    await expect(page.getByTestId('transformation-name-error')).toHaveAttribute('role', 'alert')
     await expect(page.getByTestId('transformation-name')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.getByTestId('transformation-name')).toHaveAttribute('aria-describedby', 'transformation-name-error')
+    expect(api.bodies['TransformationService/UpdateTransformation']).toBeUndefined()
     await expect(page.getByText('starts or ends with a space: remove it')).toHaveCount(0)
     // Typing clears it.
     await page.getByTestId('transformation-name').fill('Marts')
@@ -107,4 +112,18 @@ test('a name is sent without the spaces typed around it', async ({ page }) => {
     await page.getByRole('button', { name: 'Save changes' }).click()
     await expect.poll(() => api.bodies['TransformationService/UpdateTransformation']?.length ?? 0).toBe(1)
     expect(api.bodies['TransformationService/UpdateTransformation']![0]!).toMatchObject({ name: 'Marts', displayName: 'Marts' })
+})
+
+test('a new inline transformation whose name would be refused commits no model file', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page)
+    await page.goto('/transformations')
+
+    await page.getByRole('button', { name: 'New transformation' }).click()
+    await page.getByLabel('Name', { exact: true }).fill('Daily revenue\u0085')
+    await page.locator('.cm-content').fill('select 1 as id')
+    await page.getByRole('button', { name: 'Create transformation' }).click()
+
+    await expect(page.getByTestId('transformation-name-error')).toHaveText("The name can't start or end with a space.")
+    expect(api.bodies['BoxRepoService/PutFile']).toBeUndefined()
+    expect(api.bodies['TransformationService/CreateTransformation']).toBeUndefined()
 })

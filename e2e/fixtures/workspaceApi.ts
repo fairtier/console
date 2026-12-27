@@ -803,6 +803,12 @@ export async function fakeWorkspaceApi(page: Page, opts: FakeOptions = {}): Prom
                 const { schemas, ...rest } = body as Json & { schemas?: { names?: string[] } }
                 return ok(route, { transformation: { ...rest, schemas: schemas?.names ?? [] } })
             }
+            case 'TransformationService/SetTransformationEnabled': {
+                // The flag alone: no name is sent, so none is checked.
+                const transformation = TRANSFORMATIONS.map(served).find((x) => x.id === body.id)
+                if (!transformation) return fail(route, 'not_found', 'transformation not found')
+                return ok(route, { transformation: { ...transformation, enabled: !!body.enabled } })
+            }
             case 'BoxRepoService/ListFiles': {
                 const repoFiles = repoFilesOf(String(body.repo))
                 const files = Object.keys(repoFiles).map((path) => ({ path, sha: `sha-${path}` }))

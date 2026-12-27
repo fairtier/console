@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n'
 import { ConnectError, Code } from '@connectrpc/connect'
 import { workflowClient } from '../../api'
 import { displayNameRefused, errorMessage, fieldViolations } from '../../api/errors'
+import { displayNameRefusedLocally } from '../../lib/displayName'
 import type { Workflow } from '../../api/gen/workflow_pb.js'
 import type { Pipeline } from '../../api/gen/pipeline_pb.js'
 import type { Transformation } from '../../api/gen/transformation_pb.js'
@@ -202,6 +203,11 @@ function applyServerErrors(err: unknown) {
 
 async function submit() {
   if (submitDisabled.value) return
+  // The server's rule, on the name it will be sent.
+  if (displayNameRefusedLocally(form.name.trim())) {
+    fieldErrors.name = t('common.displayNameSpaces')
+    return
+  }
   saving.value = true
   // name is the same label for an API that predates display_name.
   const body = {
@@ -266,11 +272,13 @@ const iconBtn = (disabled: boolean) => ({
             v-model="form.name"
             type="text"
             :placeholder="t('workflowsUi.form.namePlaceholder')"
+            data-testid="workflow-name"
             :aria-invalid="!!fieldErrors.name"
+            :aria-describedby="fieldErrors.name ? 'workflow-name-error' : undefined"
             :style="inputStyle(fieldErrors.name)"
           />
         </label>
-        <span v-if="fieldErrors.name" style="display:block; margin-top:6px; font-size:12px; color:var(--err);">{{ fieldErrors.name }}</span>
+        <span v-if="fieldErrors.name" id="workflow-name-error" role="alert" data-testid="workflow-name-error" style="display:block; margin-top:6px; font-size:12px; color:var(--err);">{{ fieldErrors.name }}</span>
         <label style="display:block; margin-top:12px;">
           <span style="display:block; font-size:12.5px; font-weight:700; color:var(--ink-2); margin-bottom:6px;">{{ t('workflowsUi.form.slug') }}</span>
           <input
@@ -282,11 +290,12 @@ const iconBtn = (disabled: boolean) => ({
             spellcheck="false"
             autocapitalize="off"
             :aria-invalid="!!fieldErrors.slug || slugInvalid"
+            :aria-describedby="fieldErrors.slug || slugInvalid ? 'workflow-slug-error' : undefined"
             :style="{ ...inputStyle(fieldErrors.slug || (slugInvalid ? 'invalid' : '')), fontFamily: `'JetBrains Mono',monospace`, opacity: workflow ? 0.7 : 1 }"
             @input="onSlugInput(($event.target as HTMLInputElement).value)"
           />
         </label>
-        <span v-if="fieldErrors.slug || slugInvalid" style="display:block; margin-top:6px; font-size:12px; color:var(--err);">{{ fieldErrors.slug || t('workflowsUi.form.slugInvalid') }}</span>
+        <span v-if="fieldErrors.slug || slugInvalid" id="workflow-slug-error" role="alert" style="display:block; margin-top:6px; font-size:12px; color:var(--err);">{{ fieldErrors.slug || t('workflowsUi.form.slugInvalid') }}</span>
         <span v-else style="display:block; margin-top:6px; font-size:12px; color:var(--ink-3);">{{ workflow ? (form.slug ? t('workflowsUi.form.slugFixed', { path: `workflows/${form.slug}.yaml` }) : '') : t('workflowsUi.form.slugHint', { path: `workflows/${form.slug || '…'}.yaml` }) }}</span>
       </div>
       <div>
@@ -306,10 +315,12 @@ const iconBtn = (disabled: boolean) => ({
         v-model="form.description"
         rows="2"
         :placeholder="t('workflowsUi.form.descriptionPlaceholder')"
+        :aria-invalid="!!fieldErrors.description"
+        :aria-describedby="fieldErrors.description ? 'workflow-description-error' : undefined"
         :style="{ ...inputStyle(fieldErrors.description), height: 'auto', padding: '10px 13px', lineHeight: 1.5, resize: 'vertical' }"
       ></textarea>
     </label>
-    <span v-if="fieldErrors.description" style="display:block; margin-top:6px; font-size:12px; color:var(--err);">{{ fieldErrors.description }}</span>
+    <span v-if="fieldErrors.description" id="workflow-description-error" role="alert" style="display:block; margin-top:6px; font-size:12px; color:var(--err);">{{ fieldErrors.description }}</span>
 
     <div style="display:flex; align-items:center; gap:12px; margin-top:14px;">
       <Toggle v-model="form.enabled" :aria-label="t('workflowsUi.form.enabled')" />

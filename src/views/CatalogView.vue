@@ -5,6 +5,7 @@ import { useWorkspaceStore } from '../stores/workspace'
 import { runtimeConfig } from '../config/runtime'
 import { warehouseClient } from '../api'
 import { displayNameRefused, errorMessage, versionConflict } from '../api/errors'
+import { displayNameRefusedLocally } from '../lib/displayName'
 import type { Warehouse } from '../api/gen/warehouse_pb'
 import type { S3Config } from '../api/gen/warehouse_pb'
 import { StorageProvider, CredentialDelegationMode } from '../api/gen/warehouse_pb'
@@ -82,6 +83,10 @@ async function saveWhRename(w: Warehouse) {
     if (whRenaming.value || !value) return
     if (value === warehouseLabel(w)) {
         cancelWhRename()
+        return
+    }
+    if (displayNameRefusedLocally(value)) {
+        whRenameError.value = t('common.displayNameSpaces')
         return
     }
     whRenaming.value = true
@@ -307,6 +312,10 @@ async function createWarehouse() {
     // which also makes it free (-2 …). `name` is the slug on this message,
     // so it carries the same value.
     const slug = whNameTouched.value ? whName.value : ''
+    if (displayNameRefusedLocally(whDisplayName.value.trim())) {
+        whDisplayNameError.value = t('common.displayNameSpaces')
+        return
+    }
     creating.value = true
     try {
         await warehouseClient.createWarehouse({
@@ -408,12 +417,13 @@ onMounted(async () => {
                             data-testid="warehouse-display-name"
                             :placeholder="t('catalog.warehouses.displayNamePlaceholder')"
                             :aria-invalid="!!whDisplayNameError"
+                            :aria-describedby="whDisplayNameError ? 'warehouse-display-name-error' : undefined"
                             class="h-[38px] w-full rounded-[9px] border px-3 text-[13px] text-ink outline-none focus:border-accent"
                             :style="{ background: 'var(--surface)', borderColor: whDisplayNameError ? 'var(--err)' : 'var(--line)' }"
                             @input="onWhDisplayNameInput(($event.target as HTMLInputElement).value)"
                             @keyup.enter="createWarehouse"
                         />
-                        <div v-if="whDisplayNameError" data-testid="warehouse-display-name-error" class="mt-[7px] text-[11.5px] text-err">{{ whDisplayNameError }}</div>
+                        <div v-if="whDisplayNameError" id="warehouse-display-name-error" role="alert" data-testid="warehouse-display-name-error" class="mt-[7px] text-[11.5px] text-err">{{ whDisplayNameError }}</div>
                         <label class="mb-1.5 mt-3 block text-[12px] font-semibold text-ink-2">{{ t('catalog.warehouses.nameLabel') }}</label>
                         <input
                             :value="whName"
@@ -515,32 +525,33 @@ onMounted(async () => {
                     >
                         <Icon name="database" :size="16" class="text-ink-3" />
                         <div v-if="whRenamingId === w.id" class="min-w-0 flex-1">
-                        <div class="flex items-center gap-1.5">
-                            <input
-                                v-model="whRenameValue"
-                                data-testid="warehouse-rename"
-                                :aria-label="t('catalog.warehouses.displayNameLabel')"
-                                :aria-invalid="!!whRenameError"
-                                class="h-[30px] min-w-0 flex-1 rounded-lg border px-2 text-[13px] text-ink outline-none focus:border-accent"
-                                :style="{ background: 'var(--surface)', borderColor: whRenameError ? 'var(--err)' : 'var(--line)' }"
-                                @keyup.enter="saveWhRename(w)"
-                                @keyup.escape="cancelWhRename"
-                            />
-                            <button
-                                type="button"
-                                class="h-[30px] rounded-lg border-none px-2.5 text-[12px] font-semibold disabled:opacity-60"
-                                style="background:var(--accent); color:var(--accent-ink)"
-                                :disabled="whRenaming || !whRenameValue.trim()"
-                                @click="saveWhRename(w)"
-                            >{{ t('common.save') }}</button>
-                            <button
-                                type="button"
-                                class="h-[30px] rounded-lg border bg-transparent px-2.5 text-[12px] font-semibold text-ink-2"
-                                style="border-color:var(--line)"
-                                @click="cancelWhRename"
-                            >{{ t('common.cancel') }}</button>
-                        </div>
-                        <div v-if="whRenameError" data-testid="warehouse-rename-error" class="mt-1 text-[11.5px] text-err">{{ whRenameError }}</div>
+                            <div class="flex items-center gap-1.5">
+                                <input
+                                    v-model="whRenameValue"
+                                    data-testid="warehouse-rename"
+                                    :aria-label="t('catalog.warehouses.displayNameLabel')"
+                                    :aria-invalid="!!whRenameError"
+                                    :aria-describedby="whRenameError ? 'warehouse-rename-error' : undefined"
+                                    class="h-[30px] min-w-0 flex-1 rounded-lg border px-2 text-[13px] text-ink outline-none focus:border-accent"
+                                    :style="{ background: 'var(--surface)', borderColor: whRenameError ? 'var(--err)' : 'var(--line)' }"
+                                    @keyup.enter="saveWhRename(w)"
+                                    @keyup.escape="cancelWhRename"
+                                />
+                                <button
+                                    type="button"
+                                    class="h-[30px] rounded-lg border-none px-2.5 text-[12px] font-semibold disabled:opacity-60"
+                                    style="background:var(--accent); color:var(--accent-ink)"
+                                    :disabled="whRenaming || !whRenameValue.trim()"
+                                    @click="saveWhRename(w)"
+                                >{{ t('common.save') }}</button>
+                                <button
+                                    type="button"
+                                    class="h-[30px] rounded-lg border bg-transparent px-2.5 text-[12px] font-semibold text-ink-2"
+                                    style="border-color:var(--line)"
+                                    @click="cancelWhRename"
+                                >{{ t('common.cancel') }}</button>
+                            </div>
+                            <div v-if="whRenameError" id="warehouse-rename-error" role="alert" data-testid="warehouse-rename-error" class="mt-1 text-[11.5px] text-err">{{ whRenameError }}</div>
                         </div>
                         <div v-else class="min-w-0 flex-1">
                             <div class="truncate text-[13px] font-medium">{{ warehouseLabel(w) }}</div>

@@ -7,6 +7,7 @@ import { deriveResourceName, isValidResourceName } from '../lib/pipelineName'
 import type { Connection } from '../api'
 import { connectGoogle, OAuthUnavailableError, OAuthClientNotConfiguredError } from '../api/googleOAuth'
 import { displayNameRefused, errorMessage, versionConflict } from '../api/errors'
+import { displayNameRefusedLocally } from '../lib/displayName'
 import Icon from './ui/Icon.vue'
 import Spinner from './ui/Spinner.vue'
 import { useToast } from '../composables/useToast'
@@ -72,6 +73,12 @@ async function loadStatus() {
 
 async function connect() {
   if (busy.value || slugInvalid.value) return
+  // Checked by the server's rule before the consent popup opens: refused
+  // after it, the sign-in would have to be given again.
+  if (displayNameRefusedLocally(newDisplayName.value)) {
+    displayNameError.value = t('common.displayNameSpaces')
+    return
+  }
   busy.value = true
   needsApp.value = false
   slugError.value = ''
@@ -100,7 +107,8 @@ async function connect() {
       // name in files on a reconnect (which keeps the connection's own).
       slugError.value = t('connections.names.slugTaken')
     } else if (displayNameRefused(err)) {
-      // Refused before the sign-in was spent: fix the name and connect again.
+      // The server's own refusal, should its rule ever differ from the check
+      // above: fix the name and connect again.
       displayNameError.value = t('common.displayNameSpaces')
     } else if (err instanceof OAuthClientNotConfiguredError) {
       needsApp.value = true
@@ -161,6 +169,10 @@ async function saveRename(c: Connection) {
   if (busy.value || !value) return
   if (value === connectionLabel(c)) {
     cancelRename()
+    return
+  }
+  if (displayNameRefusedLocally(value)) {
+    renameError.value = t('common.displayNameSpaces')
     return
   }
   busy.value = true
@@ -225,6 +237,7 @@ onMounted(loadStatus)
           data-testid="connection-display-name"
           :placeholder="t('connections.names.displayNamePlaceholder')"
           :aria-invalid="!!displayNameError"
+          :aria-describedby="displayNameError ? 'connection-display-name-error' : undefined"
           style="height:34px; width:100%; box-sizing:border-box; padding:0 10px; border:1px solid var(--line); border-radius:9px; background:var(--surface-2); color:var(--ink); font-family:inherit; font-size:13px;"
           :style="displayNameError ? 'border-color:var(--err)' : ''"
           @input="onDisplayNameInput(($event.target as HTMLInputElement).value)"
@@ -242,7 +255,7 @@ onMounted(loadStatus)
         />
       </label>
     </div>
-    <div v-if="displayNameError" data-testid="connection-display-name-error" style="margin-top:6px; font-size:11.5px; line-height:1.5; color:var(--err);">{{ displayNameError }}</div>
+    <div v-if="displayNameError" id="connection-display-name-error" role="alert" data-testid="connection-display-name-error" style="margin-top:6px; font-size:11.5px; line-height:1.5; color:var(--err);">{{ displayNameError }}</div>
     <div style="margin-top:6px; font-size:11.5px; line-height:1.5;" :style="slugInvalid || slugError ? 'color:var(--err)' : 'color:var(--ink-3)'">
       {{ slugError || (slugInvalid ? t('connections.names.slugInvalid') : t('connections.names.slugHint')) }}
     </div>
@@ -265,27 +278,28 @@ onMounted(loadStatus)
       >
         <div style="min-width:0; flex:1;">
           <div v-if="renamingId === c.id">
-          <div style="display:flex; gap:6px; align-items:center;">
-            <input
-              v-model="renameValue"
-              data-testid="connection-rename"
-              :aria-label="t('connections.names.displayName')"
-              :aria-invalid="!!renameError"
-              :style="{ height: '30px', flex: 1, minWidth: 0, padding: '0 9px', border: `1px solid ${renameError ? 'var(--err)' : 'var(--line)'}`, borderRadius: '8px', background: 'var(--surface)', color: 'var(--ink)', fontFamily: 'inherit', fontSize: '13px' }"
-              @keyup.enter="saveRename(c)"
-              @keyup.escape="cancelRename"
-            />
-            <button
-              :disabled="busy || !renameValue.trim()"
-              style="height:30px; padding:0 10px; border:none; border-radius:8px; background:var(--accent); color:var(--accent-ink); font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;"
-              @click="saveRename(c)"
-            >{{ t('common.save') }}</button>
-            <button
-              style="height:30px; padding:0 10px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--ink-2); font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;"
-              @click="cancelRename"
-            >{{ t('common.cancel') }}</button>
-          </div>
-          <div v-if="renameError" data-testid="connection-rename-error" style="margin-top:4px; font-size:12px; color:var(--err);">{{ renameError }}</div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input
+                v-model="renameValue"
+                data-testid="connection-rename"
+                :aria-label="t('connections.names.displayName')"
+                :aria-invalid="!!renameError"
+                :aria-describedby="renameError ? 'connection-rename-error' : undefined"
+                :style="{ height: '30px', flex: 1, minWidth: 0, padding: '0 9px', border: `1px solid ${renameError ? 'var(--err)' : 'var(--line)'}`, borderRadius: '8px', background: 'var(--surface)', color: 'var(--ink)', fontFamily: 'inherit', fontSize: '13px' }"
+                @keyup.enter="saveRename(c)"
+                @keyup.escape="cancelRename"
+              />
+              <button
+                :disabled="busy || !renameValue.trim()"
+                style="height:30px; padding:0 10px; border:none; border-radius:8px; background:var(--accent); color:var(--accent-ink); font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;"
+                @click="saveRename(c)"
+              >{{ t('common.save') }}</button>
+              <button
+                style="height:30px; padding:0 10px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--ink-2); font-family:inherit; font-size:12px; font-weight:600; cursor:pointer;"
+                @click="cancelRename"
+              >{{ t('common.cancel') }}</button>
+            </div>
+            <div v-if="renameError" id="connection-rename-error" role="alert" data-testid="connection-rename-error" style="margin-top:4px; font-size:12px; color:var(--err);">{{ renameError }}</div>
           </div>
           <div v-else style="font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ connectionLabel(c) }}</div>
           <div style="margin-top:2px; font-size:12px; color:var(--ink-3);">

@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Code, ConnectError } from '@connectrpc/connect'
 import { pipelineClient } from '../api'
 import { displayNameRefused, errorMessage, fieldViolations } from '../api/errors'
+import { displayNameRefusedLocally } from '../lib/displayName'
 import Icon from '../components/ui/Icon.vue'
 import Stepper from '../components/ui/Stepper.vue'
 import Spinner from '../components/ui/Spinner.vue'
@@ -263,6 +264,8 @@ function onSlugInput(value: string) {
 function validate(): boolean {
   const errors: string[] = []
   if (!form.name.trim()) errors.push(t('pipelines.validation.nameRequired'))
+  // The server's rule, on the name it will be sent: said on the input alone.
+  else if (displayNameRefusedLocally(form.name.trim())) fieldErrors.name = t('common.displayNameSpaces')
   if (!isEdit.value && form.slug && !isValidPipelineName(form.slug)) {
     errors.push(t('pipelines.validation.slugInvalid'))
     fieldErrors.slug = t('pipelines.validation.slugInvalid')
@@ -305,7 +308,7 @@ function validate(): boolean {
   // on the box — catch it here instead.
   if (scheduleError.value) errors.push(`${t('pipelines.schedule')}: ${scheduleError.value}`)
   formError.value = errors.join(' ')
-  return errors.length === 0
+  return errors.length === 0 && !fieldErrors.name
 }
 
 async function submit() {
