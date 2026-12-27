@@ -28,7 +28,7 @@ async function shot(page: Page, name: string) {
 
 test.use({ viewport: { width: 1360, height: SHOTS ? 1700 : 900 } })
 
-test('without MCP on the box, the page explains what it is and how it is enabled', async ({ page }) => {
+test('with neither tokens nor MCP on the box, the page explains what they are and how they are enabled', async ({ page }) => {
     // A current box says so in the bootstrap document: no probe.
     const api = await fakeWorkspaceApi(page)
     await page.goto('/agents')
@@ -69,6 +69,13 @@ test('access tokens without MCP: API tokens and the list, no agent guides', asyn
     await expect(section.getByTestId('agents-secret-value')).toHaveText(NEW_SECRET)
     expect(api.bodies['AccessTokenService/CreateAccessToken']!.at(-1)).toEqual({ name: 'terraform', scopes: ['workspace:manage'], expiresInDays: 90 })
     await shot(page, 'agents-tokens-without-mcp')
+})
+
+test("access tokens without MCP: an admin sees everyone's tokens", async ({ page }) => {
+    await fakeWorkspaceApi(page, { tokens: true, admin: true })
+    await page.goto('/agents')
+    await expect(page.getByTestId('agents-mcp-off')).toBeVisible()
+    await expect(page.getByTestId('agents-workspace-tokens')).toBeVisible()
 })
 
 test('a box older than access_tokens: MCP on stands in for it', async ({ page }) => {

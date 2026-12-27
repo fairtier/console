@@ -37,6 +37,7 @@ describe('accessTokenAvailability', () => {
         expect(accessTokenAvailability(true, false)).toBe('enabled')
         expect(accessTokenAvailability(true, undefined)).toBe('enabled')
         expect(accessTokenAvailability(false, false)).toBe('disabled')
+        expect(accessTokenAvailability(false, true)).toBe('disabled')
     })
     test('a box older than the field: tokens exactly with MCP', () => {
         expect(accessTokenAvailability(undefined, true)).toBe('enabled')

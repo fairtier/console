@@ -178,7 +178,7 @@ export default {
         title: 'Access tokens and agent access are not enabled on this workspace',
         body:
           'This workspace can issue access tokens for scripts, CI and infrastructure as code, and let Claude, Claude Code or any other MCP client work with it. Both are off until the workspace operator turns them on.',
-        howTo: 'Self-hosting? Set one of these on workspace-api and restart it (MCP_ENABLED includes access tokens):',
+        howTo: 'Self-hosting? Set one of these on workspace-api and restart it (MCP_ENABLED includes access tokens; ACCESS_TOKENS_ENABLED needs workspace-api 0.89.0 or later):',
         hosted: 'On a hosted workspace, ask whoever runs it.',
       },
       mcpOff: {
@@ -367,7 +367,7 @@ export default {
         title: 'Přístupové tokeny ani přístup agentů nejsou na tomto workspace zapnuté',
         body:
           'Tento workspace může vydávat přístupové tokeny pro skripty, CI a infrastrukturu jako kód a zpřístupnit se Claudovi, Claude Code nebo jinému MCP klientovi. Obojí je vypnuté, dokud to provozovatel workspace nezapne.',
-        howTo: 'Provozujete workspace sami? Nastavte u workspace-api jedno z toho a restartujte ho (MCP_ENABLED zapíná i přístupové tokeny):',
+        howTo: 'Provozujete workspace sami? Nastavte u workspace-api jedno z toho a restartujte ho (MCP_ENABLED zapíná i přístupové tokeny; ACCESS_TOKENS_ENABLED vyžaduje workspace-api 0.89.0 nebo novější):',
         hosted: 'U hostovaného workspace se obraťte na toho, kdo ho provozuje.',
       },
       mcpOff: {
