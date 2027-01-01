@@ -26,8 +26,9 @@
 // A workspace administrator (ListAccessTokens can_administer) also gets the
 // list of everyone's tokens, with revoke (WorkspaceTokens).
 //
-// The API section mints workspace:manage tokens, which the workspace API
-// accepts and /mcp refuses: for scripts, CI and infrastructure as code. Its
+// The API section mints workspace:manage tokens, or workspace:inspect ones
+// (read only: a plan on a pull request), which the workspace API accepts and
+// /mcp refuses: for scripts, CI and infrastructure as code. Its
 // secret is kept apart from the guides' one, so an API token is never filled
 // into an MCP client's setup. An administrator can make it the workspace's
 // (CreateWorkspaceAccessToken), so that it keeps working after they leave.
@@ -389,7 +390,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
         </div>
       </section>
 
-      <!-- API access: workspace:manage tokens -->
+      <!-- API access: workspace:manage and workspace:inspect tokens -->
       <section
         data-testid="agents-api"
         class="mb-[18px] rounded-2xl p-[22px]"
@@ -403,7 +404,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
               :secret="apiSecret"
               :default-name="t('agentsUi.api.defaultName')"
               :create="createApiToken"
-              :accesses="['manage']"
+              :accesses="['manage', 'inspect']"
               :workspace-ownable="canAdminister"
               :reuse-hint="false"
               @dismiss="apiSecret = ''"

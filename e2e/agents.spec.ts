@@ -360,6 +360,24 @@ test('API access: a manage token, kept apart from the agent guides', async ({ pa
     await shot(page, 'agents-api')
 })
 
+test('API access: a read-only token for a plan', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { mcp: true, admin: true })
+    await page.goto('/agents')
+
+    const section = page.getByTestId('agents-api')
+    await section.getByRole('button', { name: 'Create token' }).click()
+    const form = section.getByTestId('agents-create')
+    await expect(form).toContainText('Manage through the API')
+    await form.getByText('Read through the API').click()
+    await form.getByLabel('Name').fill('terraform plan')
+    await form.getByTestId('agents-workspace-owned').click()
+    await form.getByRole('button', { name: 'Create token' }).click()
+
+    await expect(section.getByTestId('agents-secret-value')).toHaveText(NEW_SECRET)
+    expect(api.bodies['AccessTokenService/CreateWorkspaceAccessToken']!.at(-1)).toEqual({ name: 'terraform plan', scopes: ['workspace:inspect'], expiresInDays: 90 })
+    await expect(page.getByTestId('agents-workspace-token-row').filter({ hasText: 'terraform plan' })).toContainText('inspect')
+})
+
 test("API access: an administrator can make the token the workspace's", async ({ page }) => {
     const api = await fakeWorkspaceApi(page, { mcp: true, admin: true })
     await page.goto('/agents')
