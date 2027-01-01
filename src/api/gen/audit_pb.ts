@@ -687,8 +687,8 @@ export const SqlStatementSchema: GenMessage<SqlStatement> = /*@__PURE__*/
  * "access"). Events are append-only; nothing here changes them.
  *
  * Who sees what: a workspace administrator sees every event. Any other
- * member, and an access token with the workspace:manage or workspace:inspect
- * scope, sees the "change" and "system" events, plus the events they made
+ * member, and an access token with the workspace:manage scope, sees the
+ * "change" and "system" events, plus the events they made
  * themselves or made with a token they own. What an event cannot claim is in the workspace-api
  * README, "The audit trail".
  *
