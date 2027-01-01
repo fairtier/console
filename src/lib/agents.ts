@@ -6,8 +6,9 @@
 //
 // The server side is workspace-api's embedded MCP endpoint (`<api>/mcp`, off
 // unless the box sets MCP_ENABLED=true) and access_token.v1. Read and write
-// tokens are accepted by /mcp only; a manage token by the workspace API only
-// (for scripts, CI and infrastructure as code), never by /mcp.
+// tokens are accepted by /mcp only; a manage token, or an inspect token (its
+// read-only half), by the workspace API only (for scripts, CI and
+// infrastructure as code), never by /mcp.
 
 import { RevokeReason } from '../api/gen/access_token_pb.js'
 
@@ -20,6 +21,8 @@ export const MCP_SERVER_NAME = 'fairtier'
 export const SCOPE_READ = 'workspace:read'
 export const SCOPE_WRITE = 'workspace:write'
 export const SCOPE_MANAGE = 'workspace:manage'
+/** The API's read-only scope (workspace-api 0.109.0+): a plan, a refresh, an import. */
+export const SCOPE_INSPECT = 'workspace:inspect'
 
 /** Presets offered for a new token's lifetime; the server caps at 365. */
 export const EXPIRY_PRESETS = [30, 90, 365] as const
@@ -156,9 +159,10 @@ export function defaultTokenName(client: ClientId): string {
 
 /**
  * The choices the create form offers, rather than raw scope strings: read and
- * operate for an agent, manage for a machine calling the API.
+ * operate for an agent, manage and inspect (read only) for a machine calling
+ * the API.
  */
-export type Access = 'read' | 'operate' | 'manage'
+export type Access = 'read' | 'operate' | 'manage' | 'inspect'
 
 /**
  * Scopes to request for a choice. The server stores write as read+write
@@ -170,6 +174,8 @@ export function scopesFor(access: Access): string[] {
             return [SCOPE_READ, SCOPE_WRITE]
         case 'manage':
             return [SCOPE_MANAGE]
+        case 'inspect':
+            return [SCOPE_INSPECT]
         case 'read':
             return [SCOPE_READ]
     }

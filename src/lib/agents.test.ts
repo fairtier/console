@@ -152,6 +152,7 @@ describe('scopes', () => {
         expect(scopesFor('read')).toEqual(['workspace:read'])
         expect(scopesFor('operate')).toEqual(['workspace:read', 'workspace:write'])
         expect(scopesFor('manage')).toEqual(['workspace:manage'])
+        expect(scopesFor('inspect')).toEqual(['workspace:inspect'])
     })
     test('write is what makes a token able to operate', () => {
         expect(canOperate(['workspace:read'])).toBe(false)

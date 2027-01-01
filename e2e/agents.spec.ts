@@ -176,6 +176,10 @@ test('create: validation, the secret once, guides filled, gone on reload; revoke
     const form = page.getByTestId('agents-create')
     // Named after the client it is created for.
     await expect(form.getByLabel('Name')).toHaveValue('Claude Code')
+    // An agent's guide offers the agent scopes only: /mcp refuses API tokens.
+    await expect(form).toContainText('Read only')
+    await expect(form).not.toContainText('Read through the API')
+    await expect(form).not.toContainText('Manage through the API')
 
     // Client-side: a name is required.
     await form.getByLabel('Name').fill('')
@@ -345,6 +349,7 @@ test('API access: a manage token, kept apart from the agent guides', async ({ pa
     await section.getByRole('button', { name: 'Create token' }).click()
     const form = section.getByTestId('agents-create')
     await expect(form).toContainText('Manage through the API')
+    await expect(form).toContainText('Read through the API')
     await expect(form).not.toContainText('Read only')
     // A member cannot make it the workspace's.
     await expect(form.getByTestId('agents-workspace-owned')).toHaveCount(0)
@@ -358,6 +363,24 @@ test('API access: a manage token, kept apart from the agent guides', async ({ pa
     await expect(page.getByTestId('agents-api-key')).toHaveText('<your-access-token>')
     await expect(page.getByTestId('agents-token-row').first()).toContainText('github actions')
     await shot(page, 'agents-api')
+})
+
+test('API access: a read-only token for a plan', async ({ page }) => {
+    const api = await fakeWorkspaceApi(page, { mcp: true, admin: true })
+    await page.goto('/agents')
+
+    const section = page.getByTestId('agents-api')
+    await section.getByRole('button', { name: 'Create token' }).click()
+    const form = section.getByTestId('agents-create')
+    await expect(form).toContainText('Manage through the API')
+    await form.getByText('Read through the API').click()
+    await form.getByLabel('Name').fill('terraform plan')
+    await form.getByTestId('agents-workspace-owned').click()
+    await form.getByRole('button', { name: 'Create token' }).click()
+
+    await expect(section.getByTestId('agents-secret-value')).toHaveText(NEW_SECRET)
+    expect(api.bodies['AccessTokenService/CreateWorkspaceAccessToken']!.at(-1)).toEqual({ name: 'terraform plan', scopes: ['workspace:inspect'], expiresInDays: 90 })
+    await expect(page.getByTestId('agents-workspace-token-row').filter({ hasText: 'terraform plan' })).toContainText('inspect')
 })
 
 test("API access: an administrator can make the token the workspace's", async ({ page }) => {

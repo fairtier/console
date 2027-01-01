@@ -23,7 +23,7 @@ export default {
       },
       api: {
         title: 'API access',
-        intro: 'Scripts, CI jobs and infrastructure-as-code tools call the workspace API with a token of their own. It can do what you can do in the console, so keep it in a secret store.',
+        intro: 'Scripts, CI jobs and infrastructure-as-code tools call the workspace API with a token of their own. A manage token can do what you can do in the console; a read-only one, for a plan on a pull request, only looks. Keep either in a secret store.',
         defaultName: 'CI',
         try: 'Try it',
         refused: 'The token is refused by the AI agents endpoint, and it cannot create tokens, add catalog users, set a push mirror or replace the Google app.',
@@ -72,7 +72,7 @@ export default {
       },
       tokens: {
         title: 'Access tokens',
-        intro: 'Each token acts as you, within its access: read and operate tokens work for agents, manage tokens for the API. Revoke one and whatever uses it is cut off at its next request.',
+        intro: 'Each token acts as you, within its access: read and operate tokens work for agents; manage and read-only tokens work for the API. Revoke one and whatever uses it is cut off at its next request.',
         empty: 'No access tokens yet. Create one in the steps above.',
         loading: 'Loading access tokens…',
         cols: {
@@ -119,6 +119,8 @@ export default {
         accessOperateHint: 'Also trigger runs, create and change workflows, and commit to the dbt and Rill repositories. No deleting.',
         accessManage: 'Manage through the API',
         accessManageHint: 'Everything you can do in the console, deleting included, through the workspace API. Not for agents: MCP refuses it. Cannot create tokens, manage catalog users, set up a push mirror or the OAuth client, or use the assistant.',
+        accessInspect: 'Read through the API',
+        accessInspectHint: 'Reads what a manage token reads and changes nothing: enough for terraform plan, refresh and import, for example on a pull request. Cannot write, delete, trigger runs or run SQL. Not for agents: MCP refuses it.',
         workspaceOwned: 'Owned by the workspace',
         workspaceOwnedHint: 'For CI and infrastructure as code: keeps working after you leave, acts as itself rather than as you, and only administrators can see and revoke it.',
         expiry: 'Expires after',
@@ -212,7 +214,7 @@ export default {
       },
       api: {
         title: 'Přístup přes API',
-        intro: 'Skripty, CI a nástroje pro infrastrukturu jako kód volají API pracovního prostoru vlastním tokenem. Může to, co vy v konzoli, takže ho uložte mezi tajné údaje.',
+        intro: 'Skripty, CI a nástroje pro infrastrukturu jako kód volají API pracovního prostoru vlastním tokenem. Token pro správu může to, co vy v konzoli; token jen pro čtení, třeba pro plan v pull requestu, se jen dívá. Oba uložte mezi tajné údaje.',
         defaultName: 'CI',
         try: 'Vyzkoušejte',
         refused: 'Endpoint pro AI agenty token odmítne a token nemůže vytvářet tokeny, přidávat uživatele katalogu, nastavit push mirror ani vyměnit aplikaci Google.',
@@ -261,7 +263,7 @@ export default {
       },
       tokens: {
         title: 'Přístupové tokeny',
-        intro: 'Každý token jedná za vás v rámci svého přístupu: tokeny pro čtení a ovládání fungují pro agenty, tokeny pro správu pro API. Když ho zrušíte, cokoli, co ho používá, ztratí přístup při dalším požadavku.',
+        intro: 'Každý token jedná za vás v rámci svého přístupu: tokeny pro čtení a ovládání fungují pro agenty, tokeny pro správu a pro čtení přes API fungují pro API. Když ho zrušíte, cokoli, co ho používá, ztratí přístup při dalším požadavku.',
         empty: 'Zatím žádné přístupové tokeny. Vytvořte si jeden v krocích výše.',
         loading: 'Načítám přístupové tokeny…',
         cols: {
@@ -308,6 +310,8 @@ export default {
         accessOperateHint: 'Navíc spouštět běhy, vytvářet a měnit workflowy a commitovat do dbt a Rill repozitářů. Nic nemaže.',
         accessManage: 'Správa přes API',
         accessManageHint: 'Vše, co můžete v konzoli, včetně mazání, přes API pracovního prostoru. Ne pro agenty: MCP ho odmítne. Nemůže vytvářet tokeny, spravovat uživatele katalogu, nastavit push mirror ani OAuth klienta ani používat asistenta.',
+        accessInspect: 'Čtení přes API',
+        accessInspectHint: 'Čte to, co token pro správu, a nic nemění: stačí na terraform plan, refresh a import, třeba v pull requestu. Nemůže zapisovat, mazat, spouštět běhy ani dotazy SQL. Ne pro agenty: MCP ho odmítne.',
         workspaceOwned: 'Patří pracovnímu prostoru',
         workspaceOwnedHint: 'Pro CI a infrastrukturu jako kód: funguje i po vašem odchodu, nejedná za vás a vidí a ruší ho jen správci.',
         expiry: 'Platnost',

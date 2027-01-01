@@ -809,8 +809,8 @@ export const DiskStatusSchema: GenMessage<DiskStatus> = /*@__PURE__*/
  * part with an unknown_reason ("not permitted", "not found", "not on
  * Kubernetes", "unavailable") instead of failing the call.
  *
- * Requires a person's sign-in or a workspace:manage access token (public
- * port only).
+ * Requires a person's sign-in or a workspace:manage or workspace:inspect
+ * access token (public port only).
  *
  * @generated from service machine.v1.MachineService
  */

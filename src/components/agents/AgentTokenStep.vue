@@ -4,7 +4,7 @@
 // create form, and the freshly created secret, shown once.
 //
 // `accesses` picks the access choices it offers (read and operate for an
-// agent's guide, manage for the API section), and `workspaceOwnable` lets a
+// agent's guide, manage and inspect for the API section), and `workspaceOwnable` lets a
 // workspace administrator make the token the workspace's rather than their
 // own (it then outlives them; workspace-api CreateWorkspaceAccessToken).
 //
@@ -65,6 +65,7 @@ const ACCESS_LABEL: Record<Access, { label: string; hint: string }> = {
   read: { label: 'agentsUi.form.accessRead', hint: 'agentsUi.form.accessReadHint' },
   operate: { label: 'agentsUi.form.accessOperate', hint: 'agentsUi.form.accessOperateHint' },
   manage: { label: 'agentsUi.form.accessManage', hint: 'agentsUi.form.accessManageHint' },
+  inspect: { label: 'agentsUi.form.accessInspect', hint: 'agentsUi.form.accessInspectHint' },
 }
 const errors = reactive<Record<TokenField, string>>({ name: '', scopes: '', expiresInDays: '' })
 const formError = ref('')
