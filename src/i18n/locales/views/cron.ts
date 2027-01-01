@@ -21,6 +21,8 @@ export default {
         outOfRange: '{field}: {value} is out of range ({min}–{max}).',
         reversedRange: '{field}: the range {from}–{to} runs backwards.',
         badStep: '{field}: the step “{step}” must be a whole number greater than 0.',
+        starInList: '{field}: * already means every value — write it alone, not in a list.',
+        valueStep: '{field}: a step follows * or a range, not a single value — write {value}-{max}/{step}.',
       },
       fields: {
         minute: 'Minute',
@@ -35,6 +37,7 @@ export default {
         at: 'At {desc}',
         atTime: 'At {time}',
         atPast: 'At {minute} past {hour}',
+        or: 'or',
         minute: {
           all: 'every minute',
           step: 'every {ord} minute',
@@ -128,6 +131,8 @@ export default {
         outOfRange: '{field}: {value} je mimo rozsah ({min}–{max}).',
         reversedRange: '{field}: rozsah {from}–{to} jde pozpátku.',
         badStep: '{field}: krok „{step}“ musí být celé číslo větší než 0.',
+        starInList: '{field}: * už znamená každou hodnotu — napište ji samotnou, ne v seznamu.',
+        valueStep: '{field}: krok patří za * nebo za rozsah, ne za jednu hodnotu — napište {value}-{max}/{step}.',
       },
       fields: {
         minute: 'Minuta',
@@ -142,6 +147,7 @@ export default {
         at: 'V {desc}',
         atTime: 'V {time}',
         atPast: 'V {minute} {hour}',
+        or: 'nebo',
         minute: {
           all: 'každou minutu',
           step: 'každou {ord} minutu',

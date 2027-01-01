@@ -1,5 +1,13 @@
-// Cron parsing + validation for the 5-field (Vixie) syntax the box scheduler
-// evaluates. The box runs on UTC, so every date this module produces is UTC.
+// Cron parsing + validation for the five-field syntax the box takes. The box
+// runs on UTC, so every date this module produces is UTC.
+//
+// The rule is workspace-api's (ValidateCronSchedule, its README § "One
+// schedule rule"): this preview and the worker's croniter must read every
+// schedule the same, so the forms they read differently are refused here
+// before a save, as the API refuses them at one — a `*` inside a list
+// (`*,1`), a step after a single value (`7/2`) and a signed number (`+5`).
+// With both day fields restricted (anything but a bare `*`, `*/n` included)
+// a day matching either runs, as croniter reads it.
 //
 // Deliberately pure and locale-free: the human-readable rendering lives in
 // src/composables/useCronText.ts, which turns these structures into text
@@ -39,6 +47,8 @@ export type CronIssueCode =
   | 'outOfRange'
   | 'reversedRange'
   | 'badStep'
+  | 'starInList'
+  | 'valueStep'
 
 export interface CronIssue {
   code: CronIssueCode
@@ -138,8 +148,10 @@ function parseItem(item: string, spec: FieldSpec): CronItem | CronIssue {
   const from = parseValue(dash[0] ?? '', spec)
   if (isIssue(from)) return from
   if (dash.length === 1) {
-    // `5/10` is Vixie shorthand for `5-<max>/10`; a bare `5` is just 5.
-    return { from, to: stepRaw !== undefined ? spec.max : from, step, wildcard: false, explicitRange: false }
+    // `5/10` is refused: croniter ends it at the field's last value, and
+    // which one that is for a day of week (6 or 7) is where the readers split.
+    if (stepRaw !== undefined) return issue('valueStep', spec, { value: rangeRaw, step: stepRaw, max: spec.max })
+    return { from, to: from, step, wildcard: false, explicitRange: false }
   }
   const to = parseValue(dash[1] ?? '', spec)
   if (isIssue(to)) return to
@@ -153,7 +165,10 @@ function normalize(value: number, spec: FieldSpec): number {
 
 function parseField(raw: string, spec: FieldSpec): CronField | CronIssue {
   const items: CronItem[] = []
-  for (const chunk of raw.split(',')) {
+  const chunks = raw.split(',')
+  // croniter reads a field holding a bare `*` as `*`; so does nothing else.
+  if (chunks.length > 1 && chunks.includes('*')) return issue('starInList', spec, { raw })
+  for (const chunk of chunks) {
     const item = parseItem(chunk, spec)
     if (isIssue(item)) return item
     items.push(item)
@@ -234,7 +249,9 @@ function dayMatches(fields: CronFields, date: Date, domRestricted: boolean, dowR
   if (!fields.month.values.includes(date.getUTCMonth() + 1)) return false
   const dom = fields.dayOfMonth.values.includes(date.getUTCDate())
   const dow = fields.dayOfWeek.values.includes(date.getUTCDay())
-  // Vixie's quirk: with both day fields restricted the day matches on either.
+  // With both day fields restricted the day matches on either (croniter;
+  // Vixie cron requires both when one starts with `*`, workspace-api's README
+  // § "One schedule rule").
   if (domRestricted && dowRestricted) return dom || dow
   if (domRestricted) return dom
   if (dowRestricted) return dow
