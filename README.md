@@ -403,7 +403,7 @@ their own (`CreateWorkspaceAccessToken`, 0.53.0): it acts as itself, survives
 its creator leaving, is not in their own list, and shows in *All tokens in
 this workspace* as owned by *The workspace*, created by its creator. The
 section also offers **Read through the API**, a `workspace:inspect` token
-(workspace-api 0.108.0 and later): the reads a manage token may make and
+(workspace-api 0.109.0 and later): the reads a manage token may make and
 nothing else, enough for `terraform plan`, refresh and import on a pull
 request. Manage stays preselected. A workspace-api older than the scope
 refuses it at create ("unknown scope"), and the form shows that error.

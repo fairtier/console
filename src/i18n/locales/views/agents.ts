@@ -72,7 +72,7 @@ export default {
       },
       tokens: {
         title: 'Access tokens',
-        intro: 'Each token acts as you, within its access: read and operate tokens work for agents, API tokens (manage, or read through the API) for the API. Revoke one and whatever uses it is cut off at its next request.',
+        intro: 'Each token acts as you, within its access: read and operate tokens work for agents; manage and read-only tokens work for the API. Revoke one and whatever uses it is cut off at its next request.',
         empty: 'No access tokens yet. Create one in the steps above.',
         loading: 'Loading access tokens…',
         cols: {
@@ -263,7 +263,7 @@ export default {
       },
       tokens: {
         title: 'Přístupové tokeny',
-        intro: 'Každý token jedná za vás v rámci svého přístupu: tokeny pro čtení a ovládání fungují pro agenty, tokeny pro API (správa nebo čtení přes API) pro API. Když ho zrušíte, cokoli, co ho používá, ztratí přístup při dalším požadavku.',
+        intro: 'Každý token jedná za vás v rámci svého přístupu: tokeny pro čtení a ovládání fungují pro agenty, tokeny pro správu a pro čtení přes API fungují pro API. Když ho zrušíte, cokoli, co ho používá, ztratí přístup při dalším požadavku.',
         empty: 'Zatím žádné přístupové tokeny. Vytvořte si jeden v krocích výše.',
         loading: 'Načítám přístupové tokeny…',
         cols: {
@@ -311,7 +311,7 @@ export default {
         accessManage: 'Správa přes API',
         accessManageHint: 'Vše, co můžete v konzoli, včetně mazání, přes API pracovního prostoru. Ne pro agenty: MCP ho odmítne. Nemůže vytvářet tokeny, spravovat uživatele katalogu, nastavit push mirror ani OAuth klienta ani používat asistenta.',
         accessInspect: 'Čtení přes API',
-        accessInspectHint: 'Čte to, co token pro správu, a nic nemění: stačí na terraform plan, refresh a import, třeba v pull requestu. Nemůže zapisovat, mazat, spouštět běhy ani SQL. Ne pro agenty: MCP ho odmítne.',
+        accessInspectHint: 'Čte to, co token pro správu, a nic nemění: stačí na terraform plan, refresh a import, třeba v pull requestu. Nemůže zapisovat, mazat, spouštět běhy ani dotazy SQL. Ne pro agenty: MCP ho odmítne.',
         workspaceOwned: 'Patří pracovnímu prostoru',
         workspaceOwnedHint: 'Pro CI a infrastrukturu jako kód: funguje i po vašem odchodu, nejedná za vás a vidí a ruší ho jen správci.',
         expiry: 'Platnost',

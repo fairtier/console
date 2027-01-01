@@ -176,6 +176,10 @@ test('create: validation, the secret once, guides filled, gone on reload; revoke
     const form = page.getByTestId('agents-create')
     // Named after the client it is created for.
     await expect(form.getByLabel('Name')).toHaveValue('Claude Code')
+    // An agent's guide offers the agent scopes only: /mcp refuses API tokens.
+    await expect(form).toContainText('Read only')
+    await expect(form).not.toContainText('Read through the API')
+    await expect(form).not.toContainText('Manage through the API')
 
     // Client-side: a name is required.
     await form.getByLabel('Name').fill('')
@@ -345,6 +349,7 @@ test('API access: a manage token, kept apart from the agent guides', async ({ pa
     await section.getByRole('button', { name: 'Create token' }).click()
     const form = section.getByTestId('agents-create')
     await expect(form).toContainText('Manage through the API')
+    await expect(form).toContainText('Read through the API')
     await expect(form).not.toContainText('Read only')
     // A member cannot make it the workspace's.
     await expect(form.getByTestId('agents-workspace-owned')).toHaveCount(0)

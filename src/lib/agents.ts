@@ -21,7 +21,7 @@ export const MCP_SERVER_NAME = 'fairtier'
 export const SCOPE_READ = 'workspace:read'
 export const SCOPE_WRITE = 'workspace:write'
 export const SCOPE_MANAGE = 'workspace:manage'
-/** The API's read-only scope (workspace-api 0.108.0+): a plan, a refresh, an import. */
+/** The API's read-only scope (workspace-api 0.109.0+): a plan, a refresh, an import. */
 export const SCOPE_INSPECT = 'workspace:inspect'
 
 /** Presets offered for a new token's lifetime; the server caps at 365. */
