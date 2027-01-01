@@ -407,7 +407,7 @@ section also offers **Read through the API**, a `workspace:inspect` token
 transformations, workflows, connections and warehouses and the catalog's
 tables and columns, and nothing else, which is what `terraform plan`,
 refresh and import on a pull request need (from workspace-api 0.111.0;
-0.109.0 let it make every read a manage token makes). Manage stays preselected. A workspace-api older than the scope
+0.109.0 and 0.110.0 let it make every read a manage token makes). Manage stays preselected. A workspace-api older than the scope
 refuses it at create ("unknown scope"), and the form shows that error.
 
 ## Administrator-only actions
