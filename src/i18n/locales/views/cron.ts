@@ -23,6 +23,8 @@ export default {
         badStep: '{field}: the step “{step}” must be a whole number greater than 0.',
         starInList: '{field}: * already means every value — write it alone, not in a list.',
         valueStep: '{field}: a step follows * or a range, not a single value — write {value}-{max}/{step}.',
+        valueStepList: '{field}: a step follows * or a range, not a single value — write the values as a list.',
+        oddSpace: 'Separate the fields with plain spaces — the schedule holds another kind of space or a line break.',
       },
       fields: {
         minute: 'Minute',
@@ -133,6 +135,8 @@ export default {
         badStep: '{field}: krok „{step}“ musí být celé číslo větší než 0.',
         starInList: '{field}: * už znamená každou hodnotu — napište ji samotnou, ne v seznamu.',
         valueStep: '{field}: krok patří za * nebo za rozsah, ne za jednu hodnotu — napište {value}-{max}/{step}.',
+        valueStepList: '{field}: krok patří za * nebo za rozsah, ne za jednu hodnotu — napište hodnoty jako seznam.',
+        oddSpace: 'Pole oddělte obyčejnými mezerami — rozvrh obsahuje jiný druh mezery nebo zalomení řádku.',
       },
       fields: {
         minute: 'Minuta',

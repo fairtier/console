@@ -130,7 +130,8 @@ describe('errors', () => {
 
   test('the forms the worker reads differently say what to write', () => {
     expect(en.error('0 0 */3 * *,1')).toBe('Day-of-week: * already means every value — write it alone, not in a list.')
-    expect(en.error('0 0 * * 7/2')).toBe('Day-of-week: a step follows * or a range, not a single value — write 7-7/2.')
+    expect(en.error('0 0 * * 7/2')).toBe('Day-of-week: a step follows * or a range, not a single value — write the values as a list.')
+    expect(en.error('0 0 * * 1/2')).toBe('Day-of-week: a step follows * or a range, not a single value — write 1-6/2.')
     expect(cs.error('5/10 * * * *')).toBe('Minuta: krok patří za * nebo za rozsah, ne za jednu hodnotu — napište 5-59/10.')
   })
 

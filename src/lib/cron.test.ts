@@ -102,9 +102,21 @@ describe('parseCron — validation', () => {
   })
 
   test('a step after a single value', () => {
-    expect(issue('0 0 * * 7/2')).toMatchObject({ code: 'valueStep', field: 'dayOfWeek', params: { value: '7', step: '2', max: 7 } })
+    expect(issue('0 0 * * 7/2')).toMatchObject({ code: 'valueStepList', field: 'dayOfWeek', params: { value: '7', step: '2' } })
+    expect(issue('0 0 * * 1/2')).toMatchObject({ code: 'valueStep', field: 'dayOfWeek', params: { value: '1', step: '2', max: 6 } })
     expect(issue('5/10 * * * *')).toMatchObject({ code: 'valueStep', field: 'minute', params: { max: 59 } })
     expect(issue('0 0 * jan/2 *')).toMatchObject({ code: 'valueStep', field: 'month' })
+  })
+
+  test('ASCII names only, as the API reads them', () => {
+    expect(issue('0 0 * * FRİ')).toMatchObject({ code: 'badValue', field: 'dayOfWeek' })
+    expect(fields('0 0 * * FRI').dayOfWeek.pattern).toEqual({ kind: 'single', value: 5 })
+  })
+
+  test('plain spaces and tabs between fields', () => {
+    expect(issue('0\u00a00 * * *')).toMatchObject({ code: 'oddSpace' })
+    expect(issue('0 0 * *\n*')).toMatchObject({ code: 'oddSpace' })
+    expect(fields('0\t0  * * *').hour.pattern).toEqual({ kind: 'single', value: 0 })
   })
 
   test('a signed number', () => {

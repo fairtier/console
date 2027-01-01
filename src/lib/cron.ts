@@ -49,6 +49,8 @@ export type CronIssueCode =
   | 'badStep'
   | 'starInList'
   | 'valueStep'
+  | 'valueStepList'
+  | 'oddSpace'
 
 export interface CronIssue {
   code: CronIssueCode
@@ -150,7 +152,14 @@ function parseItem(item: string, spec: FieldSpec): CronItem | CronIssue {
   if (dash.length === 1) {
     // `5/10` is refused: croniter ends it at the field's last value, and
     // which one that is for a day of week (6 or 7) is where the readers split.
-    if (stepRaw !== undefined) return issue('valueStep', spec, { value: rangeRaw, step: stepRaw, max: spec.max })
+    // The range suggested is classic cron's meaning, a day of week ending at
+    // 6 (what croniter fired for `1/2`); past it there is no range to write.
+    if (stepRaw !== undefined) {
+      const last = spec.name === 'dayOfWeek' ? 6 : spec.max
+      return from >= last
+        ? issue('valueStepList', spec, { value: rangeRaw, step: stepRaw })
+        : issue('valueStep', spec, { value: rangeRaw, step: stepRaw, max: last })
+    }
     return { from, to: from, step, wildcard: false, explicitRange: false }
   }
   const to = parseValue(dash[1] ?? '', spec)
@@ -213,7 +222,10 @@ export function parseCron(input: string): CronParse {
     }
   }
 
-  const parts = expr.split(/\s+/)
+  // Spaces and tabs only between the fields, as workspace-api takes them: a
+  // no-break space or a line break inside is refused there.
+  if (/[^\S \t]/.test(expr)) return { status: 'invalid', issues: [{ code: 'oddSpace', params: {} }] }
+  const parts = expr.split(/[ \t]+/)
   if (parts.length !== 5) {
     return {
       status: 'invalid',
