@@ -18,6 +18,11 @@ import {
     mcpEndpoint,
     resolveMcpEndpoint,
     revokeReasonKey,
+    SCOPE_INSPECT,
+    SCOPE_MANAGE,
+    SCOPE_READ,
+    SCOPE_WRITE,
+    scopeChanges,
     scopeLabel,
     scopesFor,
     apiSnippet,
@@ -161,6 +166,7 @@ describe('scopes', () => {
     })
     test('chip labels drop the namespace', () => {
         expect(scopeLabel('workspace:write')).toBe('write')
+        expect([SCOPE_READ, SCOPE_WRITE, SCOPE_MANAGE, SCOPE_INSPECT].map(scopeChanges)).toEqual([false, true, true, false])
         expect(scopeLabel('other')).toBe('other')
     })
 })

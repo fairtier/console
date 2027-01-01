@@ -22,7 +22,7 @@ import { useAuditTrail } from '../../composables/useAuditTrail'
 import TokenActivityToggle from '../activity/TokenActivityToggle.vue'
 import { useConfirm } from '../../composables/useConfirm'
 import { useToast } from '../../composables/useToast'
-import { revokeReasonKey, scopeLabel, sortTokens, tokenState } from '../../lib/agents'
+import { revokeReasonKey, scopeChanges, scopeLabel, sortTokens, tokenState } from '../../lib/agents'
 import { formatRelative } from '../../lib/workflow'
 
 const emit = defineEmits<{ revoked: [] }>()
@@ -174,7 +174,7 @@ const COLS = '1.6fr 1.3fr 1fr 0.9fr 1fr 112px'
           v-for="s in tok.scopes"
           :key="s"
           class="rounded-full px-[9px] py-[2px] text-[11.5px] font-bold"
-          :style="s === 'workspace:write'
+          :style="scopeChanges(s)
             ? { background: 'var(--clay-soft)', color: 'var(--clay-soft-ink)' }
             : { background: 'var(--info-soft)', color: 'var(--info-ink)' }"
           :title="s"
