@@ -39,8 +39,9 @@ describe('parseCron — shapes', () => {
     expect(fields('5-30/5 * * * *').minute.pattern).toEqual({ kind: 'range', from: 5, to: 30, step: 5 })
   })
 
-  test('a/n is shorthand for a-max/n', () => {
-    expect(fields('5/10 * * * *').minute.pattern).toEqual({ kind: 'range', from: 5, to: 59, step: 10 })
+  test('a step over a range or *', () => {
+    expect(fields('5-59/10 * * * *').minute.pattern).toEqual({ kind: 'range', from: 5, to: 59, step: 10 })
+    expect(fields('*/20,5 * * * *').minute.values).toEqual([0, 5, 20, 40])
   })
 
   test('mixed items degrade to complex but still expand', () => {
@@ -93,6 +94,36 @@ describe('parseCron — validation', () => {
     expect(issue('*/x * * * *')).toMatchObject({ code: 'badStep', field: 'minute' })
   })
 
+  // The forms the worker's croniter reads differently (workspace-api's
+  // README § "One schedule rule"): refused, as the API refuses them.
+  test('a * inside a list', () => {
+    expect(issue('0 0 */3 * *,1')).toMatchObject({ code: 'starInList', field: 'dayOfWeek', params: { raw: '*,1' } })
+    expect(issue('*,5 * * * *')).toMatchObject({ code: 'starInList', field: 'minute' })
+  })
+
+  test('a step after a single value', () => {
+    expect(issue('0 0 * * 7/2')).toMatchObject({ code: 'valueStepList', field: 'dayOfWeek', params: { value: '7', step: '2' } })
+    expect(issue('0 0 * * 1/2')).toMatchObject({ code: 'valueStep', field: 'dayOfWeek', params: { value: '1', step: '2', max: 6 } })
+    expect(issue('5/10 * * * *')).toMatchObject({ code: 'valueStep', field: 'minute', params: { max: 59 } })
+    expect(issue('0 0 * jan/2 *')).toMatchObject({ code: 'valueStep', field: 'month' })
+  })
+
+  test('ASCII names only, as the API reads them', () => {
+    expect(issue('0 0 * * FRİ')).toMatchObject({ code: 'badValue', field: 'dayOfWeek' })
+    expect(fields('0 0 * * FRI').dayOfWeek.pattern).toEqual({ kind: 'single', value: 5 })
+  })
+
+  test('plain spaces and tabs between fields', () => {
+    expect(issue('0\u00a00 * * *')).toMatchObject({ code: 'oddSpace' })
+    expect(issue('0 0 * *\n*')).toMatchObject({ code: 'oddSpace' })
+    expect(fields('0\t0  * * *').hour.pattern).toEqual({ kind: 'single', value: 0 })
+  })
+
+  test('a signed number', () => {
+    expect(issue('+5 * * * *')).toMatchObject({ code: 'badValue', field: 'minute' })
+    expect(issue('*/+5 * * * *')).toMatchObject({ code: 'badStep', field: 'minute' })
+  })
+
   test('backwards ranges', () => {
     expect(issue('0 17-9 * * *')).toMatchObject({ code: 'reversedRange', field: 'hour' })
   })
@@ -143,10 +174,27 @@ describe('nextRuns', () => {
     expect(iso('0 0 1 1 *', 2)).toEqual(['2027-01-01T00:00Z', '2028-01-01T00:00Z'])
   })
 
-  test('restricted day-of-month and day-of-week match on either (Vixie rule)', () => {
+  test('restricted day-of-month and day-of-week match on either, as croniter reads it', () => {
     // 1st of the month OR any Monday.
     expect(iso('0 0 1 * 1')).toEqual(['2026-08-03T00:00Z', '2026-08-10T00:00Z', '2026-08-17T00:00Z'])
   })
+
+  // The next runs dlt-worker's croniter gives for the same schedules from the
+  // same moment (its tests hold the same table): a difference is a schedule
+  // the preview shows wrong.
+  const croniter: [string, string[]][] = [
+    ['0 0 */10 * 1', ['2026-08-03T00:00Z', '2026-08-10T00:00Z', '2026-08-11T00:00Z', '2026-08-17T00:00Z']],
+    ['0 0 1,15 * mon', ['2026-08-03T00:00Z', '2026-08-10T00:00Z', '2026-08-15T00:00Z', '2026-08-17T00:00Z']],
+    ['0 0 1-31 * 1', ['2026-08-03T00:00Z', '2026-08-04T00:00Z', '2026-08-05T00:00Z', '2026-08-06T00:00Z']],
+    ['0 0 */1 * 1', ['2026-08-03T00:00Z', '2026-08-10T00:00Z', '2026-08-17T00:00Z', '2026-08-24T00:00Z']],
+    ['0 0 * * 5-7', ['2026-08-07T00:00Z', '2026-08-08T00:00Z', '2026-08-09T00:00Z', '2026-08-14T00:00Z']],
+    ['0 0 * * 1-7/2', ['2026-08-03T00:00Z', '2026-08-05T00:00Z', '2026-08-07T00:00Z', '2026-08-09T00:00Z']],
+    ['0 0 * * */3', ['2026-08-05T00:00Z', '2026-08-08T00:00Z', '2026-08-09T00:00Z', '2026-08-12T00:00Z']],
+    ['0 0 3-3 * *', ['2026-08-03T00:00Z', '2026-09-03T00:00Z', '2026-10-03T00:00Z', '2026-11-03T00:00Z']],
+  ]
+  for (const [expr, want] of croniter) {
+    test(`${expr} runs when the worker runs it`, () => expect(iso(expr, 4)).toEqual(want))
+  }
 
   test('a day that never comes yields nothing instead of hanging', () => {
     expect(iso('0 0 30 2 *')).toEqual([])

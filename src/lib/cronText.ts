@@ -109,8 +109,15 @@ export function createCronText(t: Translate, getLocale: () => string): CronText 
       parts.push(t('cron.long.atPast', { minute: phrase(fields.minute), hour: phrase(fields.hour) }))
     }
 
-    for (const name of ['dayOfMonth', 'month', 'dayOfWeek'] as const) {
-      if (fields[name].pattern.kind !== 'all') parts.push(phrase(fields[name]))
+    // Both day fields restricted: a day matching either runs (./cron), so the
+    // sentence says "or" between them rather than reading as both.
+    if (fields.dayOfMonth.pattern.kind !== 'all' && fields.dayOfWeek.pattern.kind !== 'all') {
+      parts.push(phrase(fields.dayOfMonth), t('cron.long.or'), phrase(fields.dayOfWeek))
+      if (fields.month.pattern.kind !== 'all') parts.push(phrase(fields.month))
+    } else {
+      for (const name of ['dayOfMonth', 'month', 'dayOfWeek'] as const) {
+        if (fields[name].pattern.kind !== 'all') parts.push(phrase(fields[name]))
+      }
     }
     return parts.join(' ') + (period ? '.' : '')
   }

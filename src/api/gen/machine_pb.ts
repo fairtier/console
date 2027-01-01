@@ -312,8 +312,9 @@ export type GetMachineStatusResponse = Message<"machine.v1.GetMachineStatusRespo
    * backup is older than 36 hours (or there is none), the last backup or
    * maintenance run failed, an application is not Synced and Healthy, less
    * than 10% of memory is available, or the disk is more than 90% full; the
-   * last maintenance run reported a failure, or the orphan files it found
-   * grew run over run. A part that is unknown adds no line.
+   * last maintenance run reported a failure, or the orphan files the sweep
+   * left behind (found and not deleted; in delete mode estimated per table
+   * by file count) grew run over run. A part that is unknown adds no line.
    *
    * @generated from field: repeated string attention = 2;
    */

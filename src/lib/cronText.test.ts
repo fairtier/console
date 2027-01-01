@@ -53,6 +53,9 @@ describe('describe (en)', () => {
       'At every 10th minute past every hour from 9 through 17 on every day-of-week from Monday through Friday.'],
     ['15,45 * * * *', 'At minutes 15 and 45.'],
     ['0 0 5,10-14 * *', 'At 00:00 on day-of-month 5,10-14.'],
+    // Both day fields restricted: either day runs.
+    ['0 0 1 * 1', 'At 00:00 on day-of-month 1 or on Monday.'],
+    ['0 0 */10 jan 1-5', 'At 00:00 on every 10th day-of-month or on every day-of-week from Monday through Friday in January.'],
   ]
   for (const [expr, want] of cases) {
     test(expr, () => expect(en.describe(expr)).toBe(want))
@@ -69,6 +72,7 @@ describe('describe (cs)', () => {
     ['5 0 * 8 *', 'V 00:05 v srpnu.'],
     ['0 0 * * 1', 'V 00:00 v pondělí.'],
     ['0 */5 * * *', 'V minutu 0 každou 5. hodinu.'],
+    ['0 0 1 * 1', 'V 00:00 1. den v měsíci nebo v pondělí.'],
   ]
   for (const [expr, want] of cases) {
     test(expr, () => expect(cs.describe(expr)).toBe(want))
@@ -122,6 +126,13 @@ describe('errors', () => {
   test('field count', () => {
     expect(en.error('0 0 * *')).toContain('got 4')
     expect(en.error('* * * * * *')).toContain('Six-field')
+  })
+
+  test('the forms the worker reads differently say what to write', () => {
+    expect(en.error('0 0 */3 * *,1')).toBe('Day-of-week: * already means every value — write it alone, not in a list.')
+    expect(en.error('0 0 * * 7/2')).toBe('Day-of-week: a step follows * or a range, not a single value — write the value itself, or a list of values.')
+    expect(en.error('0 0 * * 1/2')).toBe('Day-of-week: a step follows * or a range, not a single value — write 1-6/2.')
+    expect(cs.error('5/10 * * * *')).toBe('Minuta: krok patří za * nebo za rozsah, ne za jednu hodnotu — napište 5-59/10.')
   })
 
   test('every broken field is listed', () => {
