@@ -68,6 +68,7 @@ import {
   defaultTokenName,
   resolveMcpEndpoint,
   revokeReasonKey,
+  scopeChanges,
   scopeLabel,
   sortTokens,
   tokenState,
@@ -477,7 +478,7 @@ const PROMPTS = ['failed', 'workflow', 'profile'] as const
               v-for="s in tok.scopes"
               :key="s"
               class="rounded-full px-[9px] py-[2px] text-[11.5px] font-bold"
-              :style="s === 'workspace:write' || s === 'workspace:manage'
+              :style="scopeChanges(s)
                 ? { background: 'var(--clay-soft)', color: 'var(--clay-soft-ink)' }
                 : { background: 'var(--info-soft)', color: 'var(--info-ink)' }"
               :title="s"

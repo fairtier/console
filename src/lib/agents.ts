@@ -210,6 +210,14 @@ export function canOperate(scopes: readonly string[]): boolean {
     return scopes.includes(SCOPE_WRITE)
 }
 
+/**
+ * Whether a scope lets its token change the workspace (write, manage), which
+ * the token lists mark in the warning colour; read and inspect only look.
+ */
+export function scopeChanges(scope: string): boolean {
+    return scope === SCOPE_WRITE || scope === SCOPE_MANAGE
+}
+
 /** Short chip label for a scope: `workspace:write` → `write`. */
 export function scopeLabel(scope: string): string {
     return scope.replace(/^workspace:/, '')
